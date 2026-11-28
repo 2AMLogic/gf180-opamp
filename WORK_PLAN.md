@@ -3,12 +3,13 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-24T11:30:00Z (snapshot; compare against live labels)_
+_Generated: 2026-11-28T20:22:29Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a human merge decision is missing.
 
 - **#441**: sim: scope slew-swing-power passive axes per figure (DR-0009)
+- **#449**: chore: resync installed Loom surfaces
 
 ## Very Important
 
@@ -47,6 +48,7 @@ _None._
 PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
 
 - **#441**: sim: scope slew-swing-power passive axes per figure (DR-0009)
+- **#449**: chore: resync installed Loom surfaces
 
 ## Proposed
 
@@ -68,13 +70,13 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 2 |
 | Very important | 1 |
 | Important | 3 |
 | Ready (`loom:issue`, net of holds/building/merge-pending) | 0 |
 | In Progress (`loom:building`) | 1 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
+| Approved PRs awaiting merge | 2 |
 | Curated | 3 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
