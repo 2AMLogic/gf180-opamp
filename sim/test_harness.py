@@ -261,6 +261,102 @@ class MismatchSwitchGuardTests(unittest.TestCase):
         self.assertEqual(harness.mismatch_switch_lines(code), [1, 3])
 
 
+class McBenchGuardTests(unittest.TestCase):
+    """`harness.guard_mc_bench` (issue #462): the guard tail the cmrr-mc and
+    psrr-mc drivers hand-copied. The circuit must equal the systematic bench's
+    except for the one `.param` line, that line must carry exactly the expected
+    keys, and the shared switch invariants must hold; the systematic guards
+    themselves stay with each driver. Pure text; no simulator, no PDK."""
+
+    KEYS = ["acp", "acn", "rsv", "csv", "sw_stat_mismatch"]
+    SYSTEMATIC = (
+        "* systematic bench\n"
+        ".include 'design.ngspice'\n"
+        ".include 'opamp_two_stage.dut.spice'\n"
+        "Vcm vinp 0 dc 1.65 ac {acp}\n"
+        "Rsv vsb vsv {rsv}\n"
+        "CL vout 0 2p\n"
+        "Xdut vdd 0 vinp vinn vout ibias opamp_two_stage\n"
+        ".param acp=0.5 acn=-0.5 rsv=1e9 csv=1e9\n"
+    )
+    MC = SYSTEMATIC.replace("csv=1e9\n", "csv=1e9 sw_stat_mismatch=1\n")
+    DIFFERS = "circuit differs from sim/x/testbench/tb.spice (only the .param line may differ)"
+
+    def setUp(self):
+        try:
+            C = harness.load_sibling("cmrr_for_mc_bench_test", "sim/cmrr/run_cmrr.py")
+        except ModuleNotFoundError as exc:  # the cmrr driver imports numpy
+            self.skipTest(str(exc))
+        self.read_keys = C.param_keys
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        root = Path(self._tmp.name)
+        patcher = mock.patch.object(harness, "REPO_ROOT", root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.sys_tb = root / "sim" / "x" / "testbench" / "tb.spice"
+        self.sys_tb.parent.mkdir(parents=True)
+        self.sys_tb.write_text(self.SYSTEMATIC)
+
+    def guard(self, text: str) -> list[str]:
+        return harness.guard_mc_bench(text, self.sys_tb, self.KEYS, param_keys=self.read_keys)
+
+    def test_systematic_bench_plus_the_switch_passes(self):
+        self.assertEqual(self.guard(self.MC), [])
+
+    def test_only_the_param_line_may_differ(self):
+        for name, text in {
+            "values": self.MC.replace("acp=0.5", "acp=0.7"),
+            "key order": self.MC.replace(
+                ".param acp=0.5 acn=-0.5 rsv=1e9 csv=1e9 sw_stat_mismatch=1",
+                ".param sw_stat_mismatch=1 csv=1e9 rsv=1e9 acn=-0.5 acp=0.5"),
+            "uppercase": self.MC.replace(".param", ".PARAM"),
+            "extra whitespace": self.MC.replace(".param acp=0.5", ".param  acp=0.5"),
+            "dropped comment line": self.MC.replace("* systematic bench\n", ""),
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(self.guard(text), [], name)
+
+    def test_any_other_line_must_equal_the_systematic_bench(self):
+        for name, text in {
+            "changed value": self.MC.replace("CL vout 0 2p", "CL vout 0 3p"),
+            "added device": self.MC + "Rx vout 0 1meg\n",
+            "dropped line": self.MC.replace("Rsv vsb vsv {rsv}\n", ""),
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(self.guard(text), [self.DIFFERS], name)
+
+    def test_param_keys_must_be_exactly_the_expected_ones(self):
+        extra = self.MC.replace("sw_stat_mismatch=1", "sw_stat_mismatch=1 bogus=1")
+        self.assertEqual(self.guard(extra), [f".param keys {self.KEYS + ['bogus']} != {self.KEYS}"])
+        missing = self.guard(self.MC.replace(" sw_stat_mismatch=1", ""))
+        self.assertIn(f".param keys {self.KEYS[:-1]} != {self.KEYS}", missing)
+
+    def test_missing_param_line_is_reported_then_the_switch_rules(self):
+        text = self.MC.replace(".param acp=0.5 acn=-0.5 rsv=1e9 csv=1e9 sw_stat_mismatch=1\n", "")
+        self.assertEqual(self.guard(text), [
+            "testbench has no .param line",
+            "expected exactly one `sw_stat_mismatch` assignment, found 0",
+        ])
+
+    def test_switch_invariants_come_from_the_shared_switch_guard(self):
+        sw = ".param acp=0.5 acn=-0.5 rsv=1e9 csv=1e9 sw_stat_mismatch=1\n"
+        moved = self.MC.replace(sw, "").replace(".include 'design.ngspice'", sw + ".include 'design.ngspice'")
+        self.assertTrue(any("precedes" in e for e in self.guard(moved)))
+        global_spread = self.guard(self.MC + ".option sw_stat_global=1\n")
+        self.assertTrue(any("sw_stat_global" in e for e in global_spread))
+
+    def test_reasons_keep_the_drivers_order(self):
+        text = (self.MC.replace("CL vout 0 2p", "CL vout 0 3p").replace(" sw_stat_mismatch=1", "")
+                + ".option sw_stat_global=1\n")
+        self.assertEqual(self.guard(text), [
+            self.DIFFERS,
+            f".param keys {self.KEYS[:-1]} != {self.KEYS}",
+            "expected exactly one `sw_stat_mismatch` assignment, found 0",
+            "testbench must not touch sw_stat_global (global spread is the corners' job)",
+        ])
+
+
 class ParsePrefixedScalarsTests(unittest.TestCase):
     def test_last_occurrence_wins_and_prefix_is_case_insensitive(self):
         log = "cmc_x = 1.0\ncmc_x   =  2.5e+00\nCMC_Y = 3\n"

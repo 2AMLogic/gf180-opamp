@@ -92,7 +92,7 @@ from harness import (  # noqa: E402
     finalize_run_evidence,
     extract_mc_samples,
     find_pdk,
-    guard_mc_mismatch_switch,
+    guard_mc_bench,
     klt_version,
     load_dut_text,
     load_sibling,
@@ -216,10 +216,6 @@ PARAM_KEYS = ["acp", "acn", "rsv", "csv", "sw_stat_mismatch"]
 DM_PARAMS = dict(mc.DM_PARAMS)
 
 
-def _circuit_lines(text: str) -> list[str]:
-    return [ln for ln in C.code_lines(text) if not ln.lower().startswith(".param")]
-
-
 def guard_testbench(text: str) -> list[str]:
     """Reasons the bench no longer is the systematic CMRR bench + the switch.
 
@@ -229,18 +225,7 @@ def guard_testbench(text: str) -> list[str]:
     carries exactly acp/acn/rsv/csv/sw_stat_mismatch and comes after the
     design.ngspice include; sw_stat_global is never touched.
     """
-    errs = C.guard_testbench(text)
-    if _circuit_lines(text) != _circuit_lines(SYSTEMATIC_TB.read_text()):
-        errs.append("circuit differs from sim/cmrr/testbench/tb_cmrr.spice (only the .param line may differ)")
-    code = C.code_lines(text)
-    try:
-        keys = C.param_keys(text)
-        if sorted(keys) != sorted(PARAM_KEYS):
-            errs.append(f".param keys {keys} != {PARAM_KEYS}")
-    except RuntimeError as exc:
-        errs.append(str(exc))
-    errs += guard_mc_mismatch_switch(code)
-    return errs
+    return C.guard_testbench(text) + guard_mc_bench(text, SYSTEMATIC_TB, PARAM_KEYS, param_keys=C.param_keys)
 
 
 def materialise(work: Path, pdk: Pdk, *, mismatch: int = 1, dut_text: str | None = None,

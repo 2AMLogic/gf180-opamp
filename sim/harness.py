@@ -594,6 +594,37 @@ def guard_mc_mismatch_switch(code: list[str]) -> list[str]:
     return errs
 
 
+def _circuit_lines(text: str) -> list[str]:
+    """The bench's logical lines without its `.param` line(s): the circuit a
+    Monte Carlo bench must share, line for line, with its systematic bench."""
+    return [ln for ln in logical_lines(text) if not ln.lower().startswith(".param")]
+
+
+def guard_mc_bench(text: str, systematic_tb: Path, expected_keys: list[str], *, param_keys) -> list[str]:
+    """The guard tail the cmrr-mc and psrr-mc drivers share (issue #462; empty
+    = ok): the circuit is `systematic_tb`'s line for line, the `.param` line
+    carries exactly `expected_keys`, and the invariants of
+    `guard_mc_mismatch_switch` hold. The systematic guards themselves (servo,
+    load, stimulus wiring) stay with the calling driver.
+
+    `param_keys(text) -> list[str]` is the systematic driver's reader of a
+    bench's `.param` keys; its `RuntimeError` (no `.param` line) becomes a
+    reason. Reasons come in that order.
+    """
+    errs: list[str] = []
+    if _circuit_lines(text) != _circuit_lines(systematic_tb.read_text()):
+        errs.append(f"circuit differs from {systematic_tb.relative_to(REPO_ROOT)} (only the .param line may differ)")
+    code = logical_lines(text)
+    try:
+        keys = param_keys(text)
+        if sorted(keys) != sorted(expected_keys):
+            errs.append(f".param keys {keys} != {expected_keys}")
+    except RuntimeError as exc:
+        errs.append(str(exc))
+    errs += guard_mc_mismatch_switch(code)
+    return errs
+
+
 def guard_dut_core(dut_text: str, *, allow: tuple[str, ...] = ()) -> list[str]:
     """The materialised DUT must be the committed export, wrapper-normalised.
 
