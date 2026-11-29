@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -138,14 +139,25 @@ class ScratchRootTest(unittest.TestCase):
     Collapsed from twelve hand-copied fixtures (issue #343); the copies had
     already drifted apart on how strictly `edit` checked its anchor, the same
     failure mode `sim/README.md` records for the bench runners under issue #30.
+    The copy is built on the first `self.root` access (issue #452): a test that
+    reads only the committed evidence never pays for it.
     """
 
     def setUp(self):
-        self._t = tempfile.TemporaryDirectory()
-        self.root = make_root(Path(self._t.name))
+        self._t = None
+        self._root = None
+
+    @property
+    def root(self) -> Path:
+        if self._root is None:
+            self._t = tempfile.TemporaryDirectory()
+            self._root = make_root(Path(self._t.name))
+        return self._root
 
     def tearDown(self):
-        self._t.cleanup()
+        if self._t is not None:
+            self._t.cleanup()
+        self._t = self._root = None
 
     def build(self, m=None, **kw):
         return cr.build(self.root, m or manifest(), **kw)
@@ -177,6 +189,38 @@ class SupplementaryStudyTest(ScratchRootTest):
         m = manifest()
         m["supplementary"].pop(self.KEY)
         return m
+
+
+class LazyScratchRoot(ScratchRootTest):
+    """Issue #452: the scratch copy is built on the first `self.root` access, so
+    a test that reads only the committed evidence never pays for its file
+    copies; the reset the mutating subTest loops use (`fresh`) hands back a new
+    copy, never a stale path to the dropped one."""
+
+    def fresh(self):
+        MigratedExperimentFreshness.fresh(self)
+
+    def test_set_up_alone_copies_nothing_and_root_is_built_once(self):
+        with mock.patch(f"{__name__}.make_root", wraps=make_root) as spy:
+            self.fresh()
+            self.assertEqual(spy.call_count, 0)
+            first = self.root
+            self.assertEqual(spy.call_count, 1)
+            self.assertIs(self.root, first)
+            self.fresh()
+            self.assertEqual(spy.call_count, 1)
+            self.assertIsNot(self.root, first)
+            self.assertEqual(spy.call_count, 2)
+
+    def test_fresh_hands_back_a_new_pristine_copy_and_drops_the_old_one(self):
+        old = self.root
+        (old / "dirty").write_text("mutated")
+        self.fresh()
+        new = self.root
+        self.assertNotEqual(new, old)
+        self.assertFalse(old.exists())
+        self.assertFalse((new / "dirty").exists())
+        self.assertTrue((new / "spec" / "target-spec.md").is_file())
 
 
 class CommittedReport(unittest.TestCase):
@@ -1063,7 +1107,7 @@ class MigratedExperimentFreshness(ScratchRootTest):
 
     def fresh(self):
         """A pristine scratch root (for subTest loops that mutate it)."""
-        self._t.cleanup()
+        self.tearDown()
         self.setUp()
 
     def stamp(self, exp):
