@@ -402,6 +402,9 @@ class PassiveCornerTests(unittest.TestCase):
         ax = r.process_axis(["fs"])
         self.assertEqual(ax, [{"name": "fs", "sections": ["fs", "res_typical", "mimcap_typical"]}])
 
+    def test_process_axis_is_the_shared_harness_one(self):
+        self.assertEqual(r.process_axis(["fs"]), harness.process_axis(["fs"], r.PASSIVE_SECTIONS))
+
     def test_section_names_exist_in_pdk(self):
         try:
             lib = (harness.find_pdk().path / r.MODEL_LIB).read_text()
