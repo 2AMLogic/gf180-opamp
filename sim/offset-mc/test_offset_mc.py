@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import run_offset_mc as r  # noqa: E402
+import harness  # noqa: E402  (on sys.path via the driver)
 from harness import Pdk, PdkNotFound, find_pdk, require_prereqs  # noqa: E402
 
 
@@ -204,6 +205,11 @@ class RequestTests(unittest.TestCase):
         self.assertNotIn('["ngspice"', code)
         self.assertNotIn("xargs", code)
         self.assertNotIn("Popen", code)
+
+    def test_corner_helpers_are_the_shared_harness_ones(self):
+        self.assertIs(r.fmt_key, harness.fmt_key)
+        self.assertIs(r.Key, harness.Key)
+        self.assertEqual(r.process_axis(["tt", "ss"]), harness.process_axis(["tt", "ss"], r.PASSIVE_SECTIONS))
 
 
 class GuardTests(unittest.TestCase):

@@ -86,11 +86,13 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "sim"))
 sys.path.insert(0, str(REPO_ROOT / "design"))
 
+import harness  # noqa: E402
 from harness import (  # noqa: E402
     DUT_EXPORT,  # noqa: F401  (re-exported: tests read these)
     DUT_INCLUDE_NAME,  # noqa: F401
     lost_shard_refusals,
     remote_jobs,
+    Key,
     KltError,
     Pdk,
     add_batch_args,
@@ -99,6 +101,7 @@ from harness import (  # noqa: E402
     claim_run_paths,
     finalize_run_evidence,
     find_pdk,
+    fmt_key,
     guard_dut_core,
     guard_mc_mismatch_switch,
     guard_testbench_core,
@@ -271,7 +274,7 @@ def materialise(
 
 
 def process_axis(corners: list[str]) -> list[dict]:
-    return [{"name": c, "sections": [c, *PASSIVE_SECTIONS]} for c in corners]
+    return harness.process_axis(corners, PASSIVE_SECTIONS)
 
 
 def base_request(netlist: Path, pdk: Pdk, corners: list[str]) -> dict:
@@ -483,17 +486,11 @@ def rollup_crosscheck(stats: dict[str, Stats], rollup: dict[str, dict]) -> list[
 
 # ---- PVT grid (issue #106) ------------------------------------------------
 
-Key = tuple  # (process, temperature_c, vdd_v)
-
 
 def grid_keys(grid: str) -> list[Key]:
     """Every (process, T, VDD) point of a grid, in record order."""
     temps, supplies, _ = mc.grid_axes(grid)
     return [(p, t, v) for p in CORNERS for t in temps for v in supplies]
-
-
-def fmt_key(k: Key) -> str:
-    return f"{k[0]} / {k[1]:g} C / {k[2]:.2f} V"
 
 
 def _point_of(c: dict) -> Key:

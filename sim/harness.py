@@ -83,6 +83,15 @@ previously reached through a lazy driver load (and whose NumPy import that
 load dragged into corner indexing); the gain driver re-imports them under
 their original names, so sibling drivers that load it as a library keep
 their API.
+
+Request corner axis (issue #459): `process_axis` -- the `corners.process`
+axis of a `klt sim` request, every process corner with the bench's passive
+sections appended. Hoisted out of the offset-mc and gain-gbw-pm drivers,
+whose byte-identical copies it replaces; each keeps a module-level
+`process_axis(corners)` that delegates here with its own `PASSIVE_SECTIONS`,
+so sibling drivers calling `G.process_axis` / `g.process_axis` keep their
+API. The offset-mc driver's hand copies of `Key` and `fmt_key` became
+imports of the #420 helpers above.
 """
 
 from __future__ import annotations
@@ -763,6 +772,15 @@ def submit_request(tag: str, req: dict, args, work: Path, *, units: int, note: s
     wall = time.time() - t0
     print(f"  `{tag}` done in {wall:.0f} s (job {remote_of(rep).get('job_id', 'local')})", flush=True)
     return rep, req, wall
+
+
+def process_axis(corners: list[str], passive_sections: tuple[str, ...]) -> list[dict]:
+    """The `corners.process` axis of a `klt sim` request: every process corner
+    with the bench's passive sections appended. The one home of the body the
+    offset-mc and gain-gbw-pm drivers hand-copied (issue #459); each keeps a
+    module-level `process_axis(corners)` that delegates here with its own
+    `PASSIVE_SECTIONS`."""
+    return [{"name": c, "sections": [c, *passive_sections]} for c in corners]
 
 
 _NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"

@@ -75,6 +75,7 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "sim"))
 sys.path.insert(0, str(REPO_ROOT / "design"))
 
+import harness  # noqa: E402
 from harness import (  # noqa: E402
     DUT_EXPORT,  # noqa: F401  (re-exported: tests and sibling drivers read these)
     DUT_INCLUDE_NAME,  # noqa: F401
@@ -282,7 +283,7 @@ def materialise(
 
 
 def process_axis(corners: list[str]) -> list[dict]:
-    return [{"name": c, "sections": [c, *PASSIVE_SECTIONS]} for c in corners]
+    return harness.process_axis(corners, PASSIVE_SECTIONS)
 
 
 class VcmRequestError(ValueError):

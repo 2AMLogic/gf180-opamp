@@ -295,6 +295,30 @@ class SubmitRequestTests(unittest.TestCase):
         self.assertGreaterEqual(wall, 0.0)
 
 
+class ProcessAxisTests(unittest.TestCase):
+    """The hoisted `corners.process` axis builder (issue #459)."""
+
+    SECTIONS = ("res_typical", "mimcap_typical")
+
+    def test_each_corner_carries_the_bench_passive_sections(self):
+        self.assertEqual(
+            harness.process_axis(["tt", "ss"], self.SECTIONS),
+            [{"name": "tt", "sections": ["tt", "res_typical", "mimcap_typical"]},
+             {"name": "ss", "sections": ["ss", "res_typical", "mimcap_typical"]}],
+        )
+
+    def test_empty_corner_list_and_no_passive_sections(self):
+        self.assertEqual(harness.process_axis([], self.SECTIONS), [])
+        self.assertEqual(harness.process_axis(["fs"], ()), [{"name": "fs", "sections": ["fs"]}])
+
+    def test_axis_never_aliases_the_config_sequences(self):
+        corners, sections = ["tt"], ["res_typical"]
+        axis = harness.process_axis(corners, sections)
+        corners.append("ff")
+        sections.append("mimcap_typical")
+        self.assertEqual(axis, [{"name": "tt", "sections": ["tt", "res_typical"]}])
+
+
 class RunKltRetryingStagesModelsTests(unittest.TestCase):
     def test_every_batch_submit_ships_the_client_models(self):
         """Drivers that build their own request (sharded grids, controls) and call
