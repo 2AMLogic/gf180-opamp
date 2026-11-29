@@ -6,6 +6,12 @@ Merged pull requests and closed issues recorded by Guide.
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+## Entries
+
+### 2026-11-29
+
+- **PR #449**: chore: resync installed Loom surfaces
+
 ### 2026-11-26
 
 - **Issue #214** (closed): Remove Loom guard/sweep docs and scripts unrelated to opamp design (~1,060 LOC)
