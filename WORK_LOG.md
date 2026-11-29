@@ -10,6 +10,8 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-11-29
 
+- **PR #455**: perf(test): build each report scratch copy on first self.root access
+- **Issue #452** (closed): Skip unused scratch copies in characterization report tests
 - **PR #449**: chore: resync installed Loom surfaces
 
 ### 2026-11-26
@@ -413,11 +415,4 @@ Merged pull requests and closed issues recorded by Guide.
 
 - **PR #36**: refactor: consolidate sim-harness helpers into sim/harness.py
 - **Issue #30** (closed): Remove triplicated sim-harness helpers: consolidate Pdk discovery + record bookkeeping into one shared module
-
-### 2026-09-28
-
-- **PR #35**: docs(spec): record ngspice solver-tolerance convention (DR-0004)
-- **PR #33**: ci: pin actions/checkout to a commit digest in signoff.yml
-- **Issue #34** (closed): ngspice solver-tolerance convention: keep the default (coordination from sg13g2-opamp DR-0005)
-- **Issue #32** (closed): Pin actions/checkout to a digest so PR #28's Renovate quarantine actually binds
 

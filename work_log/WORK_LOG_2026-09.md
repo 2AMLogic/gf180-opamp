@@ -2,6 +2,13 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-09-28
+
+- **PR #35**: docs(spec): record ngspice solver-tolerance convention (DR-0004)
+- **PR #33**: ci: pin actions/checkout to a commit digest in signoff.yml
+- **Issue #34** (closed): ngspice solver-tolerance convention: keep the default (coordination from sg13g2-opamp DR-0005)
+- **Issue #32** (closed): Pin actions/checkout to a digest so PR #28's Renovate quarantine actually binds
+
 ### 2026-09-23
 
 - **Issue #16** (closed): Champion: Merge-Risk Hold Digest
