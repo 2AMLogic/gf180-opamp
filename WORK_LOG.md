@@ -10,6 +10,8 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-11-29
 
+- **PR #457**: refactor(sim): unify PSRR MC record writer and runner across grids
+- **Issue #453** (closed): Collapse the duplicated nominal and full-grid record writers and runners in sim/psrr-mc/run_psrr_mc.py
 - **PR #455**: perf(test): build each report scratch copy on first self.root access
 - **Issue #452** (closed): Skip unused scratch copies in characterization report tests
 - **PR #449**: chore: resync installed Loom surfaces
