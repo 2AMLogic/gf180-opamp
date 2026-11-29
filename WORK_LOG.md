@@ -10,6 +10,9 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-11-29
 
+- **PR #461**: refactor(sim): dedupe process_axis and fmt_key into harness
+- **Issue #459** (closed): Dedupe fmt_key, process_axis and cmrr/psrr-mc control checks in sim runners
+- **Issue #460** (closed): Unify cmrr-mc/psrr-mc control checks (check_switch_off, check_imbalance, clamp_floor)
 - **PR #457**: refactor(sim): unify PSRR MC record writer and runner across grids
 - **Issue #453** (closed): Collapse the duplicated nominal and full-grid record writers and runners in sim/psrr-mc/run_psrr_mc.py
 - **PR #455**: perf(test): build each report scratch copy on first self.root access
