@@ -13,19 +13,27 @@ skipped when klt, ngspice or the PDK is unavailable.
 
 from __future__ import annotations
 
+import contextlib
+import datetime as dt
+import io
 import json
 import math
 import shutil
 import statistics
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "report"))
 
 import run_psrr_mc as m  # noqa: E402
 from harness import PdkNotFound, find_pdk, measurement_fingerprint, skip_or_fail  # noqa: E402
+from harness import KltError, claim_record_paths  # noqa: E402
+import extract_mc as em  # noqa: E402
 
 NOM = m.NOMINAL
 
@@ -106,6 +114,36 @@ def report(points: dict, *, dup: bool = False, drop: int | None = None) -> tuple
                                             "process_seed": 9},
                             "artifacts": {"log": path}})
     return {"corners": corners}, logs
+
+
+def spread_vals(i: int, key, pp: float = 100.0) -> dict:
+    """`good_vals` at `key`'s VCM with every PSRR figure (the f_u ones included)
+    and the offset spread by the sample index: a population whose every
+    per-figure statistic has a sigma (the report re-derives each from the
+    record's own columns) and whose offset sigma clears the 1 mV gate."""
+    d = (i % 11) * 0.2 + (i % 7) * 0.05
+    v = good_vals(pp + d, avdd=0.6 + 0.01 * (i % 5), avss=0.2 + 0.01 * (i % 3), offset=1e-3 * ((i % 9) - 4), vcm=key[2] / 2)
+    v["pmc_psrr_vdd_fu"] = 0.8 + 0.01 * (i % 4)
+    v["pmc_psrr_vss_fu"] = 37.0 + 0.02 * (i % 6)
+    return v
+
+
+def population(keys, n: int = m.MC_N) -> dict:
+    """`n` valid samples per key from `spread_vals`."""
+    return {k: [sample(spread_vals(i, k), i, key=k) for i in range(n)] for k in keys}
+
+
+def imbalance_points(n: int) -> list[dict]:
+    """The mirror-imbalance control's samples: |Avdd| and |Avss| of `spread_vals` raised several-fold."""
+    return [good_vals(95 - (i % 5), avdd=1.2 + 0.1 * (i % 5), avss=2.0 + 0.2 * (i % 7), offset=1e-3 * ((i % 9) - 4))
+            for i in range(n)]
+
+
+def reference_of(samples: dict) -> dict:
+    """A systematic-record reference that `samples` (a switch-off population of
+    identical samples) reproduce exactly."""
+    return {k: {**{r: {f: ss[0].psrr(r, f) for f in m.FIGS} for r in m.RAILS}, "fu_hz": ss[0].vals["pmc_fu_hz"]}
+            for k, ss in samples.items()}
 
 
 class P:  # minimal Pdk stand-in
@@ -699,9 +737,9 @@ class GridTests(unittest.TestCase):
             variant, version, source = "gf180mcuD", "c6d73a3", "PDK_ROOT"
 
         rep = {"corners": [], "environment": {"remote": {"fleet": [{"job_id": "j1"}, {"job_id": "j2"}]}}}
-        md = m.build_grid_record(
+        md = m.build_record(
             record="20990101-000000-abcdef0", stamp=_dt.datetime(2099, 1, 1, tzinfo=_dt.timezone.utc), pdk=Pk(),
-            ngspice="ngspice-46", kver="klt x", reports={"grid": rep}, walls={"grid": 1.0}, samples=samples,
+            grid="full", ngspice="ngspice-46", kver="klt x", reports={"grid": rep}, walls={"grid": 1.0}, samples=samples,
             stats=stats, off_rows=off_rows, off_probs=off_probs,
             proc_stats=({r: m.fig_stats(base, r, "dc") for r in m.RAILS}, 1e-3), imb_info=imb_info,
             imb_probs=imb_probs, link={"available": False}, mc_env=None, dut_sha="0" * 64,
@@ -717,7 +755,6 @@ class GridTests(unittest.TestCase):
         self.assertIn("## Linear 3-sigma by temperature and supply (worst MOS corner)", md)
         for h in (f"{m.LABEL[r]} {m.FIG_LABEL[f]}" for r in m.RAILS for f in m.FIGS):
             self.assertIn(f"### {h}", md)
-            self.assertEqual(md.count(f"| {m.G.fmt_key(k)} |" for k in [keys[0]]), 0) if False else None
         self.assertEqual(md.count(f"| {m.G.fmt_key(keys[0])} | 6 |"), 12, "every figure's table carries every point")
         self.assertIn("| typical / -40 C / 2.97 V |", md)
         self.assertIn(f"### Near-cancellation knees (1 sample rails)", md)
@@ -735,6 +772,260 @@ class GridTests(unittest.TestCase):
         pm = v["pmc_psrr_vss_dc"]
         return {NOM: {"vdd": {**{f: pp for f in m.FIGS[:-1]}, "fu": 0.8},
                       "vss": {**{f: pm for f in m.FIGS[:-1]}, "fu": 37.0}, "fu_hz": 1.6e7}}
+
+
+class RecordRoundTripTests(unittest.TestCase):
+    """The unified writer's two grids as the report reads them back (issue #453):
+    `sim/report/extract_mc.extract_psrr_mc` dispatches on the retained
+    `"grid": "full"` input, needs N >= 300 per point and passing controls, and
+    re-derives every table from the record's own columns."""
+
+    class Pk:
+        variant, version, source = "gf180mcuD", "c6d73a3", "PDK_ROOT"
+
+    figures = [em._pm_key(s, k) for s, _, _ in em.PSRR_MC_SIDES for _, k, _ in em.PSRR_MC_FIGS]
+    records: dict = {}
+
+    @classmethod
+    def record(cls, grid: str) -> str:
+        if grid not in cls.records:
+            keys = m.grid_keys(grid)
+            samples = population(keys)
+            samples[NOM][3] = sample(knee_profile(good_vals(147.9, avdd=1.9e-3), "vdd", 7.7), 3)
+            stats = m.point_stats(samples)
+            off = {k: [sample(good_vals(100.0, vcm=k[2] / 2), i, key=k) for i in range(m.CONTROL_OFF_N)]
+                   for k in m.grid_keys("nominal")}
+            off_probs, off_rows = m.check_switch_off(off, reference_of(off))
+            proc = population([NOM], m.CONTROL_PROC_N)[NOM]
+            imb_probs, imb_info = m.check_imbalance(samples[NOM], [sample(v, i) for i, v in enumerate(imbalance_points(m.CONTROL_IMB_N))])
+            assert m.accounting_problems(samples, stats) == [] and not off_probs and not imb_probs
+            cls.records[grid] = m.build_record(
+                record="20990101-000000-abcdef0", stamp=dt.datetime(2099, 1, 1, tzinfo=dt.timezone.utc), pdk=cls.Pk(),
+                grid=grid, ngspice="ngspice-46", kver="klt x", reports={"grid": {"corners": []}}, walls={"grid": 1.0},
+                samples=samples, stats=stats, off_rows=off_rows, off_probs=off_probs,
+                proc_stats=({r: m.fig_stats(proc, r, "dc") for r in m.RAILS}, m.offset_sigma(proc)),
+                imb_info=imb_info, imb_probs=imb_probs, link={"available": False}, mc_env=None, dut_sha="0" * 64,
+                nominal_ref=m.nominal_reference())
+        return cls.records[grid]
+
+    def test_nominal_record_passes_extract_psrr_mc(self):
+        ex = em.extract_psrr_mc(self.record("nominal"), "psrr-mc:test")
+        self.assertFalse(ex.get("grid", False))
+        self.assertEqual((len(ex["order"]), ex["n_per_point"], ex["n_total"]), (5, 300, 1500))
+        self.assertEqual((ex["knee_rails"], ex["knee_dcs"]["PSRR+|typical / 27 C / 3.30 V"]), (1, 1))
+        self.assertEqual(sorted(ex["worst"]), sorted(self.figures))
+        self.assertEqual(ex["controls"]["switch_off_max_dev_db_dc_to_1m"], 0.0)
+        self.assertGreater(ex["controls"]["imbalance"]["PSRR+"]["shift_asup_vv"], 3 * ex["controls"]["imbalance"]["PSRR+"]["shift_se"])
+
+    def test_full_grid_record_passes_extract_psrr_mc(self):
+        ex = em.extract_psrr_mc(self.record("full"), "psrr-mc:test")
+        self.assertTrue(ex["grid"])
+        self.assertEqual((len(ex["order"]), ex["n_per_point"], ex["n_total"]), (45, 300, 13500))
+        self.assertEqual((ex["temps_c"], ex["supplies_v"]), (["-40", "27", "125"], ["2.97", "3.30", "3.63"]))
+        self.assertEqual(ex["knee_rails"], 1)
+        self.assertEqual(sorted(ex["worst"]), sorted(self.figures))
+
+
+class RunnerTests(unittest.TestCase):
+    """The grid-parameterized study runner on stubbed `klt` reports (issue #453):
+    request shapes and submission order per grid, the blocking gates, the
+    evidence files, and a record the report reads back."""
+
+    class Pdk:
+        variant, version, source, path = "gf180mcuD", "c6d73a3", "PDK_ROOT", Path("/pdk/gf180mcuD")
+
+    RID = "20990101-000000-abcdef0"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.logs: dict = {}
+        self.requests: dict = {}
+        self.calls: list = []
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def switch_off(self, want) -> dict:
+        """A switch-off population reproducing the committed systematic record
+        on every figure: what the runner's real `systematic_reference` check
+        needs to pass."""
+        ref = m.systematic_reference(want)
+        pts = {}
+        for k in want:
+            v = good_vals(100.0, vcm=k[2] / 2)
+            for r in m.RAILS:
+                v.update({f"pmc_psrr_{r}_{f}": ref[k][r][f] for f in m.FIGS})
+            v["pmc_fu_hz"] = ref[k]["fu_hz"]
+            pts[k] = [dict(v) for _ in range(m.CONTROL_OFF_N)]
+        return pts
+
+    def klt_report(self, tag: str, req: dict, *, bad: tuple | None = None) -> dict:
+        """The stub klt's report for `tag`: one retained log per unit of the
+        request's own population (`bad = (key, scalar, value)` plants one
+        invalid grid sample), under `/{tag}` so overlapping (point, index)
+        populations of different requests keep distinct log paths."""
+        procs = [p["name"] for p in req["corners"]["process"]]
+        want = m.G.expected_keys(procs, req["corners"]["temperature_c"], req["corners"]["supply_v"]["vdd"])
+        if tag == "grid":
+            pts = {k: [spread_vals(i, k) for i in range(m.MC_N)] for k in want}
+            pts[NOM][3] = knee_profile(good_vals(147.9, avdd=1.9e-3), "vdd", 7.7)
+            if bad:
+                pts[bad[0]][0][bad[1]] = bad[2]
+        elif tag == "switch-off":
+            pts = self.switch_off(want)
+        elif tag == "process-only":
+            pts = {NOM: [spread_vals(i, NOM) for i in range(m.CONTROL_PROC_N)]}
+        else:
+            pts = {NOM: imbalance_points(m.CONTROL_IMB_N)}
+        rep, logs = report(pts)
+        for c in rep["corners"]:
+            c["artifacts"]["log"] = f"/{tag}{c['artifacts']['log']}"
+        self.logs.update({f"/{tag}{path}": text for path, text in logs.items()})
+        if tag == "grid" and req.get("remote"):
+            rep["environment"] = {"remote": {"fleet": [{"job_id": "j1"}, {"job_id": "j2"}]}}
+        return rep
+
+    @staticmethod
+    def lost_report() -> dict:
+        return {"corners": [{"corner_id": "a", "diagnostics": [{"code": "lost_shard",
+                                                                "message": "shard lost: BATCH_MAX_CONCURRENT_INSTANCES"}]}],
+                "environment": {}}
+
+    def run_main(self, argv: list[str], *, grid_replies=None, accounting=None, n: int | None = None):
+        """`main(argv)` with klt, the PDK and the evidence store stubbed.
+        `grid_replies` queues the grid request's reports (callables of the
+        request; the last one repeats); `accounting` replaces the gate; `n`
+        shrinks N per point (the runner's gates do not depend on it; the
+        report's N >= 300 floor is exercised at the real N)."""
+        queue = grid_replies or [None]
+
+        def grid_reply(req):
+            """The next queued grid report (the last one repeats); None = the clean stub."""
+            reply = queue.pop(0) if len(queue) > 1 else queue[0]
+            return self.klt_report("grid", req) if reply is None else reply(req)
+
+        def submit(tag, req, args, work, *, units, note=""):
+            self.calls.append(tag)
+            self.requests[tag] = req
+            return (grid_reply(req) if tag == "grid" else self.klt_report(tag, req)), req, 1.0
+
+        def retrying(req, outdir, backend, workdir, *, retries, wait_s):
+            self.calls.append("grid")
+            self.requests["grid"] = req
+            return grid_reply(req)
+
+        real_extract = m.extract
+        patches = [
+            mock.patch.object(m, "HERE", self.root / "psrr-mc"),
+            mock.patch.object(m, "REPO_ROOT", self.root),
+            mock.patch.object(m, "find_pdk", lambda: self.Pdk),
+            mock.patch.object(m, "klt_version", lambda: "0.5.0"),
+            mock.patch.object(m, "ngspice_version", lambda: "46"),
+            mock.patch.object(m, "load_dut_text", lambda: "* dut\n"),
+            mock.patch.object(m, "imbalance_dut", lambda: "* dut, XM3 W 5.4u\n"),
+            mock.patch.object(m, "materialise", lambda work, pdk, **kw: Path(work) / "tb.spice"),
+            mock.patch.object(m, "allocate_record_id", lambda root: (self.RID, dt.datetime(2099, 1, 1, tzinfo=dt.timezone.utc))),
+            mock.patch.object(m, "submit_request", submit),
+            mock.patch.object(m, "run_klt_retrying", retrying),
+            mock.patch.object(m, "extract", lambda rep, want, n: real_extract(rep, want, n, read_log=self.logs.__getitem__)),
+            mock.patch.object(m, "claim_run_paths", claim_record_paths),
+            mock.patch.object(m, "finalize_run_evidence", lambda paths: None),
+        ]
+        if accounting is not None:
+            patches.append(mock.patch.object(m, "accounting_problems", lambda samples, stats: accounting))
+        if n is not None:
+            patches.append(mock.patch.object(m, "MC_N", n))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.ExitStack() as st:
+            for p in patches:
+                st.enter_context(p)
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = m.main(argv)
+        written = sorted(str(p.relative_to(self.root)) for p in self.root.rglob("*") if p.is_file())
+        return rc, out.getvalue(), err.getvalue(), written
+
+    def evidence(self, written: list) -> dict:
+        """The run's written files by kind: record text, samples.csv header, the rest of the tree."""
+        rec = self.root / "psrr-mc" / "records" / f"{self.RID}.md"
+        csv_path = self.root / "psrr-mc" / "corners" / self.RID / "samples.csv"
+        return {"record": rec.read_text() if rec.is_file() else None,
+                "csv_header": csv_path.read_text().splitlines()[0] if csv_path.is_file() else None,
+                "tree": [w for w in written if not w.endswith(("records/" + self.RID + ".md", "samples.csv"))]}
+
+    def test_nominal_run_keeps_the_issue_99_request_and_writes_a_record_the_report_reads(self):
+        rc, out, err, written = self.run_main([])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.calls, ["grid", "switch-off", "process-only", "imbalance"], "the issue #99 record's order")
+        got = self.requests["grid"]
+        self.assertNotIn("remote", got, "the nominal request carries no remote block")
+        want = m.request(Path(got["netlist"]), self.Pdk, m.CORNERS, m.TEMPS, m.SUPPLIES, n=m.MC_N)
+        self.assertEqual(json.dumps(got, sort_keys=True), json.dumps(want, sort_keys=True), "byte-identical to the issue #99 request")
+        self.assertEqual(self.requests["process-only"]["monte_carlo"]["vary"], "process")
+        ev = self.evidence(written)
+        self.assertTrue(ev["csv_header"].startswith("process,temperature_c,vdd_v,sample_index,"), ev["csv_header"])
+        self.assertNotIn("vcm_v", ev["csv_header"], "the nominal samples.csv has no vcm_v column")
+        self.assertEqual(ev["tree"], sorted([
+            f"psrr-mc/corners/{self.RID}/controls/imbalance.csv", f"psrr-mc/corners/{self.RID}/controls/process-only.csv",
+            f"psrr-mc/corners/{self.RID}/controls/switch-off.csv"] + [f"psrr-mc/corners/{self.RID}/klt-report.{t}.json"
+            for t in ("grid", "switch-off", "process-only", "imbalance")] + [f"psrr-mc/netlist-snapshots/{self.RID}.spice"]))
+        self.assertLess(ev["record"].index("  - `grid`:"), ev["record"].index("  - `switch-off`:"))
+        ex = em.extract_psrr_mc(ev["record"], "psrr-mc:runner")
+        self.assertFalse(ex.get("grid", False))
+        self.assertEqual((len(ex["order"]), ex["n_total"]), (5, 1500))
+        self.assertLess(ex["controls"]["switch_off_max_dev_db_dc_to_1m"], 1e-4, "the real systematic reference, reproduced")
+        self.assertIn("DR-6 bound", out)
+
+    def test_full_grid_runs_controls_first_resubmits_lost_shards_and_names_the_vcm_column(self):
+        full = ["--grid", "full", "--batch-submit-retries", "1", "--batch-retry-wait-s", "0"]
+        rc, out, err, written = self.run_main(full, grid_replies=[lambda req: self.lost_report(), None], n=20)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.calls, ["switch-off", "process-only", "imbalance", "grid", "grid"],
+                         "the small controls go first; the lost shards re-submit the whole request")
+        got = self.requests["grid"]
+        self.assertEqual(got["remote"], {"hosts": 8})
+        self.assertEqual(got["corners"]["temperature_c"], [-40.0, 27.0, 125.0])
+        self.assertEqual(got["monte_carlo"], {"n": 20, "seed": m.MC_SEED, "vary": m.MC_VARY})
+        ev = self.evidence(written)
+        self.assertIn(",vcm_v,", ev["csv_header"], "the grid samples.csv carries the commanded VCM per sample")
+        self.assertIn("- **Resubmits**: the request was re-submitted whole 1 time(s)", ev["record"])
+        self.assertIn("2 fleet job(s)", ev["record"])
+        self.assertLess(ev["record"].index("  - `switch-off`:"), ev["record"].index("  - `grid`:"))
+        self.assertIn("Result: all 900 samples valid", ev["record"])
+        self.assertIn("DR-6 bound", out)
+
+    def test_refused_grid_request_writes_nothing(self):
+        def refuse(req):
+            raise KltError("job exceeded 3600s; report.json not valid JSON")
+        rc, _, err, written = self.run_main([], grid_replies=[refuse])
+        self.assertEqual((rc, written), (2, []))
+        self.assertIn("NO RECORD WRITTEN", err)
+        self.assertEqual(self.calls, ["grid"], "stops at the failing request; no local fallback")
+
+    def test_shards_still_lost_after_the_resubmits_write_nothing(self):
+        full = ["--grid", "full", "--batch-submit-retries", "1", "--batch-retry-wait-s", "0"]
+        rc, _, err, written = self.run_main(full, grid_replies=[lambda req: self.lost_report()] * 2)
+        self.assertEqual((rc, written), (2, []))
+        self.assertIn("still lost 1 units to refused shard launches after 2 attempt(s)", err)
+        self.assertIn("NO RECORD WRITTEN", err)
+        self.assertEqual(self.calls, ["switch-off", "process-only", "imbalance", "grid", "grid"])
+
+    def test_an_invalid_grid_sample_fails_validation_and_writes_nothing(self):
+        bad = ("ss", 27.0, 3.30), "pmc_par_vss", 5e-6
+        rc, _, err, written = self.run_main([], grid_replies=[lambda req: self.klt_report("grid", req, bad=bad)] * 2, n=20)
+        self.assertEqual((rc, written), (2, []))
+        self.assertIn("VALIDATION FAILED; NO RECORD WRITTEN", err)
+        self.assertIn("same devices", err)
+
+    def test_the_accounting_gate_blocks_on_both_grids(self):
+        for argv in ([], ["--grid", "full"]):
+            with self.subTest(argv=argv):
+                rc, _, err, written = self.run_main(argv, accounting=["tampered floor accounting"], n=12)
+                self.assertEqual((rc, written), (2, []))
+                self.assertIn("ACCOUNTING CHECK FAILED; NO RECORD WRITTEN", err)
+                self.assertIn("tampered floor accounting", err)
+                self.tearDown()
+                self.setUp()
 
 
 class SimTests(unittest.TestCase):

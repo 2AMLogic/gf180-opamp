@@ -70,7 +70,6 @@ No bound is judged here: the DR-6 bounds are compared, not graded.
 from __future__ import annotations
 
 import argparse
-import contextlib
 import csv
 import json
 import math
@@ -115,6 +114,7 @@ from harness import (  # noqa: E402
     fmt_digits as fmt,
     parse_prefixed_scalars,
     submit_request,
+    work_dir,
     write_mc_snapshot,
 )
 
@@ -773,277 +773,6 @@ def write_snapshot(path: Path, record: str, reqs: dict[str, dict], tb_text: str,
                       tb_text=tb_text, dut_text=dut_text, ctl_dut=ctl_dut, control_mirror=CONTROL_MIRROR, reqs=reqs)
 
 
-def build_record(*, record, stamp, pdk, ngspice, kver, reports, walls, samples, stats, off_rows, off_probs,
-                 proc_stats, imb_info, imb_probs, link, mc_env, dut_sha, problems_none) -> str:
-    L: list[str] = []
-    add = L.append
-    npts = len(stats)
-    add(f"# PSRR Monte Carlo record `{record}`")
-    add("")
-    add(f"- **Date**: {stamp:%Y-%m-%d %H:%M} UTC; issue #99 (follow-up of #61 / DR-6)")
-    add(f"- **DUT**: `design/netlist/opamp_two_stage.spice` (sha256 of the wrapper-normalised include "
-        f"`{dut_sha[:16]}`), unchanged; snapshot `netlist-snapshots/{record}.spice`")
-    for ln in mc.fingerprint_lines({"bench": TESTBENCH.read_text()}):
-        add(ln)
-    add(f"- **PDK revision**: {pdk.variant}, open_pdks `{pdk.version}` (harness `find_pdk`, via {pdk.source}). "
-        "klt's `provenance.pdk` describes the submitting client, not the fleet runner; the fleet library is tied "
-        "to the pinned revision through the switch-off control below, which reproduces the committed systematic "
-        f"record `{SYSTEMATIC_RECORD}`.")
-    add(f"- **Tools**: ngspice local `{ngspice}`, klt `{kver}`")
-    add("- **Execution**: `klt sim` Monte Carlo requests (one ngspice process per sample, all three excitations in it):")
-    for tag in reports:
-        add(exec_line(tag, reports[tag], walls[tag]))
-    add(f"- **Population**: process {', '.join(CORNERS)}; T {mc.TEMP_C:g} C; VDD {mc.VDD_V:.2f} V (VCM = VDD/2); "
-        f"ibias = 10 uA (ideal); CL = 2 pF; `monte_carlo = {{n: {MC_N}, seed: {MC_SEED}, vary: \"{MC_VARY}\"}}` "
-        f"per grid point -> {npts} x {MC_N} = {npts * MC_N} samples. MOS mismatch only (`sw_stat_mismatch=1`; "
-        "`sw_stat_global` untouched, global spread is the five corners); RZ/CC passives at typical, no passive "
-        "mismatch. The same corners, N and seed as `sim/offset-mc/` and `sim/cmrr-mc/`.")
-    add("- **Temperature and supply are NOT sampled under mismatch** in this record (issue #99's stated population). "
-        f"The systematic 45-point grid (`sim/psrr/records/{SYSTEMATIC_RECORD}.md`) covers T and VDD for matched "
-        "devices only; its four Avss sign-flip points are all at 125 C.")
-    add(f"- **environment.monte_carlo** (grid report): `{json.dumps(mc_env, sort_keys=True)[:400]}`")
-    add("")
-    add("## Claim")
-    add("")
-    add("**Measured, no pass or fail verdict.** This record carries the mismatch-inclusive PSRR+ and PSRR- "
-        "statistics and sets them beside the DR-6 proposed bounds; it neither grades nor alters DR-6 or "
-        "`spec/target-spec.md`. Bound ratification is an operator's.")
-    add("")
-    add("**Definitions and references** (as the systematic record): input-referred PSRR+/- = 20 log10 |Ad / Asupply|, "
-        "Asupply = vout / v(rail) with one rail driven (1 V AC), the other rail and both inputs AC-quiet; inputs, "
-        "servo, CL and Vdd referenced to simulator ground, the DUT's `vss` port a driven node; the ideal 10 uA bias "
-        "source carries no small-signal current, so **bias-generator supply rejection is excluded**.")
-    add("")
-    add("## Comparison with the DR-6 proposed bounds")
-    add("")
-    add("DR-6 (`spec/decision-records/0006-cmrr-psrr-bounds.md`, proposed, not ratified) proposes PSRR+ and PSRR- "
-        ">= 60 dB at the DC plateau and 1 kHz and >= 50 dB at 10 kHz on systematic evidence. Worst corner of each "
-        "mismatch statistic (27 C / 3.30 V only):")
-    add("")
-    add("| figure | frequency | DR-6 bound (dB) | **lin 3s** worst (dB) | at | dB 3s worst (dB) | at | sample min (dB) | at | statistics below the bound |")
-    add("|---|---|---|---|---|---|---|---|---|---|")
-    rows = dr6_rows(stats)
-    for r in rows:
-        add(f"| {LABEL[r['rail']]} | {FIG_LABEL[r['fig']]} | {r['bound']:g} | **{fmt(r['lin_3s'])}** | "
-            f"{G.fmt_key(r['lin_at'])} | {fmt(r['db_3s'])} | {G.fmt_key(r['db_at'])} | {fmt(r['min'])} | "
-            f"{G.fmt_key(r['min_at'])} | {', '.join(r['below']) if r['below'] else 'none'} |")
-    add("")
-    below = [r for r in rows if r["below"]]
-    if below:
-        add("- **Below a DR-6 bound**: " + "; ".join(
-            f"{LABEL[r['rail']]} {FIG_LABEL[r['fig']]} ({', '.join(r['below'])} < {r['bound']:g} dB)" for r in below)
-            + ". Reported, not graded; DR-6 is not edited here.")
-    else:
-        add("- Every reported statistic (linear 3-sigma, dB 3-sigma, empirical minimum) is at or above the DR-6 "
-            "proposed bound at every corner. Reported, not graded.")
-    add("- 27 C / 3.30 V only: the PVT claim of a bound remains the systematic 45-point grid; the mismatch penalty "
-        "at other T/VDD (in particular the 125 C Avss sign-flip points) is not measured here.")
-    add("")
-    add("## Statistics per grid point")
-    add("")
-    add("PSRR = 20 log10 |Ad / Asupply| per sample (dB). Two 3-sigma statistics are reported side by side:")
-    add("")
-    add("- **linear 3-sigma** `PSRR_3s,lin = mean(Ad dB) - 20 log10(mean|Asupply| + 3 sigma|Asupply|)`: the PSRR "
-        "of the +3-sigma supply gain in the linear |Asupply| domain (the analogue of `sim/cmrr-mc/`'s CMRR figure).")
-    add("- **dB 3-sigma** `mean - 3 sigma` of the per-sample PSRR in dB, shown for comparison.")
-    add(f"- Empirical minimum, 1st and 5th percentiles as the normality cross-check: N = {MC_N} cannot resolve a "
-        "0.135 % tail, so neither 3-sigma figure is a sample statistic.")
-    add("")
-    for r in RAILS:
-        for f in FIGS:
-            add(f"### {LABEL[r]} {FIG_LABEL[f]}")
-            add("")
-            kn_head = " | knee DCs" if f == "dc" else ""
-            add(f"| point | N | mean (dB) | sigma (dB) | skew | min | p1 | p5 | **lin 3s** | dB 3s | "
-                f"mean \\|{ALABEL[r]}\\| (V/V) | sigma \\|{ALABEL[r]}\\| | mean Ad (dB) |{kn_head} |")
-            add("|---|---|---|---|---|---|---|---|---|---|---|---|---|" + ("---|" if f == "dc" else ""))
-            for k, st in stats.items():
-                s = st[r][f]
-                lb = " (>=)" if s.lower_bounds else ""
-                kn = f" | {s.knees}" if f == "dc" else ""
-                add(f"| {G.fmt_key(k)} | {s.n} | {fmt(s.mean_db)} | {fmt(s.sigma_db)} | {s.skew_db:+.2f} | "
-                    f"{fmt(s.min_db)} | {fmt(s.p1_db)} | {fmt(s.p5_db)} | **{fmt(s.lin_3s)}**{lb} | {fmt(s.db_3s)} | "
-                    f"{s.a_mean:.4g} | {s.a_sigma:.4g} | {fmt(s.ad_mean_db)} |{kn} |")
-            if f == "dc" and any(st[r][f].knees for st in stats.values()):
-                add("")
-                add(f"knee DCs: samples of this point whose {LABEL[r]} DC band is a near-cancellation knee "
-                    "(non-flat but monotonically rising; their DC figure is the 0.1 Hz asymptote, listed in "
-                    "\"Numerical floor and near-cancellation\").")
-            add("")
-    add("## Worst point per figure")
-    add("")
-    add("| figure | lin 3s worst (dB) | at | dB 3s worst (dB) | at | sample min (dB) | at | p5 worst (dB) |")
-    add("|---|---|---|---|---|---|---|---|")
-    for r in RAILS:
-        for f in FIGS:
-            a, ka = worst(stats, r, f, "lin_3s")
-            b, kb = worst(stats, r, f, "db_3s")
-            m, km = worst(stats, r, f, "min_db")
-            p, _ = worst(stats, r, f, "p5_db")
-            add(f"| {LABEL[r]} {FIG_LABEL[f]} | **{fmt(a)}** | {G.fmt_key(ka)} | {fmt(b)} | {G.fmt_key(kb)} | "
-                f"{fmt(m)} | {G.fmt_key(km)} | {fmt(p)} |")
-    add("")
-    fus = [s.vals["pmc_fu_hz"] for ss in samples.values() for s in ss if s.valid]
-    add(f"- f_u over all samples: {min(fus) / 1e6:.3f} .. {max(fus) / 1e6:.3f} MHz.")
-    add("")
-    add("## Numerical floor and near-cancellation")
-    add("")
-    for r in RAILS:
-        nlb = sum(r in s.lower_bound for ss in samples.values() for s in ss)
-        amin = min(s.vals[f"pmc_{r}_amin"] for ss in samples.values() for s in ss if s.valid)
-        add(f"- {LABEL[r]}: samples with |{ALABEL[r]}| below the numerical floor ({FLOOR:.3g} V/V, clamped, figure a "
-            f"lower bound): **{nlb}**; smallest |{ALABEL[r]}| anywhere in any sweep {amin:.3g} V/V.")
-    add("")
-    knees = [(k, s, r) for k, ss in samples.items() for s in ss if s.valid for r in sorted(s.knee_rails())]
-    if knees:
-        add(f"### Near-cancellation knees ({len(knees)} sample rails)")
-        add("")
-        add("A draw whose supply term cancels the systematic one leaves the residual to the reactive path "
-            "through the DUT's dominant pole: |Asupply| ~ sqrt(Re^2 + (k f)^2), flat below f_c = |Re|/k, rising "
-            "toward +20 dB/dec above it. With f_c inside or near 0.1-1 Hz the band has NO plateau (no fixed dB "
-            "tolerance covers it: f_c = 2.4 Hz alone gives ~1 dB) while every bench-quality check passes and the "
-            "figure sits orders of magnitude above the numerical floor. The DC band is then accepted as a "
-            "**near-cancellation knee**: the band profile must be monotonically non-decreasing (rising, "
-            "single-knee, minimum at the 0.1 Hz edge); anything falling or humped is a defect, not a knee. The "
-            "knee sample's DC figure is the 0.1 Hz asymptote, not the band mean. Diagnosed after the first "
-            "full-grid attempt (PR #151) was blocked by its 0.1 dB plateau gate on 4 such draws and wrote no "
-            "record; the 900-draw diagnostic (job `klt-sim-ba5466061590`) showed the profile: 7.7 dB monotone "
-            "rise at |Avdd| = 1.9e-3 V/V, 1.3e7 x the floor.")
-        add("")
-        add("| point | sample | rail | band spread (dB) | \\|Asupply\\| at 0.1 Hz (V/V) | PSRR at 0.1 Hz (dB) |")
-        add("|---|---|---|---|---|---|")
-        for k, s, r in knees:
-            a0 = s.vals[f"pmc_{r}_aband{BAND[0]}"]
-            add(f"| {G.fmt_key(k)} | {s.index} | {LABEL[r]} | {s.vals[f'pmc_{r}_aspread']:.3f} | {a0:.4g} | "
-                f"{s.vals['pmc_ad_b0'] - 20 * math.log10(a0):.2f} |")
-        add("")
-    else:
-        add("- Near-cancellation knees: none (every sample's DC band is flat within "
-            f"{PLATEAU_TOL_DB} dB).")
-        add("")
-    sysign = {row["key"]: row["re0"] for row in off_rows}
-    add("| point | Avdd > 0 at 0.1 Hz | matched-device sign | Avss > 0 at 0.1 Hz | matched-device sign | samples with Avss sign opposite to matched |")
-    add("|---|---|---|---|---|---|")
-    for k, ss in samples.items():
-        pv, nv = sign_counts(ss, "vdd")
-        ps, ns = sign_counts(ss, "vss")
-        ref = sysign.get(k, {})
-        sv = ref.get("vdd", float("nan"))
-        sn = ref.get("vss", float("nan"))
-        opp = (ns - ps) if sn > 0 else ps if sn < 0 else 0
-        add(f"| {G.fmt_key(k)} | {pv}/{nv} | {'+' if sv > 0 else '-'} | {ps}/{ns} | {'+' if sn > 0 else '-'} | {opp} |")
-    add("")
-    add("- A sample whose Asupply plateau sign is opposite to the matched device's has its mismatch term larger than, "
-        "and cancelling through, the systematic term; near that crossing the dB figure is high and not margin. The "
-        "linear 3-sigma statistic is the conservative one for exactly this reason (the dB image is skewed toward "
-        "high PSRR).")
-    add("")
-    add("## Offset (the DC operating point of the same samples)")
-    add("")
-    add("| point | offset mean (mV) | offset sigma (mV) |")
-    add("|---|---|---|")
-    for k, ss in samples.items():
-        xs = [s.vals["pmc_offset"] for s in ss if s.valid]
-        add(f"| {G.fmt_key(k)} | {statistics.fmean(xs) * 1e3:+.3f} | {statistics.stdev(xs) * 1e3:.3f} |")
-    add("")
-    if link.get("available"):
-        add(f"- Link to `sim/cmrr-mc/` record `{CMRR_MC_RECORD}` (same DUT, corners, N and seed): {link['n']} samples "
-            f"compared; {link['same_seed']} carry the same klt per-sample seed; of those, {link['within_1uv']} reproduce "
-            f"its DC offset within 1 uV (max |dev| {link['max_dev_v'] * 1e6:.3f} uV). Information only, not a criterion.")
-        add("")
-    add("## Method")
-    add("")
-    add(f"- One ngspice process per sample (`.ac {AC_ARGS}`, {N_FREQ} points): the testbench's dm drive (vinp +0.5 V, "
-        "vinn -0.5 V AC, rails quiet) -> `op` -> `alter vcm acmag=0`, `alter vnac acmag=0`, `alter vdd acmag=1` -> "
-        "the same `.ac` with 1 V AC on vdd -> `op` -> `alter vdd acmag=0`, `alter vss acmag=1` -> the same `.ac` "
-        "with 1 V AC on the DUT's vss -> `op`. The circuit is the systematic bench's "
-        "(`sim/psrr/testbench/tb_psrr.spice`, line-for-line; guarded), with `sw_stat_mismatch` on its `.param` line.")
-    add("- Ad = v(vout) / (v(vinp) - v(vinn)) of the dm sweep and Asupply = v(vout) / v(rail) of each supply sweep, "
-        "from the actual phasors, per frequency (the systematic driver's definitions, in the ngspice control "
-        f"language). |Asupply| below {FLOOR:.3g} V/V is clamped elementwise in the deck. The scalars are printed "
-        "into each sample's log and read from it.")
-    add(f"- **DC** = the low-frequency plateau value per sample: the band mean over 0.1-1 Hz (21 points) for a "
-        f"flat band (the systematic record's definition); for a near-cancellation knee (non-flat band, "
-        f"monotonically rising profile -- see \"Numerical floor and near-cancellation\") the 0.1 Hz value, the "
-        "f->0 asymptote. |Asupply| and Ad at DC follow the same rule. Spot values are exact grid samples "
-        "(1 kHz, 10 kHz, 100 kHz, 1 MHz; checked per sample). **f_u** = first falling 0 dB crossing of |Ad| by "
-        "ngspice `meas` (linear interpolation in f; the systematic driver interpolates in log f -- the "
-        "switch-off control bounds the difference).")
-    add(f"- **Per-sample validity (blocking)**: every scalar present and finite; sweep grid as expected; dm "
-        f"excitation vd = 1, vc = 0 and rails quiet to {EXC_TOL:g} V; each supply sweep: driven rail = 1 V and the "
-        f"other rail quiet to {EXC_TOL:g} V, both inputs quiet to {INPUT_QUIET_V:g} V, input-leak term |Ad vd| below "
-        f"{INPUT_LEAK_FRAC:g} of the output; **dm/vdd/vss parity**: the DC output after each supply sweep agrees "
-        f"with the one after the dm sweep to {PARITY_TOL_V * 1e6:g} uV (the output carries the sampled offset, so a "
-        f"re-drawn device set would differ by mV); vinp = VCM; |vout - VCM| <= {OP_VOUT_TOL_V} V; each rail's DC "
-        f"band flat over 0.1-1 Hz to {PLATEAU_TOL_DB} dB or a near-cancellation knee (monotonically non-decreasing "
-        "band profile; blocking in the invalid direction); f_u inside the sweep.")
-    add(f"- **Population validity (blocking)**: every grid point contributes exactly N = {MC_N} distinct sample "
-        f"indices, all valid; offset sigma > {MIN_OFFSET_SIGMA_V * 1e3:g} mV at every point (mismatch visibly acts; "
-        "klt's `family_mismatch` reports `active: null` for an `.include`d DUT, 2AMLogic/klayout-tools#2928).")
-    add("")
-    add("## Controls")
-    add("")
-    add(f"**Switch-off** (`sw_stat_mismatch=0`, {CONTROL_OFF_N} samples per corner, 27 C / 3.30 V): spread must be "
-        f"exactly zero, and PSRR+ and PSRR- must reproduce the committed systematic record `{SYSTEMATIC_RECORD}` "
-        f"(DC/spots within {TOL_SYS_DB} dB on identical grid samples; f_u within {TOL_SYS_FU_REL * 100:g} % and PSRR at "
-        f"f_u within {TOL_SYS_FU_DB} dB, the interpolation difference). Result: "
-        f"{'**PASS**' if not off_probs else '**FAIL**: ' + '; '.join(off_probs)}")
-    add("")
-    add("| point | figure | DC | 1 kHz | 10 kHz | 100 kHz | 1 MHz | at f_u | systematic DC / at f_u | max dev DC..1M (dB) | dev at f_u (dB) | f_u (MHz) |")
-    add("|---|---|---|---|---|---|---|---|---|---|---|---|")
-    for row in off_rows:
-        ref = row["ref"] or {}
-        for r in RAILS:
-            v, dv, rr = row["vals"][r], row["dev"][r], ref.get(r, {})
-            mx = max((dv.get(f, float("nan")) for f in FIGS[:-1]), default=float("nan"))
-            add(f"| {G.fmt_key(row['key'])} | {LABEL[r]} | " + " | ".join(fmt(v[f], 3) for f in FIGS)
-                + f" | {fmt(rr.get('dc', float('nan')))} / {fmt(rr.get('fu', float('nan')))} | {mx:.4f} | "
-                f"{dv.get('fu', float('nan')):.3f} | {row['fu'] / 1e6:.3f} |")
-    add("")
-    if proc_stats is not None:
-        st, osig = proc_stats
-        add(f"**Process-only** (`vary: \"process\"`, typical, {CONTROL_PROC_N} samples, mismatch switch on): "
-            + ", ".join(f"{LABEL[r]} DC sigma {st[r].sigma_db:.3f} dB" for r in RAILS)
-            + f", offset sigma {osig * 1e3:.3f} mV. Recorded as measured, not a criterion: klt feeds ngspice one "
-            "combined seed that changes with the process seed, so the RNG-drawn mismatch still varies "
-            "(2AMLogic/klayout-tools#2937).")
-        add("")
-    if imb_info:
-        inst, prm, old, new = CONTROL_MIRROR
-        add(f"**Negative control: mirror imbalance** ({inst} {prm} {old} -> {new} in a DUT copy, same mismatch Monte "
-            f"Carlo, typical / 27 C / 3.30 V, N = {CONTROL_IMB_N}). Criterion on "
-            f"{', '.join(LABEL[r] for r in IMBALANCE_RAILS)}: mean |Asupply| at DC rises by more than "
-            f"{CONTROL_SE_MULT:g} standard errors and the linear 3-sigma PSRR falls (README: why this direction). "
-            f"Result: {'**PASS**' if not imb_probs else '**FAIL**: ' + '; '.join(imb_probs)}")
-        add("")
-        add("| figure | DUT | N | mean \\|Asupply\\| (V/V) | sigma \\|Asupply\\| | PSRR mean (dB) | lin 3s (dB) | dB 3s (dB) | min (dB) | shift of mean \\|Asupply\\| / SE |")
-        add("|---|---|---|---|---|---|---|---|---|---|")
-        for r in RAILS:
-            i = imb_info[r]
-            for name, s in (("committed (grid, typical)", i["base"]), (f"{inst} {prm} {new}", i["ctl"])):
-                extra = f"{i['shift']:+.4g} / {i['se']:.3g}" if s is i["ctl"] else ""
-                add(f"| {LABEL[r]} DC | {name} | {s.n} | {s.a_mean:.4g} | {s.a_sigma:.4g} | {fmt(s.mean_db)} | "
-                    f"{fmt(s.lin_3s)} | {fmt(s.db_3s)} | {fmt(s.min_db)} | {extra} |")
-        add("")
-    add("## Validation summary")
-    add("")
-    add(f"- All blocking checks passed: {problems_none}.")
-    add("")
-    L.extend(mc.inputs_section({"bench": TESTBENCH.read_text()}))
-    add("## Reproduce / evidence")
-    add("")
-    add("```")
-    add("python3 sim/psrr-mc/run_psrr_mc.py --batch-runner-version-check warn")
-    add("```")
-    add("")
-    add(f"- Per-sample scalars (all three klt seeds, offset, parities, every figure): `corners/{record}/samples.csv`; "
-        f"controls: `corners/{record}/controls/*.csv`; sanitised klt reports `corners/{record}/klt-report.*.json`.")
-    add("- Testbench `sim/psrr-mc/testbench/tb_psrr_mc.spice`; driver `sim/psrr-mc/run_psrr_mc.py`; configuration "
-        "`sim/psrr-mc/measurement_config.py`; tests `sim/psrr-mc/test_psrr_mc.py`.")
-    add(f"- Timestamp / author: {stamp:%Y-%m-%dT%H:%M:%SZ}, agent-builder (issue #99)")
-    return "\n".join(L) + "\n"
-
-
 def grid_exec_line(tag: str, rep: dict, wall: float) -> str:
     """Execution line of the (possibly sharded) grid request: one fleet job,
     or the `fleet[]` job list with the shard count."""
@@ -1060,112 +789,89 @@ def grid_exec_line(tag: str, rep: dict, wall: float) -> str:
             f"engine `{eng_s}`; wall {wall:.0f} s")
 
 
-def build_grid_record(*, record, stamp, pdk, ngspice, kver, reports, walls, samples, stats, off_rows, off_probs,
-                      proc_stats, imb_info, imb_probs, link, mc_env, dut_sha, nominal_ref, resubmits) -> str:
-    """The issue #190 record: per-point PSRR mismatch statistics over the
-    45-point MOS x T x VDD grid, the worst point per figure, the T x VDD
-    summary and every figure set beside the committed 27 C / 3.30 V record's
-    (recomputed from its committed samples). Measures; grades nothing: DR-6
-    and `spec/target-spec.md` are not edited here."""
-    L: list[str] = []
-    add = L.append
-    temps, supplies, vcms = mc.grid_axes("full")
-    keys = grid_keys("full")
-    add(f"# PSRR Monte Carlo PVT grid record `{record}`")
-    add("")
-    add(f"- **Date**: {stamp:%Y-%m-%d %H:%M} UTC; issue #190 (extends the issue #99 record `{NOMINAL_RECORD}` to "
-        "the T/VDD grid; that record is unchanged)")
-    add(f"- **DUT**: `design/netlist/opamp_two_stage.spice` (sha256 of the wrapper-normalised include "
-        f"`{dut_sha[:16]}`), unchanged; snapshot `netlist-snapshots/{record}.spice`")
-    retained = {"grid": "full"}
-    for ln in mc.fingerprint_lines({"bench": TESTBENCH.read_text()}, retained):
-        add(ln)
-    add(f"- **PDK revision**: {pdk.variant}, open_pdks `{pdk.version}` (harness `find_pdk`, via {pdk.source}). "
-        "klt's `provenance.pdk` describes the submitting client, not the fleet runner; the fleet library is tied "
-        "to the pinned revision through the switch-off control below, which reproduces the committed systematic "
-        f"record `{SYSTEMATIC_RECORD}`.")
-    add(f"- **Tools**: ngspice local `{ngspice}`, klt `{kver}`")
-    add("- **Execution**: `klt sim` Monte Carlo requests (one ngspice process per sample, all three excitations in it):")
-    for tag in reports:
-        if tag == "grid":
-            add(grid_exec_line(tag, reports[tag], walls[tag]))
-        else:
-            add(exec_line(tag, reports[tag], walls[tag]))
-    add(f"- **Grid**: full PVT -- process {', '.join(CORNERS)}; T {', '.join(f'{t:g}' for t in temps)} C; "
-        f"VDD {', '.join(f'{v:.2f}' for v in supplies)} V (VCM = VDD/2: {', '.join(f'{v:g}' for v in vcms)} V) = "
-        f"{len(keys)} points, `monte_carlo = {{n: {MC_N}, seed: {MC_SEED}, vary: \"{MC_VARY}\"}}` per point -> "
-        f"{len(keys)} x {MC_N} = {len(keys) * MC_N} samples")
-    add("- **Passives**: `res_typical` and `mimcap_typical` at EVERY point (the grid is MOS-mismatch x PVT with "
-        "typical RZ/CC passives; no passive corner, no passive mismatch). MOS mismatch only (`sw_stat_mismatch=1`; "
-        "`sw_stat_global` untouched, global spread is the five corners). The same corners, N and seed as "
-        "`sim/offset-mc/` and `sim/cmrr-mc/`.")
-    if resubmits:
-        add(f"- **Resubmits**: the request was re-submitted whole {resubmits} time(s) after refused shard "
-            "launches (capacity/concurrency; nothing ran for the lost units).")
-    add(f"- **environment.monte_carlo** (grid report): `{json.dumps(mc_env, sort_keys=True)[:400]}`")
-    add("")
-    add("## Claim")
-    add("")
-    add("**Measured, no pass or fail verdict.** This record carries the mismatch-inclusive PSRR+ and PSRR- "
-        "statistics over the full T/VDD grid and sets them beside the DR-6 proposed bounds and beside the "
-        "committed 27 C / 3.30 V mismatch record; it neither grades nor alters DR-6 or `spec/target-spec.md`, "
-        "and it proposes no bound at any new PVT point. Bound ratification is an operator's, through a `spec/` "
-        "decision record.")
-    add("")
-    add("**Definitions** (as the nominal record): input-referred PSRR+/- = 20 log10 |Ad / Asupply|, "
-        "Asupply = vout / v(rail) with one rail driven (1 V AC), the other rail and both inputs AC-quiet; "
-        "VCM tracks VDD/2 at every supply; the ideal 10 uA bias source carries no small-signal current, so "
-        "**bias-generator supply rejection is excluded**.")
-    add("")
-    add("## Comparison with the DR-6 proposed bounds (full grid)")
-    add("")
-    add("DR-6 (`spec/decision-records/0006-cmrr-psrr-bounds.md`, proposed, not ratified) proposes PSRR+ and PSRR- "
-        ">= 60 dB at the DC plateau and 1 kHz and >= 50 dB at 10 kHz on systematic evidence. Worst grid point of "
-        "each mismatch statistic, beside the committed 27 C / 3.30 V record's worst corner (recomputed from its "
-        "committed per-sample samples.csv):")
-    add("")
-    add("| figure | frequency | DR-6 bound (dB) | **grid lin 3s** worst (dB) | at | nominal-only lin 3s (dB) | at | "
-        "grid dB 3s worst (dB) | at | grid sample min (dB) | at | statistics below the bound |")
-    add("|---|---|---|---|---|---|---|---|---|---|---|---|")
-    grid_rows = []
-    for r in RAILS:
-        for f, bound in DR6_BOUNDS.items():
-            lin, kl = worst(stats, r, f, "lin_3s")
-            dbs, kd = worst(stats, r, f, "db_3s")
-            mn, km = worst(stats, r, f, "min_db")
-            nom_lin, nom_kl = (max(((v[r][f].lin_3s, k) for k, v in nominal_ref.items()))
-                               if nominal_ref else (float("nan"), None))
-            below = [n for n, v in (("lin 3s", lin), ("dB 3s", dbs), ("min", mn)) if v < bound]
-            grid_rows.append({"rail": r, "fig": f, "lin": lin, "lin_at": kl, "db": dbs, "db_at": kd,
-                              "min": mn, "min_at": km, "below": below})
-            add(f"| {LABEL[r]} | {FIG_LABEL[f]} | {bound:g} | **{fmt(lin)}** | {G.fmt_key(kl)} | {fmt(nom_lin)} | "
-                f"{G.fmt_key(nom_kl) if nom_kl else 'n/a'} | {fmt(dbs)} | {G.fmt_key(kd)} | {fmt(mn)} | "
-                f"{G.fmt_key(km)} | {', '.join(below) if below else 'none'} |")
-    add("")
-    below = [r for r in grid_rows if r["below"]]
-    if below:
-        add("- **Below a DR-6 bound**: " + "; ".join(
-            f"{LABEL[r['rail']]} {FIG_LABEL[r['fig']]} ({', '.join(r['below'])} < "
-            f"{DR6_BOUNDS[r['fig']]:g} dB)" for r in below)
-            + ". Reported, not graded; DR-6 is not edited here and no bound is proposed for any new PVT point.")
-    else:
-        add("- Every reported statistic is at or above the DR-6 proposed bound at every grid point. Reported, "
-            "not graded; the bound remains proposed and covers no mismatch-inclusive point outside 27 C / 3.30 V "
-            "until a `spec/` decision record says so.")
-    add("- The binding PVT points of the mismatch envelope are named in the table above and in \"Worst point per "
-        f"figure\"; they are NOT graded. The committed 27 C / 3.30 V record (`{NOMINAL_RECORD}`) is unchanged and "
-        "remains the only mismatch-inclusive evidence its spec row cites.")
-    add("")
-    add("## Linear 3-sigma by temperature and supply (worst MOS corner)")
-    add("")
-    add("The worst corner's linear 3-sigma figure at each (T, VDD) point, in dB. Measured, not graded.")
-    add("")
+KNEE_DIAGNOSIS = (
+    "A draw whose supply term cancels the systematic one leaves the residual to the reactive path "
+    "through the DUT's dominant pole: |Asupply| ~ sqrt(Re^2 + (k f)^2), flat below f_c = |Re|/k, rising "
+    "toward +20 dB/dec above it. With f_c inside or near 0.1-1 Hz the band has NO plateau (no fixed dB "
+    "tolerance covers it: f_c = 2.4 Hz alone gives ~1 dB) while every bench-quality check passes and the "
+    "figure sits orders of magnitude above the numerical floor. The DC band is then accepted as a "
+    "**near-cancellation knee**: the band profile must be monotonically non-decreasing (rising, "
+    "single-knee, minimum at the 0.1 Hz edge); anything falling or humped is a defect, not a knee. The "
+    "knee sample's DC figure is the 0.1 Hz asymptote, not the band mean. Diagnosed after the first "
+    "full-grid attempt (PR #151) was blocked by its 0.1 dB plateau gate on 4 such draws and wrote no "
+    "record; the 900-draw diagnostic (job `klt-sim-ba5466061590`) showed the profile: 7.7 dB monotone "
+    "rise at |Avdd| = 1.9e-3 V/V, 1.3e7 x the floor.")
+KNEE_REFERENCE = (
+    "A draw whose supply term cancels the systematic one leaves the residual to the reactive path "
+    "through the DUT's dominant pole (the nominal record's diagnosis, issue #99): the DC band is a "
+    "**near-cancellation knee** -- non-flat but monotonically non-decreasing -- and the knee sample's DC "
+    "figure is its 0.1 Hz asymptote.")
+
+
+def _dr6_nominal(stats: dict) -> list[str]:
+    """`## Comparison with the DR-6 proposed bounds`: the worst corner of each
+    statistic beside the bound (27 C / 3.30 V only)."""
+    rows = dr6_rows(stats)
+    below = [r for r in rows if r["below"]]
+    L = ["## Comparison with the DR-6 proposed bounds", "",
+         "DR-6 (`spec/decision-records/0006-cmrr-psrr-bounds.md`, proposed, not ratified) proposes PSRR+ and PSRR- "
+         ">= 60 dB at the DC plateau and 1 kHz and >= 50 dB at 10 kHz on systematic evidence. Worst corner of each "
+         "mismatch statistic (27 C / 3.30 V only):", "",
+         "| figure | frequency | DR-6 bound (dB) | **lin 3s** worst (dB) | at | dB 3s worst (dB) | at | sample min (dB) | at | statistics below the bound |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        L.append(f"| {LABEL[r['rail']]} | {FIG_LABEL[r['fig']]} | {r['bound']:g} | **{fmt(r['lin_3s'])}** | "
+                 f"{G.fmt_key(r['lin_at'])} | {fmt(r['db_3s'])} | {G.fmt_key(r['db_at'])} | {fmt(r['min'])} | "
+                 f"{G.fmt_key(r['min_at'])} | {', '.join(r['below']) if r['below'] else 'none'} |")
+    L.append("")
+    L.append(("- **Below a DR-6 bound**: " + _dr6_below(below) + ". Reported, not graded; DR-6 is not edited here.")
+             if below else
+             "- Every reported statistic (linear 3-sigma, dB 3-sigma, empirical minimum) is at or above the DR-6 "
+             "proposed bound at every corner. Reported, not graded.")
+    L += ["- 27 C / 3.30 V only: the PVT claim of a bound remains the systematic 45-point grid; the mismatch penalty "
+          "at other T/VDD (in particular the 125 C Avss sign-flip points) is not measured here.", ""]
+    return L
+
+
+def _dr6_full(stats: dict, nominal_ref: dict, keys: list[tuple]) -> list[str]:
+    """`## Comparison with the DR-6 proposed bounds (full grid)`: the worst
+    grid point of each statistic beside the bound and beside the committed
+    27 C / 3.30 V record's worst corner, then the T x VDD tables of the worst
+    MOS corner's linear 3-sigma."""
+    rows = dr6_rows(stats)
+    below = [r for r in rows if r["below"]]
+    L = ["## Comparison with the DR-6 proposed bounds (full grid)", "",
+         "DR-6 (`spec/decision-records/0006-cmrr-psrr-bounds.md`, proposed, not ratified) proposes PSRR+ and PSRR- "
+         ">= 60 dB at the DC plateau and 1 kHz and >= 50 dB at 10 kHz on systematic evidence. Worst grid point of "
+         "each mismatch statistic, beside the committed 27 C / 3.30 V record's worst corner (recomputed from its "
+         "committed per-sample samples.csv):", "",
+         "| figure | frequency | DR-6 bound (dB) | **grid lin 3s** worst (dB) | at | nominal-only lin 3s (dB) | at | "
+         "grid dB 3s worst (dB) | at | grid sample min (dB) | at | statistics below the bound |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        nom_lin, nom_kl = (max(((v[r["rail"]][r["fig"]].lin_3s, k) for k, v in nominal_ref.items()))
+                           if nominal_ref else (float("nan"), None))
+        L.append(f"| {LABEL[r['rail']]} | {FIG_LABEL[r['fig']]} | {r['bound']:g} | **{fmt(r['lin_3s'])}** | "
+                 f"{G.fmt_key(r['lin_at'])} | {fmt(nom_lin)} | {G.fmt_key(nom_kl) if nom_kl else 'n/a'} | "
+                 f"{fmt(r['db_3s'])} | {G.fmt_key(r['db_at'])} | {fmt(r['min'])} | {G.fmt_key(r['min_at'])} | "
+                 f"{', '.join(r['below']) if r['below'] else 'none'} |")
+    L.append("")
+    L.append(("- **Below a DR-6 bound**: " + _dr6_below(below)
+              + ". Reported, not graded; DR-6 is not edited here and no bound is proposed for any new PVT point.")
+             if below else
+             "- Every reported statistic is at or above the DR-6 proposed bound at every grid point. Reported, "
+             "not graded; the bound remains proposed and covers no mismatch-inclusive point outside 27 C / 3.30 V "
+             "until a `spec/` decision record says so.")
+    L += ["- The binding PVT points of the mismatch envelope are named in the table above and in \"Worst point per "
+          f"figure\"; they are NOT graded. The committed 27 C / 3.30 V record (`{NOMINAL_RECORD}`) is unchanged and "
+          "remains the only mismatch-inclusive evidence its spec row cites.", ""]
+    temps, supplies, _ = mc.grid_axes("full")
+    L += ["## Linear 3-sigma by temperature and supply (worst MOS corner)", "",
+          "The worst corner's linear 3-sigma figure at each (T, VDD) point, in dB. Measured, not graded.", ""]
     for r in RAILS:
         for f in DR6_BOUNDS:
-            add(f"### {LABEL[r]} {FIG_LABEL[f]}")
-            add("")
-            add("| T \\ VDD | " + " | ".join(f"{v:.2f} V" for v in supplies) + " |")
-            add("|---|" + "---|" * len(supplies))
+            L += [f"### {LABEL[r]} {FIG_LABEL[f]}", "",
+                  "| T \\ VDD | " + " | ".join(f"{v:.2f} V" for v in supplies) + " |", "|---|" + "---|" * len(supplies)]
             for t in temps:
                 cells = []
                 for v in supplies:
@@ -1175,21 +881,27 @@ def build_grid_record(*, record, stamp, pdk, ngspice, kver, reports, walls, samp
                         cells.append(f"{pts[kk]:.2f} ({kk[0]})")
                     else:
                         cells.append("-")
-                add(f"| {t:g} C | " + " | ".join(cells) + " |")
-            add("")
-    add("## Statistics per grid point")
-    add("")
-    add("PSRR = 20 log10 |Ad / Asupply| per sample (dB); the definitions of the two 3-sigma statistics, the DC "
-        "plateau rule and the percentiles are the nominal record's (issue #99).")
-    add("")
+                L.append(f"| {t:g} C | " + " | ".join(cells) + " |")
+            L.append("")
+    return L
+
+
+def _dr6_below(rows: list[dict]) -> str:
+    """`PSRR+ 1 kHz (lin 3s, min < 60 dB)` per row below a DR-6 bound, `; `-joined."""
+    return "; ".join(f"{LABEL[r['rail']]} {FIG_LABEL[r['fig']]} ({', '.join(r['below'])} < {r['bound']:g} dB)"
+                     for r in rows)
+
+
+def _per_point_tables(stats: dict, keys: list[tuple]) -> list[str]:
+    """The per-point statistics tables, one per side and figure, in record order."""
+    L: list[str] = []
     for r in RAILS:
         for f in FIGS:
-            add(f"### {LABEL[r]} {FIG_LABEL[f]}")
-            add("")
             kn_head = " | knee DCs" if f == "dc" else ""
-            add(f"| point | N | mean (dB) | sigma (dB) | skew | min | p1 | p5 | **lin 3s** | dB 3s | "
-                f"mean \\|{ALABEL[r]}\\| (V/V) | sigma \\|{ALABEL[r]}\\| | mean Ad (dB) |{kn_head} |")
-            add("|---|---|---|---|---|---|---|---|---|---|---|---|---|" + ("---|" if f == "dc" else ""))
+            L += [f"### {LABEL[r]} {FIG_LABEL[f]}", "",
+                  f"| point | N | mean (dB) | sigma (dB) | skew | min | p1 | p5 | **lin 3s** | dB 3s | "
+                  f"mean \\|{ALABEL[r]}\\| (V/V) | sigma \\|{ALABEL[r]}\\| | mean Ad (dB) |{kn_head} |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|" + ("---|" if f == "dc" else "")]
             for k in keys:
                 st = stats.get(k)
                 if st is None:
@@ -1197,193 +909,341 @@ def build_grid_record(*, record, stamp, pdk, ngspice, kver, reports, walls, samp
                 s = st[r][f]
                 lb = " (>=)" if s.lower_bounds else ""
                 kn = f" | {s.knees}" if f == "dc" else ""
-                add(f"| {G.fmt_key(k)} | {s.n} | {fmt(s.mean_db)} | {fmt(s.sigma_db)} | {s.skew_db:+.2f} | "
-                    f"{fmt(s.min_db)} | {fmt(s.p1_db)} | {fmt(s.p5_db)} | **{fmt(s.lin_3s)}**{lb} | {fmt(s.db_3s)} | "
-                    f"{s.a_mean:.4g} | {s.a_sigma:.4g} | {fmt(s.ad_mean_db)} |{kn} |")
+                L.append(f"| {G.fmt_key(k)} | {s.n} | {fmt(s.mean_db)} | {fmt(s.sigma_db)} | {s.skew_db:+.2f} | "
+                         f"{fmt(s.min_db)} | {fmt(s.p1_db)} | {fmt(s.p5_db)} | **{fmt(s.lin_3s)}**{lb} | {fmt(s.db_3s)} | "
+                         f"{s.a_mean:.4g} | {s.a_sigma:.4g} | {fmt(s.ad_mean_db)} |{kn} |")
             if f == "dc" and any(st[r][f].knees for st in stats.values() if st):
-                add("")
-                add(f"knee DCs: samples of this point whose {LABEL[r]} DC band is a near-cancellation knee "
-                    "(non-flat but monotonically rising; their DC figure is the 0.1 Hz asymptote, listed in "
-                    "\"Numerical floor and near-cancellation\").")
-            add("")
-    add("## Worst point per figure")
-    add("")
-    add("| figure | lin 3s worst (dB) | at | dB 3s worst (dB) | at | sample min (dB) | at | p5 worst (dB) |")
-    add("|---|---|---|---|---|---|---|---|")
+                L += ["", f"knee DCs: samples of this point whose {LABEL[r]} DC band is a near-cancellation knee "
+                        "(non-flat but monotonically rising; their DC figure is the 0.1 Hz asymptote, listed in "
+                        "\"Numerical floor and near-cancellation\")."]
+            L.append("")
+    return L
+
+
+def _worst_point(samples: dict, stats: dict) -> list[str]:
+    """`## Worst point per figure` and the f_u range over all samples."""
+    L = ["## Worst point per figure", "",
+         "| figure | lin 3s worst (dB) | at | dB 3s worst (dB) | at | sample min (dB) | at | p5 worst (dB) |",
+         "|---|---|---|---|---|---|---|---|"]
     for r in RAILS:
         for f in FIGS:
             a, ka = worst(stats, r, f, "lin_3s")
             b, kb = worst(stats, r, f, "db_3s")
             m, km = worst(stats, r, f, "min_db")
             p, _ = worst(stats, r, f, "p5_db")
-            add(f"| {LABEL[r]} {FIG_LABEL[f]} | **{fmt(a)}** | {G.fmt_key(ka)} | {fmt(b)} | {G.fmt_key(kb)} | "
-                f"{fmt(m)} | {G.fmt_key(km)} | {fmt(p)} |")
-    add("")
+            L.append(f"| {LABEL[r]} {FIG_LABEL[f]} | **{fmt(a)}** | {G.fmt_key(ka)} | {fmt(b)} | {G.fmt_key(kb)} | "
+                     f"{fmt(m)} | {G.fmt_key(km)} | {fmt(p)} |")
+    L.append("")
     fus = [s.vals["pmc_fu_hz"] for ss in samples.values() for s in ss if s.valid]
-    add(f"- f_u over all samples: {min(fus) / 1e6:.3f} .. {max(fus) / 1e6:.3f} MHz.")
-    add("")
-    add("## Numerical floor and near-cancellation")
-    add("")
+    L += [f"- f_u over all samples: {min(fus) / 1e6:.3f} .. {max(fus) / 1e6:.3f} MHz.", ""]
+    return L
+
+
+def _floor_knees_signs(samples: dict, keys: list[tuple], off_rows: list[dict], knee_prose: str) -> list[str]:
+    """`## Numerical floor and near-cancellation`: the floor counts per rail,
+    the knee table (introduced by `knee_prose`) and the Asupply sign table
+    against the matched device's."""
+    L = ["## Numerical floor and near-cancellation", ""]
     for r in RAILS:
         nlb = sum(r in s.lower_bound for ss in samples.values() for s in ss)
         amin = min(s.vals[f"pmc_{r}_amin"] for ss in samples.values() for s in ss if s.valid)
-        add(f"- {LABEL[r]}: samples with |{ALABEL[r]}| below the numerical floor ({FLOOR:.3g} V/V, clamped, figure a "
-            f"lower bound): **{nlb}**; smallest |{ALABEL[r]}| anywhere in any sweep {amin:.3g} V/V.")
-    add("")
+        L.append(f"- {LABEL[r]}: samples with |{ALABEL[r]}| below the numerical floor ({FLOOR:.3g} V/V, clamped, figure a "
+                 f"lower bound): **{nlb}**; smallest |{ALABEL[r]}| anywhere in any sweep {amin:.3g} V/V.")
+    L.append("")
     knees = [(k, s, r) for k, ss in samples.items() for s in ss if s.valid for r in sorted(s.knee_rails())]
     if knees:
-        add(f"### Near-cancellation knees ({len(knees)} sample rails)")
-        add("")
-        add("A draw whose supply term cancels the systematic one leaves the residual to the reactive path "
-            "through the DUT's dominant pole (the nominal record's diagnosis, issue #99): the DC band is a "
-            "**near-cancellation knee** -- non-flat but monotonically non-decreasing -- and the knee sample's DC "
-            "figure is its 0.1 Hz asymptote.")
-        add("")
-        add("| point | sample | rail | band spread (dB) | \\|Asupply\\| at 0.1 Hz (V/V) | PSRR at 0.1 Hz (dB) |")
-        add("|---|---|---|---|---|---|")
+        L += [f"### Near-cancellation knees ({len(knees)} sample rails)", "", knee_prose, ""]
+    else:
+        L += [f"- Near-cancellation knees: none (every sample's DC band is flat within {PLATEAU_TOL_DB} dB).", ""]
+    if knees:
+        L += ["| point | sample | rail | band spread (dB) | \\|Asupply\\| at 0.1 Hz (V/V) | PSRR at 0.1 Hz (dB) |",
+              "|---|---|---|---|---|---|"]
         for k, s, r in knees:
             a0 = s.vals[f"pmc_{r}_aband{BAND[0]}"]
-            add(f"| {G.fmt_key(k)} | {s.index} | {LABEL[r]} | {s.vals[f'pmc_{r}_aspread']:.3f} | {a0:.4g} | "
-                f"{s.vals['pmc_ad_b0'] - 20 * math.log10(a0):.2f} |")
-        add("")
-    else:
-        add(f"- Near-cancellation knees: none (every sample's DC band is flat within {PLATEAU_TOL_DB} dB).")
-        add("")
-    sysref = {k: row["re0"] for row in off_rows for k in [row["key"]]}
-    add("| point | Avdd > 0 at 0.1 Hz | matched-device sign | Avss > 0 at 0.1 Hz | matched-device sign | samples with Avss sign opposite to matched |")
-    add("|---|---|---|---|---|---|")
+            L.append(f"| {G.fmt_key(k)} | {s.index} | {LABEL[r]} | {s.vals[f'pmc_{r}_aspread']:.3f} | {a0:.4g} | "
+                     f"{s.vals['pmc_ad_b0'] - 20 * math.log10(a0):.2f} |")
+        L.append("")
+    sysref = {row["key"]: row["re0"] for row in off_rows}
+    L += ["| point | Avdd > 0 at 0.1 Hz | matched-device sign | Avss > 0 at 0.1 Hz | matched-device sign | samples with Avss sign opposite to matched |",
+          "|---|---|---|---|---|---|"]
     for k in keys:
         ss = samples.get(k, [])
         if not ss:
             continue
         pv, nv = sign_counts(ss, "vdd")
         ps, ns = sign_counts(ss, "vss")
-        ref = sysref.get(k, {})
-        sv = ref.get("vdd", float("nan"))
-        sn = ref.get("vss", float("nan"))
+        sv = sysref.get(k, {}).get("vdd", float("nan"))
+        sn = sysref.get(k, {}).get("vss", float("nan"))
         opp = (ns - ps) if sn > 0 else ps if sn < 0 else 0
-        add(f"| {G.fmt_key(k)} | {pv}/{nv} | {'+' if sv > 0 else '-'} | {ps}/{ns} | {'+' if sn > 0 else '-'} | {opp} |")
-    add("")
-    add("- A sample whose Asupply plateau sign is opposite to the matched device's has its mismatch term larger "
-        "than, and cancelling through, the systematic term; near that crossing the dB figure is high and not "
-        "margin. The linear 3-sigma statistic is the conservative one for exactly this reason (the dB image is "
-        "skewed toward high PSRR).")
-    add("")
-    add("## Offset (the DC operating point of the same samples)")
-    add("")
-    add("| point | offset mean (mV) | offset sigma (mV) |")
-    add("|---|---|---|")
+        L.append(f"| {G.fmt_key(k)} | {pv}/{nv} | {'+' if sv > 0 else '-'} | {ps}/{ns} | {'+' if sn > 0 else '-'} | {opp} |")
+    L += ["", "- A sample whose Asupply plateau sign is opposite to the matched device's has its mismatch term larger "
+          "than, and cancelling through, the systematic term; near that crossing the dB figure is high and not "
+          "margin. The linear 3-sigma statistic is the conservative one for exactly this reason (the dB image is "
+          "skewed toward high PSRR).", ""]
+    return L
+
+
+def _offset_section(samples: dict, keys: list[tuple], link: dict, link_scope: str) -> list[str]:
+    """`## Offset` table and the per-sample link to the committed CMRR Monte
+    Carlo (`link_scope` names the compared slice)."""
+    L = ["## Offset (the DC operating point of the same samples)", "",
+         "| point | offset mean (mV) | offset sigma (mV) |", "|---|---|---|"]
     for k in keys:
-        ss = samples.get(k, [])
-        if not ss:
+        if not samples.get(k):
             continue
-        xs = [s.vals["pmc_offset"] for s in ss if s.valid]
-        add(f"| {G.fmt_key(k)} | {statistics.fmean(xs) * 1e3:+.3f} | {statistics.stdev(xs) * 1e3:.3f} |")
-    add("")
+        xs = [s.vals["pmc_offset"] for s in samples[k] if s.valid]
+        L.append(f"| {G.fmt_key(k)} | {statistics.fmean(xs) * 1e3:+.3f} | {statistics.stdev(xs) * 1e3:.3f} |")
+    L.append("")
     if link.get("available"):
-        add(f"- Link to `sim/cmrr-mc/` record `{CMRR_MC_RECORD}` (same DUT, corners, N and seed, 27 C / 3.30 V "
-            f"slice): {link['n']} samples compared; {link['same_seed']} carry the same klt per-sample seed; of "
-            f"those, {link['within_1uv']} reproduce its DC offset within 1 uV (max |dev| "
-            f"{link['max_dev_v'] * 1e6:.3f} uV). Information only, not a criterion.")
-        add("")
-    add("## Method")
-    add("")
-    add(f"- ONE `klt sim` request over the whole grid ({len(keys)} points x N = {MC_N}, `remote.hosts = "
+        L += [f"- Link to `sim/cmrr-mc/` record `{CMRR_MC_RECORD}` (same DUT, corners, N and seed{link_scope}): "
+              f"{link['n']} samples compared; {link['same_seed']} carry the same klt per-sample seed; of those, "
+              f"{link['within_1uv']} reproduce its DC offset within 1 uV (max |dev| {link['max_dev_v'] * 1e6:.3f} uV). "
+              "Information only, not a criterion.", ""]
+    return L
+
+
+def _method_nominal() -> list[str]:
+    """`## Method` of the nominal record: the three-sweep deck, the figure
+    definitions and the blocking validity rules."""
+    return [
+        "## Method", "",
+        f"- One ngspice process per sample (`.ac {AC_ARGS}`, {N_FREQ} points): the testbench's dm drive (vinp +0.5 V, "
+        "vinn -0.5 V AC, rails quiet) -> `op` -> `alter vcm acmag=0`, `alter vnac acmag=0`, `alter vdd acmag=1` -> "
+        "the same `.ac` with 1 V AC on vdd -> `op` -> `alter vdd acmag=0`, `alter vss acmag=1` -> the same `.ac` "
+        "with 1 V AC on the DUT's vss -> `op`. The circuit is the systematic bench's "
+        "(`sim/psrr/testbench/tb_psrr.spice`, line-for-line; guarded), with `sw_stat_mismatch` on its `.param` line.",
+        "- Ad = v(vout) / (v(vinp) - v(vinn)) of the dm sweep and Asupply = v(vout) / v(rail) of each supply sweep, "
+        "from the actual phasors, per frequency (the systematic driver's definitions, in the ngspice control "
+        f"language). |Asupply| below {FLOOR:.3g} V/V is clamped elementwise in the deck. The scalars are printed "
+        "into each sample's log and read from it.",
+        f"- **DC** = the low-frequency plateau value per sample: the band mean over 0.1-1 Hz (21 points) for a "
+        f"flat band (the systematic record's definition); for a near-cancellation knee (non-flat band, "
+        f"monotonically rising profile -- see \"Numerical floor and near-cancellation\") the 0.1 Hz value, the "
+        "f->0 asymptote. |Asupply| and Ad at DC follow the same rule. Spot values are exact grid samples "
+        "(1 kHz, 10 kHz, 100 kHz, 1 MHz; checked per sample). **f_u** = first falling 0 dB crossing of |Ad| by "
+        "ngspice `meas` (linear interpolation in f; the systematic driver interpolates in log f -- the "
+        "switch-off control bounds the difference).",
+        f"- **Per-sample validity (blocking)**: every scalar present and finite; sweep grid as expected; dm "
+        f"excitation vd = 1, vc = 0 and rails quiet to {EXC_TOL:g} V; each supply sweep: driven rail = 1 V and the "
+        f"other rail quiet to {EXC_TOL:g} V, both inputs quiet to {INPUT_QUIET_V:g} V, input-leak term |Ad vd| below "
+        f"{INPUT_LEAK_FRAC:g} of the output; **dm/vdd/vss parity**: the DC output after each supply sweep agrees "
+        f"with the one after the dm sweep to {PARITY_TOL_V * 1e6:g} uV (the output carries the sampled offset, so a "
+        f"re-drawn device set would differ by mV); vinp = VCM; |vout - VCM| <= {OP_VOUT_TOL_V} V; each rail's DC "
+        f"band flat over 0.1-1 Hz to {PLATEAU_TOL_DB} dB or a near-cancellation knee (monotonically non-decreasing "
+        "band profile; blocking in the invalid direction); f_u inside the sweep.",
+        f"- **Population validity (blocking)**: every grid point contributes exactly N = {MC_N} distinct sample "
+        f"indices, all valid; offset sigma > {MIN_OFFSET_SIGMA_V * 1e3:g} mV at every point (mismatch visibly acts; "
+        "klt's `family_mismatch` reports `active: null` for an `.include`d DUT, 2AMLogic/klayout-tools#2928).",
+        ""]
+
+
+def _method_full(keys: list[tuple]) -> list[str]:
+    """`## Method` of the full-grid record: one sharded request over the whole
+    grid, the same deck and validity rules with `vinp` checked against the
+    point's own VCM = VDD/2."""
+    return [
+        "## Method", "",
+        f"- ONE `klt sim` request over the whole grid ({len(keys)} points x N = {MC_N}, `remote.hosts = "
         f"{GRID_HOSTS}` shards): one ngspice process per sample, the nominal record's three-sweep deck and "
         "per-sample validation, with `vinp` checked against the point's own commanded VCM = VDD/2 (which also "
         "proves the supply/VCM alters were applied). klt derives every per-sample seed from the one base seed "
-        "over the whole request, so sharding changes no sample's value.")
-    add("- Ad = v(vout) / (v(vinp) - v(vinn)) of the dm sweep and Asupply = v(vout) / v(rail) of each supply "
+        "over the whole request, so sharding changes no sample's value.",
+        "- Ad = v(vout) / (v(vinp) - v(vinn)) of the dm sweep and Asupply = v(vout) / v(rail) of each supply "
         "sweep, from the actual phasors, per frequency; |Asupply| below "
         f"{FLOOR:.3g} V/V is clamped elementwise in the deck. The scalars are printed into each sample's log and "
         "read from it. Spot values are exact grid samples; **f_u** = first falling 0 dB crossing of |Ad| by "
-        "ngspice `meas`.")
-    add(f"- **Per-sample validity (blocking)**: every scalar present and finite; sweep grid as expected; dm "
+        "ngspice `meas`.",
+        f"- **Per-sample validity (blocking)**: every scalar present and finite; sweep grid as expected; dm "
         f"excitation vd = 1, vc = 0 and rails quiet to {EXC_TOL:g} V; each supply sweep: driven rail = 1 V and the "
         f"other rail quiet to {EXC_TOL:g} V, both inputs quiet to {INPUT_QUIET_V:g} V, input-leak term below "
         f"{INPUT_LEAK_FRAC:g} of the output; **dm/vdd/vss parity**: the DC output after each supply sweep agrees "
         f"with the one after the dm sweep to {PARITY_TOL_V * 1e6:g} uV (the three sweeps saw the same device "
-        f"draw); vinp = the point's VDD/2; |vout - VCM| <= {OP_VOUT_TOL_V} V; each rail's DC band flat over "
-        "0.1-1 Hz to "
-        f"{PLATEAU_TOL_DB} dB or a near-cancellation knee (monotonically non-decreasing band profile); f_u inside "
-        "the sweep.")
-    add(f"- **Population validity (blocking)**: every one of the {len(keys)} points contributes exactly N = "
+        f"draw); vinp = the point's VDD/2; |vout - VCM| <= {OP_VOUT_TOL_V} V; each rail's DC band flat over 0.1-1 Hz "
+        f"to {PLATEAU_TOL_DB} dB or a near-cancellation knee (monotonically non-decreasing band profile); f_u inside "
+        "the sweep.",
+        f"- **Population validity (blocking)**: every one of the {len(keys)} points contributes exactly N = "
         f"{MC_N} distinct sample indices, all valid; offset sigma > {MIN_OFFSET_SIGMA_V * 1e3:g} mV at every "
-        "point (mismatch visibly acts); floor/knee accounting of every point agrees with its samples.")
-    add("")
-    add("## Controls")
-    add("")
-    add(f"**Switch-off** (`sw_stat_mismatch=0`, {CONTROL_OFF_N} samples per corner, 27 C / 3.30 V): spread must be "
-        f"exactly zero, and PSRR+ and PSRR- must reproduce the committed systematic record `{SYSTEMATIC_RECORD}` "
-        f"(DC/spots within {TOL_SYS_DB} dB on identical grid samples; f_u within {TOL_SYS_FU_REL * 100:g} % and PSRR at "
-        f"f_u within {TOL_SYS_FU_DB} dB, the interpolation difference). Result: "
-        f"{'**PASS**' if not off_probs else '**FAIL**: ' + '; '.join(off_probs)}")
-    add("")
-    add("| point | figure | DC | 1 kHz | 10 kHz | 100 kHz | 1 MHz | at f_u | systematic DC / at f_u | max dev DC..1M (dB) | dev at f_u (dB) | f_u (MHz) |")
-    add("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        "point (mismatch visibly acts); floor/knee accounting of every point agrees with its samples.",
+        ""]
+
+
+def _controls_section(off_rows: list[dict], off_probs: list[str], proc_stats, imb_info: dict,
+                      imb_probs: list[str]) -> list[str]:
+    """`## Controls`: the switch-off control with its deviation table, the
+    process-only result and the mirror-imbalance negative control (the same
+    on both grids: the controls run at 27 C / 3.30 V)."""
+    L = ["## Controls", "",
+         f"**Switch-off** (`sw_stat_mismatch=0`, {CONTROL_OFF_N} samples per corner, 27 C / 3.30 V): spread must be "
+         f"exactly zero, and PSRR+ and PSRR- must reproduce the committed systematic record `{SYSTEMATIC_RECORD}` "
+         f"(DC/spots within {TOL_SYS_DB} dB on identical grid samples; f_u within {TOL_SYS_FU_REL * 100:g} % and PSRR at "
+         f"f_u within {TOL_SYS_FU_DB} dB, the interpolation difference). Result: "
+         f"{'**PASS**' if not off_probs else '**FAIL**: ' + '; '.join(off_probs)}", "",
+         "| point | figure | DC | 1 kHz | 10 kHz | 100 kHz | 1 MHz | at f_u | systematic DC / at f_u | max dev DC..1M (dB) | dev at f_u (dB) | f_u (MHz) |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for row in off_rows:
         ref = row["ref"] or {}
         for r in RAILS:
             v, dv, rr = row["vals"][r], row["dev"][r], ref.get(r, {})
             mx = max((dv.get(f, float("nan")) for f in FIGS[:-1]), default=float("nan"))
-            add(f"| {G.fmt_key(row['key'])} | {LABEL[r]} | " + " | ".join(fmt(v[f], 3) for f in FIGS)
-                + f" | {fmt(rr.get('dc', float('nan')))} / {fmt(rr.get('fu', float('nan')))} | {mx:.4f} | "
-                f"{dv.get('fu', float('nan')):.3f} | {row['fu'] / 1e6:.3f} |")
-    add("")
+            L.append(f"| {G.fmt_key(row['key'])} | {LABEL[r]} | " + " | ".join(fmt(v[f], 3) for f in FIGS)
+                     + f" | {fmt(rr.get('dc', float('nan')))} / {fmt(rr.get('fu', float('nan')))} | {mx:.4f} | "
+                     f"{dv.get('fu', float('nan')):.3f} | {row['fu'] / 1e6:.3f} |")
+    L.append("")
     if proc_stats is not None:
         st, osig = proc_stats
-        add(f"**Process-only** (`vary: \"process\"`, typical, {CONTROL_PROC_N} samples, mismatch switch on): "
-            + ", ".join(f"{LABEL[r]} DC sigma {st[r].sigma_db:.3f} dB" for r in RAILS)
-            + f", offset sigma {osig * 1e3:.3f} mV. Recorded as measured, not a criterion: klt feeds ngspice one "
-            "combined seed that changes with the process seed, so the RNG-drawn mismatch still varies "
-            "(2AMLogic/klayout-tools#2937).")
-        add("")
+        L += [f"**Process-only** (`vary: \"process\"`, typical, {CONTROL_PROC_N} samples, mismatch switch on): "
+              + ", ".join(f"{LABEL[r]} DC sigma {st[r].sigma_db:.3f} dB" for r in RAILS)
+              + f", offset sigma {osig * 1e3:.3f} mV. Recorded as measured, not a criterion: klt feeds ngspice one "
+              "combined seed that changes with the process seed, so the RNG-drawn mismatch still varies "
+              "(2AMLogic/klayout-tools#2937).", ""]
     if imb_info:
         inst, prm, old, new = CONTROL_MIRROR
-        add(f"**Negative control: mirror imbalance** ({inst} {prm} {old} -> {new} in a DUT copy, same mismatch Monte "
-            f"Carlo, typical / 27 C / 3.30 V, N = {CONTROL_IMB_N}). Criterion on "
-            f"{', '.join(LABEL[r] for r in IMBALANCE_RAILS)}: mean |Asupply| at DC rises by more than "
-            f"{CONTROL_SE_MULT:g} standard errors and the linear 3-sigma PSRR falls (README: why this direction). "
-            f"Result: {'**PASS**' if not imb_probs else '**FAIL**: ' + '; '.join(imb_probs)}")
-        add("")
-        add("| figure | DUT | N | mean \\|Asupply\\| (V/V) | sigma \\|Asupply\\| | PSRR mean (dB) | lin 3s (dB) | dB 3s (dB) | min (dB) | shift of mean \\|Asupply\\| / SE |")
-        add("|---|---|---|---|---|---|---|---|---|---|")
+        L += [f"**Negative control: mirror imbalance** ({inst} {prm} {old} -> {new} in a DUT copy, same mismatch Monte "
+              f"Carlo, typical / 27 C / 3.30 V, N = {CONTROL_IMB_N}). Criterion on "
+              f"{', '.join(LABEL[r] for r in IMBALANCE_RAILS)}: mean |Asupply| at DC rises by more than "
+              f"{CONTROL_SE_MULT:g} standard errors and the linear 3-sigma PSRR falls (README: why this direction). "
+              f"Result: {'**PASS**' if not imb_probs else '**FAIL**: ' + '; '.join(imb_probs)}", "",
+              "| figure | DUT | N | mean \\|Asupply\\| (V/V) | sigma \\|Asupply\\| | PSRR mean (dB) | lin 3s (dB) | dB 3s (dB) | min (dB) | shift of mean \\|Asupply\\| / SE |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
         for r in RAILS:
             i = imb_info[r]
             for name, s in (("committed (grid, typical)", i["base"]), (f"{inst} {prm} {new}", i["ctl"])):
                 extra = f"{i['shift']:+.4g} / {i['se']:.3g}" if s is i["ctl"] else ""
-                add(f"| {LABEL[r]} DC | {name} | {s.n} | {s.a_mean:.4g} | {s.a_sigma:.4g} | {fmt(s.mean_db)} | "
-                    f"{fmt(s.lin_3s)} | {fmt(s.db_3s)} | {fmt(s.min_db)} | {extra} |")
+                L.append(f"| {LABEL[r]} DC | {name} | {s.n} | {s.a_mean:.4g} | {s.a_sigma:.4g} | {fmt(s.mean_db)} | "
+                         f"{fmt(s.lin_3s)} | {fmt(s.db_3s)} | {fmt(s.min_db)} | {extra} |")
+        L.append("")
+    return L
+
+
+def build_record(*, record, stamp, pdk, ngspice, kver, reports, walls, samples, stats, off_rows, off_probs,
+                 proc_stats, imb_info, imb_probs, link, mc_env, dut_sha, grid="nominal", problems_none="yes",
+                 nominal_ref=None, resubmits=0) -> str:
+    """The record of one grid: `grid="nominal"` is the issue #99 record (the
+    five MOS corners at 27 C / 3.30 V), `grid="full"` the issue #190 record
+    (the 45-point MOS x T x VDD grid, every DR-6 figure also set beside the
+    committed 27 C / 3.30 V record `nominal_ref`, recomputed from its
+    committed samples). Per-point PSRR mismatch statistics, the worst point
+    per figure, the floor / knee accounting and the controls, beside the DR-6
+    proposed bounds. Measures; grades nothing: DR-6 and `spec/target-spec.md`
+    are not edited here."""
+    full = grid == "full"
+    issue = "#190" if full else "#99"
+    temps, supplies, vcms = mc.grid_axes(grid)
+    keys = grid_keys(grid)
+    retained = {"grid": grid} if full else {}
+    bench = {"bench": TESTBENCH.read_text()}
+    mc_line = f"`monte_carlo = {{n: {MC_N}, seed: {MC_SEED}, vary: \"{MC_VARY}\"}}`"
+    L: list[str] = []
+    add = L.append
+    add(f"# PSRR Monte Carlo {'PVT grid ' if full else ''}record `{record}`")
+    add("")
+    add(f"- **Date**: {stamp:%Y-%m-%d %H:%M} UTC; issue {issue}" + (
+        f" (extends the issue #99 record `{NOMINAL_RECORD}` to the T/VDD grid; that record is unchanged)" if full
+        else " (follow-up of #61 / DR-6)"))
+    add(f"- **DUT**: `design/netlist/opamp_two_stage.spice` (sha256 of the wrapper-normalised include "
+        f"`{dut_sha[:16]}`), unchanged; snapshot `netlist-snapshots/{record}.spice`")
+    for ln in mc.fingerprint_lines(bench, retained):
+        add(ln)
+    add(f"- **PDK revision**: {pdk.variant}, open_pdks `{pdk.version}` (harness `find_pdk`, via {pdk.source}). "
+        "klt's `provenance.pdk` describes the submitting client, not the fleet runner; the fleet library is tied "
+        "to the pinned revision through the switch-off control below, which reproduces the committed systematic "
+        f"record `{SYSTEMATIC_RECORD}`.")
+    add(f"- **Tools**: ngspice local `{ngspice}`, klt `{kver}`")
+    add("- **Execution**: `klt sim` Monte Carlo requests (one ngspice process per sample, all three excitations in it):")
+    for tag in reports:
+        add(grid_exec_line(tag, reports[tag], walls[tag]) if full and tag == "grid"
+            else exec_line(tag, reports[tag], walls[tag]))
+    if full:
+        add(f"- **Grid**: full PVT -- process {', '.join(CORNERS)}; T {', '.join(f'{t:g}' for t in temps)} C; "
+            f"VDD {', '.join(f'{v:.2f}' for v in supplies)} V (VCM = VDD/2: {', '.join(f'{v:g}' for v in vcms)} V) = "
+            f"{len(keys)} points, {mc_line} per point -> {len(keys)} x {MC_N} = {len(keys) * MC_N} samples")
+        add("- **Passives**: `res_typical` and `mimcap_typical` at EVERY point (the grid is MOS-mismatch x PVT with "
+            "typical RZ/CC passives; no passive corner, no passive mismatch). MOS mismatch only (`sw_stat_mismatch=1`; "
+            "`sw_stat_global` untouched, global spread is the five corners). The same corners, N and seed as "
+            "`sim/offset-mc/` and `sim/cmrr-mc/`.")
+        if resubmits:
+            add(f"- **Resubmits**: the request was re-submitted whole {resubmits} time(s) after refused shard "
+                "launches (capacity/concurrency; nothing ran for the lost units).")
+    else:
+        npts = len(stats)
+        add(f"- **Population**: process {', '.join(CORNERS)}; T {mc.TEMP_C:g} C; VDD {mc.VDD_V:.2f} V (VCM = VDD/2); "
+            f"ibias = 10 uA (ideal); CL = 2 pF; {mc_line} per grid point -> {npts} x {MC_N} = {npts * MC_N} samples. "
+            "MOS mismatch only (`sw_stat_mismatch=1`; `sw_stat_global` untouched, global spread is the five corners); "
+            "RZ/CC passives at typical, no passive mismatch. The same corners, N and seed as `sim/offset-mc/` and "
+            "`sim/cmrr-mc/`.")
+        add("- **Temperature and supply are NOT sampled under mismatch** in this record (issue #99's stated population). "
+            f"The systematic 45-point grid (`sim/psrr/records/{SYSTEMATIC_RECORD}.md`) covers T and VDD for matched "
+            "devices only; its four Avss sign-flip points are all at 125 C.")
+    add(f"- **environment.monte_carlo** (grid report): `{json.dumps(mc_env, sort_keys=True)[:400]}`")
+    add("")
+    add("## Claim")
+    add("")
+    if full:
+        add("**Measured, no pass or fail verdict.** This record carries the mismatch-inclusive PSRR+ and PSRR- "
+            "statistics over the full T/VDD grid and sets them beside the DR-6 proposed bounds and beside the "
+            "committed 27 C / 3.30 V mismatch record; it neither grades nor alters DR-6 or `spec/target-spec.md`, "
+            "and it proposes no bound at any new PVT point. Bound ratification is an operator's, through a `spec/` "
+            "decision record.")
         add("")
-    add("The controls run at typical / 27 C / 3.30 V (the nominal point); the grid itself is the 45-point request "
-        "above.")
+        add("**Definitions** (as the nominal record): input-referred PSRR+/- = 20 log10 |Ad / Asupply|, "
+            "Asupply = vout / v(rail) with one rail driven (1 V AC), the other rail and both inputs AC-quiet; "
+            "VCM tracks VDD/2 at every supply; the ideal 10 uA bias source carries no small-signal current, so "
+            "**bias-generator supply rejection is excluded**.")
+    else:
+        add("**Measured, no pass or fail verdict.** This record carries the mismatch-inclusive PSRR+ and PSRR- "
+            "statistics and sets them beside the DR-6 proposed bounds; it neither grades nor alters DR-6 or "
+            "`spec/target-spec.md`. Bound ratification is an operator's.")
+        add("")
+        add("**Definitions and references** (as the systematic record): input-referred PSRR+/- = 20 log10 |Ad / Asupply|, "
+            "Asupply = vout / v(rail) with one rail driven (1 V AC), the other rail and both inputs AC-quiet; inputs, "
+            "servo, CL and Vdd referenced to simulator ground, the DUT's `vss` port a driven node; the ideal 10 uA bias "
+            "source carries no small-signal current, so **bias-generator supply rejection is excluded**.")
     add("")
-    add("## Extraction validation")
-    add("")
-    add(f"Every sample of every point carried the nominal record's blocking checks (above), with `vinp` required "
-        f"to equal that point's commanded VCM = VDD/2. Every one of the {len(keys)} points had to contribute "
-        f"exactly N = {MC_N} distinct valid samples.")
-    add("")
-    add(f"Result: all {len(keys) * MC_N} samples valid; no grid point was dropped, duplicated or mis-keyed.")
-    add("")
-    add("## Validation summary")
-    add("")
-    add("- All blocking checks passed: yes.")
-    add("")
-    L.extend(mc.inputs_section({"bench": TESTBENCH.read_text()}, retained))
-    add("## Reproduce / evidence")
-    add("")
-    add("```")
-    add("python3 sim/psrr-mc/run_psrr_mc.py --grid full --batch-runner-version-check warn "
-        "--batch-submit-retries 10 --batch-capacity-wait-s 1800")
-    add("```")
-    add("")
-    add(f"- Per-sample scalars of all 45 points (all three klt seeds, offset, parities, every figure): "
-        f"`corners/{record}/samples.csv`; controls: `corners/{record}/controls/*.csv`; sanitised klt reports "
-        f"`corners/{record}/klt-report.*.json`.")
-    add("- Testbench `sim/psrr-mc/testbench/tb_psrr_mc.spice`; driver `sim/psrr-mc/run_psrr_mc.py`; configuration "
-        "`sim/psrr-mc/measurement_config.py`; tests `sim/psrr-mc/test_psrr_mc.py`.")
-    add(f"- Timestamp / author: {stamp:%Y-%m-%dT%H:%M:%SZ}, agent-builder (issue #190)")
+    if full:
+        L += _dr6_full(stats, nominal_ref, keys)
+    else:
+        L += _dr6_nominal(stats)
+    L += ["## Statistics per grid point", ""]
+    if full:
+        L += ["PSRR = 20 log10 |Ad / Asupply| per sample (dB); the definitions of the two 3-sigma statistics, the DC "
+              "plateau rule and the percentiles are the nominal record's (issue #99).", ""]
+    else:
+        L += ["PSRR = 20 log10 |Ad / Asupply| per sample (dB). Two 3-sigma statistics are reported side by side:", "",
+              "- **linear 3-sigma** `PSRR_3s,lin = mean(Ad dB) - 20 log10(mean|Asupply| + 3 sigma|Asupply|)`: the PSRR "
+              "of the +3-sigma supply gain in the linear |Asupply| domain (the analogue of `sim/cmrr-mc/`'s CMRR figure).",
+              "- **dB 3-sigma** `mean - 3 sigma` of the per-sample PSRR in dB, shown for comparison.",
+              f"- Empirical minimum, 1st and 5th percentiles as the normality cross-check: N = {MC_N} cannot resolve a "
+              "0.135 % tail, so neither 3-sigma figure is a sample statistic.", ""]
+    L += _per_point_tables(stats, keys)
+    L += _worst_point(samples, stats)
+    L += _floor_knees_signs(samples, keys, off_rows, KNEE_REFERENCE if full else KNEE_DIAGNOSIS)
+    L += _offset_section(samples, keys, link, ", 27 C / 3.30 V slice" if full else "")
+    if full:
+        L += _method_full(keys)
+    else:
+        L += _method_nominal()
+    L += _controls_section(off_rows, off_probs, proc_stats, imb_info, imb_probs)
+    if full:
+        L += ["The controls run at typical / 27 C / 3.30 V (the nominal point); the grid itself is the 45-point request "
+              "above.", "",
+              "## Extraction validation", "",
+              f"Every sample of every point carried the nominal record's blocking checks (above), with `vinp` required "
+              f"to equal that point's commanded VCM = VDD/2. Every one of the {len(keys)} points had to contribute "
+              f"exactly N = {MC_N} distinct valid samples.", "",
+              f"Result: all {len(keys) * MC_N} samples valid; no grid point was dropped, duplicated or mis-keyed.", ""]
+    L += ["## Validation summary", "", f"- All blocking checks passed: {problems_none}.", ""]
+    L.extend(mc.inputs_section(bench, retained))
+    L += ["## Reproduce / evidence", "", "```",
+          "python3 sim/psrr-mc/run_psrr_mc.py --grid full --batch-runner-version-check warn "
+          "--batch-submit-retries 10 --batch-capacity-wait-s 1800" if full
+          else "python3 sim/psrr-mc/run_psrr_mc.py --batch-runner-version-check warn",
+          "```", "",
+          f"- Per-sample scalars {'of all ' + str(len(keys)) + ' points ' if full else ''}(all three klt seeds, offset, "
+          f"parities, every figure): `corners/{record}/samples.csv`; controls: `corners/{record}/controls/*.csv`; "
+          f"sanitised klt reports `corners/{record}/klt-report.*.json`.",
+          "- Testbench `sim/psrr-mc/testbench/tb_psrr_mc.spice`; driver `sim/psrr-mc/run_psrr_mc.py`; configuration "
+          "`sim/psrr-mc/measurement_config.py`; tests `sim/psrr-mc/test_psrr_mc.py`.",
+          f"- Timestamp / author: {stamp:%Y-%m-%dT%H:%M:%SZ}, agent-builder (issue {issue})"]
     return "\n".join(L) + "\n"
 
 
@@ -1430,69 +1290,85 @@ def smoke(pdk: Pdk) -> int:
     return 0
 
 
-def run_grid(pdk: Pdk, args) -> int:
-    """`--grid full` (issue #190): one 45-point `monte_carlo` request through
-    `klt sim` (sharded over fleet jobs), the same controls as the nominal run
+def submit_grid(tb: Path, pdk: Pdk, args, work: Path, *, grid: str, hosts: int | None) -> tuple[dict, dict, float, int]:
+    """The population request through `klt sim`: one unsharded request on the
+    nominal grid; on the full grid `hosts` shards (one fleet job each, since a
+    timed-out job returns no per-unit results), the WHOLE request re-submitted
+    after refused shard launches (nothing ran for the lost units; klt derives
+    every seed in the client, so a re-submit changes no sample's value).
+    Returns (report, request, wall s, resubmits); raises KltError."""
+    req = grid_request(tb, pdk, grid, n=MC_N, hosts=hosts)
+    n_units = len(grid_keys(grid)) * MC_N
+    if grid != "full":
+        rep, req, wall = submit_request("grid", req, args, work, units=n_units)
+        return rep, req, wall, 0
+    req["batch"] = batch_block(args)
+    print(f"  submitting `grid` ({n_units} units over {hosts} shard(s))...", flush=True)
+    t0 = time.time()
+    lost = 0
+    for attempt in range(args.batch_submit_retries + 1):
+        rep = run_klt_retrying(req, work / "grid" / f"out{attempt}", args.backend, work / "grid",
+                               retries=args.batch_submit_retries, wait_s=args.batch_retry_wait_s)
+        lost = lost_shard_refusals(rep)
+        if not lost or attempt == args.batch_submit_retries:
+            break
+        print(f"  {lost} units lost to a refused shard launch (attempt {attempt + 1}/"
+              f"{args.batch_submit_retries + 1}); re-submitting the request in "
+              f"{args.batch_retry_wait_s:g}s", flush=True)
+        time.sleep(args.batch_retry_wait_s)
+    if lost:
+        raise KltError(f"the grid request still lost {lost} units to refused shard launches after "
+                       f"{args.batch_submit_retries + 1} attempt(s); result NOT RUN, no local fallback")
+    return rep, req, time.time() - t0, attempt
+
+
+def control_requests(work: Path, pdk: Pdk, ctl_dut: str) -> dict[str, tuple]:
+    """The three controls' (deck, corners, N, request kwargs) by tag: switch-off
+    (every corner), process-only and the mirror-imbalance negative control
+    (typical), all at 27 C / 3.30 V on the same deck."""
+    return {
+        "switch-off": (materialise(work / "switch-off", pdk, mismatch=0), CORNERS, CONTROL_OFF_N, {}),
+        "process-only": (materialise(work / "process-only", pdk), ["typical"], CONTROL_PROC_N, {"vary": "process"}),
+        "imbalance": (materialise(work / "imbalance", pdk, dut_text=ctl_dut, allow_missing=(CONTROL_MIRROR[0].lower(),)),
+                      ["typical"], CONTROL_IMB_N, {}),
+    }
+
+
+def run_study(pdk: Pdk, args) -> int:
+    """The nominal (issue #99) or the full (issue #190) grid: ONE `monte_carlo`
+    request through `klt sim` over the grid's points, the same three controls
     at typical / 27 C / 3.30 V, and a new append-only record. A failed submit
-    is reported and NOTHING is written; there is no local fallback."""
-    keys = grid_keys("full")
-    want = G.expected_keys(CORNERS, TEMPS, SUPPLIES)
+    is reported and NOTHING is written; there is no local fallback. The full
+    grid submits the small controls before the population request; the
+    nominal run keeps the issue #99 record's order (population first), which
+    the record's execution lines follow."""
+    full = args.grid == "full"
+    keys, want = grid_keys(args.grid), G.expected_keys(CORNERS, TEMPS, SUPPLIES)
+    hosts = (GRID_HOSTS if args.hosts is None else args.hosts) if full else None
     n_units = len(keys) * MC_N
     record, stamp = allocate_record_id(REPO_ROOT)
     paths = claim_run_paths(HERE, record, plots=False)
     ngspice, kver = ngspice_version(), klt_version()
-    dut = load_dut_text()
-    ctl_dut = imbalance_dut()
-    hosts = GRID_HOSTS if args.hosts is None else args.hosts
-    print(f"record {record}: {len(keys)} points x N={MC_N} = {n_units} units, seed {MC_SEED}, {hosts} shard(s), "
-          f"PDK {pdk.path} (open_pdks {pdk.version}), klt {kver}")
-    if args.keep_work:
-        args.keep_work.mkdir(parents=True, exist_ok=False)
-        ctx = contextlib.nullcontext(str(args.keep_work.resolve()))
-    else:
-        ctx = tempfile.TemporaryDirectory(prefix="psrr-mc-grid-")
-    with ctx as scratch:
+    dut, ctl_dut = load_dut_text(), imbalance_dut()
+    print(f"record {record}: {len(keys)} points x N={MC_N}"
+          + (f" = {n_units} units, seed {MC_SEED}, {hosts} shard(s)," if full else ",")
+          + f" PDK {pdk.path} (open_pdks {pdk.version}), klt {kver}")
+    with work_dir(args, "psrr-mc-grid-" if full else "psrr-mc-") as scratch:
         work = Path(scratch)
         reports, reqs, walls = {}, {}, {}
+        resubmits = 0
         try:
             tb = materialise(work / "grid", pdk)
+            ctl = control_requests(work, pdk, ctl_dut)
             # the small controls go first: a saturated fleet then costs minutes, not the ~1 h grid result
-            tb0 = materialise(work / "switch-off", pdk, mismatch=0)
-            reports["switch-off"], reqs["switch-off"], walls["switch-off"] = submit(
-                "switch-off", tb0, pdk, CORNERS, TEMPS, SUPPLIES, CONTROL_OFF_N, args, work)
-            tbp = materialise(work / "process-only", pdk)
-            reports["process-only"], reqs["process-only"], walls["process-only"] = submit(
-                "process-only", tbp, pdk, ["typical"], TEMPS, SUPPLIES, CONTROL_PROC_N, args, work, vary="process")
-            tbi = materialise(work / "imbalance", pdk, dut_text=ctl_dut, allow_missing=(CONTROL_MIRROR[0].lower(),))
-            reports["imbalance"], reqs["imbalance"], walls["imbalance"] = submit(
-                "imbalance", tbi, pdk, ["typical"], TEMPS, SUPPLIES, CONTROL_IMB_N, args, work)
-            req = grid_request(tb, pdk, "full", n=MC_N, hosts=hosts)
-            req["batch"] = batch_block(args)
-            print(f"  submitting `grid` ({n_units} units over {hosts} shard(s))...", flush=True)
-            t0 = time.time()
-            for attempt in range(args.batch_submit_retries + 1):
-                try:
-                    reports["grid"] = run_klt_retrying(req, work / "grid" / f"out{attempt}", args.backend,
-                                                       work / "grid", retries=args.batch_submit_retries,
-                                                       wait_s=args.batch_retry_wait_s)
-                except KltError as exc:
-                    print(f"ERROR: the grid Monte Carlo request could not be run; NO RECORD WRITTEN "
-                          f"(result NOT RUN).\n{exc}", file=sys.stderr)
-                    return 2
-                lost = lost_shard_refusals(reports["grid"])
-                if not lost or attempt == args.batch_submit_retries:
-                    break
-                print(f"  {lost} units lost to a refused shard launch (attempt {attempt + 1}/"
-                      f"{args.batch_submit_retries + 1}); re-submitting the request in "
-                      f"{args.batch_retry_wait_s:g}s", flush=True)
-                time.sleep(args.batch_retry_wait_s)
-            walls["grid"] = time.time() - t0
-            reqs["grid"] = req
-            if lost_shard_refusals(reports["grid"]):
-                print(f"ERROR: the grid request still lost {lost_shard_refusals(reports['grid'])} units to refused "
-                      f"shard launches after {args.batch_submit_retries + 1} attempt(s); NO RECORD WRITTEN "
-                      f"(result NOT RUN). Not falling back to a local grid.", file=sys.stderr)
-                return 2
+            for tag in ([*ctl, "grid"] if full else ["grid", *ctl]):
+                if tag == "grid":
+                    reports[tag], reqs[tag], walls[tag], resubmits = submit_grid(tb, pdk, args, work, grid=args.grid,
+                                                                                  hosts=hosts)
+                else:
+                    deck, corners, n, kw = ctl[tag]
+                    reports[tag], reqs[tag], walls[tag] = submit(tag, deck, pdk, corners, TEMPS, SUPPLIES, n, args,
+                                                                  work, **kw)
         except KltError as exc:
             print(f"ERROR: a Monte Carlo request could not be run; NO RECORD WRITTEN.\n{exc}", file=sys.stderr)
             return 2
@@ -1524,13 +1400,13 @@ def run_grid(pdk: Pdk, args) -> int:
             return 2
         ps = proc_s[NOMINAL]
         proc_stats = ({r: fig_stats(ps, r, "dc") for r in RAILS}, offset_sigma(ps))
-        link = cmrr_mc_link({NOMINAL: samples[NOMINAL]})
+        link = cmrr_mc_link({NOMINAL: samples[NOMINAL]} if full else samples)
         mc_env = (reports["grid"].get("environment") or {}).get("monte_carlo")
 
         cdir = paths["corners"]
         (cdir / "controls").mkdir(parents=True)
-        _, supplies, vcms = mc.grid_axes("full")
-        write_csv(cdir / "samples.csv", samples, keys=keys, vcm_of=dict(zip(supplies, vcms)))
+        _, supplies, vcms = mc.grid_axes(args.grid)
+        write_csv(cdir / "samples.csv", samples, keys=keys, vcm_of=dict(zip(supplies, vcms)) if full else None)
         write_csv(cdir / "controls" / "switch-off.csv", off_s)
         write_csv(cdir / "controls" / "process-only.csv", proc_s)
         write_csv(cdir / "controls" / "imbalance.csv", imb_s)
@@ -1539,29 +1415,17 @@ def run_grid(pdk: Pdk, args) -> int:
         paths["snapshot"].parent.mkdir(parents=True, exist_ok=True)
         write_snapshot(paths["snapshot"], record, reqs, TESTBENCH.read_text(), dut, ctl_dut)
         paths["record"].parent.mkdir(parents=True, exist_ok=True)
-        paths["record"].write_text(build_grid_record(
-            record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, kver=kver, reports=reports, walls=walls,
-            samples=samples, stats=stats, off_rows=off_rows, off_probs=off_probs, proc_stats=proc_stats,
+        paths["record"].write_text(build_record(
+            record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, kver=kver, grid=args.grid, reports=reports,
+            walls=walls, samples=samples, stats=stats, off_rows=off_rows, off_probs=off_probs, proc_stats=proc_stats,
             imb_info=imb_info, imb_probs=imb_probs, link=link, mc_env=mc_env, dut_sha=_sha(dut),
-            nominal_ref=nominal_reference(), resubmits=attempt))
+            nominal_ref=nominal_reference() if full else None, resubmits=resubmits))
         finalize_run_evidence(paths)
     print(f"record written: {paths['record'].relative_to(REPO_ROOT)}")
-    for r in grid_rows_of(stats):
-        print(f"  {LABEL[r['rail']]} {r['fig']}: lin 3s {r['lin']:.2f} dB ({G.fmt_key(r['lin_at'])}), "
-              f"min {r['min']:.2f} dB; DR-6 bound {DR6_BOUNDS[r['fig']]:g} dB; below: {', '.join(r['below']) or 'none'}")
+    for r in dr6_rows(stats):
+        print(f"  {LABEL[r['rail']]} {r['fig']}: lin 3s {r['lin_3s']:.2f} dB ({G.fmt_key(r['lin_at'])}), "
+              f"min {r['min']:.2f} dB; DR-6 bound {r['bound']:g} dB; below: {', '.join(r['below']) or 'none'}")
     return 0
-
-
-def grid_rows_of(stats: dict) -> list[dict]:
-    """The per-rail/per-DR-6-figure worst rows of a grid (the console summary)."""
-    rows = []
-    for r in RAILS:
-        for f in DR6_BOUNDS:
-            lin, kl = worst(stats, r, f, "lin_3s")
-            mn, _ = worst(stats, r, f, "min_db")
-            rows.append({"rail": r, "fig": f, "lin": lin, "lin_at": kl, "min": mn,
-                         "below": [n for n, v in (("lin 3s", lin), ("min", mn)) if v < DR6_BOUNDS[f]]})
-    return rows
 
 
 def probe(pdk: Pdk, args) -> int:
@@ -1634,88 +1498,7 @@ def main(argv: list[str] | None = None) -> int:
         return smoke(pdk)
     if args.probe:
         return probe(pdk, args)
-    if args.grid == "full":
-        return run_grid(pdk, args)
-    want = G.expected_keys(CORNERS, TEMPS, SUPPLIES)
-    record, stamp = allocate_record_id(REPO_ROOT)
-    paths = claim_run_paths(HERE, record, plots=False)
-    ngspice, kver = ngspice_version(), klt_version()
-    dut = load_dut_text()
-    ctl_dut = imbalance_dut()
-    print(f"record {record}: {len(want)} points x N={MC_N}, PDK {pdk.path} (open_pdks {pdk.version}), klt {kver}")
-    if args.keep_work:
-        args.keep_work.mkdir(parents=True, exist_ok=False)
-        ctx = contextlib.nullcontext(str(args.keep_work.resolve()))
-    else:
-        ctx = tempfile.TemporaryDirectory(prefix="psrr-mc-")
-    with ctx as scratch:
-        work = Path(scratch)
-        reports, reqs, walls = {}, {}, {}
-        try:
-            tb = materialise(work / "grid", pdk)
-            reports["grid"], reqs["grid"], walls["grid"] = submit("grid", tb, pdk, CORNERS, TEMPS, SUPPLIES, MC_N,
-                                                                  args, work)
-            tb0 = materialise(work / "switch-off", pdk, mismatch=0)
-            reports["switch-off"], reqs["switch-off"], walls["switch-off"] = submit(
-                "switch-off", tb0, pdk, CORNERS, TEMPS, SUPPLIES, CONTROL_OFF_N, args, work)
-            tbp = materialise(work / "process-only", pdk)
-            reports["process-only"], reqs["process-only"], walls["process-only"] = submit(
-                "process-only", tbp, pdk, ["typical"], TEMPS, SUPPLIES, CONTROL_PROC_N, args, work, vary="process")
-            tbi = materialise(work / "imbalance", pdk, dut_text=ctl_dut, allow_missing=(CONTROL_MIRROR[0].lower(),))
-            reports["imbalance"], reqs["imbalance"], walls["imbalance"] = submit(
-                "imbalance", tbi, pdk, ["typical"], TEMPS, SUPPLIES, CONTROL_IMB_N, args, work)
-        except KltError as exc:
-            print(f"ERROR: a Monte Carlo request could not be run; NO RECORD WRITTEN.\n{exc}", file=sys.stderr)
-            return 2
-        problems: list[str] = []
-        samples, p = extract(reports["grid"], want, MC_N)
-        problems += p
-        problems += check_offset_sigma(samples)
-        off_s, p = extract(reports["switch-off"], want, CONTROL_OFF_N)
-        problems += [f"[switch-off] {x}" for x in p]
-        off_probs, off_rows = check_switch_off(off_s, systematic_reference(want))
-        problems += off_probs
-        proc_s, p = extract(reports["process-only"], [NOMINAL], CONTROL_PROC_N)
-        problems += [f"[process-only] {x}" for x in p]
-        imb_s, p = extract(reports["imbalance"], [NOMINAL], CONTROL_IMB_N)
-        problems += [f"[imbalance] {x}" for x in p]
-        if problems:
-            print("VALIDATION FAILED; NO RECORD WRITTEN:\n  " + "\n  ".join(problems[:60]), file=sys.stderr)
-            if len(problems) > 60:
-                print(f"  ... {len(problems) - 60} more", file=sys.stderr)
-            return 2
-        stats = point_stats(samples)
-        imb_probs, imb_info = check_imbalance(samples[NOMINAL], imb_s[NOMINAL])
-        if imb_probs:
-            print("NEGATIVE CONTROL FAILED; NO RECORD WRITTEN:\n  " + "\n  ".join(imb_probs), file=sys.stderr)
-            return 2
-        ps = proc_s[NOMINAL]
-        proc_stats = ({r: fig_stats(ps, r, "dc") for r in RAILS}, offset_sigma(ps))
-        link = cmrr_mc_link(samples)
-        mc_env = (reports["grid"].get("environment") or {}).get("monte_carlo")
-
-        cdir = paths["corners"]
-        (cdir / "controls").mkdir(parents=True)
-        write_csv(cdir / "samples.csv", samples)
-        write_csv(cdir / "controls" / "switch-off.csv", off_s)
-        write_csv(cdir / "controls" / "process-only.csv", proc_s)
-        write_csv(cdir / "controls" / "imbalance.csv", imb_s)
-        for tag, rep in reports.items():
-            (cdir / f"klt-report.{tag}.json").write_text(json.dumps(sanitise_report(rep), indent=1, sort_keys=True) + "\n")
-        paths["snapshot"].parent.mkdir(parents=True, exist_ok=True)
-        write_snapshot(paths["snapshot"], record, reqs, TESTBENCH.read_text(), dut, ctl_dut)
-        paths["record"].parent.mkdir(parents=True, exist_ok=True)
-        paths["record"].write_text(build_record(
-            record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, kver=kver, reports=reports, walls=walls,
-            samples=samples, stats=stats, off_rows=off_rows, off_probs=off_probs, proc_stats=proc_stats,
-            imb_info=imb_info, imb_probs=imb_probs, link=link, mc_env=mc_env, dut_sha=_sha(dut),
-            problems_none="yes"))
-        finalize_run_evidence(paths)
-    print(f"record written: {paths['record'].relative_to(REPO_ROOT)}")
-    for r in dr6_rows(stats):
-        print(f"  {LABEL[r['rail']]} {r['fig']}: lin 3s {r['lin_3s']:.2f} dB ({G.fmt_key(r['lin_at'])}), "
-              f"min {r['min']:.2f} dB; DR-6 bound {r['bound']:g} dB; below: {', '.join(r['below']) or 'none'}")
-    return 0
+    return run_study(pdk, args)
 
 
 if __name__ == "__main__":
