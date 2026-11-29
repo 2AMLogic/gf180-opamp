@@ -90,9 +90,9 @@ expect_fail cmrr test_cmrr.py cmrr/run_cmrr.py \
   '        ad, acm = solve_ad_acm(dm, cm)' '        ad, acm = solve_ad_acm(dm, cm); acm = acm * 2'
 
 control cmrr-mc test_cmrr_mc.py
-expect_fail cmrr-mc test_cmrr_mc.py cmrr-mc/run_cmrr_mc.py \
+expect_fail cmrr-mc test_cmrr_mc.py harness.py \
   "guard: circuit-identical-to-systematic-bench check removed" \
-  'if _circuit_lines(text) != _circuit_lines(SYSTEMATIC_TB.read_text()):' 'if False:'
+  'if _circuit_lines(text) != _circuit_lines(systematic_tb.read_text()):' 'if False:'
 expect_fail cmrr-mc test_cmrr_mc.py harness.py \
   "extraction: duplicate sample index accepted" \
   'if idx is None or idx in seen[k]:' 'if False:'
@@ -156,9 +156,9 @@ expect_fail psrr test_psrr.py psrr/run_psrr.py \
 # psrr-mc (issue #99): the circuit-identity guard, the per-sample dm/vss parity
 # check, the fewer-than-N sample accounting and the imbalance control.
 control psrr-mc test_psrr_mc.py
-expect_fail psrr-mc test_psrr_mc.py psrr-mc/run_psrr_mc.py \
+expect_fail psrr-mc test_psrr_mc.py harness.py \
   "guard: circuit-identical-to-systematic-PSRR-bench check removed" \
-  'if _circuit_lines(text) != _circuit_lines(SYSTEMATIC_TB.read_text()):' 'if False:'
+  'if _circuit_lines(text) != _circuit_lines(systematic_tb.read_text()):' 'if False:'
 expect_fail psrr-mc test_psrr_mc.py psrr-mc/run_psrr_mc.py \
   "extraction: dm/supply parity check disabled" \
   'if abs(vals[f"pmc_par_{r}"]) > PARITY_TOL_V:' 'if False:'
