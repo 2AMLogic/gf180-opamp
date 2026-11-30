@@ -8,6 +8,12 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-11-30
+
+- **PR #441**: sim: scope slew-swing-power passive axes per figure (DR-0009)
+- **Issue #322** (closed): Scope the passive RZ x CC matrix per figure: slew-swing-power re-runs 660 provably identical SPICE cells per full-scope study
+- **PR #465**: chore(loom): resync installed Loom to v0.20.59
+
 ### 2026-11-29
 
 - **PR #464**: refactor: hoist shared cmrr-mc/psrr-mc bench guard into harness
