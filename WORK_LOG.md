@@ -8,6 +8,11 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-02
+
+- **PR #476**: refactor: hoist parse_ascii_real_raw into sim/harness, drop dead slew driver loads
+- **Issue #475** (closed): Hoist parse_ascii_real_raw into sim/harness.py and drop dead slew_swing_power_driver loads
+
 ### 2026-11-30
 
 - **PR #441**: sim: scope slew-swing-power passive axes per figure (DR-0009)
