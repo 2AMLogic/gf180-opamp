@@ -157,7 +157,10 @@ hoisted out of the CMRR driver, which the psrr and input-common-mode drivers
 previously loaded as a library to reach them. `run_grid_modes` takes its
 corner axes and its bench collaborators (`materialise`, `with_servo`,
 `ac_request`, testbench, guard) as explicit parameters, so a bench supplies
-its own axes instead of running CMRR's.
+its own axes instead of running CMRR's. It also holds the bench-agnostic
+ngspice ASCII real rawfile parser `parse_ascii_real_raw` (`.tran` / `.dc`;
+deferred `numpy` import) that `read_raw` calls, so `read_raw` loads no bench
+driver; `run_slew_swing_power.py` re-imports the name unchanged.
 
 This **reverses the earlier copy-not-import convention** (each runner
 carrying its own copy of these helpers) per issue #30 and its operator

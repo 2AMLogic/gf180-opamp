@@ -3,7 +3,8 @@
 One master copy of the helpers every runner needs: gf180mcu PDK discovery
 (`find_pdk`), ngspice version provenance (`ngspice_version`), append-only
 record-id allocation (`allocate_record_id` / `git_short_sha`), and the
-per-corner ngspice deck executor (`run_corner`). Imported by
+per-corner ngspice deck executor (`run_corner`), plus the bench-agnostic ASCII
+real rawfile parser (`parse_ascii_real_raw`, via `read_raw`). Imported by
 `design/check_dc_op.py`, `sim/gm-id-characterization/run_gmid.py` and
 every `sim/<experiment>/run_*.py`; deck composition, extraction and
 plotting stay per-experiment.
@@ -1155,17 +1156,50 @@ def index_corners(report: dict, want: list, problems: list[str]) -> dict:
     return seen
 
 
+def parse_ascii_real_raw(text: str) -> dict:
+    """Parse an ngspice ASCII real rawfile (`.tran`, `.dc`) into {name: array}.
+
+    Variable names are returned lower-cased, e.g. `time`, `v(vout)`,
+    `i(vdd)`. Raises ValueError on anything malformed (wrong value count,
+    non-finite numbers): bad data fails loudly, it is never repaired.
+    """
+    import numpy as np
+
+    if "Flags: real" not in text:
+        raise ValueError("rawfile is not a real (tran/dc) rawfile")
+    m = re.search(r"No\. Variables:\s*(\d+)", text)
+    p = re.search(r"No\. Points:\s*(\d+)", text)
+    if not m or not p or "Variables:" not in text or "Values:" not in text:
+        raise ValueError("rawfile header incomplete")
+    nvar, npts = int(m.group(1)), int(p.group(1))
+    head, _, body = text.partition("Values:")
+    names = re.findall(r"^\t\d+\t(\S+)\t", head.split("Variables:", 1)[1], re.M)
+    if len(names) != nvar:
+        raise ValueError(f"rawfile declares {nvar} variables, found {len(names)}")
+    toks = body.split()
+    if len(toks) != npts * (nvar + 1):
+        raise ValueError(
+            f"rawfile has {len(toks)} tokens, expected {npts} x ({nvar} + 1) = {npts * (nvar + 1)}"
+        )
+    try:
+        arr = np.array([float(t) for t in toks]).reshape(npts, nvar + 1)[:, 1:]
+    except ValueError as exc:
+        raise ValueError(f"rawfile value not a number: {exc}") from exc
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("rawfile contains non-finite values")
+    return {n.lower(): arr[:, i] for i, n in enumerate(names)}
+
+
 def read_raw(c: dict, k, problems: list[str]):
     """Parsed rawfile vectors of corner `c`, or None (with a problem appended)
     when the simulation failed or the rawfile is malformed."""
-    ssp = load_sibling("slew_swing_power_driver", "sim/slew-swing-power/run_slew_swing_power.py")
     diag = "; ".join(d.get("message", "")[:200] for d in c.get("diagnostics", []) if d.get("severity") == "error")
     raw = (c.get("artifacts") or {}).get("raw")
     if not raw or not Path(raw).is_file():
         problems.append(f"simulation failed for {fmt_key(k)}: {diag or 'no rawfile retained'}")
         return None
     try:
-        return ssp.parse_ascii_real_raw(Path(raw).read_text())
+        return parse_ascii_real_raw(Path(raw).read_text())
     except ValueError as exc:
         problems.append(f"malformed data for {fmt_key(k)}: {exc}")
         return None

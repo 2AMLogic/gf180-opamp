@@ -1127,5 +1127,46 @@ class StaleDutMixin:
         self.assertEqual(self.RUNNER.g.guard_dut(self.RUNNER.load_dut_text()), [])
 
 
+RAW_OK = (
+    "Title: t\nFlags: real\nNo. Variables: 2\nNo. Points: 2\nVariables:\n"
+    "\t0\ttime\ttime\n\t1\tV(VOUT)\tvoltage\nValues:\n"
+    " 0\t0.0\n\t1.5\n 1\t1e-9\n\t2.5\n"
+)
+
+
+class ReadRawTests(unittest.TestCase):
+    def test_parse_valid_lowercases_names(self):
+        d = harness.parse_ascii_real_raw(RAW_OK)
+        self.assertEqual(sorted(d), ["time", "v(vout)"])
+        self.assertEqual(d["v(vout)"].tolist(), [1.5, 2.5])
+
+    def test_parse_rejects_malformed(self):
+        for bad in (RAW_OK.replace("Flags: real", "Flags: complex"),
+                    RAW_OK.replace("No. Points: 2", "No. Points: 3"),
+                    RAW_OK.replace("2.5", "nan"),
+                    "Flags: real\n"):
+            with self.assertRaises(ValueError):
+                harness.parse_ascii_real_raw(bad)
+
+    def test_read_raw_missing_file_loads_no_driver(self):
+        p: list[str] = []
+        with mock.patch.object(harness, "load_sibling", side_effect=AssertionError("driver loaded")):
+            self.assertIsNone(harness.read_raw({}, ("typical", 27.0, 3.3), p))
+        self.assertEqual(len(p), 1)
+        self.assertIn("simulation failed", p[0])
+
+    def test_read_raw_valid_and_malformed(self):
+        with tempfile.TemporaryDirectory() as td:
+            good = Path(td) / "g.raw"
+            good.write_text(RAW_OK)
+            bad = Path(td) / "b.raw"
+            bad.write_text("Flags: real\n")
+            p: list[str] = []
+            self.assertIn("time", harness.read_raw({"artifacts": {"raw": str(good)}}, ("typical", 27.0, 3.3), p))
+            self.assertEqual(p, [])
+            self.assertIsNone(harness.read_raw({"artifacts": {"raw": str(bad)}}, ("typical", 27.0, 3.3), p))
+            self.assertIn("malformed data", p[0])
+
+
 if __name__ == "__main__":
     unittest.main()

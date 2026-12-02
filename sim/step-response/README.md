@@ -143,8 +143,8 @@ python3 sim/step-response/test_step_response.py           # unit tests, no simul
 Prerequisites are the siblings': `klt`, `ngspice`, the pinned gf180mcu PDK
 and `numpy` / `matplotlib`. The driver imports
 `../gain-gbw-pm/run_gain_gbw_pm.py` (DUT normalisation, source guards, request
-skeleton) and `../slew-swing-power/run_slew_swing_power.py` (rawfile parser),
-so there is one copy of each. Useful flags: `--backend`,
+skeleton) and the shared `../harness.py` (rawfile parser
+`parse_ascii_real_raw`), so there is one copy of each. Useful flags: `--backend`,
 `--batch-submit-retries N`, `--batch-runner-version-check warn`.
 
 Each run mints a new append-only record id and writes only new files:

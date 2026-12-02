@@ -114,7 +114,6 @@ from harness import (  # noqa: E402
 )
 
 g = load_sibling("gain_gbw_pm_driver", "sim/gain-gbw-pm/run_gain_gbw_pm.py")
-ssp = load_sibling("slew_swing_power_driver", "sim/slew-swing-power/run_slew_swing_power.py")
 sr = load_sibling("step_response_driver", "sim/step-response/run_step_response.py")
 mc = load_sibling("enable_acquisition_measurement_config", "sim/enable-acquisition/measurement_config.py")
 
