@@ -166,7 +166,7 @@ python3 sim/overdrive-recovery/test_overdrive_recovery.py             # unit tes
 Prerequisites are the siblings': `klt`, `ngspice`, the pinned gf180mcu PDK
 and `numpy` / `matplotlib`. The driver imports
 `../gain-gbw-pm/run_gain_gbw_pm.py` (DUT normalisation, source guards, request
-skeleton), `../slew-swing-power/run_slew_swing_power.py` (rawfile parser) and
+skeleton), `../harness.py` (rawfile parser `parse_ascii_real_raw`) and
 `../step-response/run_step_response.py` (window-mean and last-exit-settling
 helpers), so there is one copy of each. Useful flags: `--backend`,
 `--batch-submit-retries N`, `--batch-runner-version-check warn`.

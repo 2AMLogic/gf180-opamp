@@ -88,8 +88,6 @@ from harness import (  # noqa: E402
 # Shared DUT/testbench source guards, grid bookkeeping and request skeleton:
 # ONE copy, in the gain driver (also used by every other experiment).
 g = load_sibling("gain_gbw_pm_driver", "sim/gain-gbw-pm/run_gain_gbw_pm.py")
-# The real-rawfile parser of the slew bench, reused unchanged.
-ssp = load_sibling("slew_swing_power_driver", "sim/slew-swing-power/run_slew_swing_power.py")
 # One source for everything the fingerprint covers.
 mc = load_sibling("step_response_measurement_config", "sim/step-response/measurement_config.py")
 
