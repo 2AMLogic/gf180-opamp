@@ -231,6 +231,8 @@ class CommittedReport(unittest.TestCase):
         out = REPO / cr.OUT_DIR_REL
         self.assertEqual((out / f"{cr.OUT_NAME}.md").read_text(), a[0], "committed report.md is stale")
         self.assertEqual((out / f"{cr.OUT_NAME}.json").read_text(), a[1], "committed report.json is stale")
+        self.assertEqual((out / f"{cr.OUT_NAME}.evidence.json").read_text(), cr.render_evidence(a[1]),
+                         "committed report.evidence.json is stale")
         self.assertEqual(cr.main(["--check"]), 0)
 
     def test_passive_studies_cited_only_for_their_rows(self):
@@ -1641,15 +1643,6 @@ class OffsetDriftView(unittest.TestCase):
         ev = json.loads(cr.render_evidence(cr.render_json(rep)))
         self.assertEqual(ev["report_derived"]["offset_temperature_drift"]["input_sha256"], od["input_sha256"])
         self.assertFalse(ev["report_derived"]["offset_temperature_drift"]["graded"])
-
-    def test_byte_reproducible_and_committed_up_to_date(self):
-        a = cr.generate(REPO, MANIFEST)
-        b = cr.generate(REPO, MANIFEST)
-        self.assertEqual(a, b)
-        out = REPO / cr.OUT_DIR_REL
-        self.assertEqual((out / "characterization-report.md").read_text(), a[0])
-        self.assertEqual((out / "characterization-report.json").read_text(), a[1])
-        self.assertEqual((out / "characterization-report.evidence.json").read_text(), cr.render_evidence(a[1]))
 
     def test_editing_committed_drift_output_fails_check(self):
         out = REPO / cr.OUT_DIR_REL
