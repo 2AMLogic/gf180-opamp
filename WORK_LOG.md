@@ -4,12 +4,15 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Archives
 
+- [2026-10](work_log/WORK_LOG_2026-10.md)
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
 ## Entries
 
 ### 2026-12-02
 
+- **PR #482**: test(report): consolidate duplicate report reproducibility check
+- **Issue #481** (closed): Consolidate the duplicate report reproducibility test for offset drift
 - **PR #476**: refactor: hoist parse_ascii_real_raw into sim/harness, drop dead slew driver loads
 - **Issue #475** (closed): Hoist parse_ascii_real_raw into sim/harness.py and drop dead slew_swing_power_driver loads
 
@@ -428,9 +431,4 @@ Merged pull requests and closed issues recorded by Guide.
 - **Issue #46** (closed): T1 item 5: add input-referred noise experiment to discharge residual (e1)
 - **Issue #45** (closed): T1 item 5: add mismatch Monte Carlo input-offset experiment to discharge residual (e2)
 - **Issue #38** (closed): T1 item 5: run gain, GBW and phase margin on the committed sized schematic across the full PVT grid
-
-### 2026-10-03
-
-- **PR #36**: refactor: consolidate sim-harness helpers into sim/harness.py
-- **Issue #30** (closed): Remove triplicated sim-harness helpers: consolidate Pdk discovery + record bookkeeping into one shared module
 
