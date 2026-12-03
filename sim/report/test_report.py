@@ -224,6 +224,17 @@ class LazyScratchRoot(ScratchRootTest):
 
 
 class CommittedReport(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._report = None
+
+    @classmethod
+    def default_report(cls):
+        """Build the shared, read-only report on the first content test that needs it."""
+        if cls._report is None:
+            cls._report = cr.build(REPO, cr.load_manifest(MANIFEST))
+        return cls._report
+
     def test_deterministic_and_golden(self):
         a = cr.generate(REPO, MANIFEST)
         b = cr.generate(REPO, MANIFEST)
@@ -320,7 +331,7 @@ class CommittedReport(unittest.TestCase):
         self.assertTrue(js.endswith("}\n"))
 
     def test_headline_facts(self):
-        rep = cr.build(REPO, cr.load_manifest(MANIFEST))
+        rep = self.default_report()
         r = rows_by_key(rep)
         self.assertEqual((r["pm"]["verdict"], r["pm"]["points_pass"], r["pm"]["points_total"]), ("PASS", 45, 45))
         self.assertEqual(r["pm"]["worst"], "71.99 deg")
@@ -331,7 +342,7 @@ class CommittedReport(unittest.TestCase):
         self.assertEqual(rep["sources"]["gain-gbw-pm"]["record_id"], "20261010-161514-0127eb7")
 
     def test_slew_swing_power_rows(self):
-        rep = cr.build(REPO, cr.load_manifest(MANIFEST))
+        rep = self.default_report()
         r = rows_by_key(rep)
         self.assertEqual((r["slew"]["verdict"], r["slew"]["points_pass"], r["slew"]["worst"], r["slew"]["worst_corner"]),
                          ("PASS", 45, "15.50 V/us", "ss / 125 C / 2.97 V"))
@@ -351,7 +362,7 @@ class CommittedReport(unittest.TestCase):
         self.assertFalse(any("cannot be re-derived" in l for l in r["swing"]["limitations"]))
 
     def test_unratified_rows_have_no_verdict(self):
-        rep = cr.build(REPO, cr.load_manifest(MANIFEST))
+        rep = self.default_report()
         r = rows_by_key(rep)
         for k in ("noise", "offset"):
             self.assertEqual(r[k]["status"], "measured-no-bound", k)
@@ -376,7 +387,7 @@ class CommittedReport(unittest.TestCase):
         self.assertTrue(any("NOT the statistic of the proposed row" in l for l in r["cmrr"]["limitations"]))
 
     def test_all_spec_rows_present(self):
-        rep = cr.build(REPO, cr.load_manifest(MANIFEST))
+        rep = self.default_report()
         spec = cr.parse_spec(REPO / "spec" / "target-spec.md")
         keys = [r["key"] for r in rep["rows"]]
         for s in spec:
@@ -392,7 +403,7 @@ class CommittedReport(unittest.TestCase):
 
     def test_proposed_row_is_not_graded(self):
         # DR-5's ICMR row is a proposal: never a verdict, never "no record", never counted as judged
-        rep = cr.build(REPO, cr.load_manifest(MANIFEST))
+        rep = self.default_report()
         r = rows_by_key(rep)["input-common-mode-range"]
         self.assertEqual(r["status"], "proposed-not-graded")
         self.assertIsNone(r["verdict"])
@@ -413,7 +424,7 @@ class CommittedReport(unittest.TestCase):
     def test_proposed_rows_backed_by_a_selected_record_are_not_graded(self):
         # DR-6: CMRR and PSRR have selected records, yet a proposed bound is never graded and the
         # record's worst value is never placed beside it (the systematic CMRR figure is optimistic)
-        rep = cr.build(REPO, cr.load_manifest(MANIFEST))
+        rep = self.default_report()
         r = rows_by_key(rep)
         md = cr.render_md(rep)
         for k, name in (("cmrr", "CMRR"), ("psrr", "PSRR")):
@@ -440,7 +451,7 @@ class CommittedReport(unittest.TestCase):
         self.assertNotIn("95.42", cmrr_line)
 
     def test_coverage_differs_and_is_reported(self):
-        rep = cr.build(REPO, cr.load_manifest(MANIFEST))
+        rep = self.default_report()
         r = rows_by_key(rep)
         # issue #120: the offset row now covers the same 45-point grid as the AC rows
         self.assertEqual(r["offset"]["coverage"]["points"], 45)
