@@ -9,6 +9,11 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-03
+
+- **PR #489**: perf(test): reuse the default report across content assertions
+- **Issue #487** (closed): Build the default characterization report once for seven content tests
+
 ### 2026-12-02
 
 - **PR #482**: test(report): consolidate duplicate report reproducibility check
