@@ -15,7 +15,6 @@ import hashlib
 import importlib.util
 import json
 import os
-import re
 import shutil
 import sys
 import tempfile
@@ -202,6 +201,17 @@ class TestCommittedVerdictsPreserved(unittest.TestCase):
 
 # ------------------------------------------------- shared stage pipeline ---
 
+def load_stage_tool(name):
+    spec = importlib.util.spec_from_file_location(
+        name, HERE.parent.parent / name / "tools" / ("%s.py" % name))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+first_stage = load_stage_tool("first_stage")
+output_stage = load_stage_tool("output_stage")
+
 #: the GDS bytes the fake klt leaves behind: fixed, so the sha256 bindings
 #: the pipeline asserts (DRC provenance, LVS envelope) are precomputable
 DUMMY_GDS = b"dummy routed gds bytes for the shared stage pipeline tests\n"
@@ -211,7 +221,6 @@ FAKE_BBOX = {"x0": 0.0, "y0": 0.0, "x1": 24.0, "y1": 12.0,
 #: a diff_pair generation report's widened pitch (col = min + 0.5 margin)
 DIFF_PAIR_PITCH = {"pitch_x_clamped": False, "col_pitch_um": 1.5,
                    "min_col_pitch_um": 1.0}
-PITCH_MARGIN_UM = 0.5
 
 CARDS = pilot.schematic_cards()
 
@@ -406,31 +415,6 @@ def fs_build_blocks(cards):
     return blocks
 
 
-def fs_on_block_gen(group, rep, entry):
-    """first_stage's per-block generation check: the diff_pair pitch checks."""
-    pitch = (rep.get("drc_hints") or {}).get("pitch")
-    if group["generator"] != "diff_pair":
-        return ""
-    assert pitch and pitch.get("pitch_x_clamped") is False, pitch
-    assert abs(pitch["col_pitch_um"] - group["params"]["pitch_x_um"]) < 1e-9, pitch
-    assert abs(pitch["col_pitch_um"] - pitch["min_col_pitch_um"] - PITCH_MARGIN_UM) < 1e-9, pitch
-    entry["pitch"] = pitch
-    return "  col pitch %s (min %s)" % (pitch["col_pitch_um"], pitch["min_col_pitch_um"])
-
-
-def fs_neg_control(cards, true_ref):
-    """first_stage's control: XM1's width doubled in the reference only."""
-    true_value = cards["XM1"][2]["w"]
-    wrong = "%gu" % (pilot.num_um(true_value) * 2)
-    tok = re.compile(r"(?im)^(XM1\s[^\n]*?\bw=)%s(?=\s)" % re.escape(true_value))
-    assert len(tok.findall(true_ref)) == 1, tok.pattern
-    text = ("* NEGATIVE CONTROL (offline test) -- XM1 w deliberately %s.\n%s"
-            % (wrong, tok.sub(r"\g<1>%s" % wrong, true_ref)))
-    return text, {"altered_instance": "XM1", "altered_parameter": "w",
-                  "schematic_value": true_value, "control_value": wrong,
-                  "parameters_compared": {"nfet": ["W", "L"], "pfet": ["W", "L"]}}
-
-
 def os_build_blocks(cards):
     blocks = []
     for bid, gen, insts, flavor in (("m6b", "mos_array", ("XM6",), "pfet"),
@@ -452,18 +436,6 @@ def os_build_blocks(cards):
         blocks.append({"id": bid, "generator": gen, "instances": list(insts),
                        "params": params})
     return blocks
-
-
-def os_neg_control(cards, true_ref):
-    """output_stage's control: XCC's plate width wrong in the reference only."""
-    true_value = cards["XCC"][2]["c_width"]
-    tok = "c_width=%s" % true_value
-    assert tok in true_ref, tok
-    text = ("* NEGATIVE CONTROL (offline test) -- XCC c_width deliberately 20u.\n%s"
-            % true_ref.replace(tok, "c_width=20u"))
-    return text, {"altered_parameter": "c_width",
-                  "schematic_value": true_value, "control_value": "20u",
-                  "parameters_compared": {"cap_mim_2f0_m4m5_noshield": ["C", "A"]}}
 
 
 class TestStagePipeline(unittest.TestCase):
@@ -494,7 +466,8 @@ class TestStagePipeline(unittest.TestCase):
                        "spacing_um": 1.0},
             net_pins=FS_NET_PINS, pins=FS_PINS, blocks_key="groups",
             build_blocks=fs_build_blocks, build_routed_request=stub_routing_plan,
-            build_neg_control=fs_neg_control, on_block_gen=fs_on_block_gen,
+            build_neg_control=first_stage.build_neg_control,
+            on_block_gen=first_stage.check_group_gen,
             record_placed=True,
             net_plane={"vinp": "metal3", "vinn": "metal4", "tail": "metal2"},
             lvs_compare_parameters={"nfet": ["W", "L"], "pfet": ["W", "L"]})
@@ -516,7 +489,8 @@ class TestStagePipeline(unittest.TestCase):
                        "spacing_um": 4.0},
             net_pins=OS_NET_PINS, pins=OS_PINS, blocks_key="blocks",
             build_blocks=os_build_blocks, build_routed_request=stub_routing_plan,
-            build_neg_control=os_neg_control, preflight_first_block=True,
+            build_neg_control=output_stage.build_neg_control,
+            preflight_first_block=True,
             extract_deck_options=("poly_res=1k",),
             extra_device_counts={"cap_mim_2f0_m4m5_noshield": 1,
                                  "ppolyf_u_1k": 1},
@@ -661,40 +635,32 @@ class TestStageReferenceBytes(unittest.TestCase):
     """The hoisted pipeline must preserve each stage's reference SPICE bytes
     (#445): cut_ref's header (now with a len(instances)-based card count)
     and both stages' negative-control mutators re-derive the committed
-    ref/ files byte-for-byte from the schematic. Loads the stage tools as
-    modules (importing them runs no regeneration)."""
-
-    def _stage_tool(self, name):
-        spec = importlib.util.spec_from_file_location(
-            name, HERE.parent.parent / name / "tools" / ("%s.py" % name))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
+    ref/ files byte-for-byte from the schematic."""
 
     def _stage_dir(self, name):
         return HERE.parent.parent / name
 
     def test_first_stage_reference_and_control_bytes(self):
-        fs = self._stage_tool("first_stage")
         committed = (self._stage_dir("first_stage") / "ref" /
                      "first_stage.klt.spice").read_text()
         self.assertEqual(
-            pilot.cut_ref(fs.INSTANCES, fs.CELL, fs.SUBNET_PORTS, fs.REF_NOTE),
+            pilot.cut_ref(first_stage.INSTANCES, first_stage.CELL,
+                          first_stage.SUBNET_PORTS, first_stage.REF_NOTE),
             committed)
-        ctl_text, fields = fs.build_neg_control(CARDS, committed)
+        ctl_text, fields = first_stage.build_neg_control(CARDS, committed)
         self.assertEqual(
             (self._stage_dir("first_stage") / "ref" /
              "first_stage.negctl-w.klt.spice").read_text(), ctl_text)
         self.assertEqual(fields["altered_instance"], "XM1")
 
     def test_output_stage_reference_and_control_bytes(self):
-        os_ = self._stage_tool("output_stage")
         committed = (self._stage_dir("output_stage") / "ref" /
                      "output_stage.klt.spice").read_text()
         self.assertEqual(
-            pilot.cut_ref(os_.INSTANCES, os_.CELL, os_.SUBNET_PORTS,
-                          os_.REF_NOTE), committed)
-        ctl_text, fields = os_.build_neg_control(CARDS, committed)
+            pilot.cut_ref(output_stage.INSTANCES, output_stage.CELL,
+                          output_stage.SUBNET_PORTS, output_stage.REF_NOTE),
+            committed)
+        ctl_text, fields = output_stage.build_neg_control(CARDS, committed)
         self.assertEqual(
             (self._stage_dir("output_stage") / "ref" /
              "output_stage.negctl-c_width.klt.spice").read_text(), ctl_text)
