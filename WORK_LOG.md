@@ -11,6 +11,8 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-03
 
+- **PR #493**: test(layout): exercise production stage callbacks in the offline pipeline
+- **Issue #492** (closed): Use the production pitch and LVS control functions in the offline stage pipeline tests
 - **PR #489**: perf(test): reuse the default report across content assertions
 - **Issue #487** (closed): Build the default characterization report once for seven content tests
 
