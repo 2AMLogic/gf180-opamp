@@ -1402,19 +1402,7 @@ def run_passive(pdk: Pdk, args) -> int:
             + f"; the {len(want)} cells are ONE `klt sim` corner-matrix request"
         )
         cdir = paths["corners"]
-        cdir.mkdir(parents=True, exist_ok=False)
-        for k, a in arts.items():
-            stem = point_stem(k)
-            if a["log"]:
-                shutil.copyfile(a["log"], cdir / f"{stem}.log")
-            if a["deck"]:
-                shutil.copyfile(a["deck"], cdir / f"{stem}.cir")
-            np.savetxt(
-                cdir / f"{stem}.dat",
-                np.column_stack([a["freq"], a["h"].real, a["h"].imag, a["vdiff"].real, a["vdiff"].imag]),
-                header="freq_hz re(vout/vdiff) im(vout/vdiff) re(vdiff) im(vdiff)",
-            )
-        (cdir / "klt-report.json").write_text(json.dumps(sanitise_report(report), indent=1))
+        write_ac_traces(cdir, arts, report)
         import hashlib
 
         dut_text = load_dut_text()
@@ -1447,6 +1435,46 @@ def _record_field(md: str, pattern: str, what: str) -> re.Match:
     return m
 
 
+def write_ac_traces(cdir: Path, arts: dict, report: dict) -> None:
+    """Create `cdir` (must not exist) and write the per-cell AC evidence.
+
+    The single writer of the five-column `.dat` trace format read back by
+    `replay_ac_traces`: freq, re/im(vout/vdiff), re/im(vdiff). Also copies each
+    cell's optional log and deck and saves the sanitised klt report.
+    """
+    cdir.mkdir(parents=True, exist_ok=False)
+    for k, a in arts.items():
+        stem = point_stem(k)
+        if a["log"]:
+            shutil.copyfile(a["log"], cdir / f"{stem}.log")
+        if a["deck"]:
+            shutil.copyfile(a["deck"], cdir / f"{stem}.cir")
+        np.savetxt(
+            cdir / f"{stem}.dat",
+            np.column_stack([a["freq"], a["h"].real, a["h"].imag, a["vdiff"].real, a["vdiff"].imag]),
+            header="freq_hz re(vout/vdiff) im(vout/vdiff) re(vdiff) im(vdiff)",
+        )
+    (cdir / "klt-report.json").write_text(json.dumps(sanitise_report(report), indent=1))
+
+
+def replay_ac_traces(cdir: Path, want, seen: dict) -> dict:
+    """Re-extract metrics from committed `.dat` traces and cross-check them
+    against the `.meas` values in `seen` (the single reader of the trace format)."""
+    results: dict[Key, Metrics] = {}
+    problems: list[str] = []
+    for k in want:
+        a = np.loadtxt(cdir / f"{point_stem(k)}.dat")
+        freq, h, vdiff = a[:, 0], a[:, 1] + 1j * a[:, 2], a[:, 3] + 1j * a[:, 4]
+        m = extract_metrics(freq, h)
+        vals = {x["name"]: x.get("value") for x in seen[k].get("measurements", [])}
+        if m.valid:
+            problems += crosscheck(k, vals, h[0] * vdiff[0], m)
+        results[k] = m
+    if problems:
+        raise ValueError("cross-check against the committed .meas values failed: " + "; ".join(problems))
+    return results
+
+
 def recompute_passive(source: str, *, root: Path = HERE, now=None) -> tuple[str, str]:
     """Rebuild a passive-corner record from a committed record's evidence.
 
@@ -1465,18 +1493,7 @@ def recompute_passive(source: str, *, root: Path = HERE, now=None) -> tuple[str,
     seen = {point_key(c): c for c in report.get("corners", [])}
     if set(seen) != set(want):
         raise ValueError(f"{source}: klt-report.json cells do not match the passive study grid")
-    results: dict[Key, Metrics] = {}
-    problems: list[str] = []
-    for k in want:
-        a = np.loadtxt(cdir / f"{point_stem(k)}.dat")
-        freq, h, vdiff = a[:, 0], a[:, 1] + 1j * a[:, 2], a[:, 3] + 1j * a[:, 4]
-        m = extract_metrics(freq, h)
-        vals = {x["name"]: x.get("value") for x in seen[k].get("measurements", [])}
-        if m.valid:
-            problems += crosscheck(k, vals, h[0] * vdiff[0], m)
-        results[k] = m
-    if problems:
-        raise ValueError("cross-check against the committed .meas values failed: " + "; ".join(problems))
+    results = replay_ac_traces(cdir, want, seen)
 
     cond = _record_field(old_md, r"^- \*\*PDK\*\*: (.+) \(open_pdks (\S+)\); ngspice (.+); klt (.+)$", "PDK")
     pdk = argparse.Namespace(path=cond.group(1), version=cond.group(2))
@@ -1798,18 +1815,7 @@ def recompute_fixed_vcm(source: str, *, root: Path = FIXED_VCM_DIR, now=None) ->
     bad = vcm_mismatches(report, vcm)
     if bad:
         raise ValueError(f"{source}: klt-report.json does not carry VCM {vcm:g}: " + "; ".join(bad))
-    results: dict[Key, Metrics] = {}
-    problems: list[str] = []
-    for k in want:
-        a = np.loadtxt(cdir / f"{point_stem(k)}.dat")
-        freq, h, vdiff = a[:, 0], a[:, 1] + 1j * a[:, 2], a[:, 3] + 1j * a[:, 4]
-        m = extract_metrics(freq, h)
-        vals = {x["name"]: x.get("value") for x in seen[k].get("measurements", [])}
-        if m.valid:
-            problems += crosscheck(k, vals, h[0] * vdiff[0], m)
-        results[k] = m
-    if problems:
-        raise ValueError("cross-check against the committed .meas values failed: " + "; ".join(problems))
+    results = replay_ac_traces(cdir, want, seen)
     op = op_remote = None
     op_path = cdir / "klt-op-report.json"
     if op_path.is_file():
@@ -1938,19 +1944,7 @@ def run_fixed_vcm(pdk: Pdk, args, vcm: float) -> int:
         nominal_op = run_nominal_op(pdk, work, vcm)
 
         cdir = paths["corners"]
-        cdir.mkdir(parents=True, exist_ok=False)
-        for k, a in arts.items():
-            stem = point_stem(k)
-            if a["log"]:
-                shutil.copyfile(a["log"], cdir / f"{stem}.log")
-            if a["deck"]:
-                shutil.copyfile(a["deck"], cdir / f"{stem}.cir")
-            np.savetxt(
-                cdir / f"{stem}.dat",
-                np.column_stack([a["freq"], a["h"].real, a["h"].imag, a["vdiff"].real, a["vdiff"].imag]),
-                header="freq_hz re(vout/vdiff) im(vout/vdiff) re(vdiff) im(vdiff)",
-            )
-        (cdir / "klt-report.json").write_text(json.dumps(sanitise_report(report), indent=1))
+        write_ac_traces(cdir, arts, report)
         if oreport is not None:
             (cdir / "klt-op-report.json").write_text(json.dumps(sanitise_report(oreport), indent=1))
 
@@ -2109,19 +2103,7 @@ def main(argv: list[str] | None = None) -> int:
         study_bad = study_failures(iso, controls)
 
         corners_dir = HERE / "corners" / record
-        corners_dir.mkdir(parents=True, exist_ok=False)
-        for k, a in arts.items():
-            stem = point_stem(k)
-            if a["log"]:
-                shutil.copyfile(a["log"], corners_dir / f"{stem}.log")
-            if a["deck"]:
-                shutil.copyfile(a["deck"], corners_dir / f"{stem}.cir")
-            np.savetxt(
-                corners_dir / f"{stem}.dat",
-                np.column_stack([a["freq"], a["h"].real, a["h"].imag, a["vdiff"].real, a["vdiff"].imag]),
-                header="freq_hz re(vout/vdiff) im(vout/vdiff) re(vdiff) im(vdiff)",
-            )
-        (corners_dir / "klt-report.json").write_text(json.dumps(sanitise_report(report), indent=1))
+        write_ac_traces(corners_dir, arts, report)
         if op is not None:
             (corners_dir / "klt-op-report.json").write_text(json.dumps(sanitise_report(oreport), indent=1))
         cdir = corners_dir / "controls"
