@@ -9,6 +9,10 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #502**: chore(loom): resync installed Loom to v0.20.87
+
 ### 2026-12-03
 
 - **PR #493**: test(layout): exercise production stage callbacks in the offline pipeline
