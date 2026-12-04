@@ -3,12 +3,12 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T23:39:17Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T01:24:39Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#496**: chore(loom): resync installed Loom to v0.20.82 *(held: champion merge-risk hold)*
+- **#498**: chore(loom): resync installed Loom to v0.20.84 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -52,7 +52,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#496**: chore(loom): resync installed Loom to v0.20.82 *(held: champion merge-risk hold)*
+- **#498**: chore(loom): resync installed Loom to v0.20.84 *(held: champion merge-risk hold)*
 
 ## Proposed
 
