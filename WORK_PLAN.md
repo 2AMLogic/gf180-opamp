@@ -3,7 +3,7 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T12:47:48Z (snapshot; compare against live labels)_
+_Generated: 2026-12-06T20:00:15Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -60,10 +60,11 @@ Issues carrying `loom:curated`.
 
 - **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence *(curated)* *(held)*
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)* *(held)*
+- **#485**: Drop the Matplotlib package from selftest CI *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#485**: Drop the Matplotlib package from selftest CI *(hermit)* *(held)*
+- **#485**: Drop the Matplotlib package from selftest CI *(hermit)*
 
 ## Epics
 
@@ -81,7 +82,7 @@ _None._
 | Held, no other bucket | 4 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 2 |
+| Curated | 3 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
