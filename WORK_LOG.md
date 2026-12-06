@@ -9,8 +9,16 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-05
+
+- **Issue #451** (closed): Guide docs ticks omit the machine-recorded WORK_PLAN check: receipt, permanently disabling the docs-only fast path
+- **PR #508**: chore(loom): resync installed Loom to v0.20.92
+
 ### 2026-12-04
 
+- **PR #507**: Install Repo Skills 0.27.8
+- **Issue #503** (closed): Share AC trace writing and replay in the gain/GBW/PM driver
+- **PR #505**: refactor(sim): share AC trace writer and replay in gain/GBW/PM driver
 - **PR #502**: chore(loom): resync installed Loom to v0.20.87
 
 ### 2026-12-03
