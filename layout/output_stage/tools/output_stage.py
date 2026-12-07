@@ -43,7 +43,7 @@ import sys
 STAGE = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REPO = os.path.abspath(os.path.join(STAGE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "layout", "pilot", "tools"))
-import pilot  # noqa: E402  (reuse: num_um)
+import pilot  # noqa: E402  (reuse: the parameter builders, issue #519)
 import stage  # noqa: E402  (the shared 7-step stage pipeline, issue #445)
 
 CELL = "output_stage"
@@ -125,24 +125,17 @@ REF_NOTE = ("issue #424; ad/as/pd/ps and nrd/nrs are carried verbatim; nz is",
 
 
 def build_blocks(cards):
-    """gen params per block, derived from the schematic cards (pilot mapping)."""
+    """gen params per block, derived from the schematic cards through the
+    pilot's parameter builders (pilot.mos_array_params & co., issue #519)."""
     blocks = []
     for bid, gen, insts, flavor in BLOCKS:
         nodes, model, prm = cards[insts[0]]
         if gen == "mos_array":
-            nf = int(prm["nf"])
-            w_tot, l_um = pilot.num_um(prm["w"]), pilot.num_um(prm["l"])
-            params = {"w_um": round(w_tot / nf, 6), "l_um": l_um, "fingers": nf,
-                      "rows": 1, "cols": 1, "dummy": 0, "flavor": flavor,
-                      "gate_contact": True, "add_guard_ring": True}
+            params = pilot.mos_array_params(prm, flavor)
         elif gen == "cap_array":
-            w, l = pilot.num_um(prm["c_width"]), pilot.num_um(prm["c_length"])
-            assert w == l, "cap_array generates square plates"
-            params = {"plate_w_um": w, "plate_h_um": l, "num": 1}
+            params = pilot.cap_array_params(prm)
         else:
-            params = {"length_um": pilot.num_um(prm["r_length"]),
-                      "width_um": pilot.num_um(prm["r_width"]),
-                      "num": 1, "dummy": 0, "flavor": model.split("_")[-1]}
+            params = pilot.res_array_params(prm, model)
         blocks.append({"id": bid, "generator": gen, "instances": list(insts),
                        "params": params})
     return blocks

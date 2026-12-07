@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Tests for the layout-pilot negative-control gate predicate (issue #338)
-and the shared 7-step composed-layout stage pipeline (issue #445).
+"""Tests for the layout-pilot negative-control gate predicate (issue #338),
+the shared 7-step composed-layout stage pipeline (issue #445) and the shared
+schematic-to-generator parameter builders (issue #519).
 
 No simulator, no klt, no PDK, no network: the gate's tripped predicate is a
 pure function, exercised on inline dicts, plus one check that it reproduces
 the verdicts recorded in the committed results.json. The stage-pipeline
 tests run run_stage_pipeline() end-to-end in a scratch stage directory with
 a stubbed pilot.klt / pilot.measure_bbox_um, against the committed
-schematic netlist.
+schematic netlist. The parameter-builder tests bind the three pure builders
+and every producer (pilot main, both stage tools) to the committed results
+records byte for byte.
 
     python3 layout/pilot/tools/test_pilot.py   # or: python3 -m unittest
 """
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -672,6 +677,183 @@ class TestStageReferenceBytes(unittest.TestCase):
         self.assertIn("the five instance cards",
                       pilot.cut_ref(("XM1", "XM2", "XM3", "XM4", "XM5"),
                                     "penta", "a b", ("note",)))
+
+
+# ------------------------------------------ shared generator params (#519) ---
+
+PILOT_RESULTS = json.loads(RESULTS.read_text())
+CELLS = {c["cell"]: c
+         for c in json.loads((HERE.parent / "cells.json").read_text())["cells"]}
+FIRST_STAGE_RESULTS = json.loads(
+    (HERE.parent.parent / "first_stage" / "results.json").read_text())
+OUTPUT_STAGE_RESULTS = json.loads(
+    (HERE.parent.parent / "output_stage" / "results.json").read_text())
+GENERATOR_OF = {"mos": "mos_array", "mim": "cap_array", "res": "res_array"}
+BUILDER_NAMES = ("mos_array_params", "cap_array_params", "res_array_params")
+
+
+def serialized(params):
+    """The params exactly as a producer hands them to `klt gen --params` and
+    to results.json (json.dumps keeps insertion order, so key order is
+    compared too, not only values)."""
+    return json.dumps(params)
+
+
+def non_square_cards():
+    """CARDS with XCC's c_length edited: the non-square schematic card."""
+    cards = {k: (v[0], v[1], dict(v[2])) for k, v in CARDS.items()}
+    cards["XCC"][2]["c_length"] = "20u"
+    return cards
+
+
+def first_stage_min_pitch():
+    """A min_col_pitch stub returning the minimum each committed diff_pair
+    group recorded (the real probe needs klt; the floor follows L, so both
+    groups share one)."""
+    mins = {g["params"]["flavor"]: g["pitch"]["min_col_pitch_um"]
+            for g in FIRST_STAGE_RESULTS["groups"] if "pitch" in g}
+    return mock.patch.object(first_stage, "min_col_pitch",
+                             side_effect=lambda params: mins[params["flavor"]])
+
+
+def builder_spies(stack):
+    """Every shared builder wrapped, so a test can see which producer called
+    it with what."""
+    return {n: stack.enter_context(mock.patch.object(pilot, n, wraps=getattr(pilot, n)))
+            for n in BUILDER_NAMES}
+
+
+class TestSharedGeneratorParams(unittest.TestCase):
+    """The three pure schematic-to-generator builders (issue #519): one
+    mos_array / cap_array / res_array mapping, called by the pilot and by the
+    stage tools. They must reproduce the committed results records byte for
+    byte -- values and JSON key order -- so a regeneration reproduces its
+    evidence, and every producer must route through them, not a private
+    copy of the mapping."""
+
+    def test_mos_builder_reproduces_the_committed_mos_cells(self):
+        for cell in PILOT_RESULTS["cells"]:
+            if cell["kind"] != "mos":
+                continue
+            spec = CELLS[cell["cell"]]
+            with self.subTest(cell=cell["cell"]):
+                self.assertEqual(serialized(pilot.mos_array_params(
+                    CARDS[spec["schematic_instances"][0]][2], spec["flavor"])),
+                    serialized(cell["gen_params"]))
+
+    def test_cap_builder_reproduces_the_committed_mim_cell(self):
+        cell = next(c for c in PILOT_RESULTS["cells"] if c["kind"] == "mim")
+        self.assertEqual(serialized(pilot.cap_array_params(CARDS["XCC"][2])),
+                         serialized(cell["gen_params"]))
+
+    def test_res_builder_reproduces_the_committed_res_cell(self):
+        cell = next(c for c in PILOT_RESULTS["cells"] if c["kind"] == "res")
+        _, model, prm = CARDS["XRZ"]
+        self.assertEqual(serialized(pilot.res_array_params(prm, model)),
+                         serialized(cell["gen_params"]))
+
+    def test_cap_builder_rejects_a_non_square_plate(self):
+        with self.assertRaises(AssertionError) as cm:
+            pilot.cap_array_params(non_square_cards()["XCC"][2])
+        self.assertEqual(str(cm.exception), "cap_array generates square plates")
+
+    def test_first_stage_groups_reproduce_the_committed_params(self):
+        with first_stage_min_pitch():
+            groups = first_stage.build_groups(CARDS)
+        self.assertEqual([serialized(g["params"]) for g in groups],
+                         [serialized(g["params"])
+                          for g in FIRST_STAGE_RESULTS["groups"]])
+
+    def test_output_stage_blocks_reproduce_the_committed_params(self):
+        blocks = output_stage.build_blocks(CARDS)
+        self.assertEqual([serialized(b["params"]) for b in blocks],
+                         [serialized(b["params"])
+                          for b in OUTPUT_STAGE_RESULTS["blocks"]])
+
+    def test_output_stage_rejects_a_non_square_plate(self):
+        with self.assertRaises(AssertionError) as cm:
+            output_stage.build_blocks(non_square_cards())
+        self.assertEqual(str(cm.exception), "cap_array generates square plates")
+
+    def test_stage_builders_route_through_the_shared_builders(self):
+        """Both stage tools call the pilot's builders with the schematic card
+        -- the MOS builder for every mos_array block, the first-stage tail
+        included -- and the diff_pair keeps its own parameter shape."""
+        with contextlib.ExitStack() as stack:
+            spies = builder_spies(stack)
+            stack.enter_context(first_stage_min_pitch())
+            groups = first_stage.build_groups(CARDS)
+            blocks = output_stage.build_blocks(CARDS)
+        self.assertEqual([(g["id"], g["generator"]) for g in groups],
+                         [("in", "diff_pair"), ("load", "diff_pair"),
+                          ("tail", "mos_array")])
+        self.assertEqual([(b["id"], b["generator"]) for b in blocks],
+                         [("m6", "mos_array"), ("mb1", "mos_array"),
+                          ("m7", "mos_array"), ("cc", "cap_array"),
+                          ("rz", "res_array")])
+        self.assertEqual(spies["mos_array_params"].call_args_list, [
+            mock.call(CARDS["XM5"][2], "nfet"),  # the first-stage tail
+            mock.call(CARDS["XM6"][2], "pfet"),
+            mock.call(CARDS["XMB1"][2], "nfet"),
+            mock.call(CARDS["XM7"][2], "nfet")])
+        self.assertEqual(spies["cap_array_params"].call_args_list,
+                         [mock.call(CARDS["XCC"][2])])
+        self.assertEqual(spies["res_array_params"].call_args_list,
+                         [mock.call(CARDS["XRZ"][2], "ppolyf_u_1k")])
+
+    def _run_pilot_main(self):
+        """pilot.main() offline in a scratch PILOT dir holding a copy of
+        cells.json (main() wipes gds/ ref/ extracted/ evidence/ before it
+        generates): klt_json and add_labels stubbed, every builder wrapped.
+        Returns (cell, generator, --params) per `klt gen` call in cells.json
+        order, and the builder spies. main() ends at its gate with SystemExit
+        -- the controls cannot trip on stub envelopes -- after every cell
+        generated."""
+        gens = []
+
+        def fake_klt_json(args, out_path, ok_rc=(0,)):
+            if args[0] == "gen":
+                gens.append((args[args.index("--cell-name") + 1], args[1],
+                             args[args.index("--params") + 1]))
+                with open(os.path.join(pilot.PILOT, args[args.index("-o") + 1]), "wb") as f:
+                    f.write(b"x")
+                return {"bbox_um": {"x0": 0.0, "y0": 0.0, "x1": 1.0, "y1": 1.0},
+                        "ports": [], "provenance": {}}, 0
+            return {"status": "mismatch", "error_count": 1,
+                    "category_error_counts": {"device.property": 1},
+                    "environment": {}}, 3
+
+        tmp = tempfile.mkdtemp(prefix="pilot-main-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        shutil.copy(HERE.parent / "cells.json", tmp)
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            stack.enter_context(mock.patch.object(pilot, "PILOT", tmp))
+            stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
+            stack.enter_context(mock.patch.object(pilot, "klt_json", fake_klt_json))
+            stack.enter_context(mock.patch.object(pilot, "add_labels", lambda *a, **k: 0))
+            spies = builder_spies(stack)
+            with self.assertRaises(SystemExit):
+                pilot.main()
+        return gens, spies
+
+    def test_pilot_generates_every_cell_through_the_shared_builders(self):
+        """main() hands klt the builders' output verbatim: one gen per cell,
+        its --params text equal to the committed gen_params."""
+        gens, spies = self._run_pilot_main()
+        cells = PILOT_RESULTS["cells"]
+        self.assertEqual([(c, g) for c, g, _ in gens],
+                         [(c["cell"], GENERATOR_OF[c["kind"]]) for c in cells])
+        self.assertEqual([p for _, _, p in gens],
+                         [serialized(c["gen_params"]) for c in cells])
+        mos = [c for c in cells if c["kind"] == "mos"]
+        self.assertEqual(spies["mos_array_params"].call_args_list, [
+            mock.call(CARDS[c["schematic_instances"][0]][2], CELLS[c["cell"]]["flavor"])
+            for c in mos])
+        self.assertEqual(spies["cap_array_params"].call_args_list,
+                         [mock.call(CARDS["XCC"][2])])
+        self.assertEqual(spies["res_array_params"].call_args_list,
+                         [mock.call(CARDS["XRZ"][2], "ppolyf_u_1k")])
 
 
 if __name__ == "__main__":

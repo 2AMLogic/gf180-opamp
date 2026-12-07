@@ -98,6 +98,32 @@ def schematic_cards():
     return cards
 
 
+def mos_array_params(prm, flavor):
+    """mos_array gen params from a schematic MOS card (its params and flavor):
+    one unit of fingers = nf at the per-finger width W/nf (six decimals), L,
+    with a gate contact and a guard ring. The extractor reports nf devices of
+    W/nf and lvs folds them to the card's total W (see pilot_nfet_mb1_m5)."""
+    nf = int(prm["nf"])
+    w_tot, l_um = num_um(prm["w"]), num_um(prm["l"])
+    return {"w_um": round(w_tot / nf, 6), "l_um": l_um, "fingers": nf, "rows": 1,
+            "cols": 1, "dummy": 0, "flavor": flavor, "gate_contact": True,
+            "add_guard_ring": True}
+
+
+def cap_array_params(prm):
+    """cap_array gen params from a schematic MIM card: one square plate."""
+    w, l = num_um(prm["c_width"]), num_um(prm["c_length"])
+    assert w == l, "cap_array generates square plates"
+    return {"plate_w_um": w, "plate_h_um": l, "num": 1}
+
+
+def res_array_params(prm, model):
+    """res_array gen params from a schematic resistor card: one unit, flavor
+    taken from the model name's suffix (ppolyf_u_1k -> 1k)."""
+    return {"length_um": num_um(prm["r_length"]), "width_um": num_um(prm["r_width"]),
+            "num": 1, "dummy": 0, "flavor": model.split("_")[-1]}
+
+
 def run(cmd, cwd, out_path=None, ok_rc=(0,)):
     """Run a klt command line in `cwd`; optionally store stdout verbatim under
     `cwd`; return (parsed stdout, rc).  A run outside ok_rc with no stdout to
@@ -277,10 +303,7 @@ def main():
 
         if kind == "mos":
             nf = int(prm["nf"])
-            w_tot, l_um = num_um(prm["w"]), num_um(prm["l"])
-            params = {"w_um": round(w_tot / nf, 6), "l_um": l_um, "fingers": nf, "rows": 1,
-                      "cols": 1, "dummy": 0, "flavor": spec["flavor"], "gate_contact": True,
-                      "add_guard_ring": True}
+            params = mos_array_params(prm, spec["flavor"])
             gen = "mos_array"
             labels = MOS_LABELS
             ref_pins = "D G S B"
@@ -289,9 +312,7 @@ def main():
             sch_to_pins = dict(zip(["D", "G", "S", "B"], nodes))
             compare = {spec["flavor"]: ["W", "L"]}
         elif kind == "mim":
-            w, l = num_um(prm["c_width"]), num_um(prm["c_length"])
-            assert w == l, "cap_array generates square plates"
-            params = {"plate_w_um": w, "plate_h_um": l, "num": 1}
+            params = cap_array_params(prm)
             gen = "cap_array"
             labels = MIM_LABELS
             ref_pins = "BOT TOP"
@@ -300,8 +321,7 @@ def main():
             sch_to_pins = dict(zip(["BOT", "TOP"], nodes))
             compare = {"cap_mim_2f0_m4m5_noshield": ["C", "A"]}
         else:
-            params = {"length_um": num_um(prm["r_length"]), "width_um": num_um(prm["r_width"]),
-                      "num": 1, "dummy": 0, "flavor": model.split("_")[-1]}
+            params = res_array_params(prm, model)
             gen = "res_array"
             labels = RES_LABELS
             ref_pins = "A B VSUB"

@@ -151,16 +151,18 @@ def min_col_pitch(params):
 
 
 def build_groups(cards):
-    """gen params per group, derived from the schematic cards."""
+    """gen params per group, derived from the schematic cards: the tail is the
+    pilot's mos_array (pilot.mos_array_params, issue #519); each diff_pair
+    keeps its own parameter shape, mirror flag and pitch handling here."""
     groups = []
     for gid, gen, insts, flavor in GROUPS:
         first = cards[insts[0]]
-        nf = int(first[2]["nf"])
-        w_tot, l_um = pilot.num_um(first[2]["w"]), pilot.num_um(first[2]["l"])
         if gen == "diff_pair":
             # diff_pair draws `splits` parallel sub-instances per leg of
             # w_um each: W_total = w_um * splits, matching the pilot's
             # mos_array w_um = W/nf mapping that already LVS-matches.
+            nf = int(first[2]["nf"])
+            w_tot, l_um = pilot.num_um(first[2]["w"]), pilot.num_um(first[2]["l"])
             params = {
                 "w_um": round(w_tot / nf, 6), "l_um": l_um, "splits": nf,
                 "flavor": flavor, "gate_contact": True, "add_guard_ring": True,
@@ -170,11 +172,7 @@ def build_groups(cards):
             floor = min_col_pitch(params)
             params["pitch_x_um"] = round(floor + PITCH_MARGIN_UM, 6)
         else:
-            params = {
-                "w_um": round(w_tot / nf, 6), "l_um": l_um, "fingers": nf,
-                "rows": 1, "cols": 1, "dummy": 0, "flavor": flavor,
-                "gate_contact": True, "add_guard_ring": True,
-            }
+            params = pilot.mos_array_params(first[2], flavor)
         groups.append({"id": gid, "generator": gen, "instances": list(insts),
                        "params": params})
     return groups
