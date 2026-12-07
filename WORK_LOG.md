@@ -11,6 +11,11 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-07
 
+- **PR #521**: refactor(layout): share the schematic-to-generator parameter builders
+- **PR #518**: ci(selftest): drop python3-matplotlib from the selftest install and refresh the hash pins
+- **PR #514**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #519** (closed): Share schematic-to-generator parameters across the three layout producers
+- **Issue #485** (closed): Drop the Matplotlib package from selftest CI
 - **PR #516**: perf: narrow the report drift-view mutations to the OffsetDriftView tests
 - **Issue #513** (closed): ci: run only the drift-view tests for the report mutations in ci_regression_check.sh (~9 min per selftest job)
 
