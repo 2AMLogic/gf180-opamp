@@ -838,16 +838,12 @@ def render_note(b: Bundle) -> None:
         f"nominal point only, unreported over its range (Q6). Whether this block's offset at those operating "
         f"points, without trim, would reach either consumer figure is **unknown**: it has not been measured, and "
         f"this note does not conclude it.")
-    n_pt = next(iter(b.stats.values())).n
-    sigma_typ = sum(st.sigma for st in b.stats.values()) / len(b.stats)
-    sigma_mean = sigma_typ / n_pt**0.5
-    largest_mean = max(abs(st.mean) for st in b.stats.values())
-    add("- **The systematic-offset row carries no systematic content.** A point mean is the mean of "
-        f"{n_pt} mismatch draws, standard error σ/√{n_pt} ≈ {sigma_mean*1e3:.2f} mV (mean point σ {sigma_typ*1e3:.2f} mV); the "
-        f"largest of the {len(keys)} point |means| ({largest_mean*1e3:.3f} mV) is what pure sampling noise on a zero "
-        f"systematic offset gives (expected maximum ≈ {2.56*sigma_mean*1e3:.2f} mV). The systematic term is "
-        f"the record's deterministic switch-off control (`sw_stat_mismatch = 0`, typical / 27 °C / 3.30 V): "
-        f"**−0.003 mV** (grid record, 'Controls'). The ratio above is not a measurement of systematic offset.")
+    add(f"- **Systematic offset.** The {len(keys)} point means have a measured SD of {_uv(sp['sd_means_v'])} mV. "
+        f"Their estimated standard errors (point σ/√{n}) average {_uv(sp['expected_sd_means_v'])} mV. "
+        f"The largest absolute mean, {_uv(sp['max_abs_mean_v'])} mV, includes sampling variation, "
+        "so the table's ratio cannot isolate systematic offset. With mismatch switched off "
+        "(`sw_stat_mismatch = 0`), the grid record's deterministic control measures **−0.003 mV** "
+        f"at typical / 27 °C / 3.30 V. [Grid record, Controls section](../{SOURCE_RECORD}.md)")
     add("- Every ratio above compares two different circuits at two different input common-mode voltages. No "
         "ratio is a verdict, and neither consumer figure is a ceiling allocated to this block.")
     add("")
@@ -879,12 +875,12 @@ def render_note(b: Bundle) -> None:
         "enters through the five MOS corners only. `res_typical` + `mimcap_typical` at every point: the deck "
         "carries no resistor or MIM mismatch, and RZ/CC carry no DC current, so the DC offset does not depend on "
         "them.")
-    add("- **Bench.** Unity-gain follower at `Ibias` = 10 µA, DC operating point; the follower output is "
-        "the extracted `vout − vinp` is Vos·A/(1+A) − VCM/(1+A) for open-loop gain A, so the offset enters "
-        "with weight A/(1+A) (0.999001 at 60 dB, i.e. 0.1 % below unity, not an error of 0.1 %) and a gain term "
-        "VCM/(1+A) is added: 1.65 mV at the ratified 60 dB floor but at most 34 µV at the measured worst-case "
-        "gain of 93.79 dB (README), small beside every statistic here. Schematic level, pre-layout; DUT and PDK "
-        "as the record states (§1).")
+    add("- **Bench.** The unity-gain follower operates at DC with `Ibias` = 10 µA. For open-loop gain A, "
+        "the extracted difference is `vout − vinp = Vos·A/(1+A) − VCM/(1+A)`. At the ratified 60 dB floor, "
+        "A/(1+A) is 0.999001 (about 0.1 % below unity), and VCM/(1+A) is 1.65 mV at VCM = 1.65 V. "
+        "Using the measured minimum gain of 93.79 dB, the latter term is at most 34 µV at that common mode "
+        "and below 38 µV across the grid (VCM ≤ 1.815 V). The bench uses the pre-layout schematic and PDK "
+        "identified in §1. [Gain measurements in `sim/README.md`](../../../README.md)")
     add(f"- **Statistics.** N = {n} per point; all {thousands(n_units)} units are valid, so no failed or invalid "
         f"unit had to be accounted for and nothing was dropped. |mean|+3σ is a statistic, not a demonstrated "
         f"tail yield; the worst of {len(keys)} points is a maximum over noisy estimates; pooled rows mix points (§4).")

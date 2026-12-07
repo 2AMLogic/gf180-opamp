@@ -20,9 +20,10 @@ ratifying one is a separate decision.
   VCM = 1.65 V, DC. Offset = `vout − vinp`, taken from ngspice's own
   `.meas dc vos_v FIND par('v(vout)-v(vinp)')` (full precision); `vout_v` and
   `vinp_v` are measured too and cross-checked (ngspice prints those to 6
-  significant digits, so they agree with `vos_v` only to ±1e-5 V). The follower
-  error equals the input-referred offset times A/(1+A), a ~0.1 % factor at
-  ≥ 60 dB gain, negligible here.
+  significant digits, so they agree with `vos_v` only to ±1e-5 V). For
+  open-loop gain A and input-referred offset Vos, the measured difference
+  is `vout − vinp = Vos·A/(1+A) − VCM/(1+A)`. At 60 dB, the offset weight
+  A/(1+A) is about 0.1 % below unity.
 - **The mean includes the systematic offset** (sizing §4 balance condition);
   the **sigma is the mismatch distribution**. They are separated in the record:
   the systematic term is also measured directly with mismatch switched off.
@@ -211,8 +212,9 @@ python3 sim/offset-mc/stage0_offset.py --check # DR-0007 Stage 0: re-derive offl
 Needs `klt`, `ngspice` and the pinned gf180mcu PDK (`find_pdk` in
 `sim/harness.py`); the driver and tests are stdlib-only (no numpy).
 `sim/harness.py` now imports numpy lazily (only `run_corner` needs it) so this
-experiment runs on a bare Python. `stage0_offset.py` needs none of the three:
-it reads committed evidence only.
+experiment runs on a bare Python. The two offline Stage 0 commands read
+committed evidence and require CPython 3.12 or later to reproduce the
+full-precision CSVs byte for byte.
 
 ## Evidence layout (append-only)
 
