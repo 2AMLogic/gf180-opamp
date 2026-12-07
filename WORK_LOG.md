@@ -9,6 +9,11 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #516**: perf: narrow the report drift-view mutations to the OffsetDriftView tests
+- **Issue #513** (closed): ci: run only the drift-view tests for the report mutations in ci_regression_check.sh (~9 min per selftest job)
+
 ### 2026-12-05
 
 - **Issue #451** (closed): Guide docs ticks omit the machine-recorded WORK_PLAN check: receipt, permanently disabling the docs-only fast path
