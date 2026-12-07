@@ -235,6 +235,33 @@ class ProducerDrift(unittest.TestCase):
         self.assertEqual(out.returncode, 1)
         self.assertIn("control_value '12u' != producer's '14u'", out.stdout)
 
+    def test_terminal_mapping_edit_in_derivation_fails(self):
+        self.mutate_producer("dict(zip(ref_pins.split(), nodes))",
+                             "dict(zip(ref_pins.split(), reversed(nodes)))")
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_mim_cc: terminal_mapping", out.stdout)
+
+    def test_mim_plate_edit_in_derivation_fails(self):
+        self.mutate_producer('cap_array_params(prm), "cap_array"',
+                             '{"plate_w_um": 50, "plate_h_um": 50}, "cap_array"')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_mim_cc: gen_params.plate_w_um", out.stdout)
+
+    def test_label_map_edit_in_derivation_fails(self):
+        self.mutate_producer('"cap_array", MIM_LABELS,', '"cap_array", {"C0_BOT": "BOT"},')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_mim_cc: labels_added", out.stdout)
+
+    def test_compare_parameters_edit_in_derivation_fails(self):
+        self.mutate_producer('return {MIM_COMPARE_MODEL: ["C", "A"]}',
+                             'return {MIM_COMPARE_MODEL: ["C"]}')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("parameters_compared", out.stdout)
+
     def test_checker_and_producer_import_without_klayout(self):
         code = ("import sys; sys.modules['klayout'] = None; "
                 f"sys.path.insert(0, {str(self.root / 'layout/pilot')!r}); import check_consistency; "

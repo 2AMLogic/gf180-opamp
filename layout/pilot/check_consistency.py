@@ -202,18 +202,29 @@ class Checker:
             if omodel != model:
                 self.err(f"{name}: instance {other} has model {omodel!r}, recorded model is {model!r}")
 
-        self.check_gen_params(name, kind, cj, rj, model, prm, nodes)
-        self.check_gen_evidence(name, kind, rj)
-        self.check_envelopes(name, kind, rj)
+        # one derivation, the producer's own: every check below that compares
+        # a recorded value with a derived one reads it from here
+        spec = {"cell": name, "kind": kind, "schematic_instances": insts,
+                "flavor": cj.get("flavor")}
+        try:
+            derived = pilot.cell_derivation(spec, cards)
+        except (KeyError, IndexError, ValueError, TypeError, AssertionError) as e:
+            self.err(f"{name}: producer derivation failed on the schematic card "
+                     f"({type(e).__name__}: {e})")
+            return
+
+        self.check_gen_params(name, kind, cj, rj, model, prm, nodes, derived)
+        self.check_gen_evidence(name, kind, rj, derived)
+        self.check_envelopes(name, kind, rj, derived)
         self.check_hash_bindings(name, insts, kind, rj, model, prm)
 
-    def check_gen_params(self, name, kind, cj, rj, model, prm, nodes):
+    def check_gen_params(self, name, kind, cj, rj, model, prm, nodes, derived):
         if rj.get("model") != model:
             self.err(f"{name}: model {rj.get('model')!r} != netlist card model {model!r}")
         gp = rj.get("gen_params") or {}
 
         if kind == "mos":
-            want = pilot.mos_array_params(prm, cj.get("flavor"))
+            want = derived["params"]
             for k in ("w_um", "l_um", "fingers"):
                 v = want[k]
                 if gp.get(k) != v:
@@ -223,12 +234,12 @@ class Checker:
                 self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != cells.json flavor "
                          f"{cj.get('flavor')!r}")
         elif kind == "mim":
-            want = pilot.cap_array_params(prm)
+            want = derived["params"]
             for k, card_k in (("plate_w_um", "c_width"), ("plate_h_um", "c_length")):
                 if gp.get(k) != want[k]:
                     self.err(f"{name}: gen_params.{k} {gp.get(k)!r} != card {card_k}={prm[card_k]}")
         else:
-            want = pilot.res_array_params(prm, model)
+            want = derived["params"]
             for k, card_k in (("length_um", "r_length"), ("width_um", "r_width")):
                 if gp.get(k) != want[k]:
                     self.err(f"{name}: gen_params.{k} {gp.get(k)!r} != card {card_k}={prm[card_k]}")
@@ -236,17 +247,17 @@ class Checker:
                 self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != "
                          f"model suffix {model.split('_')[-1]!r}")
 
-        mapping = dict(zip(pilot.REF_PINS[kind].split(), nodes))
+        mapping = derived["sch_to_pins"]
         if rj.get("terminal_mapping_schematic_net_to_cell_pin") != mapping:
             self.err(f"{name}: terminal_mapping {rj.get('terminal_mapping_schematic_net_to_cell_pin')} "
-                     f"!= card nodes {nodes} mapped to {pilot.REF_PINS[kind].split()}")
+                     f"!= producer-derived {mapping} (card nodes {nodes})")
 
-    def check_gen_evidence(self, name, kind, rj):
+    def check_gen_evidence(self, name, kind, rj, derived):
         gen = self.load_json(PILOT_REL / "evidence" / f"{name}.gen.json", f"{name} gen report")
         if gen is None:
             return
         ports = [p.get("name") for p in gen.get("ports") or []]
-        nlab = pilot.count_labels(ports, pilot.KIND_LABELS[kind])
+        nlab = pilot.count_labels(ports, derived["labels"])
         if rj.get("labels_added") != nlab:
             self.err(f"{name}: labels_added {rj.get('labels_added')} != {nlab} matching ports in "
                      f"the gen report")
@@ -261,7 +272,7 @@ class Checker:
         if rj.get("bbox_um") != want_bbox:
             self.err(f"{name}: bbox_um {rj.get('bbox_um')} != gen report extent {want_bbox}")
 
-    def check_envelopes(self, name, kind, rj):
+    def check_envelopes(self, name, kind, rj, derived):
         drc = self.load_json(PILOT_REL / "evidence" / f"{name}.drc.klt.json", f"{name} DRC envelope")
         ext = self.load_json(PILOT_REL / "evidence" / f"{name}.extract.klt.json", f"{name} extract envelope")
         lvs = self.load_json(PILOT_REL / "evidence" / f"{name}.lvs.klt.json", f"{name} LVS envelope")
@@ -300,7 +311,7 @@ class Checker:
                 self.err(f"{name}: lvs_klt.parameters_compared {l.get('parameters_compared')} != "
                          f"envelope options.compare_parameters {env_opts.get('compare_parameters')}")
             gp = (rj.get("gen_params") or {})
-            want_cmp = pilot.compare_parameters(kind, gp.get("flavor"), rj.get("model"))
+            want_cmp = derived["compare"]
             if l.get("parameters_compared") != want_cmp:
                 self.err(f"{name}: lvs_klt.parameters_compared {l.get('parameters_compared')} != "
                          f"what the producer derives for a {kind} cell: {want_cmp}")
