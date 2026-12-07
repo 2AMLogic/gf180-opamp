@@ -204,10 +204,8 @@ class Checker:
 
         # one derivation, the producer's own: every check below that compares
         # a recorded value with a derived one reads it from here
-        spec = {"cell": name, "kind": kind, "schematic_instances": insts,
-                "flavor": cj.get("flavor")}
         try:
-            derived = pilot.cell_derivation(spec, cards)
+            derived = pilot.cell_derivation(cj, cards)
         except (KeyError, IndexError, ValueError, TypeError, AssertionError) as e:
             self.err(f"{name}: producer derivation failed on the schematic card "
                      f"({type(e).__name__}: {e})")
@@ -233,6 +231,9 @@ class Checker:
             if gp.get("flavor") != cj.get("flavor"):
                 self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != cells.json flavor "
                          f"{cj.get('flavor')!r}")
+            if gp.get("flavor") != want["flavor"]:
+                self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != producer-derived "
+                         f"{want['flavor']!r}")
         elif kind == "mim":
             want = derived["params"]
             for k, card_k in (("plate_w_um", "c_width"), ("plate_h_um", "c_length")):

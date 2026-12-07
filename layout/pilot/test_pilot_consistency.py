@@ -249,6 +249,22 @@ class ProducerDrift(unittest.TestCase):
         self.assertEqual(out.returncode, 1, out.stdout)
         self.assertIn("pilot_mim_cc: gen_params.plate_w_um", out.stdout)
 
+    def test_flavor_absent_key_derivation_edit_fails(self):
+        # an edit keyed on the declared entry (MIM/RES cells omit "flavor")
+        # must be seen: the checker passes the declared entry, not a rebuilt one
+        self.mutate_producer('"sch_to_pins": dict(zip(ref_pins.split(), nodes)),',
+                             '"sch_to_pins": dict(zip(ref_pins.split(), nodes if "flavor" in spec '
+                             'else nodes[::-1])),')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_mim_cc: terminal_mapping", out.stdout)
+
+    def test_derived_mos_flavor_edit_fails(self):
+        self.mutate_producer('mos_array_params(prm, spec["flavor"])', 'mos_array_params(prm, "nfet")')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_pfet_m6: gen_params.flavor", out.stdout)
+
     def test_label_map_edit_in_derivation_fails(self):
         self.mutate_producer('"cap_array", MIM_LABELS,', '"cap_array", {"C0_BOT": "BOT"},')
         out = scratch_checker(self.root, REPO)
