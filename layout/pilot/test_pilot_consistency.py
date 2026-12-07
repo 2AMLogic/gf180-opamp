@@ -154,10 +154,10 @@ class PilotConsistency(unittest.TestCase):
     # ---------------------------------------------------- negative controls --
     def test_negctl_pins_nf_from_unmutated_card(self):
         # a future NEG_CONTROLS entry altering nf must still re-derive the
-        # producer's card: tools/pilot.py captures nf as a default argument
-        # from the unmutated card, so the emitted count must stay at 2
+        # producer's card: the producer's negctl_ref_text takes nf from the
+        # unmutated card, so the emitted count must stay at 2
         prm = {"l": "2u", "w": "6u", "nf": "2"}
-        text = check_consistency.negctl_ref_text(
+        text = check_consistency.pilot.negctl_ref_text(
             "pilot_nfet_mb1_m5", "mos", "nfet_03v3", prm, "nf", "4")
         self.assertIn("nf=2", text)
         self.assertNotIn("nf=4", text)
@@ -178,6 +178,56 @@ class PilotConsistency(unittest.TestCase):
             doc["negative_controls"] = doc["negative_controls"][1:]
         edit_json(self.results_path(), drop)
         self.assertEqual(self.check(), 1)
+
+
+def scratch_checker(scratch: Path, root: Path) -> subprocess.CompletedProcess:
+    """The scratch copy's own checker, so it imports the scratch copy's producer."""
+    return subprocess.run(
+        [sys.executable, str(scratch / "layout/pilot/check_consistency.py"), "--root", str(root)],
+        capture_output=True, text=True)
+
+
+class ProducerDrift(unittest.TestCase):
+    """A producer edit that changes derived bytes must fail the check while
+    the committed evidence is left untouched (the case a mirrored checker
+    could not see, issue #517)."""
+
+    MOS_CARD = 'return "XM1 D G S B %s L=%s W=%s nf=%d m=1"'
+    MOS_CONTROL = '"pilot_nfet_mb1_m5": {"param": "w", "wrong": "12u"}'
+
+    def setUp(self):
+        self.root = scratch()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.producer = self.root / "layout/pilot/tools/pilot.py"
+
+    def mutate_producer(self, old, new):
+        text = self.producer.read_text()
+        self.assertIn(old, text)
+        self.producer.write_text(text.replace(old, new, 1))
+
+    def test_unmodified_scratch_producer_passes_against_the_real_tree(self):
+        self.assertEqual(scratch_checker(self.root, REPO).returncode, 0)
+
+    def test_reference_card_edit_fails_against_untouched_evidence(self):
+        self.mutate_producer(self.MOS_CARD, self.MOS_CARD.replace("m=1", "m=2"))
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("does not re-derive byte-for-byte", out.stdout)
+        self.assertIn("ref/pilot_nfet_mb1_m5.negctl-w.klt.spice", out.stdout)
+
+    def test_negative_control_edit_fails_against_untouched_evidence(self):
+        self.mutate_producer(self.MOS_CONTROL, self.MOS_CONTROL.replace("12u", "14u"))
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("control_value '12u' != producer's '14u'", out.stdout)
+
+    def test_checker_and_producer_import_without_klayout(self):
+        code = ("import sys; sys.modules['klayout'] = None; "
+                f"sys.path.insert(0, {str(self.root / 'layout/pilot')!r}); import check_consistency; "
+                f"sys.exit(check_consistency.main(['--root', {str(self.root)!r}]))")
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertNotIn("klayout", out.stderr)
 
 
 if __name__ == "__main__":
