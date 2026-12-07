@@ -94,7 +94,7 @@ jobs:
         # https://github.com/StefanSchippers/xschem/blob/3.4.7/.github/workflows/ci.yaml
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ngspice python3-numpy python3-matplotlib \
+          sudo apt-get install -y --no-install-recommends ngspice python3-numpy \
             make gcc flex bison gawk tcl tcl-dev tk tk-dev \
             libcairo2 libcairo2-dev xcb libxcb1 libxcb1-dev libxrender-dev \
             libxpm-dev libxcb-render0-dev libx11-xcb1 libx11-xcb-dev

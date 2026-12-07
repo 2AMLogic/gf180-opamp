@@ -12,7 +12,7 @@
     ],
     "workflows": [
       {
-        "content_hash": "sha256:72fd16bb4ea1e5d4574af2fe2a0a041020fb483c6fea7c24703fa70b72726998",
+        "content_hash": "sha256:c1c9a2ff2f68e7614baefa782044e2c6ee4f3a1a6a62fbca4922506486fc846d",
         "path": ".github/workflows/selftest.yml"
       },
       {

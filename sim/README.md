@@ -95,7 +95,8 @@ pinned-named dir with wrong contents, and unknown provenance fail; a stale
 tree) and in the legacy volare layout, without needing the real PDK. ciel
 itself is pinned (`CIEL_VERSION`, 2.6.1, root `~/.ciel`).
 
-Reproduce locally (needs `klt`, `ngspice`, xschem 3.4.7 (above), numpy/matplotlib, and the PDK):
+Reproduce locally (needs `klt`, `ngspice`, xschem 3.4.7 (above), numpy, and the PDK; the selftest
+does not plot, so only the full characterization runs need matplotlib, issue #485):
 
 ```bash
 ciel enable --pdk-family gf180mcu -l gf180mcu_fd_pr f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
