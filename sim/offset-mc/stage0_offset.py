@@ -115,7 +115,7 @@ CONSUMER_FIGURES = {
     "gf180-bandgap": {"label": "historical DUT", "random_3s_v": 0.5319e-3, "systematic_v": None,
                       "offset_to_vref_vv": 16.13, "vcm_v": 0.704704},
     "gf180-ldo": {"label": "descriptive", "random_3s_v": 2.33e-3, "systematic_v": 0.61e-3,
-                  "offset_to_vref_vv": None, "vcm_v": 1.20},
+                  "offset_to_vout_vv": 1.5, "vcm_v": 1.20},
 }
 
 _HIST_WORST_RX = re.compile(r"^- \*\*Worst corner by \|mean\| \+ 3 sigma\*\*: `(\w+)` \((\d+\.\d+) mV\)", re.M)
@@ -810,10 +810,14 @@ def render_note(b: Bundle) -> None:
     add(f"- **Worst σ: {b.stats[ws].sigma*1e3:.3f} mV** at `{r.fmt_key(ws)}`. The worst of {len(keys)} noisy "
         f"estimates is biased high by a few standard errors; |mean|+3σ is a statistic, not a tail-yield guarantee.")
     hist = b.nominal[b.hist_worst].worst_extreme
+    grid_at_nominal = b.stats[b.hist_worst, r.TEMP_C, r.VDD_V].worst_extreme
     add(f"- **Historical figure, cited as history only: {hist*1e3:.3f} mV at `{b.hist_worst}`**, the worst corner "
         f"of the 27 °C / 3.30 V-only five-corner record `{HISTORICAL_RECORD}` (VCM {r.VCM_V:g} V), recomputed from "
         f"its own retained samples; the grid's worst is {(b.stats[we].worst_extreme - hist)*1e3:+.3f} mV from it. "
-        f"It is not the Stage 0 figure.")
+        f"The nominal-only re-mint at open_pdks `f6eeac7` also reports 15.635 mV at `sf` "
+        f"with mismatch activity confirmed. At that same corner, temperature and supply, the grid gives "
+        f"{_uv(grid_at_nominal)} mV. The two estimates differ by {abs(hist - grid_at_nominal)*1e3:.2f} mV. "
+        f"[Nominal-only re-mint](../20261018-130136-fbdbf60.md)")
     add("")
     add("## 6. Gap to the consumer figures — at the grid's own conditions only")
     add("")
@@ -831,13 +835,18 @@ def render_note(b: Bundle) -> None:
     add("")
     add(f"- `gf180-bandgap` states its figure with the offset-to-VREF gain it was budgeted at: "
         f"{bg['random_3s_v']*1e3:.4f} mV × {bg['offset_to_vref_vv']:g} V/V = "
-        f"{bg['random_3s_v']*bg['offset_to_vref_vv']*1e3:.2f} mV at VREF. The grid statistic is input-referred and "
-        f"is **not** referred through any consumer gain here.")
+        f"{bg['random_3s_v']*bg['offset_to_vref_vv']*1e3:.2f} mV at VREF. The table compares input-referred values.")
+    add(f"- The LDO's divider gain is 1/β = {ldo['offset_to_vout_vv']:g}. Applying that gain to the worst grid "
+        f"|mean|+3σ ({_uv(b.stats[we].worst_extreme)} mV at VCM = {_vcm_of()[we[2]]:g} V) gives "
+        f"{ldo['offset_to_vout_vv']*b.stats[we].worst_extreme*1e3:.1f} mV at VOUT. This hypothetical output term "
+        "exceeds the LDO's descriptive 18 mV one-sided static allowance. Assessing its ratified ±36 mV "
+        "regulator-only window requires offset at the LDO's operating point and the other regulator errors, "
+        f"including load regulation. [LDO DR-0045, Q1–Q2]({consumer_url('gf180-ldo')})")
     add(f"- **Operating points differ.** The grid's VCM is VDD/2 ({vcm_list} V). The LDO holds its amplifier "
         f"inputs at {ldo['vcm_v']:.2f} V (DR-0045 Q2); the bandgap reports about {bg['vcm_v']:.4f} V at its "
         f"nominal point only, unreported over its range (Q6). Whether this block's offset at those operating "
-        f"points, without trim, would reach either consumer figure is **unknown**: it has not been measured, and "
-        f"this note does not conclude it.")
+        f"points, without trim, would reach either consumer figure is **unknown**: it has not been measured. "
+        f"Section 8 gives the measured common-mode limits for both voltages.")
     add(f"- **Systematic offset.** The {len(keys)} point means have a measured SD of {_uv(sp['sd_means_v'])} mV. "
         f"Their estimated standard errors (point σ/√{n}) average {_uv(sp['expected_sd_means_v'])} mV. "
         f"The largest absolute mean, {_uv(sp['max_abs_mean_v'])} mV, includes sampling variation, "
@@ -870,7 +879,12 @@ def render_note(b: Bundle) -> None:
     add("## 8. Operating-condition limits and what this note does not establish")
     add("")
     add(f"- **Input common mode.** VCM = VDD/2 ({vcm_list} V) at every point. Offset at the consumers' VCM "
-        f"({ldo['vcm_v']:.2f} V; about {bg['vcm_v']:.3f} V) is not measured (§6).")
+        f"remains unmeasured (§6). The matched follower passed at the LDO's {ldo['vcm_v']:.2f} V at all "
+        f"45 PVT points, 15 mV above the common lower edge of 1.185 V. The smallest tail-device (XM5) "
+        f"saturation margin there was +11.1 mV. The bandgap's nominal {bg['vcm_v']:.4f} V is below every "
+        "measured passing interval (lowest passing sample 0.925 V). A Stage 1 offset comparison at the Q6 "
+        "common mode would first need a valid amplifier operating point there. "
+        "[Follower input common-mode sweep](../../../input-common-mode/records/20261010-164310-0127eb7.md)")
     add("- **Mismatch scope.** MOS mismatch only (`vary: \"mismatch\"`, `sw_stat_mismatch = 1`); global process "
         "enters through the five MOS corners only. `res_typical` + `mimcap_typical` at every point: the deck "
         "carries no resistor or MIM mismatch, and RZ/CC carry no DC current, so the DC offset does not depend on "
@@ -880,7 +894,8 @@ def render_note(b: Bundle) -> None:
         "A/(1+A) is 0.999001 (about 0.1 % below unity), and VCM/(1+A) is 1.65 mV at VCM = 1.65 V. "
         "Using the measured minimum gain of 93.79 dB, the latter term is at most 34 µV at that common mode "
         "and below 38 µV across the grid (VCM ≤ 1.815 V). The bench uses the pre-layout schematic and PDK "
-        "identified in §1. [Gain measurements in `sim/README.md`](../../../README.md)")
+        "identified in §1. [Gain record](../../../gain-gbw-pm/records/20261010-161514-0127eb7.md) "
+        "and [summary in `sim/README.md`](../../../README.md)")
     add(f"- **Statistics.** N = {n} per point; all {thousands(n_units)} units are valid, so no failed or invalid "
         f"unit had to be accounted for and nothing was dropped. |mean|+3σ is a statistic, not a demonstrated "
         f"tail yield; the worst of {len(keys)} points is a maximum over noisy estimates; pooled rows mix points (§4).")

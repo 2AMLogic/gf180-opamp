@@ -209,7 +209,7 @@ class CommittedOutputTests(unittest.TestCase):
         self.assertAlmostEqual(bg_3s[6], self.b.stats[self.b.worst["extreme"]].three_sigma / 0.5319e-3)
         self.assertEqual(f"{bg_3s[6]:.1f}", "27.9")
         for needle in ("at the grid's own conditions only", "historical DUT", "committed but descriptive",
-                       "is **unknown**: it has not been measured", "not** referred through any consumer gain",
+                       "is **unknown**: it has not been measured", "23.2 mV at VOUT",
                        "1.20 V (DR-0045 Q2)", "0.7047 V", "1.485, 1.65, 1.815 V"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, self.b.note)
