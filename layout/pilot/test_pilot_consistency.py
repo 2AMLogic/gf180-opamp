@@ -278,6 +278,58 @@ class ProducerDrift(unittest.TestCase):
         self.assertEqual(out.returncode, 1, out.stdout)
         self.assertIn("parameters_compared", out.stdout)
 
+    def test_mos_guard_ring_edit_fails_against_untouched_evidence(self):
+        # rows / cols / dummy / gate_contact / add_guard_ring are named by no
+        # per-kind check: only the whole-dict comparison sees them (issue #527)
+        self.mutate_producer('"add_guard_ring": True}', '"add_guard_ring": False}')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_nfet_m7: gen_params", out.stdout)
+        self.assertIn("differs in ['add_guard_ring']", out.stdout)
+
+    def test_mim_num_edit_fails_against_untouched_evidence(self):
+        self.mutate_producer('"plate_h_um": l, "num": 1}', '"plate_h_um": l, "num": 2}')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_mim_cc: gen_params", out.stdout)
+        self.assertIn("differs in ['num']", out.stdout)
+
+    def test_res_dummy_edit_fails_against_untouched_evidence(self):
+        self.mutate_producer('"num": 1, "dummy": 0, "flavor"',
+                             '"num": 1, "dummy": 1, "flavor"')
+        out = scratch_checker(self.root, REPO)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("pilot_rpoly_rz: gen_params", out.stdout)
+        self.assertIn("differs in ['dummy']", out.stdout)
+
+    #: the remaining gen_params keys no per-kind check names: (producer text
+    #: old, new, cell, key)
+    OTHER_UNNAMED_KEY_EDITS = (
+        ('"gate_contact": True,', '"gate_contact": False,', "pilot_nfet_m7", "gate_contact"),
+        ('"fingers": nf, "rows": 1,', '"fingers": nf, "rows": 2,', "pilot_nfet_m7", "rows"),
+        ('"cols": 1, "dummy": 0, "flavor"', '"cols": 2, "dummy": 0, "flavor"', "pilot_nfet_m7", "cols"),
+        ('"cols": 1, "dummy": 0, "flavor"', '"cols": 1, "dummy": 1, "flavor"', "pilot_nfet_m7", "dummy"),
+        ('"num": 1, "dummy": 0, "flavor"', '"num": 2, "dummy": 0, "flavor"', "pilot_rpoly_rz", "num"),
+    )
+
+    def test_other_unnamed_gen_params_key_edits_fail_against_untouched_evidence(self):
+        # a fresh scratch per case: the scratch checker imports the scratch
+        # producer, whose cached bytecode is keyed on source mtime (seconds)
+        # and size, so a same-size rewrite within one second would reuse the
+        # previous case's
+        for old, new, cell, key in self.OTHER_UNNAMED_KEY_EDITS:
+            with self.subTest(cell=cell, key=key):
+                root = scratch()
+                self.addCleanup(shutil.rmtree, root, True)
+                producer = root / "layout/pilot/tools/pilot.py"
+                text = producer.read_text()
+                self.assertIn(old, text)
+                producer.write_text(text.replace(old, new, 1))
+                out = scratch_checker(root, REPO)
+                self.assertEqual(out.returncode, 1, out.stdout)
+                self.assertIn(f"{cell}: gen_params", out.stdout)
+                self.assertIn(f"differs in ['{key}']", out.stdout)
+
     def test_checker_and_producer_import_without_klayout(self):
         code = ("import sys; sys.modules['klayout'] = None; "
                 f"sys.path.insert(0, {str(self.root / 'layout/pilot')!r}); import check_consistency; "

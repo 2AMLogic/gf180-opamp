@@ -220,9 +220,18 @@ class Checker:
         if rj.get("model") != model:
             self.err(f"{name}: model {rj.get('model')!r} != netlist card model {model!r}")
         gp = rj.get("gen_params") or {}
+        want = derived["params"]
+
+        # the whole dict, unconditionally: the per-kind messages below name
+        # the schematic card behind the value, but read named keys only, so a
+        # producer edit to any other key (rows, num, dummy, add_guard_ring, ...)
+        # changes the GDS without one of them seeing it (issue #527)
+        if gp != want:
+            drift = sorted(k for k in set(gp) | set(want) if gp.get(k) != want.get(k))
+            self.err(f"{name}: gen_params {gp} != producer-derived {want} "
+                     f"(full-dict comparison, differs in {drift})")
 
         if kind == "mos":
-            want = derived["params"]
             for k in ("w_um", "l_um", "fingers"):
                 v = want[k]
                 if gp.get(k) != v:
@@ -235,12 +244,10 @@ class Checker:
                 self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != producer-derived "
                          f"{want['flavor']!r}")
         elif kind == "mim":
-            want = derived["params"]
             for k, card_k in (("plate_w_um", "c_width"), ("plate_h_um", "c_length")):
                 if gp.get(k) != want[k]:
                     self.err(f"{name}: gen_params.{k} {gp.get(k)!r} != card {card_k}={prm[card_k]}")
         else:
-            want = derived["params"]
             for k, card_k in (("length_um", "r_length"), ("width_um", "r_width")):
                 if gp.get(k) != want[k]:
                     self.err(f"{name}: gen_params.{k} {gp.get(k)!r} != card {card_k}={prm[card_k]}")
