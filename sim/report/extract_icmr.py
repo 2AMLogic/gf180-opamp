@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from report_common import (
-    ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, header_of, parse_provenance,
+    PIN_MANIFEST, ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, header_of, parse_provenance,
     retained_rows, section, sha256_file, split_cells)
 
 
@@ -332,13 +332,18 @@ def _icmr_runs(samples: list, max_gap_mv: int, key: str) -> list:
     return out
 
 
-def icmr_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
+def icmr_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: dict | None = None,
+                    require: bool = False) -> dict:
     """Re-derive the record's per-point intervals, 1.20 V statuses and margins from its
-    retained per-sample evidence (corners/<rid>/samples.csv). Offline; no simulator."""
+    retained per-sample evidence (corners/<rid>/samples.csv). Offline; no simulator. Samples
+    that are only in the artifact store are reported by their manifest pin, not re-derived."""
     rel = f"sim/{ICMR_EXP}/corners/{rid}/samples.csv"
     need = ("process", "temp_c", "vdd_v", "vcm_v", "status", "status_strict", "gain_db", "min_margin_mv",
             "limiting_device")
-    p, _, rows = retained_rows(root, rel, need, label, kind="point", derives="intervals")
+    pin, _, rows = retained_rows(root, rel, need, label, kind="point", derives="intervals", twins=twins,
+                                 require=require)
+    if rows is None:
+        return pin.identity(ex["samples"]["total"], len(ex["points"]))
     by_pt: dict = {}
     seen = set()
     for r in rows:
@@ -396,7 +401,7 @@ def icmr_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
                     or at["device"] != c_["device"]):
                 raise ReportError(f"{label}: headline worst {k_} inside the 1.20 V component disagrees with the "
                                   f"retained evidence {rel} (min {lo_val:+.2f})")
-    return {"path": rel, "sha256": sha256_file(p), "samples": total, "points": len(by_pt)}
+    return pin.identity(total, len(by_pt))
 
 
 def _icmr_addendum(root: Path, rid: str) -> dict | None:
@@ -455,9 +460,13 @@ def icmr_figures(ex: dict) -> list:
     dis = [p for p in ex["points"] if len(ex["per_point"][p]) > 1]
     add("PVT points with disjoint passing intervals", f"{len(dis)} of {n}" + (": " + "; ".join(
         f"{fmt_point(*p)} {fmt_ivs(ex['per_point'][p])}" for p in dis) if dis else ""))
+    rv = ex["retained"]
+    if rv.get("pinned_by") == PIN_MANIFEST:
+        how = f"retained {rv['path']} pinned by {rv['manifest']}, not re-derived"
+    else:
+        how = f"re-derived from the retained {rv['path']}" + (f" (tracked copy {rv['read_from']})" if rv.get("read_from") else "")
     s = ex["samples"]
-    add("(PVT point, VCM) samples", f"{s['total']} ({s['pass']} pass, {s['fail']} fail, {s['invalid']} invalid); "
-        f"re-derived from the retained {ex['retained']['path']}")
+    add("(PVT point, VCM) samples", f"{s['total']} ({s['pass']} pass, {s['fail']} fail, {s['invalid']} invalid); {how}")
     return F
 
 

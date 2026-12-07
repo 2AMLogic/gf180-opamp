@@ -16,7 +16,10 @@ gain, GBW and phase margin.
 > 76.48-78.72 deg / 0.21-0.24 deg; the lowest mean - 3 sigma is 14.78 MHz GBW
 > (ss), 75.75 deg PM (fs) and 95.54 dB gain (ss). These are descriptive
 > figures, not a yield claim. The record is selected in `sim/report/selection.json`
-> and shown beside the deterministic AC rows in the aggregate report, ungraded
+> through its open_pdks `f6eeac7` re-pin counterpart
+> [`records/20261018-200352-119ceb4.md`](records/20261018-200352-119ceb4.md)
+> (issue #240; byte-identical `samples.csv` and statistics table) and shown
+> beside the deterministic AC rows in the aggregate report, ungraded
 > and hash-pinned (`sim/report/characterization_report.py`, issue #172); it is
 > not cited by `manifests/`, and T1 item 6 stays unmet.
 

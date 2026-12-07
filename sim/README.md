@@ -245,12 +245,31 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   disagreement, a malformed or overlapping interval, or a missing
   `samples.csv` is an error. Without a selected ICMR record the row stays
   explicitly missing; nothing is read from the spec status text. ICMR is
-  instrumented for measurement-configuration freshness since issue #180 (new
-  records carry the fingerprint; the committed records predate their
-  experiment's instrumentation, so their configuration freshness is reported
-  as unknown). If DR-5 is ratified (the in-row tag removed) while an
+  instrumented for measurement-configuration freshness since issue #180 (the
+  selected record, the issue #240 re-pin `20261102-223808-79ec73a`, carries
+  the fingerprint and is current; a record without one is reported as
+  unknown). If DR-5 is ratified (the in-row tag removed) while an
   ICMR record is selected, generation fails until the report learns to grade
   the row.
+- Retained evidence and how it is pinned (issue #240, operator ruling
+  2026-12-06 option a): a cross-check reads a record's retained bytes
+  wherever they are, in this order. The cited path in the checkout (committed
+  bytes; a `manifests/artifacts/` entry for it must then agree with the
+  bytes); else an artifact-manifest entry, which pins the file by its sha256
+  without its bytes being in git (issue #271) — never a same-named file of
+  another run; else a tracked file the record's `## Stored evidence` section
+  declares byte-identical (its stated sha256 must match); else the evidence
+  is missing and the build fails. Committed and tracked-identical bytes are
+  re-derived and checked against the record; a file that is only in the
+  artifact store is verified against its manifest entry and disclosed where
+  it is used. The JSON report lists every such file under
+  `retained_evidence` with its `pinned_by` (`committed bytes`, `tracked
+  byte-identical copy` or `artifact manifest`), the Markdown carries the
+  one-line count, and the report text follows the pin, so a checkout that
+  fetched the stored bytes renders the same bundle. `--require-retained`
+  refuses any store-only file whose bytes are not in the checkout: the full
+  byte re-derivation for a host that ran
+  `klt artifact get <manifest> --all -o <repo root>`.
 - Derived offset temperature drift (issue #184): the report section
   "Offset temperature drift and systematic-vs-statistical split" is computed
   offline from the selected offset-MC record's retained per-sample CSV (the
@@ -418,10 +437,11 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   feedback-isolation study and deterministic negative controls. The repo's
   first circuit-level spec-row evidence (issues #19, #38; tracker #7
   items 5 and 9). Selected record
-  [`20261010-161514-0127eb7`](gain-gbw-pm/records/20261010-161514-0127eb7.md)
-  (measured on the #42 compensation retune, RZ 11.23 kOhm / CC 0.578 pF):
+  [`20261018-215225-119ceb4`](gain-gbw-pm/records/20261018-215225-119ceb4.md),
+  the open_pdks `f6eeac7` re-pin counterpart of `20261010-161514-0127eb7`
+  (issue #240; measured on the #42 compensation retune, RZ 11.23 kOhm / CC 0.578 pF):
   gain, GBW and phase margin pass at 45/45 points (worst 93.79 dB, 11.910 MHz,
-  71.99 degrees). The pre-retune design missed PM at 30/45 points (worst 57.34
+  71.99 degrees, unchanged from the `c6d73a3` record). The pre-retune design missed PM at 30/45 points (worst 57.34
   degrees; records `20261009-055759-2524b3e`, `20261010-020141-1e51d1c`,
   retained unchanged).
   Opt-in `--vcm-fixed 1.20` re-runs the 45 points with the input common mode
@@ -462,11 +482,9 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   bounded, it measures 58.46 dB at ss / −40 °C / 3.63 V against the nominal
   record's 60.32 dB, so it is not uniformly the stronger evidence). That grid
   record is **not** selected by the characterization report — no `cmrr-mc`
-  grid extractor exists, its per-sample `samples.csv` is manifest-only
-  (artifact store) while the report's cross-check re-reads
-  `corners/<record>/samples.csv` from the checkout
-  (2AMLogic/klayout-tools#5591), and its `f6eeac7` PDK pin is in
-  `PENDING_PDK_PINS` so `--latest` skips it — so `selection.json` keeps the
+  grid extractor exists, its per-sample `samples.csv` is store-only (artifact
+  store, issue #271), and `report/characterization_report.py` lists it in
+  `DEFERRED_RECORDS` so `--latest` never picks it by recency — so `selection.json` keeps the
   nominal record (see the `cmrr-mc --grid full` note at the end of this file).
 - [`cmrr/`](cmrr/README.md) — **CMRR** of the committed sized schematic across
   the full 45-point grid: differential and common-mode excitations (two
@@ -492,12 +510,14 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   switch-off, process-only and mirror-imbalance controls. Reported, not graded
   (issue #99; follow-up of #61 / DR-6). It carries its own
   `measurement_config.py` fingerprint (#89 convention); it is the record the
-  characterization report selects for `psrr-mc` (`report/selection.json`).
-  Full record committed:
+  characterization report selects for `psrr-mc` (`report/selection.json`):
+  [`20261102-164715-66ddda7`](psrr-mc/records/20261102-164715-66ddda7.md),
+  the open_pdks `f6eeac7` re-pin counterpart (issue #240) of the full record
   [`20261011-145434-286b06c`](psrr-mc/records/20261011-145434-286b06c.md)
   (five corners × N = 300, all validity gates and controls passing; every
   mismatch-inclusive statistic at or above the DR-6 proposed bounds — worst
-  PSRR− lin 3σ 82.59 dB at DC, PSRR+ 63.59 dB at 10 kHz, both vs 60/50 dB).
+  PSRR− lin 3σ 82.59 dB at DC, PSRR+ 63.59 dB at 10 kHz, both vs 60/50 dB;
+  both records' statistics and control CSVs are identical).
   The `--grid full` campaign (issue #190) is committed beside it as
   [`20261108-220319-bb1a6a0`](psrr-mc/records/20261108-220319-bb1a6a0.md)
   (the same five corners × T −40 / 27 / 125 °C × VDD 2.97 / 3.30 / 3.63 V
@@ -506,9 +526,9 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   client `0.9.2.dev299`; worst PSRR+ lin 3σ 61.90 dB at 10 kHz and PSRR−
   77.57 dB at DC, every statistic at or above the DR-6 proposed bounds and
   ungraded). That grid record is **not** selected by the characterization
-  report: its per-sample `samples.csv` is manifest-only (artifact store),
-  while the report's cross-check re-reads `corners/<record>/samples.csv` from
-  the checkout (2AMLogic/klayout-tools#5591), so `selection.json` keeps the
+  report: it is a new campaign, not a re-pin counterpart, and
+  `report/characterization_report.py` lists it in `DEFERRED_RECORDS` so
+  `--latest` never picks it by recency; `selection.json` keeps the
   nominal record.
   The N=3 fleet probe `20261010-234232-efa5c81` remains as capability
   evidence.
@@ -572,8 +592,8 @@ GBW, phase margin, slew rate, output swing, quiescent power, noise, offset
 PSRR. Slew rate (worst 15.50 V/us), output swing (worst 2.465 Vpp) and
 quiescent power (worst 310.98 uW) pass their ratified bounds at 45/45 points
 in the selected record
-[`slew-swing-power/records/20261010-161852-0127eb7.md`](slew-swing-power/records/20261010-161852-0127eb7.md)
-(after the #42 retune; historical pre-retune record
+[`slew-swing-power/records/20261018-215237-119ceb4.md`](slew-swing-power/records/20261018-215237-119ceb4.md)
+(the issue #240 re-pin of `20261010-161852-0127eb7`; after the #42 retune; historical pre-retune record
 `20261009-142137-1dab1db`: slew worst 14.51 V/us, same swing and power
 worst values); the slew and power binding corners
 (ss / 125 C / 2.97 V and ff / -40 C / 3.63 V) differ in temperature from the
@@ -581,18 +601,19 @@ spec's predicted SS / -40 C / low VDD and FF / 125 C / 3.63 V (see
 `slew-swing-power/README.md`). Common
 limitations: each selected record is at typical passives (RZ/CC); gain/GBW/PM and
 slew/swing/power have separate 27-cell passive-corner studies at three PVT
-points and 405-cell full-envelope studies (issue #150: all PASS) as well
-([`gain-gbw-pm/records/20261010-161720-0127eb7.md`](gain-gbw-pm/records/20261010-161720-0127eb7.md):
+points and full-envelope studies as well (issue #150: all PASS; the
+slew/swing/power full study is the DR-0009 per-figure-scope record, 585 cells)
+([`gain-gbw-pm/records/20261018-220333-119ceb4.md`](gain-gbw-pm/records/20261018-220333-119ceb4.md):
 PM 27/27 pass, worst 64.47 deg; GBW 27/27 pass, worst 10.726 MHz;
-[`slew-swing-power/records/20261010-162823-0127eb7.md`](slew-swing-power/records/20261010-162823-0127eb7.md):
+[`slew-swing-power/records/20261018-220343-119ceb4.md`](slew-swing-power/records/20261018-220343-119ceb4.md):
 27/27 per row, slew worst 14.25 V/us); offset covers the full 45-point
 T/VDD grid x 300 samples per point
-([`offset-mc/records/20261010-185141-e4be1ac.md`](offset-mc/records/20261010-185141-e4be1ac.md):
+([`offset-mc/records/20261102-180605-ce516ce.md`](offset-mc/records/20261102-180605-ce516ce.md):
 worst |mean| + 3 sigma 15.458 mV at typical / 27 C / 3.30 V; the earlier
 five-corner x 300-sample record at 27 C / 3.30 V only, `20261009-072205-96bf3cc`,
 worst 15.635 mV at sf, is kept as a historical record); the CMRR mismatch
 Monte Carlo
-([`cmrr-mc/records/20261010-202454-e4be1ac.md`](cmrr-mc/records/20261010-202454-e4be1ac.md):
+([`cmrr-mc/records/20261018-185100-2cee40d.md`](cmrr-mc/records/20261018-185100-2cee40d.md):
 worst linear 3-sigma DC CMRR 82.71 dB at typical / 27 C / 3.30 V) samples
 five process corners x 300 at 27 C / 3.30 V only (no temperature or supply
 axis); mismatch CMRR across temperature and supply is measured by the
@@ -738,19 +759,19 @@ ceiling message asked for more shards). It was re-run with each request sharded 
 `input-common-mode/records/20261102-223808-79ec73a.md`, counterpart of `20261010-164310-0127eb7`, with the client
 `f6eeac7` models staged (`environment.staged_model_inputs` in all four request reports; every unit passed, 6165 samples
 x 2 excitations). Unchanged: intersection [1.185, 2.705] V, 1.20 V meets at 45/45, worst gain at 1.20 V 94.22 dB.
-Nothing moved beyond tolerance. `selection.json`, the report and the signoff manifest still keep the `c6d73a3` records
-(the report never mixes pins): the full `f6eeac7` set now exists, but the report generator cross-checks each selected
-record against `sim/<bench>/corners/<run-id>/` bytes, which for runs since issue #271 live only in the artifact store
-that CI cannot reach, so the switch is blocked on that decision (see the pull request).
+Nothing moved beyond tolerance. `selection.json`, the report and the signoff manifest switched to the staged-model
+`f6eeac7` set on 2026-12-07 (closing note below); until then they kept the `c6d73a3` records, because the report
+cross-checked each selected record against `sim/<bench>/corners/<run-id>/` bytes, which for runs since issue #271 live
+only in the artifact store that CI cannot reach.
 
 No result moved beyond its tolerance so far, conditional on the paragraph above. The `20261018-*-517c6bb`
 set also holds a second, independent mint of the five `afc17a1` experiments (gain-gbw-pm, noise, cmrr,
 psrr, slew-swing-power); the studies and the ICMR record cite it, and it agrees with the `afc17a1` set,
-but it carries the same `c6d73a3` runner stamp. **Still open**: the
-fleet single-experiment records (`models_staged: false`) still to be re-minted or justified (`psrr-mc`, `cmrr-mc`, `gain-gbw-pm-mc` and `offset-mc --grid full` are re-minted above). The staged-model
-`cmrr` and `gain-gbw-pm-mc` records are not selected yet: `selection.json`, the report and the signoff manifest regenerate
-once the remaining campaigns exist. `selection.json` and the characterization report
-keep selecting the `c6d73a3` records until the full set exists, so the report never mixes pins.
+but it carries the same `c6d73a3` runner stamp. **Still open at that point**: the
+fleet single-experiment records (`models_staged: false`) still to be re-minted or justified (`psrr-mc`, `cmrr-mc`, `gain-gbw-pm-mc` and `offset-mc --grid full` are re-minted above) — re-minted in the next
+paragraph — and the report switch itself, which waited on the verification decision recorded in the closing note
+below. (Superseded 2026-12-07: `selection.json`, the report and the signoff manifest select the staged-model
+`f6eeac7` set; the report still never mixes pins — every selected record states the same pin.)
 
 *`psrr-mc --grid full` first minted (issue #190, 2026-11-08).* The 45-point MOS x T x VDD mismatch grid
 (45 points x N = 300 = 13500 units, seed 45, mismatch, typical passives at every point) was submitted through
@@ -760,11 +781,13 @@ record to compare it against for movement; its header carries the `f6eeac7` revi
 control, which reproduces the committed systematic record `20261010-163854-0127eb7` to 0.0000 dB over DC-1 MHz on
 identical grid samples, ties the fleet runner's model library to that pin. All 45 points returned exactly N = 300
 valid samples, and its three control CSVs came out byte-identical to the nominal `psrr-mc` record's (already tracked
-in git, so the evidence manifest does not re-list them). It is **not** selected: `f6eeac7` is in
-`PENDING_PDK_PINS`, so `--latest` skips the record, and its per-sample bytes are in the artifact store
-(`manifests/artifacts/psrr-mc-20261108-220319-bb1a6a0.manifest.json`), which the report's `samples.csv` cross-check
-cannot reach in a clean CI checkout (2AMLogic/klayout-tools#5591). `selection.json` and the characterization report
-keep the nominal record `20261011-145434-286b06c` for the PSRR mismatch evidence.
+in git, so the evidence manifest does not re-list them). It is **not** selected: it is a new campaign rather than a
+re-pin counterpart, so `report/characterization_report.py` lists it in `DEFERRED_RECORDS` and `--latest` never picks it
+by recency (until 2026-12-07 the pin-wide `PENDING_PDK_PINS` skip had the same effect), and its per-sample bytes are in
+the artifact store (`manifests/artifacts/psrr-mc-20261108-220319-bb1a6a0.manifest.json`), which a clean CI checkout can
+only pin by manifest entry, not re-derive (issue #240 ruling). `selection.json` and the characterization report keep the
+nominal record — `20261102-164715-66ddda7`, the `f6eeac7` re-pin of `20261011-145434-286b06c` — for the PSRR mismatch
+evidence.
 
 *`cmrr-mc --grid full` first minted (issue #98, 2026-11-15).* The 45-point MOS x T x VDD mismatch grid
 (45 points x N = 300 = 13500 units, seed 45, mismatch, typical passives at every point) was submitted through
@@ -782,9 +805,54 @@ though the binding corner differs: the estimate predicts SS / 125 C, the measure
 **not** selected, for three reasons: (1) the report extractor has no `cmrr-mc` grid path — `extract_cmrr_mc`
 reads the single-point Population line, which the grid record's three-temperature/three-supply line does not
 match; (2) its per-sample bytes are in the artifact store
-(`manifests/artifacts/cmrr-mc-20261115-185812-3ece683.manifest.json`), which the report's `samples.csv` cross-check
-cannot reach in a clean CI checkout (2AMLogic/klayout-tools#5591); (3) `f6eeac7` is in `PENDING_PDK_PINS`, so
-`--latest` skips the record, and selecting it by hand would also mix that pin into a report whose other rows are
-on `c6d73a3`/`afc17a1`. `selection.json` and the characterization report keep the nominal record
-`20261010-202454-e4be1ac` for the CMRR mismatch evidence, and the deferral is codified in
+(`manifests/artifacts/cmrr-mc-20261115-185812-3ece683.manifest.json`), which a clean CI checkout can only pin by
+manifest entry, not re-derive (issue #240 ruling; before it, 2AMLogic/klayout-tools#5591); (3)
+`report/characterization_report.py` lists the record in `DEFERRED_RECORDS`, so `--latest` never picks it by recency
+(until 2026-12-07 the pin-wide `PENDING_PDK_PINS` skip did, and selecting it by hand would also have mixed that pin
+into a report whose other rows were on `c6d73a3`/`afc17a1`). `selection.json` and the characterization report keep the
+nominal record — `20261018-185100-2cee40d`, the `f6eeac7` re-pin of `20261010-202454-e4be1ac` — for the CMRR
+mismatch evidence, and the deferral is codified in
 `sim/report/test_report.py` (`CmrrMismatchRecord.test_grid_selection_deferred`) so it cannot be swapped silently.
+
+*Report switched to the `f6eeac7` set (issue #240, 2026-12-07).* `report/selection.json` now selects the staged-model
+re-pin counterpart of every record the report cited, so no row mixes pins; the report, its evidence sidecar and
+`manifests/gf180-opamp.signoff.json` were regenerated, and T1 items 1, 8, 9 and 10 still grade `met` (`klt signoff`,
+pinned 0.8.0). Selected records: `gain-gbw-pm` `20261018-215225-119ceb4`, `noise` `20261018-215228-119ceb4`, `cmrr`
+`20261018-215233-119ceb4`, `psrr` `20261018-215235-119ceb4`, `slew-swing-power` `20261018-215237-119ceb4`, `cmrr-mc`
+`20261018-185100-2cee40d`, `gain-gbw-pm-mc` `20261018-200352-119ceb4`, `psrr-mc` `20261102-164715-66ddda7`, `offset-mc`
+`20261102-180605-ce516ce`, `input-common-mode` `20261102-223808-79ec73a`. Side studies: `gain-gbw-pm` passive 27 and
+405 cells `20261018-220333-119ceb4` / `20261018-220338-119ceb4`, `slew-swing-power` passive 27 cells
+`20261018-220343-119ceb4`, the DR-0009 full-scope `slew-swing-power` record `20261123-213924-a25bbbc` (585 cells:
+the only full-scope slew/swing/power study measured under the current per-figure passive scope, so the only one the
+freshness gate accepts), `psrr` passive 405 cells `20261018-220353-119ceb4`, `step-response` `20261018-220328-119ceb4`.
+`spec/target-spec.md` cites these records in its status columns; no target, tolerance or condition changed.
+
+**Movement against the `c6d73a3` records: none beyond tolerance.** Every graded headline is unchanged (gain 93.79 dB,
+GBW 11.910 MHz, PM 71.99 deg, slew 15.50 V/us, swing 2.46 Vpp, power 310.98 uW, all 45/45 PASS); the offset grid
+(`offset_samples.csv` byte-identical, worst |mean| + 3 sigma 15.458 mV), the nominal mismatch campaigns (`cmrr-mc`,
+`gain-gbw-pm-mc` and `psrr-mc`: `samples.csv` byte-identical to their `c6d73a3` counterparts) and the ICMR
+intersection [1.185, 2.705] V are unchanged. The only values that moved are the local single-unit control values
+listed above under "Values that differ"; no stated tolerance covers them and no spec row depends on them.
+
+**How the report verifies this set offline** (operator ruling 2026-12-06, option a; see "Characterization report"
+above for the resolution order). Eight retained files: two committed bytes (the `cmrr-mc` and `gain-gbw-pm-mc`
+`samples.csv`) and five tracked byte-identical copies the selected records declare (the ICMR, offset-mc and psrr-mc
+`samples.csv`, the PSRR study's 405 `.psrr.dat` curves, the step study's 45 `.dat` transients) are re-derived and
+checked against their records; one file, the PSRR study's `partitions.json`, is only in the artifact store and is
+pinned by its `manifests/artifacts/` sha256 entry, its membership checked only through the record's own coverage
+lines. That last check is weaker than a re-read of the plan, and the report says so where it is used; a host that
+fetched the stored bytes runs `python3 sim/report/characterization_report.py --check --require-retained` for the full
+re-derivation. `PENDING_PDK_PINS` is gone (the pin is adopted); the two grid records above stay unselected through
+`DEFERRED_RECORDS`.
+
+*Provenance of the selected set re-inspected (issue #240, 2026-12-07).* Three of the selected records' fleet reports
+were fetched from the artifact store with `klt artifact get`, each hash-verified against its
+`manifests/artifacts/` entry on arrival: the grid report of `psrr-mc` `20261102-164715-66ddda7` (which closes the
+"not re-inspected" caveat in its note above), the power report of the DR-0009 `slew-swing-power` record
+`20261123-213924-a25bbbc`, and the report of `gain-gbw-pm` `20261018-215225-119ceb4`. Each lists
+`environment.staged_model_inputs` and `environment.remote.runner_model_inputs` with the client's
+`sm141064.ngspice` / `sm141064.spice` (sha256 `f905b073...`, klt's rewrite of the pinned tree's `sm141064.ngspice`,
+whose sha256 `f6f4a96e...` is the report's `source_sha256` and the `~/.ciel/gf180mcuD` file's hash on the pinned
+`f6eeac7` tree) and `sm141064_mim.spice` (`9b85cd00...`, byte-identical to the pinned tree's file): the same
+`f6eeac7` model files as the `cmrr-mc` and `offset-mc` records, so these are `f6eeac7`-model results. The other
+selected records' staging is as recorded in their notes above and was not re-fetched.

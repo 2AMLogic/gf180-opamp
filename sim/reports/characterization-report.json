@@ -5,10 +5,7 @@
     "normalised_sha256_prefix": "33b58dac62c747de"
   },
   "limitations": [
-    "cmrr-mc: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
-    "gain-gbw-pm-mc: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
-    "input-common-mode: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
-    "ngspice versions differ: ngspice 42 <- gain-gbw-pm-mc (local), psrr-mc (local); ngspice 46 <- cmrr (local), cmrr (klt engine), cmrr-mc (local), cmrr-mc (klt engine), gain-gbw-pm (local), gain-gbw-pm (klt engine), gain-gbw-pm-mc (klt engine), input-common-mode (local), input-common-mode (klt engine), noise (local), offset-mc (local), psrr (local), psrr (klt engine), psrr-mc (klt engine), slew-swing-power (local), slew-swing-power (klt engine)",
+    "ngspice versions differ: ngspice 42 <- cmrr (local), cmrr-mc (local), gain-gbw-pm (local), gain-gbw-pm-mc (local), noise (local), psrr (local), slew-swing-power (local); ngspice 46 <- cmrr (klt engine), cmrr-mc (klt engine), gain-gbw-pm (klt engine), gain-gbw-pm-mc (klt engine), input-common-mode (local), input-common-mode (klt engine), offset-mc (local), psrr (klt engine), psrr-mc (local), psrr-mc (klt engine), slew-swing-power (klt engine)",
     "coverage differs between sources (see each row's coverage; e.g. the CMRR mismatch Monte Carlo record is 5 corner points at 27 C / 3.30 V while the AC rows are full 45-point grids)",
     "supplementary gain-gbw-pm-passive-corners: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
     "supplementary gain-gbw-pm-passive-corners-full: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
@@ -16,16 +13,16 @@
     "supplementary slew-swing-power-passive-corners-full: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not"
   ],
   "manifest_selection": {
-    "cmrr": "sim/cmrr/records/20261010-163601-0127eb7.md",
-    "cmrr-mc": "sim/cmrr-mc/records/20261010-202454-e4be1ac.md",
-    "gain-gbw-pm": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-    "gain-gbw-pm-mc": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-    "input-common-mode": "sim/input-common-mode/records/20261010-164310-0127eb7.md",
-    "noise": "sim/noise/records/20261010-163507-0127eb7.md",
-    "offset-mc": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
-    "psrr": "sim/psrr/records/20261010-163854-0127eb7.md",
-    "psrr-mc": "sim/psrr-mc/records/20261011-145434-286b06c.md",
-    "slew-swing-power": "sim/slew-swing-power/records/20261010-161852-0127eb7.md"
+    "cmrr": "sim/cmrr/records/20261018-215233-119ceb4.md",
+    "cmrr-mc": "sim/cmrr-mc/records/20261018-185100-2cee40d.md",
+    "gain-gbw-pm": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+    "gain-gbw-pm-mc": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+    "input-common-mode": "sim/input-common-mode/records/20261102-223808-79ec73a.md",
+    "noise": "sim/noise/records/20261018-215228-119ceb4.md",
+    "offset-mc": "sim/offset-mc/records/20261102-180605-ce516ce.md",
+    "psrr": "sim/psrr/records/20261018-215235-119ceb4.md",
+    "psrr-mc": "sim/psrr-mc/records/20261102-164715-66ddda7.md",
+    "slew-swing-power": "sim/slew-swing-power/records/20261018-215237-119ceb4.md"
   },
   "offset_drift": {
     "available": true,
@@ -1291,7 +1288,11 @@
         }
       }
     ],
-    "input": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv",
+    "input": "sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv",
+    "input_pin": {
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv"
+    },
     "input_sha256": "67932852d4984cf5c5ce5672b6ceb00d02f71f643852609fa546ccf5d4f72ea4",
     "limitations": [
       "3 temperatures (-40, 27, 125 C) only: the drift is a two-segment description of the measured points, not a fitted law; nothing is extrapolated below the lowest or above the highest temperature, and curvature inside a segment is not resolved",
@@ -1301,8 +1302,8 @@
       "evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision"
     ],
     "n_per_point": 300,
-    "record": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
-    "record_sha256": "6d7f3da43d4c3c7a363d95931c52bf4b46b63635c6eb64dc9792cf7dfebec817",
+    "record": "sim/offset-mc/records/20261102-180605-ce516ce.md",
+    "record_sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef",
     "resolution_threshold_se": 2.0,
     "seed_independence": "independent",
     "temps_c": [
@@ -1325,6 +1326,54 @@
       "vdd_v": "3.30"
     }
   },
+  "retained_evidence": [
+    {
+      "path": "sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv",
+      "pinned_by": "committed bytes",
+      "sha256": "b3dda575ae07715ae0ecd48ba3d434e0ed904ce3020a37360b7736dba58cc378"
+    },
+    {
+      "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+      "pinned_by": "committed bytes",
+      "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
+    },
+    {
+      "path": "sim/input-common-mode/corners/20261102-223808-79ec73a/samples.csv",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv",
+      "sha256": "671389fea0d5528e8c3f2f9decbc70868e3bdedd5ea746fcb22e64e744b7d313"
+    },
+    {
+      "path": "sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv",
+      "sha256": "67932852d4984cf5c5ce5672b6ceb00d02f71f643852609fa546ccf5d4f72ea4"
+    },
+    {
+      "path": "sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
+      "sha256": "c0f3ec852f87226b91224b5cc00cddee1dc5dbd3ae2556236b5fe451ac4e86b4"
+    },
+    {
+      "path": "sim/psrr/corners/20261018-220353-119ceb4",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/psrr/corners/20261018-152838-0579f26",
+      "sha256": "a55fc4104d983a7c024483d33e40357bed02be44845ea02ecb5e9be045907cbf"
+    },
+    {
+      "manifest": "manifests/artifacts/psrr-20261018-220353-119ceb4.manifest.json",
+      "path": "sim/psrr/corners/20261018-220353-119ceb4/partitions.json",
+      "pinned_by": "artifact manifest",
+      "sha256": "e294782624b2bd147c2b53dcda0f76f91c54c08e10dcf3e68064711288aba03a"
+    },
+    {
+      "path": "sim/step-response/corners/20261018-220328-119ceb4",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/step-response/corners/20261018-030154-517c6bb",
+      "sha256": "7da7a3e6e955d0c7e6d8e775e6c8784f2e83f1dc526e74e8f816189250c4b033"
+    }
+  ],
   "rows": [
     {
       "bound_open": false,
@@ -1437,7 +1486,7 @@
         {
           "corner": null,
           "label": "mismatch per-corner statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv, sha256 e1703707191c3bcb)"
+          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv, sha256 e1703707191c3bcb)"
         }
       ],
       "gain_gbw_pm_mc": {
@@ -1448,8 +1497,9 @@
           "pm": ">= 60.00 deg"
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+          "status": "current",
+          "version": 1
         },
         "per_corner": {
           "ff / 27 C / 3.30 V": {
@@ -1645,16 +1695,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+          "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
         },
         "source": {
           "experiment": "gain-gbw-pm-mc",
-          "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-          "record_id": "20261011-072005-9c9b0f1",
-          "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+          "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+          "record_id": "20261018-200352-119ceb4",
+          "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
         }
       },
       "key": "gain",
@@ -1662,25 +1713,24 @@
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "provisional gain/GBW/PM records are superseded by this one and are not used as evidence",
-        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261011-072005-9c9b0f1): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261018-200352-119ceb4): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only; the deterministic gain/GBW/PM record covers the full T x VDD grid (matched devices)",
         "typical passives only (res_typical, mimcap_typical): no passive-corner axis and no passive mismatch",
         "MOS mismatch only (sw_stat_mismatch = 1); resistor and capacitor mismatch not modelled",
         "mean - 3 sigma is a descriptive figure from N = 300 per corner (sample sigma, ddof = 1): not a tail estimate and not a yield claim",
         "N = 300 with zero observed failures does not establish yield: T1 signoff item 6 accepts only yield envelopes and stays unmet",
         "mismatch Monte Carlo of the three AC rows; the ratified bounds are graded by the deterministic record, and no bound is proposed or relaxed here",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's",
-        "supplementary side study `sim/gain-gbw-pm/records/20261010-161720-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation",
-        "supplementary side study `sim/gain-gbw-pm/records/20261011-042113-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation"
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220333-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation",
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220338-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Open-loop DC gain",
       "source": {
         "experiment": "gain-gbw-pm",
-        "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-        "record_id": "20261010-161514-0127eb7",
-        "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+        "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+        "record_id": "20261018-215225-119ceb4",
+        "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
       },
       "spec_bound": "≥ 60 dB",
       "status": "measured-verdict",
@@ -1794,7 +1844,7 @@
         {
           "corner": null,
           "label": "mismatch per-corner statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv, sha256 e1703707191c3bcb)"
+          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv, sha256 e1703707191c3bcb)"
         }
       ],
       "gain_gbw_pm_mc": {
@@ -1805,8 +1855,9 @@
           "pm": ">= 60.00 deg"
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+          "status": "current",
+          "version": 1
         },
         "per_corner": {
           "ff / 27 C / 3.30 V": {
@@ -2002,16 +2053,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+          "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
         },
         "source": {
           "experiment": "gain-gbw-pm-mc",
-          "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-          "record_id": "20261011-072005-9c9b0f1",
-          "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+          "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+          "record_id": "20261018-200352-119ceb4",
+          "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
         }
       },
       "key": "gbw",
@@ -2019,25 +2071,24 @@
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "provisional gain/GBW/PM records are superseded by this one and are not used as evidence",
-        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261011-072005-9c9b0f1): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261018-200352-119ceb4): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only; the deterministic gain/GBW/PM record covers the full T x VDD grid (matched devices)",
         "typical passives only (res_typical, mimcap_typical): no passive-corner axis and no passive mismatch",
         "MOS mismatch only (sw_stat_mismatch = 1); resistor and capacitor mismatch not modelled",
         "mean - 3 sigma is a descriptive figure from N = 300 per corner (sample sigma, ddof = 1): not a tail estimate and not a yield claim",
         "N = 300 with zero observed failures does not establish yield: T1 signoff item 6 accepts only yield envelopes and stays unmet",
         "mismatch Monte Carlo of the three AC rows; the ratified bounds are graded by the deterministic record, and no bound is proposed or relaxed here",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's",
-        "supplementary side study `sim/gain-gbw-pm/records/20261010-161720-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures GBW >= 10 MHz: 27/27 cells pass, 0 fail; range 10.726 .. 19.095 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst",
-        "supplementary side study `sim/gain-gbw-pm/records/20261011-042113-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures GBW >= 10 MHz: 405/405 cells pass, 0 fail; range 10.726 .. 30.351 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst"
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220333-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures GBW >= 10 MHz: 27/27 cells pass, 0 fail; range 10.726 .. 19.095 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst",
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220338-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures GBW >= 10 MHz: 405/405 cells pass, 0 fail; range 10.726 .. 30.351 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "GBW",
       "source": {
         "experiment": "gain-gbw-pm",
-        "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-        "record_id": "20261010-161514-0127eb7",
-        "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+        "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+        "record_id": "20261018-215225-119ceb4",
+        "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
       },
       "spec_bound": "≥ 10 MHz",
       "status": "measured-verdict",
@@ -2151,7 +2202,7 @@
         {
           "corner": null,
           "label": "mismatch per-corner statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv, sha256 e1703707191c3bcb)"
+          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv, sha256 e1703707191c3bcb)"
         }
       ],
       "gain_gbw_pm_mc": {
@@ -2162,8 +2213,9 @@
           "pm": ">= 60.00 deg"
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+          "status": "current",
+          "version": 1
         },
         "per_corner": {
           "ff / 27 C / 3.30 V": {
@@ -2359,16 +2411,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+          "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
         },
         "source": {
           "experiment": "gain-gbw-pm-mc",
-          "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-          "record_id": "20261011-072005-9c9b0f1",
-          "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+          "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+          "record_id": "20261018-200352-119ceb4",
+          "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
         }
       },
       "key": "pm",
@@ -2376,25 +2429,24 @@
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "provisional gain/GBW/PM records are superseded by this one and are not used as evidence",
-        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261011-072005-9c9b0f1): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261018-200352-119ceb4): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only; the deterministic gain/GBW/PM record covers the full T x VDD grid (matched devices)",
         "typical passives only (res_typical, mimcap_typical): no passive-corner axis and no passive mismatch",
         "MOS mismatch only (sw_stat_mismatch = 1); resistor and capacitor mismatch not modelled",
         "mean - 3 sigma is a descriptive figure from N = 300 per corner (sample sigma, ddof = 1): not a tail estimate and not a yield claim",
         "N = 300 with zero observed failures does not establish yield: T1 signoff item 6 accepts only yield envelopes and stays unmet",
         "mismatch Monte Carlo of the three AC rows; the ratified bounds are graded by the deterministic record, and no bound is proposed or relaxed here",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's",
-        "supplementary side study `sim/gain-gbw-pm/records/20261010-161720-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Phase margin >= 60 deg: 27/27 cells pass, 0 fail; range 64.47 .. 84.93 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best",
-        "supplementary side study `sim/gain-gbw-pm/records/20261011-042113-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Phase margin >= 60 deg: 405/405 cells pass, 0 fail; range 64.47 .. 86.41 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best"
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220333-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Phase margin >= 60 deg: 27/27 cells pass, 0 fail; range 64.47 .. 84.93 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best",
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220338-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Phase margin >= 60 deg: 405/405 cells pass, 0 fail; range 64.47 .. 86.41 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Phase margin",
       "source": {
         "experiment": "gain-gbw-pm",
-        "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-        "record_id": "20261010-161514-0127eb7",
-        "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+        "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+        "record_id": "20261018-215225-119ceb4",
+        "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
       },
       "spec_bound": "≥ 60 deg",
       "status": "measured-verdict",
@@ -2429,17 +2481,17 @@
       "limitations": [
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
-        "supplementary side study `sim/slew-swing-power/records/20261010-162823-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 27/27 cells pass, 0 fail; range 14.25 .. 17.82 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst",
-        "supplementary side study `sim/slew-swing-power/records/20261011-052206-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 405/405 cells pass, 0 fail; range 14.25 .. 18.61 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst"
+        "supplementary side study `sim/slew-swing-power/records/20261018-220343-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 27/27 cells pass, 0 fail; range 14.25 .. 17.82 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst",
+        "supplementary side study `sim/slew-swing-power/records/20261123-213924-a25bbbc.md` (not a selected verdict record; outside this row's verdict and point count; cells per figure: power 45, slew 405, swing 135; 45 MOS/T/VDD points x the RZ x CC axes each figure responds to, DR-0009, not the uniform RZ x CC cross product at every point) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 405/405 cells pass, 0 fail; range 14.25 .. 18.61 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Slew rate",
       "source": {
         "experiment": "slew-swing-power",
-        "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
-        "record_id": "20261010-161852-0127eb7",
-        "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+        "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
+        "record_id": "20261018-215237-119ceb4",
+        "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
       },
       "spec_bound": "≥ 10 V/us",
       "status": "measured-verdict",
@@ -2512,9 +2564,9 @@
       "row": "Input-referred noise",
       "source": {
         "experiment": "noise",
-        "path": "sim/noise/records/20261010-163507-0127eb7.md",
-        "record_id": "20261010-163507-0127eb7",
-        "sha256": "b7e691379c34082eeaea2a6d62265773b44b25cc27203994d77c7ac409fd3a84"
+        "path": "sim/noise/records/20261018-215228-119ceb4.md",
+        "record_id": "20261018-215228-119ceb4",
+        "sha256": "a6963364adb6796329696cde1b114de68ac0d7dda851f8c053eb6ba8079c8435"
       },
       "spec_bound": "open",
       "status": "measured-no-bound",
@@ -2609,7 +2661,7 @@
         {
           "corner": null,
           "label": "per-point statistics re-derived from the retained samples",
-          "value": "13500 samples at 45 points agree with the record (sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv, sha256 67932852d4984cf5)"
+          "value": "13500 samples at 45 points agree with the record (sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv, sha256 67932852d4984cf5; read from sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv)"
         }
       ],
       "key": "offset",
@@ -2624,9 +2676,9 @@
       "row": "Input-referred offset",
       "source": {
         "experiment": "offset-mc",
-        "path": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
-        "record_id": "20261010-185141-e4be1ac",
-        "sha256": "6d7f3da43d4c3c7a363d95931c52bf4b46b63635c6eb64dc9792cf7dfebec817"
+        "path": "sim/offset-mc/records/20261102-180605-ce516ce.md",
+        "record_id": "20261102-180605-ce516ce",
+        "sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef"
       },
       "spec_bound": "open",
       "status": "measured-no-bound",
@@ -2647,8 +2699,9 @@
           "switch_off_max_dev_db_dc_to_1m": 0.0
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "366640965073e166b568b0052f69288dc9023043c1313f27187c544f36c4bcf2",
+          "status": "current",
+          "version": 1
         },
         "per_point": {
           "100k": {
@@ -2891,16 +2944,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/cmrr-mc/corners/20261010-202454-e4be1ac/samples.csv",
+          "path": "sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "b3dda575ae07715ae0ecd48ba3d434e0ed904ce3020a37360b7736dba58cc378"
         },
         "source": {
           "experiment": "cmrr-mc",
-          "path": "sim/cmrr-mc/records/20261010-202454-e4be1ac.md",
-          "record_id": "20261010-202454-e4be1ac",
-          "sha256": "73aab6eac9d54511de790f167b9645c52541ab1a6ff4749815454990f214fd87"
+          "path": "sim/cmrr-mc/records/20261018-185100-2cee40d.md",
+          "record_id": "20261018-185100-2cee40d",
+          "sha256": "d7e682f01c3142d011d13f053d9d707afb5e99e78bcf22a4ba0c5709b6b71dc4"
         },
         "worst_per_figure": {
           "100k": {
@@ -3147,7 +3201,7 @@
         {
           "corner": null,
           "label": "mismatch per-point statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 points agree with the record (sim/cmrr-mc/corners/20261010-202454-e4be1ac/samples.csv, sha256 b3dda575ae07715a)"
+          "value": "1500 samples at 5 points agree with the record (sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv, sha256 b3dda575ae07715a)"
         }
       ],
       "key": "cmrr",
@@ -3158,24 +3212,23 @@
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "systematic figure of a perfectly matched schematic; mismatch-limited CMRR (Monte Carlo) is not covered by this record",
         "no ratified bound (DR-3 residual e3)",
-        "the mismatch-inclusive figures below come from the selected CMRR mismatch Monte Carlo record (20261010-202454-e4be1ac): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected CMRR mismatch Monte Carlo record (20261018-185100-2cee40d): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only (the systematic cmrr record covers T and VDD for matched devices only)",
         "MOS mismatch only; passives (RZ, CC) at typical with no passive mismatch, resistor and capacitor mismatch not modelled",
         "N=300 cannot resolve a 0.135 % tail: neither the linear nor the dB 3-sigma figure is a sample statistic; the empirical minimum and percentiles are the normality cross-check",
-        "mismatch Monte Carlo of the CMRR; no numeric bound proposed or judged here (DR-6 is proposed, not ratified)",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
+        "mismatch Monte Carlo of the CMRR; no numeric bound proposed or judged here (DR-6 is proposed, not ratified)"
       ],
       "points_pass": null,
       "points_total": null,
       "row": "CMRR",
       "source": {
         "experiment": "cmrr",
-        "path": "sim/cmrr/records/20261010-163601-0127eb7.md",
-        "record_id": "20261010-163601-0127eb7",
-        "sha256": "677dd92c6045134c8dc6e4eed73cb4bb3b0536151f149236faed25e79a36c5ae"
+        "path": "sim/cmrr/records/20261018-215233-119ceb4.md",
+        "record_id": "20261018-215233-119ceb4",
+        "sha256": "4066cb500235f8fa3ed3a0bf6636f1a93744788a51138dc5babe6dd8249aa1c7"
       },
       "spec_bound": "proposed, not ratified: ≥ 60 dB at the DC plateau (0.1–1 Hz) and at 10 kHz [DR-6]",
-      "spec_status": "Proposed [DR-6] — measured: covered (mismatch-inclusive linear 3σ worst 82.71 dB at DC and 82.65 dB at 10 kHz, typical, 27 °C / 3.30 V, 1 500 samples, record 20261010-202454-e4be1ac; dB mean − 3σ 68.84 dB; empirical sample minimum 79.28 dB; PVT estimate 77.1 dB = systematic worst 95.42 dB at SS / 125 °C / 2.97 V minus the worst mismatch penalty 18.31 dB; reported only: 100 kHz 82.66 dB, 1 MHz 82.26 dB, at f_u 60.32 dB; systematic record 20261010-163601-0127eb7)",
+      "spec_status": "Proposed [DR-6] — measured: covered (mismatch-inclusive linear 3σ worst 82.71 dB at DC and 82.65 dB at 10 kHz, typical, 27 °C / 3.30 V, 1 500 samples, record 20261018-185100-2cee40d; dB mean − 3σ 68.84 dB; empirical sample minimum 79.28 dB; PVT estimate 77.1 dB = systematic worst 95.42 dB at SS / 125 °C / 2.97 V minus the worst mismatch penalty 18.31 dB; reported only: 100 kHz 82.66 dB, 1 MHz 82.26 dB, at f_u 60.32 dB; systematic record 20261018-215233-119ceb4)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -3422,7 +3475,7 @@
         {
           "corner": null,
           "label": "mismatch per-point statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 points agree with the record (sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv, sha256 c0f3ec852f87226b)"
+          "value": "1500 samples at 5 points agree with the record (sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv, sha256 c0f3ec852f87226b; read from sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv)"
         }
       ],
       "key": "psrr",
@@ -3434,14 +3487,14 @@
         "PSRR-: Avss changes sign across the grid, so low-frequency PSRR- near the flip is a cancellation, not design margin; the worst-case figure is the one to use",
         "systematic figure of a perfectly matched schematic; mismatch-limited PSRR is not covered",
         "no ratified bound (DR-3 residual e4)",
-        "the mismatch-inclusive figures below come from the selected PSRR mismatch Monte Carlo record (20261011-145434-286b06c): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected PSRR mismatch Monte Carlo record (20261102-164715-66ddda7): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only (the systematic psrr record covers T and VDD for matched devices only; its four Avss sign-flip points, all at 125 C, remain systematic-only)",
         "MOS mismatch only; passives (RZ, CC) at typical with no passive mismatch, resistor and capacitor mismatch not modelled",
         "N=300 cannot resolve a 0.135 % tail: neither the linear nor the dB 3-sigma figure is a sample statistic; the empirical minimum and percentiles are the normality cross-check",
         "4 near-cancellation knee rail(s) (PSRR+ DC band non-flat but monotonically rising) are accepted with the 0.1 Hz asymptote as their DC figure",
         "supply rejection of the bias generator is excluded (the ideal 10 uA bias source carries no small-signal current)",
         "mismatch Monte Carlo of the PSRR; no numeric bound proposed or judged here (DR-6 is proposed, not ratified)",
-        "supplementary side study `sim/psrr/records/20261011-102729-6612014.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures, as information only with no verdict (bound-free: the row's bound is proposed, not ratified): PSRR+ 1 kHz worst 81.02 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 86.68 dB; worst over the 45 typical-passive cells 81.82 dB, so the passive spread moves the worst case by -0.80 dB; delta vs typical passives at matching PVT -0.805 .. +0.887 dB over 360 cells); PSRR+ 10 kHz worst 61.09 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 66.77 dB; worst over the 45 typical-passive cells 61.90 dB, so the passive spread moves the worst case by -0.81 dB; delta vs typical passives at matching PVT -0.815 .. +0.899 dB over 360 cells); PSRR- 1 kHz worst 101.01 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 135.88 dB; worst over the 45 typical-passive cells 101.01 dB, so the passive spread moves the worst case by -0.00 dB; delta vs typical passives at matching PVT -0.625 .. +0.673 dB over 360 cells); PSRR- 10 kHz worst 100.88 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 116.24 dB; worst over the 45 typical-passive cells 100.90 dB, so the passive spread moves the worst case by -0.02 dB; delta vs typical passives at matching PVT -0.630 .. +0.679 dB over 360 cells)"
+        "supplementary side study `sim/psrr/records/20261018-220353-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures, as information only with no verdict (bound-free: the row's bound is proposed, not ratified): PSRR+ 1 kHz worst 81.02 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 86.68 dB; worst over the 45 typical-passive cells 81.82 dB, so the passive spread moves the worst case by -0.80 dB; delta vs typical passives at matching PVT -0.805 .. +0.887 dB over 360 cells); PSRR+ 10 kHz worst 61.09 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 66.77 dB; worst over the 45 typical-passive cells 61.90 dB, so the passive spread moves the worst case by -0.81 dB; delta vs typical passives at matching PVT -0.815 .. +0.899 dB over 360 cells); PSRR- 1 kHz worst 101.01 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 135.88 dB; worst over the 45 typical-passive cells 101.01 dB, so the passive spread moves the worst case by -0.00 dB; delta vs typical passives at matching PVT -0.625 .. +0.673 dB over 360 cells); PSRR- 10 kHz worst 100.88 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 116.24 dB; worst over the 45 typical-passive cells 100.90 dB, so the passive spread moves the worst case by -0.02 dB; delta vs typical passives at matching PVT -0.630 .. +0.679 dB over 360 cells)"
       ],
       "points_pass": null,
       "points_total": null,
@@ -3937,17 +3990,19 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
+          "path": "sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv",
+          "pinned_by": "tracked byte-identical copy",
           "points": 5,
+          "read_from": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
           "samples": 1500,
           "sha256": "c0f3ec852f87226b91224b5cc00cddee1dc5dbd3ae2556236b5fe451ac4e86b4"
         },
         "scope": "27 C / 3.30 V only",
         "source": {
           "experiment": "psrr-mc",
-          "path": "sim/psrr-mc/records/20261011-145434-286b06c.md",
-          "record_id": "20261011-145434-286b06c",
-          "sha256": "19cc8de044b0fda168f2e7ce977a0ce10ce90eea80caa8f57f27d6f76c08538c"
+          "path": "sim/psrr-mc/records/20261102-164715-66ddda7.md",
+          "record_id": "20261102-164715-66ddda7",
+          "sha256": "6c8af2d1fab62085b1d4d8667f815dd6723d3e93de83a3e0856076b4cc21716c"
         },
         "worst_per_figure": {
           "PSRR+ 100k": {
@@ -4171,12 +4226,12 @@
       "row": "PSRR",
       "source": {
         "experiment": "psrr",
-        "path": "sim/psrr/records/20261010-163854-0127eb7.md",
-        "record_id": "20261010-163854-0127eb7",
-        "sha256": "bf895436b24b672ff09dd6cb5c3edb0814474572350f8ba634735e2e81bb8a69"
+        "path": "sim/psrr/records/20261018-215235-119ceb4.md",
+        "record_id": "20261018-215235-119ceb4",
+        "sha256": "7e6b525b657769fd804e543034ee91dfbc3c8875a7c1d5dfb1d32662c008df82"
       },
       "spec_bound": "proposed, not ratified: PSRR+ ≥ 60 dB and PSRR− ≥ 60 dB at the DC plateau and at 1 kHz; ≥ 50 dB each at 10 kHz [DR-6]",
-      "spec_status": "Proposed [DR-6] — measured: covered at all 45 PVT points (PSRR+ worst 98.45 dB DC, 81.82 dB at 1 kHz, 61.90 dB at 10 kHz; PSRR− worst 101.01 dB DC, 101.01 dB at 1 kHz, 100.90 dB at 10 kHz; not bounded: PSRR+ 41.90 dB at 100 kHz, 21.90 dB at 1 MHz and 0.73 dB at f_u (SF / 27 °C / 2.97 V), PSRR− 93.90 / 73.15 / 35.10 dB; record 20261010-163854-0127eb7); mismatch-inclusive: measured, covered (every statistic is at or above the proposed bounds; linear 3σ worst PSRR+ 93.71 dB at DC, 83.28 dB at 1 kHz, 63.59 dB at 10 kHz (SS), PSRR− 82.59 dB at DC, 82.57 dB at 1 kHz, 82.58 dB at 10 kHz (SF); five MOS corners, 27 °C / 3.30 V, 1 500 samples, record 20261011-145434-286b06c; dB mean − 3σ worst PSRR+ 87.43 / 83.18 / 63.26 dB, PSRR− 67.72 / 68.04 / 71.38 dB; empirical sample minimum PSRR+ 93.84 / 83.17 / 63.22 dB, PSRR− 79.46 dB at all three; reported only: PSRR+ 43.59 dB at 100 kHz, 23.60 dB at 1 MHz, 0.68 dB at f_u, PSRR− 82.84 / 73.38 / 36.01 dB; limitations: temperature and supply are not sampled under mismatch, so the 125 °C Avss sign-flip points remain systematic-only; four near-cancellation knees are accepted with the 0.1 Hz asymptote as the DC figure; bias-generator supply rejection is excluded; no bound is ratified, graded or relaxed by this figure)",
+      "spec_status": "Proposed [DR-6] — measured: covered at all 45 PVT points (PSRR+ worst 98.45 dB DC, 81.82 dB at 1 kHz, 61.90 dB at 10 kHz; PSRR− worst 101.01 dB DC, 101.01 dB at 1 kHz, 100.90 dB at 10 kHz; not bounded: PSRR+ 41.90 dB at 100 kHz, 21.90 dB at 1 MHz and 0.73 dB at f_u (SF / 27 °C / 2.97 V), PSRR− 93.90 / 73.15 / 35.10 dB; record 20261018-215235-119ceb4); mismatch-inclusive: measured, covered (every statistic is at or above the proposed bounds; linear 3σ worst PSRR+ 93.71 dB at DC, 83.28 dB at 1 kHz, 63.59 dB at 10 kHz (SS), PSRR− 82.59 dB at DC, 82.57 dB at 1 kHz, 82.58 dB at 10 kHz (SF); five MOS corners, 27 °C / 3.30 V, 1 500 samples, record 20261102-164715-66ddda7; dB mean − 3σ worst PSRR+ 87.43 / 83.18 / 63.26 dB, PSRR− 67.72 / 68.04 / 71.38 dB; empirical sample minimum PSRR+ 93.84 / 83.17 / 63.22 dB, PSRR− 79.46 dB at all three; reported only: PSRR+ 43.59 dB at 100 kHz, 23.60 dB at 1 MHz, 0.68 dB at f_u, PSRR− 82.84 / 73.38 / 36.01 dB; limitations: temperature and supply are not sampled under mismatch, so the 125 °C Avss sign-flip points remain systematic-only; four near-cancellation knees are accepted with the 0.1 Hz asymptote as the DC figure; bias-generator supply rejection is excluded; no bound is ratified, graded or relaxed by this figure)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -4268,7 +4323,7 @@
         {
           "corner": null,
           "label": "(PVT point, VCM) samples (information only, not graded)",
-          "value": "6165 (3450 pass, 2247 fail, 468 invalid); re-derived from the retained sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv"
+          "value": "6165 (3450 pass, 2247 fail, 468 invalid); re-derived from the retained sim/input-common-mode/corners/20261102-223808-79ec73a/samples.csv (tracked copy sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv)"
         }
       ],
       "icmr": {
@@ -4777,24 +4832,27 @@
           }
         ],
         "provenance": {
-          "backend": "aws-batch-fleet",
+          "backend": null,
           "dut_sha256": "33b58dac62c747de",
           "fleet_runner_mismatch": true,
-          "klt_client": "0.7.0+g21e45ce7233b",
+          "klt_client": "0.8.1.dev1124+g83a6073ff32a",
           "measurement_config": {
-            "detail": "this record predates measurement fingerprinting",
-            "status": "unknown"
+            "fingerprint": "5cee1ccee3cbccd8cf08a8d30c5512a03fdc5d797943209f1f40df5fd8f0d867",
+            "status": "current",
+            "version": 1
           },
           "ngspice_engine": "46",
           "ngspice_local": "46",
-          "pdk_client_resolved": null,
-          "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-          "record_id": "20261010-164310-0127eb7",
-          "record_sha256": "c5e1b08cc96015fd8823ce00ab4c95f6da6b4c05e3e56ab0f8561307d6e07ce3"
+          "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+          "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+          "record_id": "20261102-223808-79ec73a",
+          "record_sha256": "2d8e959da52e2281cf8fb2b89c53d23c1f13085b7988bd27490513b8c2dc39d1"
         },
         "retained_evidence": {
-          "path": "sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv",
+          "path": "sim/input-common-mode/corners/20261102-223808-79ec73a/samples.csv",
+          "pinned_by": "tracked byte-identical copy",
           "points": 45,
+          "read_from": "sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv",
           "samples": 6165,
           "sha256": "671389fea0d5528e8c3f2f9decbc70868e3bdedd5ea746fcb22e64e744b7d313"
         },
@@ -4837,20 +4895,19 @@
         "systematic only: perfectly matched schematic, mismatch not covered",
         "sampled coverage: each edge is the nearest verified passing sample; the true transition lies within the stated bracket on the non-passing side (initial scan <= 50 mV, transitions refined to <= 5 mV)",
         "the bench-validity tolerances (1 mV saturation tolerance, 0.10 V output tolerance) are not ratified bounds; 15 passing samples have a negative saturation margin inside the 1 mV tolerance",
-        "468 of 6165 samples are invalid (never passing, never bridged); see the record's validity-failure section",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
+        "468 of 6165 samples are invalid (never passing, never bridged); see the record's validity-failure section"
       ],
       "points_pass": null,
       "points_total": null,
       "row": "Input common-mode range",
       "source": {
         "experiment": "input-common-mode",
-        "path": "sim/input-common-mode/records/20261010-164310-0127eb7.md",
-        "record_id": "20261010-164310-0127eb7",
-        "sha256": "c5e1b08cc96015fd8823ce00ab4c95f6da6b4c05e3e56ab0f8561307d6e07ce3"
+        "path": "sim/input-common-mode/records/20261102-223808-79ec73a.md",
+        "record_id": "20261102-223808-79ec73a",
+        "sha256": "2d8e959da52e2281cf8fb2b89c53d23c1f13085b7988bd27490513b8c2dc39d1"
       },
       "spec_bound": "proposed, not ratified: 1.20 V ≤ VCM ≤ 2.70 V at all PVT points [DR-5]",
-      "spec_status": "Proposed [DR-5] — measured: covered at all 45 PVT points (conservative 45-point intersection [1.185, 2.705] V at 5 mV brackets; 1.20 V passes 45/45, smallest margin XM5 +11.1 mV at SS / −40 °C / 2.97 V — a thin low edge; record 20261010-164310-0127eb7)",
+      "spec_status": "Proposed [DR-5] — measured: covered at all 45 PVT points (conservative 45-point intersection [1.185, 2.705] V at 5 mV brackets; 1.20 V passes 45/45, smallest margin XM5 +11.1 mV at SS / −40 °C / 2.97 V — a thin low edge; record 20261102-223808-79ec73a)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -4894,17 +4951,17 @@
       "limitations": [
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
-        "supplementary side study `sim/slew-swing-power/records/20261010-162823-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Output swing >= 2.3 Vpp: 27/27 cells pass, 0 fail; range 2.465 .. 2.893 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical",
-        "supplementary side study `sim/slew-swing-power/records/20261011-052206-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Output swing >= 2.3 Vpp: 405/405 cells pass, 0 fail; range 2.465 .. 3.291 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical"
+        "supplementary side study `sim/slew-swing-power/records/20261018-220343-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Output swing >= 2.3 Vpp: 27/27 cells pass, 0 fail; range 2.465 .. 2.893 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical",
+        "supplementary side study `sim/slew-swing-power/records/20261123-213924-a25bbbc.md` (not a selected verdict record; outside this row's verdict and point count; cells per figure: power 45, slew 405, swing 135; 45 MOS/T/VDD points x the RZ x CC axes each figure responds to, DR-0009, not the uniform RZ x CC cross product at every point) measures Output swing >= 2.3 Vpp: 135/135 cells pass, 0 fail; range 2.465 .. 3.291 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Output swing",
       "source": {
         "experiment": "slew-swing-power",
-        "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
-        "record_id": "20261010-161852-0127eb7",
-        "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+        "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
+        "record_id": "20261018-215237-119ceb4",
+        "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
       },
       "spec_bound": "≥ 2.3 Vpp",
       "status": "measured-verdict",
@@ -4939,17 +4996,17 @@
       "limitations": [
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
-        "supplementary side study `sim/slew-swing-power/records/20261010-162823-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Quiescent power <= 350 uW: 27/27 cells pass, 0 fail; range 239.2 .. 273.7 uW; worst 273.7 uW at typical / 27 C / 3.30 V, RZ typical, CC typical",
-        "supplementary side study `sim/slew-swing-power/records/20261011-052206-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Quiescent power <= 350 uW: 405/405 cells pass, 0 fail; range 239.2 .. 311.0 uW; worst 311.0 uW at ff / -40 C / 3.63 V, RZ best, CC typical"
+        "supplementary side study `sim/slew-swing-power/records/20261018-220343-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Quiescent power <= 350 uW: 27/27 cells pass, 0 fail; range 239.2 .. 273.7 uW; worst 273.7 uW at typical / 27 C / 3.30 V, RZ typical, CC typical",
+        "supplementary side study `sim/slew-swing-power/records/20261123-213924-a25bbbc.md` (not a selected verdict record; outside this row's verdict and point count; cells per figure: power 45, slew 405, swing 135; 45 MOS/T/VDD points x the RZ x CC axes each figure responds to, DR-0009, not the uniform RZ x CC cross product at every point) measures Quiescent power <= 350 uW: 45/45 cells pass, 0 fail; range 239.2 .. 311.0 uW; worst 311.0 uW at ff / -40 C / 3.63 V, RZ typical, CC typical"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Quiescent power",
       "source": {
         "experiment": "slew-swing-power",
-        "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
-        "record_id": "20261010-161852-0127eb7",
-        "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+        "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
+        "record_id": "20261018-215237-119ceb4",
+        "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
       },
       "spec_bound": "≤ 350 uW",
       "status": "measured-verdict",
@@ -5001,124 +5058,129 @@
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "0c7316e5bf0c313fbe2a74855452101cb88ce5a62d075536001923bab3e8177e",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/cmrr/records/20261010-163601-0127eb7.md",
-      "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-163601-0127eb7",
-      "sha256": "677dd92c6045134c8dc6e4eed73cb4bb3b0536151f149236faed25e79a36c5ae"
+      "ngspice_local": "42",
+      "path": "sim/cmrr/records/20261018-215233-119ceb4.md",
+      "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215233-119ceb4",
+      "sha256": "4066cb500235f8fa3ed3a0bf6636f1a93744788a51138dc5babe6dd8249aa1c7"
     },
     "cmrr-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g39f6da54ae4c",
+      "klt_client": "0.7.1.dev2203+g9dda91890536",
       "measurement_config": {
-        "detail": "this record predates measurement fingerprinting",
-        "status": "unknown"
+        "fingerprint": "366640965073e166b568b0052f69288dc9023043c1313f27187c544f36c4bcf2",
+        "status": "current",
+        "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/cmrr-mc/records/20261010-202454-e4be1ac.md",
+      "ngspice_local": "42",
+      "path": "sim/cmrr-mc/records/20261018-185100-2cee40d.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-202454-e4be1ac",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-185100-2cee40d",
       "retained_evidence": {
-        "path": "sim/cmrr-mc/corners/20261010-202454-e4be1ac/samples.csv",
+        "path": "sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv",
+        "pinned_by": "committed bytes",
         "points": 5,
         "samples": 1500,
         "sha256": "b3dda575ae07715ae0ecd48ba3d434e0ed904ce3020a37360b7736dba58cc378"
       },
-      "sha256": "73aab6eac9d54511de790f167b9645c52541ab1a6ff4749815454990f214fd87"
+      "sha256": "d7e682f01c3142d011d13f053d9d707afb5e99e78bcf22a4ba0c5709b6b71dc4"
     },
     "gain-gbw-pm": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "119be23b64384405bce75b641537e5dd3a9520e053b67a7f9e9c5d96178aaf90",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
+      "ngspice_local": "42",
+      "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-161514-0127eb7",
-      "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215225-119ceb4",
+      "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
     },
     "gain-gbw-pm-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g0d0312b30708",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
-        "detail": "this record predates measurement fingerprinting",
-        "status": "unknown"
+        "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+        "status": "current",
+        "version": 1
       },
       "ngspice_engine": "46",
       "ngspice_local": "42",
-      "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
+      "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-072005-9c9b0f1",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-200352-119ceb4",
       "retained_evidence": {
-        "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+        "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+        "pinned_by": "committed bytes",
         "points": 5,
         "samples": 1500,
         "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
       },
-      "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+      "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
     },
     "input-common-mode": {
-      "backend": "aws-batch-fleet",
+      "backend": null,
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.8.1.dev1124+g83a6073ff32a",
       "measurement_config": {
-        "detail": "this record predates measurement fingerprinting",
-        "status": "unknown"
+        "fingerprint": "5cee1ccee3cbccd8cf08a8d30c5512a03fdc5d797943209f1f40df5fd8f0d867",
+        "status": "current",
+        "version": 1
       },
       "ngspice_engine": "46",
       "ngspice_local": "46",
-      "path": "sim/input-common-mode/records/20261010-164310-0127eb7.md",
-      "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-164310-0127eb7",
-      "sha256": "c5e1b08cc96015fd8823ce00ab4c95f6da6b4c05e3e56ab0f8561307d6e07ce3"
+      "path": "sim/input-common-mode/records/20261102-223808-79ec73a.md",
+      "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261102-223808-79ec73a",
+      "sha256": "2d8e959da52e2281cf8fb2b89c53d23c1f13085b7988bd27490513b8c2dc39d1"
     },
     "noise": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "33de8feba00cb8e250c775f92248fa3183f2d6ca90ddf0d8c1d247715fc53b4a",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": null,
-      "ngspice_local": "46",
-      "path": "sim/noise/records/20261010-163507-0127eb7.md",
+      "ngspice_local": "42",
+      "path": "sim/noise/records/20261018-215228-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-163507-0127eb7",
-      "sha256": "b7e691379c34082eeaea2a6d62265773b44b25cc27203994d77c7ac409fd3a84"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215228-119ceb4",
+      "sha256": "a6963364adb6796329696cde1b114de68ac0d7dda851f8c053eb6ba8079c8435"
     },
     "offset-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.8.1.dev1084+g7eebf2d2d867",
       "measurement_config": {
         "fingerprint": "d433e96768d0fd07b324bfe95537379bd8e9782e81503771e86a6e443fb2d348",
         "status": "current",
@@ -5126,76 +5188,86 @@
       },
       "ngspice_engine": null,
       "ngspice_local": "46",
-      "path": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
+      "path": "sim/offset-mc/records/20261102-180605-ce516ce.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-185141-e4be1ac",
-      "sha256": "6d7f3da43d4c3c7a363d95931c52bf4b46b63635c6eb64dc9792cf7dfebec817"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261102-180605-ce516ce",
+      "retained_evidence": {
+        "path": "sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv",
+        "pinned_by": "tracked byte-identical copy",
+        "points": 45,
+        "read_from": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv",
+        "samples": 13500,
+        "sha256": "67932852d4984cf5c5ce5672b6ceb00d02f71f643852609fa546ccf5d4f72ea4"
+      },
+      "sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef"
     },
     "psrr": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "dd5160da057749da9ace5d6fd8bf1bf715538f5d25724e13b7ca20c9d1dde37e",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/psrr/records/20261010-163854-0127eb7.md",
-      "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-163854-0127eb7",
-      "sha256": "bf895436b24b672ff09dd6cb5c3edb0814474572350f8ba634735e2e81bb8a69"
+      "ngspice_local": "42",
+      "path": "sim/psrr/records/20261018-215235-119ceb4.md",
+      "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215235-119ceb4",
+      "sha256": "7e6b525b657769fd804e543034ee91dfbc3c8875a7c1d5dfb1d32662c008df82"
     },
     "psrr-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g122d607d5c52",
+      "klt_client": "0.8.1.dev1073+gbe5754378ff3",
       "measurement_config": {
         "fingerprint": "107ce74555af6baee8938d4ceea18e8675ac1b55786a07858d92248a81b322c3",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "42",
-      "path": "sim/psrr-mc/records/20261011-145434-286b06c.md",
+      "ngspice_local": "46",
+      "path": "sim/psrr-mc/records/20261102-164715-66ddda7.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-145434-286b06c",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261102-164715-66ddda7",
       "retained_evidence": {
-        "path": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
+        "path": "sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv",
+        "pinned_by": "tracked byte-identical copy",
         "points": 5,
+        "read_from": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
         "samples": 1500,
         "sha256": "c0f3ec852f87226b91224b5cc00cddee1dc5dbd3ae2556236b5fe451ac4e86b4"
       },
-      "sha256": "19cc8de044b0fda168f2e7ce977a0ce10ce90eea80caa8f57f27d6f76c08538c"
+      "sha256": "6c8af2d1fab62085b1d4d8667f815dd6723d3e93de83a3e0856076b4cc21716c"
     },
     "slew-swing-power": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "8852d144c517b585d5f39954ef7878af5a32303d4b0a0af85d196ce692987877",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
+      "ngspice_local": "42",
+      "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-161852-0127eb7",
-      "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215237-119ceb4",
+      "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
     }
   },
   "spec": {
     "path": "spec/target-spec.md",
-    "sha256": "65dbee851385213a1a07798bb3997641cdbbbc48429d757e7bd550fbd2d0f204"
+    "sha256": "dc385dfa802ea1b1b33628bdb8f48172c62a0904d2a2337abdd1084f3acb154b"
   },
   "summary": {
     "fail": 0,
@@ -5260,12 +5332,11 @@
           }
         }
       },
-      "fleet_runner_mismatch": true,
+      "fleet_runner_mismatch": false,
       "graded": false,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
-        "fleet runner klt version differs from the client's (compatibility mismatch)",
         "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
       ],
       "measurement_config": {
@@ -5273,13 +5344,13 @@
         "status": "unknown"
       },
       "ngspice_engine": null,
-      "ngspice_local": "46",
+      "ngspice_local": "42",
       "not_measured": {
         "gain": "the study measures PM and GBW only (no DC-gain column): no gain observation"
       },
-      "path": "sim/gain-gbw-pm/records/20261010-161720-0127eb7.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-161720-0127eb7",
+      "path": "sim/gain-gbw-pm/records/20261018-220333-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-220333-119ceb4",
       "rows": [
         "gain",
         "gbw",
@@ -5305,7 +5376,7 @@
         ],
         "text": "3 selected MOS/T/VDD points (fs / 125 C / 2.97 V; ss / 125 C / 2.97 V; typical / 27 C / 3.30 V) x 3 RZ levels x 3 CC levels (typical, best, worst) = 27 cells; not a full passive-by-PVT cross product"
       },
-      "sha256": "fa2e7d93d7e9d567da20e03927bfc9ab0d7bff0e5df52cf287ec049ffdbf679d"
+      "sha256": "360e3fffa383e062c8b50cf5fed0e60358094929a0967f02bcec19e6b3c4bf50"
     },
     "gain-gbw-pm-passive-corners-full": {
       "backend": "aws-batch-fleet",
@@ -5361,12 +5432,11 @@
           }
         }
       },
-      "fleet_runner_mismatch": true,
+      "fleet_runner_mismatch": false,
       "graded": false,
-      "klt_client": "0.7.0+g0d0312b30708",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
-        "fleet runner klt version differs from the client's (compatibility mismatch)",
         "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
       ],
       "measurement_config": {
@@ -5378,9 +5448,9 @@
       "not_measured": {
         "gain": "the study measures PM and GBW only (no DC-gain column): no gain observation"
       },
-      "path": "sim/gain-gbw-pm/records/20261011-042113-c635487.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-042113-c635487",
+      "path": "sim/gain-gbw-pm/records/20261018-220338-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-220338-119ceb4",
       "rows": [
         "gain",
         "gbw",
@@ -5448,7 +5518,7 @@
         ],
         "text": "FULL passive-by-PVT cross product: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points) x 3 RZ levels x 3 CC levels (typical, best, worst) = 405 cells"
       },
-      "sha256": "8c049e8a42d8dd754f5d111b8e86ece11e6afe3d0bf48af735c46f3dd7cddf60"
+      "sha256": "65745cb97266905e72b3572b88f56dcdb7c1e5f4b97a9a88579854b36acc0e0c"
     },
     "psrr-passive-corners-full": {
       "backend": null,
@@ -5644,15 +5714,16 @@
       "fleet_runner_mismatch": true,
       "graded": false,
       "grading": "none: measured information attached to the psrr row; its bound is proposed, not ratified, so no PASS/FAIL verdict is formed and no figure is compared with a bound",
-      "klt_client": "0.7.0+g612109ec5754",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "matched devices: systematic figures of a perfectly matched schematic, not mismatch-limited (mismatch-inclusive PSRR is not covered)",
         "the ideal 10 uA bias source carries no small-signal current, so bias-generator supply sensitivity is excluded",
         "passive corners are the PDK's global `res_*` / `mimcap_*` sections (RZ and CC varied independently): no RZ/CC mismatch and no layout parasitics",
-        "client-versus-fleet provenance: fleet runner klt 0.5.0 vs client klt 0.7.0+g612109ec5754; the fleet runner does not report its PDK revision and klt's provenance.pdk is resolved on the submitting client (the fleet library is tied to the pinned revision only indirectly, via the record's cross-checks)",
-        "bound-free: the PSRR bound is proposed by DR-6, not ratified, so these figures carry no PASS/FAIL verdict and are not compared with the proposed bound"
+        "client-versus-fleet provenance: fleet runner klt 0.7.0 vs client klt 0.7.1.dev2209+g176045737916; the fleet runner does not report its PDK revision and klt's provenance.pdk is resolved on the submitting client (the fleet library is tied to the pinned revision only indirectly, via the record's cross-checks)",
+        "bound-free: the PSRR bound is proposed by DR-6, not ratified, so these figures carry no PASS/FAIL verdict and are not compared with the proposed bound",
+        "the fleet partition plan (partitions.json under sim/psrr/corners/20261018-220353-119ceb4) is in the artifact store, pinned by manifests/artifacts/psrr-20261018-220353-119ceb4.manifest.json (sha256 e294782624b2bd14); its membership is re-read only where the stored bytes are present, otherwise only the record's own coverage lines are checked"
       ],
       "measurement_config": {
         "fingerprint": "8c54575b23d5e46871f3560fd077dabf14314c3185314e08b5babd431100f5ff",
@@ -5662,8 +5733,8 @@
       "ngspice_engine": null,
       "ngspice_local": "42",
       "not_measured": {},
-      "path": "sim/psrr/records/20261011-102729-6612014.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
+      "path": "sim/psrr/records/20261018-220353-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "population": {
         "cells": 405,
         "excitations": [
@@ -5674,7 +5745,7 @@
         "non_typical_cells": 360,
         "typical_passive_cells": 45
       },
-      "record_id": "20261011-102729-6612014",
+      "record_id": "20261018-220353-119ceb4",
       "retained_evidence": {
         "partitions": {
           "excitations": {
@@ -5682,11 +5753,15 @@
             "vdd": 405,
             "vss": 405
           },
-          "path": "sim/psrr/corners/20261011-102729-6612014/partitions.json",
-          "sha256": "e3b58753e0302cbb63bcef7365d884107e043a14390ce671bbe8b335dd14786a"
+          "manifest": "manifests/artifacts/psrr-20261018-220353-119ceb4.manifest.json",
+          "path": "sim/psrr/corners/20261018-220353-119ceb4/partitions.json",
+          "pinned_by": "artifact manifest",
+          "sha256": "e294782624b2bd147c2b53dcda0f76f91c54c08e10dcf3e68064711288aba03a"
         },
-        "path": "sim/psrr/corners/20261011-102729-6612014",
+        "path": "sim/psrr/corners/20261018-220353-119ceb4",
+        "pinned_by": "tracked byte-identical copy",
         "psrr_dat_files": 405,
+        "read_from": "sim/psrr/corners/20261018-152838-0579f26",
         "sha256": "a55fc4104d983a7c024483d33e40357bed02be44845ea02ecb5e9be045907cbf",
         "sha256_method": "sha256 of the sha256sum-format listing (hex digest, two spaces, file name; one line per cell, in study order) of every per-cell .psrr.dat curve"
       },
@@ -5755,7 +5830,7 @@
         ],
         "text": "FULL passive-by-PVT cross product: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points) x 3 RZ levels x 3 CC levels (typical, best, worst) = 405 cells"
       },
-      "sha256": "2ec6169c300e2e471b355a277383435675d62800aabcbc78b5fd2e4309ce6b8d",
+      "sha256": "57bba4e3ef420fce348476545fd7632b71e84b0dd33d5b1772c97882661978ac",
       "verdict": null
     },
     "slew-swing-power-passive-corners": {
@@ -5836,7 +5911,7 @@
       },
       "fleet_runner_mismatch": true,
       "graded": false,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
@@ -5847,11 +5922,11 @@
         "status": "unknown"
       },
       "ngspice_engine": null,
-      "ngspice_local": "46",
+      "ngspice_local": "42",
       "not_measured": {},
-      "path": "sim/slew-swing-power/records/20261010-162823-0127eb7.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-162823-0127eb7",
+      "path": "sim/slew-swing-power/records/20261018-220343-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-220343-119ceb4",
       "rows": [
         "power",
         "slew",
@@ -5877,7 +5952,7 @@
         ],
         "text": "3 selected MOS/T/VDD points (fs / 125 C / 2.97 V; ss / 125 C / 2.97 V; typical / 27 C / 3.30 V) x 3 RZ levels x 3 CC levels (typical, best, worst) = 27 cells; not a full passive-by-PVT cross product"
       },
-      "sha256": "a78e325795de32850ddc89d15ab9dbcc130dfa442c8ba8da73b3e9a49768432c"
+      "sha256": "58b190ce221956969eb538f03e69554142f37c461fab776efacaa21dcd4a2396"
     },
     "slew-swing-power-passive-corners-full": {
       "backend": "aws-batch-fleet",
@@ -5894,19 +5969,19 @@
           "fail": 0,
           "failing_cells": [],
           "label": "Quiescent power",
-          "pass": 405,
+          "pass": 45,
           "range": [
             "239.2",
             "311.0"
           ],
           "sense": "<=",
-          "total": 405,
+          "total": 45,
           "unit": "uW",
           "verdict_in_record": "PASS",
           "worst": {
             "cc": "typical",
             "point": "ff / -40 C / 3.63 V",
-            "rz": "best",
+            "rz": "typical",
             "value": "311.0"
           }
         },
@@ -5938,13 +6013,13 @@
           "fail": 0,
           "failing_cells": [],
           "label": "Output swing",
-          "pass": 405,
+          "pass": 135,
           "range": [
             "2.465",
             "3.291"
           ],
           "sense": ">=",
-          "total": 405,
+          "total": 135,
           "unit": "Vpp",
           "verdict_in_record": "PASS",
           "worst": {
@@ -5957,7 +6032,7 @@
       },
       "fleet_runner_mismatch": true,
       "graded": false,
-      "klt_client": "0.7.0+g0d0312b30708",
+      "klt_client": "0.9.3.dev4260+gad8f069464a3",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
@@ -5968,11 +6043,11 @@
         "status": "unknown"
       },
       "ngspice_engine": null,
-      "ngspice_local": "42",
+      "ngspice_local": "47",
       "not_measured": {},
-      "path": "sim/slew-swing-power/records/20261011-052206-c635487.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-052206-c635487",
+      "path": "sim/slew-swing-power/records/20261123-213924-a25bbbc.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261123-213924-a25bbbc",
       "rows": [
         "power",
         "slew",
@@ -5984,8 +6059,13 @@
           "best",
           "worst"
         ],
-        "cells": 405,
-        "full_pvt_cross_product": true,
+        "cells": 585,
+        "figure_cells": {
+          "power": 45,
+          "slew": 405,
+          "swing": 135
+        },
+        "full_pvt_cross_product": false,
         "points": [
           "typical / -40 C / 2.97 V",
           "typical / -40 C / 3.30 V",
@@ -6038,9 +6118,9 @@
           "best",
           "worst"
         ],
-        "text": "FULL passive-by-PVT cross product: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points) x 3 RZ levels x 3 CC levels (typical, best, worst) = 405 cells"
+        "text": "FULL passive-by-PVT envelope: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points), each figure over the RZ x CC axes it responds to (DR-0009), the rest held at typical: cells per figure power 45, slew 405, swing 135; not the uniform 405-cell RZ x CC cross product at every point"
       },
-      "sha256": "240834c796aa2ebac968e4042fd18e1e874d2b5d46faeeb36ba039272f36cfda"
+      "sha256": "65f51685ba555f7b562ae772ea255378e36cf1c41c5584b1578a9ed2fcfc4136"
     },
     "step-response-follower": {
       "backend": "aws-batch-fleet",
@@ -6116,7 +6196,7 @@
       "fleet_runner_mismatch": true,
       "graded": false,
       "grading": "none: evidence-only observations with no spec row to inform (settling and overshoot are deliberately unratified); no PASS/FAIL verdict is formed and no figure is compared with any bound",
-      "klt_client": "0.7.0+gc4c7dfe79365",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
@@ -6132,8 +6212,8 @@
       "ngspice_engine": "46",
       "ngspice_local": "42",
       "not_measured": {},
-      "path": "sim/step-response/records/20261011-140956-cb03235.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
+      "path": "sim/step-response/records/20261018-220328-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "population": {
         "edges_per_point": [
           "rise",
@@ -6148,10 +6228,12 @@
         "points": 45,
         "valid": 45
       },
-      "record_id": "20261011-140956-cb03235",
+      "record_id": "20261018-220328-119ceb4",
       "retained_evidence": {
         "dat_files": 45,
-        "path": "sim/step-response/corners/20261011-140956-cb03235",
+        "path": "sim/step-response/corners/20261018-220328-119ceb4",
+        "pinned_by": "tracked byte-identical copy",
+        "read_from": "sim/step-response/corners/20261018-030154-517c6bb",
         "sha256": "7da7a3e6e955d0c7e6d8e775e6c8784f2e83f1dc526e74e8f816189250c4b033",
         "sha256_method": "sha256 of the sha256sum-format listing (hex digest, two spaces, file name; one line per point, in study order) of every per-point .dat transient"
       },
@@ -6208,7 +6290,7 @@
         ],
         "text": "FULL ratified PVT grid: 5 MOS corners x 3 temperatures x 3 supplies = 45 points, one follower step measurement (both edges) per point; no RZ/CC passive cross product (the passives sit at typical)"
       },
-      "sha256": "31ef7cd885b1ae8b32ac7183fcc11419f793dfc2070b5ae2f2e8234ea430488d",
+      "sha256": "dbe5997be1f41b3e2bf3c15277456456f4fbb90ed6a5a4018ff6c373ac5cef9f",
       "verdict": null
     }
   },

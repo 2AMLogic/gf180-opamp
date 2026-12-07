@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 from report_common import (
-    OUT_DIR_REL, OUT_NAME, coverage_text)
+    OUT_DIR_REL, OUT_NAME, PIN_MANIFEST, coverage_text)
 from studies import (
     SUPPLEMENTARY, study_observation)
 
@@ -27,16 +27,32 @@ def sc_link(src: dict) -> str:
     return f"[`{src['record_id']}`]({link_from_reports(src['path'])})"
 
 
+def ev_cite(rv: dict, plural: bool = False) -> str:
+    """Markdown citation of a retained-evidence block (`retained` / `retained_set`).
+
+    The bytes are linked where they are: at the cited path when committed, else at the tracked
+    copy (or copies, `plural`) the record declares byte-identical; evidence that is only in the
+    artifact store is named without a link, beside the manifest entry that pins it."""
+    cited = f"`{rv['path']}`"
+    if rv.get("pinned_by") == PIN_MANIFEST:
+        return f"{cited} (in the artifact store, pinned by `{rv['manifest']}`)"
+    if rv.get("read_from"):
+        return (f"{cited}, read from the tracked byte-identical {'copies under' if plural else 'copy'} "
+                f"[`{rv['read_from']}`]({link_from_reports(rv['read_from'])})")
+    return f"[{cited}]({link_from_reports(rv['path'])})"
+
+
 def render_psrr_study(a, st: dict) -> None:
     """Markdown body of the bound-free PSRR study (issue #173): measured, ungraded."""
     rv, pop = st["retained_evidence"], st["population"]
     pa = rv["partitions"]
     a(f"- **Grading**: {st['grading']}")
-    a(f"- **Retained evidence (figures re-derived from it)**: [`{rv['path']}`]({link_from_reports(rv['path'])}): "
+    a(f"- **Retained evidence (figures re-derived from it)**: {ev_cite(rv, plural=True)}: "
       f"{rv['psrr_dat_files']} `<cell>.psrr.dat` curves, aggregate sha256 `{rv['sha256']}` ({rv['sha256_method']}); "
-      f"[`{pa['path']}`]({link_from_reports(pa['path'])}) sha256 `{pa['sha256']}`: "
+      f"{ev_cite(pa)} sha256 `{pa['sha256']}`: "
       + ", ".join(f"`{m}` {n} cells" for m, n in pa["excitations"].items())
-      + f" (each the exact {pop['cells']}-cell union, no overlap)")
+      + (f" (each the exact {pop['cells']}-cell union, no overlap)" if pa.get("pinned_by") != PIN_MANIFEST
+         else " (as the record states them; the plan itself is re-read only where the stored bytes are present)"))
     a(f"- **Population**: {pop['cells']} cells ({pop['typical_passive_cells']} typical-passive, "
       f"{pop['non_typical_cells']} non-typical), each paired from the {', '.join(pop['excitations'])} excitations")
     a("")
@@ -63,7 +79,7 @@ def render_step_study(a, st: dict) -> None:
     """Markdown body of the ungraded follower step-response study (issue #198): measured."""
     rv, pop = st["retained_evidence"], st["population"]
     a(f"- **Grading**: {st['grading']}")
-    a(f"- **Retained evidence (figures re-derived from it)**: [`{rv['path']}`]({link_from_reports(rv['path'])}): "
+    a(f"- **Retained evidence (figures re-derived from it)**: {ev_cite(rv, plural=True)}: "
       f"{rv['dat_files']} per-point `.dat` transients (rising and falling edge each), aggregate sha256 "
       f"`{rv['sha256']}` ({rv['sha256_method']})")
     a(f"- **Population**: {pop['points']} PVT points, {pop['valid']} measured validly, {pop['invalid']} invalid; "
@@ -110,7 +126,7 @@ def render_offset_drift(a, od: dict) -> None:
         return
     a(f"Derived offline from the retained per-sample offsets of the selected offset Monte Carlo record "
       f"([`{od['record']}`]({link_from_reports(od['record'])}), sha256 `{od['record_sha256']}`; samples "
-      f"[`{od['input']}`]({link_from_reports(od['input'])}), sha256 `{od['input_sha256']}`). No simulation was run, "
+      f"{ev_cite({'path': od['input'], **od['input_pin']})}, sha256 `{od['input_sha256']}`). No simulation was run, "
       f"no verdict is given and no bound is proposed. Offsets in uV, drifts in uV/C; N={od['n_per_point']} per point; "
       f"every mean carries its standard error sigma/sqrt(N). A drift is *resolved* only if |drift| > "
       f"{od['resolution_threshold_se']:g} standard errors, otherwise *unresolved* (noise, not a measured drift).")
@@ -160,6 +176,24 @@ def render_offset_drift(a, od: dict) -> None:
         a(f"- Limitation: {l}")
 
 
+def retained_inventory_line(rep: dict) -> str:
+    """The report's `retained_evidence` inventory as one line, counted by pin (issue #240).
+
+    Bytes in the checkout (committed, or a tracked copy the record declares byte-identical)
+    were re-derived and checked against their record; a file that is only in the artifact
+    store is verified against its `manifests/artifacts/` manifest entry."""
+    by: dict = {}
+    for e in rep["retained_evidence"]:
+        by[e["pinned_by"]] = by.get(e["pinned_by"], 0) + 1
+    line = f"{len(rep['retained_evidence'])} file(s): " + ", ".join(f"{n} {k}" for k, n in sorted(by.items()))
+    if by.get(PIN_MANIFEST):
+        line += (". Bytes in the checkout are re-derived and checked against their record; a file that is only in "
+                 "the artifact store is verified against its manifests/artifacts/ manifest entry and disclosed "
+                 "where it is used (--require-retained demands the full re-derivation once the stored bytes are "
+                 "fetched)")
+    return line
+
+
 def render_md(rep: dict) -> str:
     L = []
     a = L.append
@@ -178,6 +212,7 @@ def render_md(rep: dict) -> str:
     a(f"- **Ratified rows judged**: {s['ratified_rows_judged']} ({s['pass']} PASS, {s['fail']} FAIL); "
       f"{s['measured_no_bound']} measured with the bound open (no verdict); {s['not_measured']} not measured"
       + (f"; {s['proposed_not_graded']} proposed, not ratified (not graded)" if s["proposed_not_graded"] else ""))
+    a(f"- **Retained evidence** (how the cross-checked bytes are pinned): {retained_inventory_line(rep)}")
     a("")
     a("## Spec rows (spec/target-spec.md Sec. 2)")
     a("")
@@ -220,7 +255,11 @@ def render_md(rep: dict) -> str:
               f"{pv['ngspice_engine'] or 'n/a'}; klt client {pv['klt_client'] or 'n/a'}; backend "
               f"{pv['backend'] or 'n/a'}; measurement-configuration freshness {mc_cell(pv['measurement_config'])}")
             rv = r["icmr"]["retained_evidence"]
-            a(f"- **Retained per-sample evidence (cross-checked)**: [`{rv['path']}`]({link_from_reports(rv['path'])}), "
+            # bytes in the checkout (committed or a declared tracked copy) were cross-checked against the
+            # record; evidence that is only in the artifact store is pinned by its manifest entry (issue #240)
+            how = ("cross-checked" if rv.get("pinned_by") != PIN_MANIFEST
+                   else "pinned by the artifact manifest; cross-checked only where the stored bytes are present")
+            a(f"- **Retained per-sample evidence ({how})**: {ev_cite(rv)}, "
               f"sha256 `{rv['sha256']}` ({rv['samples']} samples at {rv['points']} PVT points)")
             if r["icmr"]["addendum"]:
                 ad = r["icmr"]["addendum"]
