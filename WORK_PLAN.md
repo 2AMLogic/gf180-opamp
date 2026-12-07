@@ -3,12 +3,12 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-07T06:17:46Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T13:19:55Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#514**: chore(loom): resync installed Loom to v0.20.101 *(held: champion merge-risk hold)*
+_None._
 
 ## Very Important
 
@@ -29,7 +29,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -41,20 +41,21 @@ _None._
 
 Issues currently being built (`loom:building`).
 
+- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
 - **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence
-- **#485**: Drop the Matplotlib package from selftest CI
+- **#517**: layout/pilot: drop check_consistency.py's mirror of tools/pilot.py and import the producer's derivation
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#518**: ci(selftest): drop python3-matplotlib from the selftest install and refresh the hash pins
+- **#522**: chore(loom): resync installed Loom to v0.20.103
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#514**: chore(loom): resync installed Loom to v0.20.101 *(held: champion merge-risk hold)*
+_None._
 
 ## Proposed
 
@@ -63,13 +64,11 @@ Issues carrying `loom:curated`.
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(curated)*
 - **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence *(curated)*
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)* *(held)*
-- **#485**: Drop the Matplotlib package from selftest CI *(curated)*
 - **#517**: layout/pilot: drop check_consistency.py's mirror of tools/pilot.py and import the producer's derivation *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#517**: layout/pilot: drop check_consistency.py's mirror of tools/pilot.py and import the producer's derivation *(hermit)*
-- **#519**: Share schematic-to-generator parameters across the three layout producers *(hermit)*
+_None._
 
 ## Epics
 
@@ -79,15 +78,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 4 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 2 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 3 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 5 |
-| Architect / Hermit proposals | 2 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 4 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
