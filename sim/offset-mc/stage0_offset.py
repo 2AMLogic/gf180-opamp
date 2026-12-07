@@ -44,6 +44,7 @@ bytes; a changed derivation must mint a new directory):
     records/20261010-185141-e4be1ac-stage0/stage0_offset_per_point.csv
     records/20261010-185141-e4be1ac-stage0/stage0_offset_pooled.csv
 
+    (CPython >= 3.12 required: the byte comparison depends on the 3.12 compensated float sum.)
     python3 sim/offset-mc/stage0_offset.py            # write once
     python3 sim/offset-mc/stage0_offset.py --check    # re-derive; compare byte for byte
     python3 sim/offset-mc/stage0_offset.py --stdout   # print the note, write nothing
@@ -380,10 +381,19 @@ def check_report(sm: Samples, report: dict, n: int, vcm_of: dict[float, float], 
     keys = r.grid_keys("full")
     want = len(keys) * n
     cc = report.get("corner_count")
-    failed, errored = report.get("failed", 0), report.get("errored", 0)
-    c.add(cc in (None, want) and failed == 0 and errored == 0, "klt report: unit accounting",
-          f"corner_count {cc}, failed {failed}, errored {errored} ({thousands(want)} units expected)",
-          f"corner_count {cc}, failed {failed}, errored {errored} for {thousands(want)} expected units")
+    counts = {k: report.get(k, 0) for k in ("passed", "failed", "errored", "inconclusive")}
+    corners = report.get("corners", [])
+    bad_status = sum(1 for cor in corners if cor.get("status") != "pass")
+    acct_ok = (cc in (None, want) and len(corners) == want and report.get("status") == "pass"
+               and counts["passed"] == want and not any(counts[k] for k in ("failed", "errored", "inconclusive"))
+               and bad_status == 0)
+    c.add(acct_ok, "klt report: unit accounting",
+          f"run status pass, corner_count {cc}, passed {counts['passed']}, failed {counts['failed']}, "
+          f"errored {counts['errored']}, inconclusive {counts['inconclusive']}; every one of the "
+          f"{thousands(want)} units has status pass",
+          f"run status {report.get('status')!r}, corner_count {cc}, {len(corners)} units, passed "
+          f"{counts['passed']}, failed {counts['failed']}, errored {counts['errored']}, inconclusive "
+          f"{counts['inconclusive']}, {bad_status} unit(s) not pass, for {thousands(want)} expected units")
     samples, problems = r.extract_grid(report, "full", n)
     c.add(not problems, "klt report: driver extraction re-applied (`extract_grid`)",
           f"every unit finite, vinp = commanded VCM, `vos_v` cross-check and follower window valid, "
@@ -632,7 +642,7 @@ def consumer_gaps(worst: dict, stats: dict, grid: r.Stats) -> list[tuple[str, st
         if fig["systematic_v"] is not None:
             largest = max(abs(s.mean) for s in stats.values())
             out.append((who, "systematic offset, worst corner, input-referred", fig["label"], fig["systematic_v"] * 1e3,
-                        "largest point |mean| over the grid", largest * 1e3, largest / fig["systematic_v"]))
+                        "largest point |mean| over the grid (sampling-noise-limited; see below)", largest * 1e3, largest / fig["systematic_v"]))
     return out
 
 
@@ -689,7 +699,9 @@ def render_note(b: Bundle) -> None:
         f"offset rows of `spec/target-spec.md` stay `[TBD]` (DR-3 residuals (e1), (e2)). Stage 1/2 of the plan "
         f"need their own operator approval ([DR-0007]({dr_link}) §5, §7).")
     add(f"- **Reproduce**: `python3 {EXP_REL}/stage0_offset.py --check` re-derives this note and both tables "
-        f"from the committed inputs and compares byte for byte (exit 0 = current).")
+        f"from the committed inputs and compares byte for byte (exit 0 = current). It needs CPython ≥ 3.12 "
+        f"(the CSVs carry full-precision skew and excess kurtosis, which depend on the 3.12 compensated float `sum`); "
+        f"an older interpreter exits 2 rather than report the tables stale.")
     add("")
     add("## 1. Provenance (committed inputs, read-only)")
     add("")
@@ -709,6 +721,12 @@ def render_note(b: Bundle) -> None:
         f"unity-gain follower, `Ibias` = 10 µA, DC; "
         f"`monte_carlo = {{n: {r.MC_N}, seed: {r.MC_SEED}, vary: \"{r.MC_VARY}\"}}`; `res_typical` + `mimcap_typical`; "
         f"measurement fingerprint version {rec['fingerprint_version']}, sha256 `{rec['fingerprint']}` (§2).")
+    add("- **Pin freshness.** The grid record's PDK pin (open_pdks above) predates the current harness pin "
+        "`f6eeac7`. The re-mint `sim/offset-mc/records/20261102-180605-ce516ce.md` ran at `f6eeac7` and its retained "
+        "`offset_samples.csv` has the identical sha256 as the CSV above (`67932852…`), so the samples are "
+        "unchanged at the current pin; its klt mismatch-activity report reads `active = True`, where the grid "
+        "record's reads `active = None` (klt scanned the top-level netlist only). This note's inputs remain the "
+        "grid record's.")
     add(f"- **Consumer sources**, read on {SOURCES_READ_ON} at the cited commits (other repositories; quoted, "
         f"not re-derived here):")
     L.extend(src_lines)
@@ -820,6 +838,16 @@ def render_note(b: Bundle) -> None:
         f"nominal point only, unreported over its range (Q6). Whether this block's offset at those operating "
         f"points, without trim, would reach either consumer figure is **unknown**: it has not been measured, and "
         f"this note does not conclude it.")
+    n_pt = next(iter(b.stats.values())).n
+    sigma_typ = sum(st.sigma for st in b.stats.values()) / len(b.stats)
+    sigma_mean = sigma_typ / n_pt**0.5
+    largest_mean = max(abs(st.mean) for st in b.stats.values())
+    add("- **The systematic-offset row carries no systematic content.** A point mean is the mean of "
+        f"{n_pt} mismatch draws, standard error σ/√{n_pt} ≈ {sigma_mean*1e3:.2f} mV (mean point σ {sigma_typ*1e3:.2f} mV); the "
+        f"largest of the {len(keys)} point |means| ({largest_mean*1e3:.3f} mV) is what pure sampling noise on a zero "
+        f"systematic offset gives (expected maximum ≈ {2.56*sigma_mean*1e3:.2f} mV). The systematic term is "
+        f"the record's deterministic switch-off control (`sw_stat_mismatch = 0`, typical / 27 °C / 3.30 V): "
+        f"**−0.003 mV** (grid record, 'Controls'). The ratio above is not a measurement of systematic offset.")
     add("- Every ratio above compares two different circuits at two different input common-mode voltages. No "
         "ratio is a verdict, and neither consumer figure is a ceiling allocated to this block.")
     add("")
@@ -851,9 +879,12 @@ def render_note(b: Bundle) -> None:
         "enters through the five MOS corners only. `res_typical` + `mimcap_typical` at every point: the deck "
         "carries no resistor or MIM mismatch, and RZ/CC carry no DC current, so the DC offset does not depend on "
         "them.")
-    add("- **Bench.** Unity-gain follower at `Ibias` = 10 µA, DC operating point; the follower error equals the "
-        "input-referred offset times A/(1+A), about 0.1 % at ≥ 60 dB. Schematic level, pre-layout; DUT and PDK as "
-        "the record states (§1).")
+    add("- **Bench.** Unity-gain follower at `Ibias` = 10 µA, DC operating point; the follower output is "
+        "the extracted `vout − vinp` is Vos·A/(1+A) − VCM/(1+A) for open-loop gain A, so the offset enters "
+        "with weight A/(1+A) (0.999001 at 60 dB, i.e. 0.1 % below unity, not an error of 0.1 %) and a gain term "
+        "VCM/(1+A) is added: 1.65 mV at the ratified 60 dB floor but at most 34 µV at the measured worst-case "
+        "gain of 93.79 dB (README), small beside every statistic here. Schematic level, pre-layout; DUT and PDK "
+        "as the record states (§1).")
     add(f"- **Statistics.** N = {n} per point; all {thousands(n_units)} units are valid, so no failed or invalid "
         f"unit had to be accounted for and nothing was dropped. |mean|+3σ is a statistic, not a demonstrated "
         f"tail yield; the worst of {len(keys)} points is a maximum over noisy estimates; pooled rows mix points (§4).")
@@ -944,7 +975,17 @@ def outputs(b: Bundle) -> dict[str, str]:
     return {OUT_NOTE: b.note, OUT_PER_POINT: b.per_point_csv, OUT_POOLED: b.pooled_csv}
 
 
+MIN_PYTHON = (3, 12)
+
+
 def main(argv: list[str] | None = None) -> int:
+    if sys.version_info < MIN_PYTHON:
+        # Builtin `sum()` of floats is compensated only from CPython 3.12; `run_offset_mc.stats_of` uses it, so
+        # skew and excess kurtosis differ in the last digits on 3.11 and the byte comparison would be spurious.
+        print(f"stage0_offset: error: CPython >= {MIN_PYTHON[0]}.{MIN_PYTHON[1]} required "
+              f"(running {sys.version_info.major}.{sys.version_info.minor}): the committed CSVs hold the full float "
+              f"repr of skew/kurtosis, which depends on the 3.12 float `sum`", file=sys.stderr)
+        return 2
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true",
                     help="re-derive in memory and compare with the committed output; write nothing")

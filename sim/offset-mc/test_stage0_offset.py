@@ -60,7 +60,8 @@ def synthetic(n: int = 6) -> dict:
                 "monte_carlo": {"sample_index": i, "seed": 1000 + ci * n + i, "process_seed": 7 + ci,
                                 "mismatch_seed": 5000 + ci * n + i},
             })
-    return {"corners": corners, "corner_count": len(corners), "passed": len(corners), "failed": 0, "errored": 0}
+    return {"status": "pass", "corners": corners, "corner_count": len(corners), "passed": len(corners),
+            "failed": 0, "errored": 0, "inconclusive": 0}
 
 
 def csv_text(report: dict, n: int) -> str:
@@ -391,6 +392,20 @@ class SyntheticIntegrityTests(unittest.TestCase):
         cor["measurements"][2]["value"] = None
         report["failed"] = 1
         self.check_defect(text, report, "unit accounting", "driver extraction re-applied", "CSV rows vs")
+
+    def test_report_inconclusive_unit_is_caught(self):
+        report = synthetic(self.n)
+        text = csv_text(report, self.n)
+        report["corners"][3]["status"] = "inconclusive"
+        report["status"] = "inconclusive"
+        report["passed"] -= 1
+        report["inconclusive"] = 1
+        self.check_defect(text, report, "unit accounting", "inconclusive 1")
+
+    def test_report_inconclusive_run_status_alone_is_caught(self):
+        report = synthetic(self.n)
+        report["status"] = "inconclusive"
+        self.check_defect(csv_text(report, self.n), report, "unit accounting")
 
     def test_report_vinp_off_commanded_vcm_is_caught(self):
         report = synthetic(self.n)
