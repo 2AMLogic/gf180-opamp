@@ -85,6 +85,14 @@ expect_fail offset-mc test_offset_mc.py offset-mc/run_offset_mc.py \
   '        off = vos
 ' '        off = vos + 1e-3
 '
+# DR-0007 Stage 0 (issue #62) runs in selftest.sh through its --check: a dropped
+# retained sample must fail that check (the other integrity and cross-checks
+# are proven by test_stage0_offset.py on synthetic and mutated inputs).
+control offset-mc stage0_offset.py --check
+expect_fail offset-mc stage0_offset.py offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv \
+  "stage0: one retained sample dropped from the committed CSV" \
+  'typical,-40.0,2.97,1.485,0,1240223581,1073930998,250201949,1.48606,0.00106033
+' '' --check
 
 control cmrr test_cmrr.py
 expect_fail cmrr test_cmrr.py cmrr/run_cmrr.py \

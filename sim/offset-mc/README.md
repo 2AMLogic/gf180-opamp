@@ -162,6 +162,39 @@ record for the offset row (issue #120): `sim/report/characterization_report.py`
 parses both record formats and re-derives every per-point statistic and the
 worst points from `corners/<record>/offset_samples.csv`.
 
+## DR-0007 Stage 0 (issue #62): offline re-derivation at the consumers' range
+
+`stage0_offset.py` is Stage 0 of the noise/offset requirement plan
+([DR-0007](../../spec/decision-records/0007-noise-offset-requirement-basis.md)
+§5): offline, no simulation, no `klt` run. It re-reads the retained samples
+and `klt` report of [`records/20261010-185141-e4be1ac.md`](records/20261010-185141-e4be1ac.md),
+re-applies the driver's extraction checks to the committed bytes (counts per
+point, indices, VCM = VDD/2, finite values, follower window, seed
+identities; then the CSV against `extract_grid` of the report, byte for
+byte), re-derives the per-point statistics with the driver's definitions and
+pools them over the consumers' temperature/supply range (the whole grid, plus
+each temperature, supply, MOS corner and T × VDD cell), and checks the
+record's tables, headline and fingerprint against what it derived. The
+historical 27 °C / 3.30 V record's figure is recomputed the same way, as
+history only.
+
+The output is append-only, beside the record it derives from:
+
+```
+records/20261010-185141-e4be1ac-stage0/stage0.md                     the evidence note
+records/20261010-185141-e4be1ac-stage0/stage0_offset_per_point.csv   45 rows, full precision
+records/20261010-185141-e4be1ac-stage0/stage0_offset_pooled.csv      21 pooled subsets, full precision
+```
+
+The note gives provenance, the integrity results, the per-point and pooled
+statistics, the worst case (15.458 mV |mean| + 3 sigma at typical / 27 °C /
+3.30 V, the figure issue #62 cites), the gap to the consumer figures at the
+grid's own conditions only, and the noise position. It proposes, ratifies and
+judges no limit: the noise and offset rows of `spec/target-spec.md` stay
+`[TBD]`, and whether this block's offset at the consumers' input common mode
+(LDO 1.20 V, bandgap about 0.705 V) would reach either consumer figure is
+stated as unknown, not concluded.
+
 ## Running
 
 ```bash
@@ -171,17 +204,21 @@ python3 sim/offset-mc/run_offset_mc.py --batch-runner-version-check warn \
         --batch-submit-retries 10             # 5 corners at 27 C / 3.30 V + record (append-only)
 python3 sim/offset-mc/run_offset_mc.py --grid full --batch-runner-version-check warn \
         --batch-submit-retries 10             # 45-point PVT grid + record (append-only)
+python3 sim/offset-mc/test_stage0_offset.py   # DR-0007 Stage 0 tests (no simulator, no klt)
+python3 sim/offset-mc/stage0_offset.py --check # DR-0007 Stage 0: re-derive offline, compare with the committed note
 ```
 
 Needs `klt`, `ngspice` and the pinned gf180mcu PDK (`find_pdk` in
 `sim/harness.py`); the driver and tests are stdlib-only (no numpy).
 `sim/harness.py` now imports numpy lazily (only `run_corner` needs it) so this
-experiment runs on a bare Python.
+experiment runs on a bare Python. `stage0_offset.py` needs none of the three:
+it reads committed evidence only.
 
 ## Evidence layout (append-only)
 
 ```
 records/<rid>.md                       statistics, controls, validation
+records/<rid>-stage0/                  DR-0007 Stage 0 note + tables (derived offline; stage0_offset.py)
 corners/<rid>/offset_samples.csv       one row per sample incl. all three seeds
 corners/<rid>/klt-report.json          sanitised klt report of the grid
 corners/<rid>/controls/*.json          control reports
