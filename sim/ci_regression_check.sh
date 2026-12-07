@@ -7,7 +7,8 @@
 # psrr-mc, slew-swing-power, input-common-mode, step-response,
 # overdrive-recovery, enable-acquisition, ibias-cl-sensitivity),
 # and requires that experiment's unit suite to FAIL for each (after a control
-# run of the unmutated suite). Issue #131 adds the shared modules whose suites
+# run of the same tests, unmutated; issue #513 lets a mutation narrow both runs
+# to one unittest class). Issue #131 adds the shared modules whose suites
 # are wired into selftest.sh: sim/harness.py (test_harness.py) and
 # sim/passive_corners.py (test_passive_corners.py). A green run of this script means the guard/extraction
 # tests have teeth. It does the
@@ -20,12 +21,16 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# expect_fail EXPERIMENT TEST_FILE SOURCE_FILE NAME PATTERN REPLACEMENT
+# expect_fail EXPERIMENT TEST_FILE SOURCE_FILE NAME PATTERN REPLACEMENT [TEST_NAME...]
 #   EXPERIMENT   sim/ subdirectory whose unit suite must fail
 #   TEST_FILE    that suite's test script (relative to the experiment dir)
 #   SOURCE_FILE  file mutated, relative to sim/ (may be a shared driver the
 #                experiment imports, e.g. cmrr/run_cmrr.py for input-common-mode;
 #                ../spec/target-spec.md for the spec-citation check)
+#   TEST_NAME    optional unittest names (class or test) forwarded to the test
+#                script; without them the whole suite runs. Give the control()
+#                before it the same names: an unknown name then fails the
+#                script there instead of counting as "caught" here.
 # The first occurrence of PATTERN is replaced; a missing anchor is fatal.
 expect_fail() {
   local exp="$1" test="$2" src="$3" name="$4" pattern="$5" replacement="$6"
@@ -39,7 +44,7 @@ if a not in s:
     sys.exit(f"mutation anchor not found in {p}: {a!r}")
 open(p, "w").write(s.replace(a, b, 1))
 PY
-  if python3 "$work/t/sim/$exp/$test" >"$work/out.txt" 2>&1; then
+  if python3 "$work/t/sim/$exp/$test" "${@:7}" >"$work/out.txt" 2>&1; then
     echo "FAIL: [$exp] deliberate regression '$name' was NOT caught by the unit suite" >&2
     tail -20 "$work/out.txt" >&2
     exit 1
@@ -47,10 +52,10 @@ PY
   echo "ok: [$exp] deliberate regression '$name' is caught (suite failed as required)"
 }
 
-# control EXPERIMENT TEST_FILE: the unmutated suite must pass, otherwise the
-# failures below prove nothing.
+# control EXPERIMENT TEST_FILE [TEST_NAME...]: the unmutated suite (or just the
+# named tests) must pass, otherwise the failures below prove nothing.
 control() {
-  python3 "$repo/sim/$1/$2" >"$work/ctl.txt" 2>&1 \
+  python3 "$repo/sim/$1/$2" "${@:3}" >"$work/ctl.txt" 2>&1 \
     || { echo "FAIL: [$1] unmutated suite does not pass" >&2; tail -20 "$work/ctl.txt" >&2; exit 1; }
   echo "ok: [$1] control (unmutated) suite passes"
 }
@@ -317,14 +322,17 @@ expect_fail report spec_citation_check.py ../spec/target-spec.md \
 
 # Derived offset temperature-drift view (issue #184): the report suite must catch a units
 # regression (uV -> mV scaling dropped) and a drift slope computed with the wrong temperature span.
-control report test_report.py
+# Only the OffsetDriftView class runs, unmutated and mutated: it holds every drift-view
+# assertion, and running the whole suite for each took minutes (issue #513). The control
+# takes the same name, so a renamed class fails there instead of passing vacuously.
+control report test_report.py OffsetDriftView
 expect_fail report test_report.py report/extract_mc.py \
   "arithmetic: offset drift view reports mV where it labels uV" \
   'mean, sig = s["mean"] * 1e3, s["sigma"] * 1e3  # mV -> uV' \
-  'mean, sig = s["mean"], s["sigma"]  # mV -> uV'
+  'mean, sig = s["mean"], s["sigma"]  # mV -> uV' OffsetDriftView
 expect_fail report test_report.py report/extract_mc.py \
   "arithmetic: end-to-end drift divides by the wrong temperature span" \
-  '(ms[-1] - ms[0]) / span,' '(ms[-1] - ms[0]) / (span + 1),'
+  '(ms[-1] - ms[0]) / span,' '(ms[-1] - ms[0]) / (span + 1),' OffsetDriftView
 
 # Committed-evidence append-only guard (issue #159): in a throwaway git repo, a
 # modified and a deleted record must make the guard fail (exit 1), and an
