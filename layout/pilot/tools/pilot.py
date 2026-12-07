@@ -383,7 +383,7 @@ def main():
         insts = spec["schematic_instances"]
         unshared = unshared_instances(cards, insts)
         assert not unshared, "instances of one cell must share dimensions"
-        nodes, model, prm = cards[insts[0]]
+        _nodes, model, prm = cards[insts[0]]
         derived = cell_derivation(spec, cards)
         params, gen, labels = derived["params"], derived["gen"], derived["labels"]
         sch_to_pins, compare = derived["sch_to_pins"], derived["compare"]

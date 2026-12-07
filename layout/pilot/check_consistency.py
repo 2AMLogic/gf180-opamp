@@ -367,8 +367,9 @@ class Checker:
                          f"({type(e).__name__}: {e})")
 
         for cell, nc in sorted(pilot.NEG_CONTROLS.items()):
-            if (cell, nc["param"]) not in seen:
-                self.err(f"results.json: the {cell} {param} negative control is missing "
+            expected_param = nc["param"]
+            if (cell, expected_param) not in seen:
+                self.err(f"results.json: the {cell} {expected_param} negative control is missing "
                          f"(tools/pilot.py runs one control per device kind)")
 
     def check_one_control(self, tag, ctl, name, param, rj_cells, cards):

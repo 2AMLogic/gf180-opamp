@@ -13,9 +13,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(REPO / "layout" / "pilot"))
+PILOT_DIR = Path(__file__).resolve().parent
+REPO = PILOT_DIR.parent.parent
+sys.path[:0] = [str(PILOT_DIR), str(PILOT_DIR / "tools")]
 import check_consistency  # noqa: E402
+import pilot  # noqa: E402
 
 
 def scratch() -> Path:
@@ -157,7 +159,7 @@ class PilotConsistency(unittest.TestCase):
         # producer's card: the producer's negctl_ref_text takes nf from the
         # unmutated card, so the emitted count must stay at 2
         prm = {"l": "2u", "w": "6u", "nf": "2"}
-        text = check_consistency.pilot.negctl_ref_text(
+        text = pilot.negctl_ref_text(
             "pilot_nfet_mb1_m5", "mos", "nfet_03v3", prm, "nf", "4")
         self.assertIn("nf=2", text)
         self.assertNotIn("nf=4", text)
@@ -175,9 +177,21 @@ class PilotConsistency(unittest.TestCase):
 
     def test_missing_negative_control_fails(self):
         def drop(doc):
-            doc["negative_controls"] = doc["negative_controls"][1:]
+            doc["negative_controls"] = [ctl for ctl in doc["negative_controls"]
+                                        if ctl["cell"] != "pilot_nfet_mb1_m5"]
         edit_json(self.results_path(), drop)
-        self.assertEqual(self.check(), 1)
+        out = scratch_checker(self.root, self.root)
+        self.assertEqual(out.returncode, 1, out.stderr)
+        self.assertIn("pilot_nfet_mb1_m5 w negative control is missing", out.stdout)
+        self.assertIn("layout/pilot consistency: 1 failure(s)", out.stdout)
+
+    def test_empty_negative_controls_reports_each_missing_control(self):
+        edit_json(self.results_path(), lambda doc: doc["negative_controls"].clear())
+        out = scratch_checker(self.root, self.root)
+        self.assertEqual(out.returncode, 1, out.stderr)
+        for control in ("pilot_nfet_mb1_m5 w", "pilot_mim_cc c_width", "pilot_rpoly_rz r_length"):
+            self.assertIn(f"{control} negative control is missing", out.stdout, out.stderr)
+        self.assertIn("layout/pilot consistency: 3 failure(s)", out.stdout)
 
 
 def scratch_checker(scratch: Path, root: Path) -> subprocess.CompletedProcess:
