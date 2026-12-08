@@ -74,6 +74,10 @@ python3 offset-mc/test_offset_mc.py
 echo "== sim/offset-mc: smoke test (typical, 27C, 3.30 V, one deterministic local unit) =="
 python3 offset-mc/run_offset_mc.py --smoke
 
+echo "== sim/offset-mc: DR-0007 Stage 0 offline offset statistics (issue #62): integrity/statistics tests + committed-note check (no simulator) =="
+python3 offset-mc/test_stage0_offset.py
+python3 offset-mc/stage0_offset.py --check
+
 echo "== sim/noise: extraction + source-guard tests (one nominal unit runs locally) =="
 python3 noise/test_noise.py
 

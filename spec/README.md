@@ -37,7 +37,10 @@ Target specification and decision records. Spec changes require a decision recor
   [`0007-noise-offset-requirement-basis.md`](decision-records/0007-noise-offset-requirement-basis.md)
   (**proposed preparation draft**, issue #62: consumer-derived noise/offset
   requirement basis and a bounded validation plan; proposes no number and
-  changes no row),
+  changes no row; its offline Stage 0 output, the
+  [offset re-derivation and consumer-gap note](../sim/offset-mc/records/20261010-185141-e4be1ac-stage0/stage0.md),
+  is committed with the consumer answers recorded and both rows still
+  `[TBD]`),
   [`0008-buck-compensation-load-gbw-pm-row.md`](decision-records/0008-buck-compensation-load-gbw-pm-row.md)
   (**proposed preparation draft**, issue #295: states `gf180-buck`'s actual
   type-III compensation load and a bounded validation bench for a
