@@ -34,8 +34,10 @@ What it does
    samples (history only).
 4. The gap to the consumer figures is reported at the grid's own conditions
    only, each figure labelled historical or descriptive, and the noise
-   position is recorded: neither consumer budgets output noise, so there is
-   no band to integrate over and none is invented.
+   position is recorded: the bandgap's output band is known (0.1-10 Hz at
+   VREF) but its threshold, amplifier share and amplifier-input-to-VREF noise
+   gain are open, and the LDO waives its noise row, so no amplifier-referred
+   band or bound exists to integrate against and none is invented.
 
 Output (append-only: an existing file is never overwritten with different
 bytes; a changed derivation must mint a new directory):
@@ -856,10 +858,10 @@ def render_note(b: Bundle) -> None:
     add("- Every ratio above compares two different circuits at two different input common-mode voltages. No "
         "ratio is a verdict, and neither consumer figure is a ceiling allocated to this block.")
     add("")
-    add("## 7. Noise — no consumer band to integrate over")
+    add("## 7. Noise — known output band, no amplifier requirement")
     add("")
     add("DR-0007 §5 Stage 0 also re-integrates the retained noise spectra over each consumer-requested band "
-        "\"once Q3/Q5 define it\". Neither consumer defines one:")
+        "\"once Q3/Q5 define it\". The consumers define an output band at most, never an amplifier requirement:")
     add("")
     add("| Consumer | Answer | Source |")
     add("|---|---|---|")
@@ -867,14 +869,18 @@ def render_note(b: Bundle) -> None:
         f"(DR-0004 amendment A11, README note 7). The stretch column names a conditional \"10 Hz–100 kHz µVrms "
         f"row if a consumer asks for one\" with no number, weighting or amplifier share. | "
         f"[DR-0045 § Q3]({consumer_url('gf180-ldo')}) |")
-    add(f"| `gf180-bandgap` (Q5) | 0.1–10 Hz threshold **not budgeted — TBD**, awaiting an operator ruling "
-        f"(A6). Its tracker holds a candidate derivation, labelled unratified there; the "
-        f"amplifier-input-to-VREF noise gain is not stated. | "
+    add(f"| `gf180-bandgap` (Q5) | Output band **0.1–10 Hz at VREF** (known); the threshold is **not budgeted — "
+        f"TBD**, awaiting an operator ruling (A6), and the amplifier allocation and the "
+        f"amplifier-input-to-VREF noise gain are not stated. Its tracker holds a candidate derivation, "
+        f"labelled unratified there. | "
         f"[`design/amplifier-allocation-answers.md` § Q5]({consumer_url('gf180-bandgap')}) |")
     add("")
-    add("So there is **no consumer band to integrate over**, and none is invented here: no band, no margin, no "
-        "figure. The noise step of Stage 0 is therefore not performed, the retained spectra are untouched, and "
-        "the noise row of `spec/target-spec.md` stays `[TBD]` (DR-3 residual (e1)).")
+    add("So the only known band is the bandgap's **0.1–10 Hz at VREF**; what is missing is the amplifier "
+        "requirement — a threshold, the amplifier's allocation and the amplifier-input-to-VREF noise gain — and "
+        "none is invented here: no threshold, no margin, no figure. Stage 0 of #62 is the offline offset increment, "
+        "so the noise integral over 0.1–10 Hz (recomputable from the retained spectra, which start at 0.1 Hz) is "
+        "**deferred**, not performed: the retained spectra are untouched and the noise row of "
+        "`spec/target-spec.md` stays `[TBD]` (DR-3 residual (e1)).")
     add("")
     add("## 8. Operating-condition limits and what this note does not establish")
     add("")

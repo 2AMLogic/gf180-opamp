@@ -176,16 +176,16 @@ The consumer figures describe each consumer's **own in-tree amplifier** (both co
 - **Systematic offset.** The 45 point means have a measured SD of 0.306 mV. Their estimated standard errors (point σ/√300) average 0.265 mV. The largest absolute mean, 0.693 mV, includes sampling variation, so the table's ratio cannot isolate systematic offset. With mismatch switched off (`sw_stat_mismatch = 0`), the grid record's deterministic control measures **−0.003 mV** at typical / 27 °C / 3.30 V. [Grid record, Controls section](../20261010-185141-e4be1ac.md)
 - Every ratio above compares two different circuits at two different input common-mode voltages. No ratio is a verdict, and neither consumer figure is a ceiling allocated to this block.
 
-## 7. Noise — no consumer band to integrate over
+## 7. Noise — known output band, no amplifier requirement
 
-DR-0007 §5 Stage 0 also re-integrates the retained noise spectra over each consumer-requested band "once Q3/Q5 define it". Neither consumer defines one:
+DR-0007 §5 Stage 0 also re-integrates the retained noise spectra over each consumer-requested band "once Q3/Q5 define it". The consumers define an output band at most, never an amplifier requirement:
 
 | Consumer | Answer | Source |
 |---|---|---|
 | `gf180-ldo` (Q3) | Output noise **not budgeted**: the output-noise row is explicitly waived (DR-0004 amendment A11, README note 7). The stretch column names a conditional "10 Hz–100 kHz µVrms row if a consumer asks for one" with no number, weighting or amplifier share. | [DR-0045 § Q3](https://github.com/2AMLogic/gf180-ldo/blob/7d037302f2d2e07d2890b6741b46275a0af899e1/spec/decision-records/DR-0045-error-amp-slot-offset-divider-noise-answers.md) |
-| `gf180-bandgap` (Q5) | 0.1–10 Hz threshold **not budgeted — TBD**, awaiting an operator ruling (A6). Its tracker holds a candidate derivation, labelled unratified there; the amplifier-input-to-VREF noise gain is not stated. | [`design/amplifier-allocation-answers.md` § Q5](https://github.com/2AMLogic/gf180-bandgap/blob/0cb910b138bf5befec6f7f8a2b15f0347c3dd74a/design/amplifier-allocation-answers.md) |
+| `gf180-bandgap` (Q5) | Output band **0.1–10 Hz at VREF** (known); the threshold is **not budgeted — TBD**, awaiting an operator ruling (A6), and the amplifier allocation and the amplifier-input-to-VREF noise gain are not stated. Its tracker holds a candidate derivation, labelled unratified there. | [`design/amplifier-allocation-answers.md` § Q5](https://github.com/2AMLogic/gf180-bandgap/blob/0cb910b138bf5befec6f7f8a2b15f0347c3dd74a/design/amplifier-allocation-answers.md) |
 
-So there is **no consumer band to integrate over**, and none is invented here: no band, no margin, no figure. The noise step of Stage 0 is therefore not performed, the retained spectra are untouched, and the noise row of `spec/target-spec.md` stays `[TBD]` (DR-3 residual (e1)).
+So the only known band is the bandgap's **0.1–10 Hz at VREF**; what is missing is the amplifier requirement — a threshold, the amplifier's allocation and the amplifier-input-to-VREF noise gain — and none is invented here: no threshold, no margin, no figure. Stage 0 of #62 is the offline offset increment, so the noise integral over 0.1–10 Hz (recomputable from the retained spectra, which start at 0.1 Hz) is **deferred**, not performed: the retained spectra are untouched and the noise row of `spec/target-spec.md` stays `[TBD]` (DR-3 residual (e1)).
 
 ## 8. Operating-condition limits and what this note does not establish
 

@@ -560,9 +560,13 @@ def grid_rollup_crosscheck(stats: dict[Key, Stats], report: dict) -> list[str]:
         if s is None:
             continue
         mean, sig = b.get("mean"), b.get("sigma", b.get("stddev"))
-        if _finite(mean) and abs(mean - s.mean) > 1e-9:
+        if not _finite(mean):
+            problems.append(f"{fmt_key(k)}: klt rollup mean is missing or not finite ({mean!r})")
+        elif abs(mean - s.mean) > 1e-9:
             problems.append(f"{fmt_key(k)}: klt rollup mean {mean:.9g} != {s.mean:.9g}")
-        if _finite(sig) and abs(sig - s.sigma) > max(1e-9, 1e-6 * s.sigma):
+        if not _finite(sig):
+            problems.append(f"{fmt_key(k)}: klt rollup sigma is missing or not finite ({sig!r})")
+        elif abs(sig - s.sigma) > max(1e-9, 1e-6 * s.sigma):
             problems.append(f"{fmt_key(k)}: klt rollup sigma {sig:.9g} != {s.sigma:.9g}")
     return problems
 

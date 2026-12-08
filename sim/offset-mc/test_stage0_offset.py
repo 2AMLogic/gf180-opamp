@@ -214,11 +214,12 @@ class CommittedOutputTests(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, self.b.note)
 
-    def test_noise_records_that_no_consumer_band_exists(self):
+    def test_noise_distinguishes_known_band_from_missing_requirement(self):
         note = self.b.note
-        for needle in ("no consumer band to integrate over", "none is invented here",
-                       "Output noise **not budgeted**", "threshold **not budgeted — TBD**",
-                       "The noise step of Stage 0 is therefore not performed"):
+        self.assertNotIn("no consumer band", note)
+        for needle in ("Output band **0.1–10 Hz at VREF** (known)", "none is invented here",
+                       "Output noise **not budgeted**", "threshold is **not budgeted — TBD**",
+                       "amplifier-input-to-VREF noise gain", "**deferred**, not performed"):
             self.assertIn(needle, note)
         self.assertNotRegex(note.split("## 7. Noise")[1].split("## 8.")[0], r"\d\s*µVrms")
 
@@ -422,6 +423,24 @@ class SyntheticIntegrityTests(unittest.TestCase):
             {"corner_id": re.sub(r"/mc\d+$", "", cid), "mean": 1.0, "sigma": 2.0}]}}]
         self.check_defect(text, report, "klt's own per-point rollup")
 
+    def test_report_rollup_missing_or_null_statistic_is_caught(self):
+        for field in ("mean", "sigma"):
+            for value in (None, "absent"):
+                with self.subTest(field=field, value=value):
+                    report = synthetic(self.n)
+                    text = csv_text(report, self.n)
+                    first = r.grid_keys("full")[0]
+                    cid = next(c["corner_id"] for c in report["corners"] if r._point_of(c) == first)
+                    entry = {"corner_id": re.sub(r"/mc\d+$", "", cid), "mean": 0.0, "sigma": 1.0}
+                    if value == "absent":
+                        del entry[field]
+                    else:
+                        entry[field] = None
+                    report["measurements"] = [{"name": "vos_v", "unit": "V",
+                                               "monte_carlo": {"by_corner": [entry]}}]
+                    self.check_defect(text, report, "klt's own per-point rollup")
+                    self.assertIn(f"rollup {field} is missing or not finite", "\n".join(run_checks(text, report, self.n)))
+
     def test_inactive_mismatch_report_is_caught(self):
         report = synthetic(self.n)
         text = csv_text(report, self.n)
@@ -594,6 +613,17 @@ class CliTests(unittest.TestCase):
             self.assertEqual(s.main([]), 1)
         self.assertIn("a check: a problem", err.getvalue())
         self.assertFalse(self.out_dir.exists())
+
+    def test_stdout_refuses_a_failing_check_without_a_note(self):
+        broken = copy.copy(self.b)
+        broken.checks = s.Checks()
+        broken.checks.bad("klt report: klt's own per-point rollup", "rollup mean is missing or not finite (None)")
+        out = io.StringIO()
+        with mock.patch.object(s, "build", lambda root=None: broken), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(s.main(["--stdout"]), 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("rollup mean is missing or not finite", err.getvalue())
 
     def test_missing_input_is_an_error_not_a_check(self):
         with mock.patch.object(s, "build", side_effect=s.Stage0Error("missing committed input(s): x")), \
