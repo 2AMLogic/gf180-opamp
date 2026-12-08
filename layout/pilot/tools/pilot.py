@@ -36,6 +36,9 @@ KLAYOUT_PIN = os.environ.get("PILOT_KLAYOUT_PIN")  # exported by regen.sh
 MOS_LABELS = {"U0_S": "S", "U0_D": "D", "U0_G": "G", "TAP_*": "B"}
 MIM_LABELS = {"C0_BOT": "BOT", "C0_TOP": "TOP"}
 RES_LABELS = {"R0_A": "A", "R0_B": "B"}
+KIND_LABELS = {"mos": MOS_LABELS, "mim": MIM_LABELS, "res": RES_LABELS}
+REF_PINS = {"mos": "D G S B", "mim": "BOT TOP", "res": "A B VSUB"}
+MIM_COMPARE_MODEL = "cap_mim_2f0_m4m5_noshield"
 
 # One negative control per device kind, run on the small cell of that kind so
 # the control set stays three `klt lvs` calls (~0.4 s each).  `param` is a key
@@ -76,9 +79,12 @@ def num_um(tok):
     return float(m.group(1))
 
 
-def schematic_cards():
-    """instance name -> (nodes, model, params) from the sizing netlist."""
-    text = open(os.path.join(REPO, "design/netlist/opamp_two_stage.spice")).read()
+def schematic_cards(text=None):
+    """instance name -> (nodes, model, params) from the sizing netlist; `text`
+    is the netlist (the committed one when omitted), so an offline checker can
+    pass its own."""
+    if text is None:
+        text = open(os.path.join(REPO, NETLIST)).read()
     text = re.sub(r"\n\+", " ", text)
     cards = {}
     for line in text.splitlines():
@@ -122,6 +128,76 @@ def res_array_params(prm, model):
     taken from the model name's suffix (ppolyf_u_1k -> 1k)."""
     return {"length_um": num_um(prm["r_length"]), "width_um": num_um(prm["r_width"]),
             "num": 1, "dummy": 0, "flavor": model.split("_")[-1]}
+
+
+def unshared_instances(cards, insts, dim_keys=("l", "w", "nf")):
+    """Instances of one cell that are not interchangeable for the generator:
+    neither the same card (model and parameters) nor the same dimensions."""
+    first = cards[insts[0]]
+    return [other for other in insts[1:]
+            if not (cards[other][1:] == first[1:]
+                    or all(cards[other][2][k] == first[2][k] for k in dim_keys))]
+
+
+def compare_parameters(kind, flavor, model):
+    """The lvs compare_parameters dict of a cell of `kind`."""
+    if kind == "mos":
+        return {flavor: ["W", "L"]}
+    if kind == "mim":
+        return {MIM_COMPARE_MODEL: ["C", "A"]}
+    return {model: ["L", "W"]}
+
+
+def cell_derivation(spec, cards):
+    """What one cell takes from its schematic cards: the generator and its
+    parameters, the label map, the reference pin order, the mapping from
+    schematic nets to cell pins, and the lvs compare parameters."""
+    kind = spec["kind"]
+    nodes, model, prm = cards[spec["schematic_instances"][0]]
+    if kind == "mos":
+        params, gen, labels, ref_pins = (mos_array_params(prm, spec["flavor"]), "mos_array",
+                                         MOS_LABELS, REF_PINS["mos"])
+    elif kind == "mim":
+        params, gen, labels, ref_pins = cap_array_params(prm), "cap_array", MIM_LABELS, REF_PINS["mim"]
+    else:
+        params, gen, labels, ref_pins = (res_array_params(prm, model), "res_array",
+                                         RES_LABELS, REF_PINS["res"])
+    return {"params": params, "gen": gen, "labels": labels, "ref_pins": ref_pins,
+            "sch_to_pins": dict(zip(ref_pins.split(), nodes)),
+            "compare": compare_parameters(kind, spec.get("flavor"), model)}
+
+
+def ref_card_of(kind, model, prm, nf=None):
+    """The one device card of a cell's reference netlist. `nf` pins the MOS
+    finger count, so a negative control keeps the unmutated card's value."""
+    if kind == "mos":
+        if nf is None:
+            nf = int(prm["nf"])
+        return "XM1 D G S B %s L=%s W=%s nf=%d m=1" % (model, prm["l"], prm["w"], nf)
+    if kind == "mim":
+        return "XCC BOT TOP %s c_width=%s c_length=%s m=1" % (model, prm["c_width"], prm["c_length"])
+    return "XRZ A B VSUB %s r_width=%s r_length=%s m=1" % (model, prm["r_width"], prm["r_length"])
+
+
+def ref_netlist_text(cell, insts, kind, model, prm):
+    """ref/<cell>.klt.spice: the schematic-derived reference subckt."""
+    return ("* schematic-derived reference for %s (dimensions from %s; ad/as/pd/ps omitted)\n"
+            ".subckt %s %s\n%s\n.ends\n"
+            % (cell, "+".join(insts), cell, REF_PINS[kind], ref_card_of(kind, model, prm)))
+
+
+def negctl_ref_text(cell, kind, model, prm, param, wrong):
+    """ref/<cell>.negctl-<param>.klt.spice: the reference with one card
+    parameter deliberately wrong; the MOS finger count stays the card's."""
+    nf = int(prm["nf"]) if kind == "mos" else None
+    return ("* NEGATIVE CONTROL for %s -- %s is deliberately %s (schematic value %s).\n"
+            "* klt lvs must report a mismatch with a device.property error against the\n"
+            "* unchanged gds/%s.gds; a match here would mean the device-parameter\n"
+            "* compare is insensitive to the dimensions this pilot claims it checks,\n"
+            "* and tools/pilot.py exits non-zero.\n"
+            ".subckt %s %s\n%s\n.ends\n"
+            % (cell, param, wrong, prm[param], cell, cell, REF_PINS[kind],
+               ref_card_of(kind, model, dict(prm, **{param: wrong}), nf=nf)))
 
 
 def run(cmd, cwd, out_path=None, ok_rc=(0,)):
@@ -257,6 +333,23 @@ def lvs_request(cell, gds, ref_path, opts):
             "options": opts}
 
 
+def port_label(name, mapping):
+    """The label `mapping` gives a generator port: an exact key match, or a
+    prefix match for a key ending in '*'; None when no key applies. The last
+    matching key wins."""
+    name = str(name)
+    label = None
+    for k, v in mapping.items():
+        if name == k or (k.endswith("*") and name.startswith(k[:-1])):
+            label = v
+    return label
+
+
+def count_labels(port_names, mapping):
+    """How many generator ports `add_labels` labels."""
+    return sum(1 for name in port_names if port_label(name, mapping) is not None)
+
+
 def add_labels(gds_in, report, gds_out, top, mapping):
     import klayout.db as db
 
@@ -265,10 +358,7 @@ def add_labels(gds_in, report, gds_out, top, mapping):
     c = ly.cell(top)
     n = 0
     for p in report["ports"]:
-        name = None
-        for k, v in mapping.items():
-            if p["name"] == k or (k.endswith("*") and p["name"].startswith(k[:-1])):
-                name = v
+        name = port_label(p["name"], mapping)
         if name is None:
             continue
         li = ly.layer(p["layer"]["layer"], 10)  # label purpose of the port's layer
@@ -291,44 +381,15 @@ def main():
     for spec in cells["cells"]:
         cell, kind = spec["cell"], spec["kind"]
         insts = spec["schematic_instances"]
-        first = cards[insts[0]]
-        for other in insts[1:]:
-            assert cards[other][1:] == first[1:] or all(
-                cards[other][2][k] == first[2][k] for k in ("l", "w", "nf")), \
-                "instances of one cell must share dimensions"
-        nodes, model, prm = first
+        unshared = unshared_instances(cards, insts)
+        assert not unshared, "instances of one cell must share dimensions"
+        _nodes, model, prm = cards[insts[0]]
+        derived = cell_derivation(spec, cards)
+        params, gen, labels = derived["params"], derived["gen"], derived["labels"]
+        sch_to_pins, compare = derived["sch_to_pins"], derived["compare"]
         gds0 = "gds/%s.raw.gds" % cell
         gds = "gds/%s.gds" % cell
         gen_rep = "evidence/%s.gen.json" % cell
-
-        if kind == "mos":
-            nf = int(prm["nf"])
-            params = mos_array_params(prm, spec["flavor"])
-            gen = "mos_array"
-            labels = MOS_LABELS
-            ref_pins = "D G S B"
-            def ref_card_of(p, model=model, nf=nf):
-                return "XM1 D G S B %s L=%s W=%s nf=%d m=1" % (model, p["l"], p["w"], nf)
-            sch_to_pins = dict(zip(["D", "G", "S", "B"], nodes))
-            compare = {spec["flavor"]: ["W", "L"]}
-        elif kind == "mim":
-            params = cap_array_params(prm)
-            gen = "cap_array"
-            labels = MIM_LABELS
-            ref_pins = "BOT TOP"
-            def ref_card_of(p, model=model):
-                return "XCC BOT TOP %s c_width=%s c_length=%s m=1" % (model, p["c_width"], p["c_length"])
-            sch_to_pins = dict(zip(["BOT", "TOP"], nodes))
-            compare = {"cap_mim_2f0_m4m5_noshield": ["C", "A"]}
-        else:
-            params = res_array_params(prm, model)
-            gen = "res_array"
-            labels = RES_LABELS
-            ref_pins = "A B VSUB"
-            def ref_card_of(p, model=model):
-                return "XRZ A B VSUB %s r_width=%s r_length=%s m=1" % (model, p["r_width"], p["r_length"])
-            sch_to_pins = dict(zip(["A", "B", "VSUB"], nodes))
-            compare = {model: ["L", "W"]}
 
         rep, rc = klt_json(["gen", gen, "--pdk", PDK, "--params", json.dumps(params),
                             "--cell-name", cell, "-o", gds0], gen_rep)
@@ -342,9 +403,7 @@ def main():
         bbox = rep["bbox_um"]
 
         ref_k = "ref/%s.klt.spice" % cell
-        open(os.path.join(PILOT, ref_k), "w").write(
-            "* schematic-derived reference for %s (dimensions from %s; ad/as/pd/ps omitted)\n"
-            ".subckt %s %s\n%s\n.ends\n" % (cell, "+".join(insts), cell, ref_pins, ref_card_of(prm)))
+        open(os.path.join(PILOT, ref_k), "w").write(ref_netlist_text(cell, insts, kind, model, prm))
 
         ev = {"cell": cell, "kind": kind, "schematic_instances": insts, "model": model,
               "gen_params": params, "labels_added": nlab,
@@ -383,15 +442,7 @@ def main():
             true_value = prm[param]
             stem = "%s.negctl-%s" % (cell, param)
             nc_ref = "ref/%s.klt.spice" % stem
-            open(os.path.join(PILOT, nc_ref), "w").write(
-                "* NEGATIVE CONTROL for %s -- %s is deliberately %s (schematic value %s).\n"
-                "* klt lvs must report a mismatch with a device.property error against the\n"
-                "* unchanged gds/%s.gds; a match here would mean the device-parameter\n"
-                "* compare is insensitive to the dimensions this pilot claims it checks,\n"
-                "* and tools/pilot.py exits non-zero.\n"
-                ".subckt %s %s\n%s\n.ends\n"
-                % (cell, param, wrong, true_value, cell, cell, ref_pins,
-                   ref_card_of(dict(prm, **{param: wrong}))))
+            open(os.path.join(PILOT, nc_ref), "w").write(negctl_ref_text(cell, kind, model, prm, param, wrong))
             nc_req = "evidence/%s.lvs.klt.request.json" % stem
             nc_out = "evidence/%s.lvs.klt.json" % stem
             json.dump(lvs_request(cell, gds, nc_ref, opts),
