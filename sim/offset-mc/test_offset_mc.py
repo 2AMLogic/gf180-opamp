@@ -526,6 +526,28 @@ class GridTests(unittest.TestCase):
         self.assertTrue(any("duplicate corner_id" in p for p in
                             run([entry(keys[0]), entry(keys[1], cid[keys[0]], 2.0)])))
 
+    def test_malformed_rollup_is_an_integrity_error_not_an_empty_rollup(self):
+        rep = grid_report(4)
+        st = r.grid_stats(r.extract_grid(rep, "full", 4)[0])
+        good = [{"corner_id": re.sub(r"/mc\d+$", "", c["corner_id"]), "mean": 0.0, "stddev": 1.0}
+                for c in rep["corners"][:2]]
+
+        def run(by_corner):
+            rep["measurements"] = [{"name": "vos_v", "monte_carlo": {"by_corner": by_corner}}]
+            return r.grid_rollup_crosscheck(st, rep)
+
+        # a non-object entry among valid ones (JSON null) is named, not dropped
+        self.assertTrue(any("by_corner`[0]" in p for p in run([None] + good)))
+        # an object keyed by corner id instead of a list is named, not iterated as strings
+        self.assertTrue(any("not a list" in p for p in run({e["corner_id"]: e for e in good})))
+        with self.assertRaises(r.RollupIntegrityError):
+            r.klt_rollup(rep)
+        # a genuinely absent rollup keeps its existing behaviour
+        rep["measurements"] = [{"name": "vos_v", "monte_carlo": {}}]
+        self.assertEqual(r.grid_rollup_crosscheck(st, rep), [])
+        rep["measurements"] = [{"name": "vos_v"}]
+        self.assertEqual(r.klt_rollup(rep), {})
+
     def test_nominal_reference_reproduces_the_committed_27c_record(self):
         ref = r.nominal_reference()
         if not ref:

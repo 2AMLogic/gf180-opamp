@@ -423,6 +423,18 @@ class SyntheticIntegrityTests(unittest.TestCase):
             {"corner_id": re.sub(r"/mc\d+$", "", cid), "mean": 1.0, "sigma": 2.0}]}}]
         self.check_defect(text, report, "klt's own per-point rollup")
 
+    def test_report_malformed_rollup_container_or_entry_is_caught(self):
+        first = r.grid_keys("full")[0]
+        base = synthetic(self.n)
+        cid = re.sub(r"/mc\d+$", "", next(c["corner_id"] for c in base["corners"] if r._point_of(c) == first))
+        entry = {"corner_id": cid, "mean": 0.0, "sigma": 1.0}
+        for label, by_corner in (("null entry", [None, entry]), ("object keyed by corner id", {cid: entry})):
+            with self.subTest(label):
+                report = synthetic(self.n)
+                text = csv_text(report, self.n)
+                report["measurements"] = [{"name": "vos_v", "unit": "V", "monte_carlo": {"by_corner": by_corner}}]
+                self.check_defect(text, report, "klt's own per-point rollup", "klt rollup:")
+
     def test_report_rollup_missing_or_null_statistic_is_caught(self):
         for field in ("mean", "sigma"):
             for value in (None, "absent"):
