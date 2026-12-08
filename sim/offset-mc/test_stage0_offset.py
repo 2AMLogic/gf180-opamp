@@ -441,6 +441,25 @@ class SyntheticIntegrityTests(unittest.TestCase):
                     self.check_defect(text, report, "klt's own per-point rollup")
                     self.assertIn(f"rollup {field} is missing or not finite", "\n".join(run_checks(text, report, self.n)))
 
+    def test_report_rollup_unknown_or_duplicate_id_is_caught(self):
+        for label, mutate, needle in (
+                ("unknown", lambda ids: ids[0] + "-typo", "matches no grid point"),
+                ("duplicate", lambda ids: ids[1], "duplicate corner_id")):
+            with self.subTest(label):
+                report = synthetic(self.n)
+                text = csv_text(report, self.n)
+                ids = []
+                for k in r.grid_keys("full"):
+                    c = next(c for c in report["corners"] if r._point_of(c) == k)
+                    ids.append(re.sub(r"/mc\d+$", "", c["corner_id"]))
+                stats = r.grid_stats(r.extract_grid(report, "full", self.n)[0])
+                entries = [{"corner_id": i, "mean": stats[k].mean, "sigma": stats[k].sigma}
+                           for i, k in zip(ids, r.grid_keys("full"))]
+                entries[0] = dict(entries[0], corner_id=mutate(ids), mean=1.0)
+                report["measurements"] = [{"name": "vos_v", "unit": "V", "monte_carlo": {"by_corner": entries}}]
+                self.check_defect(text, report, "klt's own per-point rollup")
+                self.assertIn(needle, "\n".join(run_checks(text, report, self.n)))
+
     def test_inactive_mismatch_report_is_caught(self):
         report = synthetic(self.n)
         text = csv_text(report, self.n)

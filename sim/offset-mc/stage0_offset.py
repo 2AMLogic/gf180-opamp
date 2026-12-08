@@ -823,12 +823,13 @@ def render_note(b: Bundle) -> None:
     add("")
     add("## 6. Gap to the consumer figures — at the grid's own conditions only")
     add("")
-    add("The consumer figures describe each consumer's **own in-tree amplifier** (both consumers keep it), are "
-        "input-referred like the grid statistic, and are quoted from the sources in §1. Each carries its status: "
-        "`gf180-bandgap`'s is labelled **historical DUT** there (a budget figure carried from a historical "
-        "schematic, with its offset-to-VREF gain measured on an earlier core); `gf180-ldo`'s are **descriptive** "
-        "(committed but descriptive: the in-tree amplifier's budgeted contribution, with no separate amplifier "
-        "offset ceiling allocated, DR-0045 Q1).")
+    add("The consumer figures describe each consumer's **own in-tree amplifier**, are input-referred like the "
+        "grid statistic, and are quoted from the sources in §1. The two consumers differ in kind. "
+        "`gf180-bandgap` **does state an allocation**: any amplifier occupying its slot must meet the "
+        "0.5319 mV input-referred random 3σ input-offset allocation of its untrimmed budget (Q4); the figure's "
+        "provenance is a historical schematic, and its offset-to-VREF gain was measured on an earlier core "
+        "(labelled **historical DUT** there). `gf180-ldo`'s figures are **descriptive** (committed but descriptive: "
+        "the in-tree amplifier's budgeted contribution), and it allocates no separate amplifier offset ceiling (DR-0045 Q1).")
     add("")
     add("| Consumer figure | Status | Value (mV) | Grid statistic (this note) | Value (mV) | Ratio grid / consumer |")
     add("|---|---|---|---|---|---|")
@@ -856,7 +857,9 @@ def render_note(b: Bundle) -> None:
         "(`sw_stat_mismatch = 0`), the grid record's deterministic control measures **−0.003 mV** "
         f"at typical / 27 °C / 3.30 V. [Grid record, Controls section](../{SOURCE_RECORD}.md)")
     add("- Every ratio above compares two different circuits at two different input common-mode voltages. No "
-        "ratio is a verdict, and neither consumer figure is a ceiling allocated to this block.")
+        "ratio is a verdict. The bandgap's 0.5319 mV is an allocation for any amplifier in its slot, but the "
+        "amplifier target here stays `[TBD]` and compatibility at the bandgap's operating point is **unknown**; "
+        "the LDO's figures allocate no ceiling.")
     add("")
     add("## 7. Noise — known output band, no amplifier requirement")
     add("")
@@ -898,8 +901,11 @@ def render_note(b: Bundle) -> None:
     add("- **Bench.** The unity-gain follower operates at DC with `Ibias` = 10 µA. For open-loop gain A, "
         "the extracted difference is `vout − vinp = Vos·A/(1+A) − VCM/(1+A)`. At the ratified 60 dB floor, "
         "A/(1+A) is 0.999001 (about 0.1 % below unity), and VCM/(1+A) is 1.65 mV at VCM = 1.65 V. "
-        "Using the measured minimum gain of 93.79 dB, the latter term is at most 34 µV at that common mode "
-        "and below 38 µV across the grid (VCM ≤ 1.815 V). The bench uses the pre-layout schematic and PDK "
+        "Substituting the minimum gain of 93.79 dB into that formula gives estimates of 33.73 µV at "
+        "1.65 V and 37.10 µV at 1.815 V (the highest grid VCM). They are conditional on the deterministic gain: "
+        "that record measured 45 PVT points with mismatch off, and the mismatch report records only `vout_v`, "
+        f"`vinp_v` and `vos_v`, so the minimum gain over the {thousands(n_units)} mismatch draws is **unknown**. "
+        "The bench uses the pre-layout schematic and PDK "
         "identified in §1. [Gain record](../../../gain-gbw-pm/records/20261010-161514-0127eb7.md) "
         "and [summary in `sim/README.md`](../../../README.md)")
     add(f"- **Statistics.** N = {n} per point; all {thousands(n_units)} units are valid, so no failed or invalid "
