@@ -25,10 +25,15 @@ sys.path.insert(0, str(HERE))
 
 import characterization_report as cr  # noqa: E402
 import extract_mc as em  # noqa: E402
+import report_common as rc  # noqa: E402
 
 REPO = HERE.parent.parent
 MANIFEST = HERE / "selection.json"
-FULL_SSP_REC = "20261010-161852-0127eb7"  # power + slew + swing, swing re-derivable (selected, issue #42 retune)
+# The selected records are the staged-model open_pdks f6eeac7 set (issue #240; the c6d73a3
+# records they re-pin stay committed as historical evidence). A selected record's retained
+# bytes are committed, a tracked copy its record declares byte-identical (`*_TWIN`), or in the
+# artifact store pinned by manifests/artifacts (issue #271); see report_common.resolve_retained.
+FULL_SSP_REC = "20261018-215237-119ceb4"  # power + slew + swing, swing re-derivable (selected, issue #240 re-pin)
 SWING_REC = FULL_SSP_REC  # the revised-design run judges all three figures in one record
 LEGACY_FULL_SSP_REC = "20261009-142137-1dab1db"  # pre-retune DUT: swing data vin/vout only (not re-derivable)
 LEGACY_SWING_REC = "20261009-143715-4d5aa43"  # pre-retune DUT: swing only, with the M6/M7 saturation vectors
@@ -36,41 +41,52 @@ LEGACY_RECS = {"noise": "sim/noise/records/20261009-082007-68b4567.md", "cmrr": 
                "psrr": "sim/psrr/records/20261009-105929-30ec86d.md"}  # pre-retune, unfingerprinted
 SSP = "sim/slew-swing-power/records/"
 GMC = "sim/gain-gbw-pm-mc"
-GMC_REC = "20261011-072005-9c9b0f1"  # issue #129 record, selected by issue #172
+GMC_REC = "20261018-200352-119ceb4"  # issue #129 campaign, selected by issue #172 (issue #240 re-pin)
 GMC_MD = f"{GMC}/records/{GMC_REC}.md"
 GMC_CSV = f"{GMC}/corners/{GMC_REC}/samples.csv"
+CMRR_REC = "20261018-215233-119ceb4"  # selected 45-point CMRR grid record (issue #240 re-pin)
+CMRR_MD = f"sim/cmrr/records/{CMRR_REC}.md"
+PSRR_REC = "20261018-215235-119ceb4"  # selected 45-point PSRR grid record (issue #240 re-pin)
+PSRR_MD = f"sim/psrr/records/{PSRR_REC}.md"
+NOISE_REC = "20261018-215228-119ceb4"  # selected 45-point noise grid record (issue #240 re-pin)
+NOISE_MD = f"sim/noise/records/{NOISE_REC}.md"
 ICMR = "sim/input-common-mode"
-ICMR_REC = "20261010-164310-0127eb7"
+ICMR_REC = "20261102-223808-79ec73a"  # issue #90 record (issue #240 re-pin, PR #294)
 ICMR_MD = f"{ICMR}/records/{ICMR_REC}.md"
-ICMR_CSV = f"{ICMR}/corners/{ICMR_REC}/samples.csv"
+ICMR_CSV = f"{ICMR}/corners/{ICMR_REC}/samples.csv"  # cited path; the bytes are the tracked copy below
+ICMR_TWIN = f"{ICMR}/corners/20261010-164310-0127eb7/samples.csv"
 OFF = "sim/offset-mc"
 CMC = "sim/cmrr-mc"
-CMC_REC = "20261010-202454-e4be1ac"  # issue #61 record, selected by issue #124
+CMC_REC = "20261018-185100-2cee40d"  # issue #61 campaign, selected by issue #124 (issue #240 re-pin)
 CMC_MD = f"{CMC}/records/{CMC_REC}.md"
 CMC_CSV = f"{CMC}/corners/{CMC_REC}/samples.csv"
 PMC = "sim/psrr-mc"
-PMC_REC = "20261011-145434-286b06c"  # issue #99 record, selected by issue #182
+PMC_REC = "20261102-164715-66ddda7"  # issue #99 campaign, selected by issue #182 (issue #240 re-pin)
 PMC_MD = f"{PMC}/records/{PMC_REC}.md"
-PMC_CSV = f"{PMC}/corners/{PMC_REC}/samples.csv"
-OFF_GRID_REC = "20261010-185141-e4be1ac"  # issue #106: 45-point PVT grid, N=300 per point (selected, issue #120)
+PMC_CSV = f"{PMC}/corners/{PMC_REC}/samples.csv"  # cited path; the bytes are the tracked copy below
+PMC_TWIN = f"{PMC}/corners/20261011-145434-286b06c/samples.csv"
+OFF_GRID_REC = "20261102-180605-ce516ce"  # issue #106: 45-point PVT grid, N=300 per point (selected, issue #240 re-pin)
 OFF_NOM_REC = "20261009-072205-96bf3cc"  # issue #45: 5 corners at 27 C / 3.30 V
 OFF_GRID_MD = f"{OFF}/records/{OFF_GRID_REC}.md"
 OFF_NOM_MD = f"{OFF}/records/{OFF_NOM_REC}.md"
-OFF_GRID_CSV = f"{OFF}/corners/{OFF_GRID_REC}/offset_samples.csv"
+OFF_GRID_CSV = f"{OFF}/corners/{OFF_GRID_REC}/offset_samples.csv"  # cited path; the bytes are the copy below
+OFF_GRID_TWIN = f"{OFF}/corners/20261010-185141-e4be1ac/offset_samples.csv"
 OFF_NOM_CSV = f"{OFF}/corners/{OFF_NOM_REC}/offset_samples.csv"  # nominal-format record's retained table
-GAIN_STUDY_MD = "sim/gain-gbw-pm/records/20261010-161720-0127eb7.md"  # issue #70 side study (supplementary, #121)
-SSP_STUDY_MD = "sim/slew-swing-power/records/20261010-162823-0127eb7.md"  # issue #97 side study (supplementary, #121)
+GAIN_STUDY_MD = "sim/gain-gbw-pm/records/20261018-220333-119ceb4.md"  # issue #70 side study (supplementary, #121; #240 re-pin)
+SSP_STUDY_MD = "sim/slew-swing-power/records/20261018-220343-119ceb4.md"  # issue #97 side study (supplementary, #121; #240 re-pin)
 PSRR = "sim/psrr"
-PSRR_STUDY_REC = "20261011-102729-6612014"  # issue #155 full RZ x CC x PVT study (bound-free supplementary, #173)
+PSRR_STUDY_REC = "20261018-220353-119ceb4"  # issue #155 full RZ x CC x PVT study (bound-free supplementary, #173; #240 re-pin)
 PSRR_STUDY_MD = f"{PSRR}/records/{PSRR_STUDY_REC}.md"
-PSRR_STUDY_DIR = f"{PSRR}/corners/{PSRR_STUDY_REC}"
+PSRR_STUDY_DIR = f"{PSRR}/corners/{PSRR_STUDY_REC}"  # cited dir; its curves are the tracked copies below
+PSRR_STUDY_TWIN = f"{PSRR}/corners/20261018-152838-0579f26"
 STEP = "sim/step-response"
-STEP_REC = "20261011-140956-cb03235"  # issue #113 retuned follower step record (ungraded supplementary, #198)
+STEP_REC = "20261018-220328-119ceb4"  # issue #113 retuned follower step record (ungraded supplementary, #198; #240 re-pin)
 STEP_PRE_RETUNE_REC = "20261010-082214-a2cc91f"  # issue #113 first record: pre-retune DUT
 STEP_MD = f"{STEP}/records/{STEP_REC}.md"
-STEP_DIR = f"{STEP}/corners/{STEP_REC}"
+STEP_DIR = f"{STEP}/corners/{STEP_REC}"  # cited dir; its transients are the tracked copies below
+STEP_TWIN = f"{STEP}/corners/20261018-030154-517c6bb"
 STEP_PRE_RETUNE_DIR = f"{STEP}/corners/{STEP_PRE_RETUNE_REC}"  # DUT-rejection test reads its traces
-STEP_FIX_DAT = f"{STEP_DIR}/typical_27c_3.30v.dat"  # not-settled fixture point
+STEP_FIX_DAT = f"{STEP_TWIN}/typical_27c_3.30v.dat"  # not-settled fixture point
 
 
 def make_root(tmp: Path) -> Path:
@@ -94,23 +110,30 @@ def make_root(tmp: Path) -> Path:
             shutil.copy(tb, mc / "testbench" / tb.name)
     (tmp / "spec").mkdir(parents=True, exist_ok=True)
     shutil.copy(REPO / "spec" / "target-spec.md", tmp / "spec" / "target-spec.md")
+    # issue #240: a record whose run bytes are in the artifact store (issue #271) is verified
+    # against its manifest entry, so the committed manifests are report inputs too
+    for p in (REPO / "manifests" / "artifacts").glob("*.manifest.json"):
+        dst = tmp / p.relative_to(REPO)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(p, dst)
     # ICMR (issue #90): the retained per-sample evidence and the record addendum are report inputs
     # offset grid (issue #120): its retained per-sample evidence is a report input too
     # the runs the suite exercises only (issue #434): the wildcard searches copied seven
     # archival CSVs and 45 archival traces (~8 MiB) no test reads
     for p in (list((REPO / ICMR).glob("records/*-addendum/ADDENDUM.md"))
-              + [REPO / ICMR_CSV,
-                 REPO / OFF_GRID_CSV, REPO / OFF_NOM_CSV,
+              + [REPO / ICMR_TWIN,
+                 REPO / OFF_GRID_TWIN, REPO / OFF_NOM_CSV,
                  REPO / CMC_CSV,  # CMRR mismatch MC (issue #124)
-                 REPO / PMC_CSV,  # PSRR mismatch MC (issue #182)
+                 REPO / PMC_TWIN,  # PSRR mismatch MC (issue #182)
                  REPO / GMC_CSV]  # gain/GBW/PM mismatch MC (issue #172)
               # full PSRR passive study (issue #173): the selected study's (issue #416) retained
-              # per-cell curves and partition membership, not every archival study's
-              + [REPO / PSRR_STUDY_DIR / "partitions.json",
-                 *(REPO / PSRR_STUDY_DIR).glob("*.psrr.dat")]
+              # per-cell curves, not every archival study's. Issue #240: these bytes are tracked
+              # copies the selected records declare byte-identical (`*_TWIN`); the selected PSRR
+              # study's partitions.json is store-only, pinned by the manifest copied above.
+              + [*(REPO / PSRR_STUDY_TWIN).glob("*.psrr.dat")]
               # follower step-response study (issue #198): the selected and pre-retune runs'
               # retained per-point transients (the pre-retune DUT rejection needs its traces)
-              + list((REPO / STEP_DIR).glob("*.dat"))
+              + list((REPO / STEP_TWIN).glob("*.dat"))
               + list((REPO / STEP_PRE_RETUNE_DIR).glob("*.dat"))):
         dst = tmp / p.relative_to(REPO)
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -178,6 +201,19 @@ class ScratchRootTest(unittest.TestCase):
         t = p.read_text()
         self.assertEqual(t.count(old), count, f"{rel}: {old!r} must occur exactly {count}x, found {t.count(old)}")
         p.write_text(t.replace(old, new, count))
+
+    def rehash(self, rec_rel: str, cited_rel: str, copy_rel: str):
+        """Issue #240: after mutating the tracked copy at `copy_rel` that the scratch record
+        `rec_rel` declares byte-identical to its `cited_rel` evidence, declare the copy's new
+        sha256 in the record. The mutation tests below are about the re-derivation checks
+        (statistics vs samples), not about the declared-hash comparison, which has its own
+        tests; without this the mutated copy would be refused for its hash alone."""
+        p = self.root / rec_rel
+        t = p.read_text()
+        _, declared = cr.stored_twins(t, rec_rel.split("/")[1])["exact"][cited_rel]
+        now = hashlib.sha256((self.root / copy_rel).read_bytes()).hexdigest()
+        self.assertEqual(t.count(declared), 1, f"{rec_rel}: the declared sha256 must occur exactly 1x")
+        p.write_text(t.replace(declared, now, 1))
 
 
 class SupplementaryStudyTest(ScratchRootTest):
@@ -339,7 +375,7 @@ class CommittedReport(unittest.TestCase):
         self.assertEqual((r["gain"]["verdict"], r["gain"]["worst"]), ("PASS", "93.79 dB"))
         self.assertEqual((r["gbw"]["verdict"], r["gbw"]["worst"]), ("PASS", "11.910 MHz"))
         self.assertEqual(rep["dut"]["normalised_sha256_prefix"], "33b58dac62c747de")
-        self.assertEqual(rep["sources"]["gain-gbw-pm"]["record_id"], "20261010-161514-0127eb7")
+        self.assertEqual(rep["sources"]["gain-gbw-pm"]["record_id"], GAIN_REC)
 
     def test_slew_swing_power_rows(self):
         rep = self.default_report()
@@ -409,7 +445,7 @@ class CommittedReport(unittest.TestCase):
         self.assertIsNone(r["verdict"])
         self.assertIsNone(r["worst"])
         self.assertEqual(r["source"]["record_id"], ICMR_REC)  # issue #90: measured, source-pinned, still ungraded
-        self.assertIn("20261010-164310-0127eb7", r["spec_status"])
+        self.assertIn(ICMR_REC, r["spec_status"])  # the spec status column cites the selected (re-pin) record
         s = rep["summary"]
         self.assertEqual(s["proposed_not_graded"], 3)  # ICMR [DR-5], CMRR and PSRR [DR-6]
         self.assertEqual(s["ratified_rows_judged"], sum(1 for x in rep["rows"] if x["verdict"]))
@@ -446,7 +482,7 @@ class CommittedReport(unittest.TestCase):
             self.assertEqual(cells[3], "none", line)
             self.assertEqual(cells[4:7], ["-", "-", "-"], line)
             self.assertNotIn("dB (", cells[5])
-        self.assertIn("20261010-202454-e4be1ac", r["cmrr"]["spec_status"])  # the mismatch-inclusive record
+        self.assertIn(CMC_REC, r["cmrr"]["spec_status"])  # the mismatch-inclusive record
         cmrr_line = next(l for l in md.splitlines() if l.startswith("| CMRR |"))
         self.assertNotIn("95.42", cmrr_line)
 
@@ -476,16 +512,19 @@ class CommittedReport(unittest.TestCase):
             p2.write_text(p2.read_text().replace("81fbd914f8254a49", "33b58dac62c747de"))
             rep2 = cr.build(root2, manifest(offset_mc=OFF_NOM_MD, cmrr_mc=None, gain_gbw_pm_mc=None))
         self.assertTrue(any("coverage differs" in l for l in rep2["limitations"]))
-        # the revised-design records were all re-measured at one pinned PDK revision and ngspice, so
-        # neither difference is disclosed any more (test_pdk_mismatch_is_flagged_not_fatal covers the flag);
-        # the gain/GBW/PM mismatch campaign (#129) ran on the batch fleet with a local ngspice 42
-        # beside its klt engine 46: a real cross-source difference, disclosed and named
+        # the revised-design records were all re-measured at one pinned PDK revision, so no
+        # pin difference is disclosed (test_pdk_mismatch_is_flagged_not_fatal covers the flag);
+        # the re-pin set (issue #240) ran its local single units on ngspice 42 beside the fleet's
+        # klt engine 46, while the sharded campaigns' local units ran ngspice 46: real
+        # cross-source differences, disclosed and named
         self.assertFalse(any("PDK revision differs" in l for l in rep["limitations"]))
         ng = next(l for l in rep["limitations"] if l.startswith("ngspice versions differ"))
-        self.assertIn("ngspice 42 <- gain-gbw-pm-mc (local)", ng)
-        # the deterministic record's local runs sit in the ngspice-46 group (experiments are listed
-        # alphabetically after "ngspice 46 <-", so match inside that group, not on the prefix)
-        self.assertIn("gain-gbw-pm (local)", ng.split("ngspice 46 <-", 1)[1])
+        self.assertIn("ngspice 42 <- cmrr (local), cmrr-mc (local), gain-gbw-pm (local), "
+                      "gain-gbw-pm-mc (local)", ng)
+        # the experiments listed after "ngspice 46 <-" are in alphabetical order, so match inside
+        # that group, not on the prefix
+        self.assertIn("input-common-mode (local)", ng.split("ngspice 46 <-", 1)[1])
+        self.assertIn("offset-mc (local)", ng.split("ngspice 46 <-", 1)[1])
         for s in rep["sources"].values():
             self.assertRegex(s["sha256"], r"^[0-9a-f]{64}$")
 
@@ -496,7 +535,7 @@ class CommittedReport(unittest.TestCase):
         self.assertNotIn("ngspice -b", src)
 
 GAIN = "sim/gain-gbw-pm/records/"
-GAIN_REC = "20261010-161514-0127eb7"  # selected 45-point grid record (issue #168 fixtures)
+GAIN_REC = "20261018-215225-119ceb4"  # selected 45-point grid record (issue #168 fixtures; issue #240 re-pin)
 TB = "sim/gain-gbw-pm/testbench/tb_gain_gbw_pm.spice"
 MCFG = "sim/gain-gbw-pm/measurement_config.py"
 OLD_GAIN_REC = "20261009-055759-2524b3e"
@@ -574,17 +613,17 @@ class Mutations(ScratchRootTest):
         self.assertFalse((out / f"{cr.OUT_NAME}.evidence.json").exists())
 
     def test_missing_record(self):
-        (self.root / "sim/noise/records/20261010-163507-0127eb7.md").unlink()
+        (self.root / NOISE_MD).unlink()
         with self.assertRaisesRegex(cr.ReportError, "selected record is missing"):
             self.build()
 
     def test_mixed_dut_hash_rejected(self):
-        self.edit("sim/cmrr/records/20261010-163601-0127eb7.md", "33b58dac62c747de", "0123456789abcdef")
+        self.edit(CMRR_MD, "33b58dac62c747de", "0123456789abcdef")
         with self.assertRaisesRegex(cr.ReportError, "different DUT versions"):
             self.build()
 
     def test_mixed_dut_hash_cli_exit_code(self):
-        self.edit("sim/psrr/records/20261010-163854-0127eb7.md", "33b58dac62c747de", "0123456789abcdef")
+        self.edit(PSRR_MD, "33b58dac62c747de", "0123456789abcdef")
         mp = self.root / "m.json"
         mp.write_text(json.dumps(manifest()))
         self.assertEqual(cr.main(["--root", str(self.root), "--manifest", str(mp), "--out-dir", str(self.root / "o")]), 2)
@@ -645,7 +684,7 @@ class Mutations(ScratchRootTest):
             self.build()
 
     def test_verdict_table_must_agree_with_point_table(self):
-        self.edit("sim/gain-gbw-pm/records/20261010-161514-0127eb7.md", "| **PASS** | 45/45 | 71.99 deg", "| **PASS** | 44/45 | 71.99 deg")
+        self.edit(f"{GAIN}{GAIN_REC}.md", "| **PASS** | 45/45 | 71.99 deg", "| **PASS** | 44/45 | 71.99 deg")
         with self.assertRaisesRegex(cr.ReportError, "disagrees with its own per-point table"):
             self.build()
 
@@ -713,15 +752,17 @@ class Mutations(ScratchRootTest):
         self.assertFalse(out.exists())
 
     def test_pdk_mismatch_is_flagged_not_fatal(self):
-        self.edit("sim/noise/records/20261010-163507-0127eb7.md",
-                  "(open_pdks `c6d73a35f524070e85faff4a6a9eef49553ebc2b", f"(open_pdks `{'a' * 40}")
+        self.edit(NOISE_MD, "(open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`", f"(open_pdks `{'a' * 40}`")
         rep = self.build()
-        self.assertTrue(any("PDK revision differs" in l for l in rep["limitations"]))
+        self.assertEqual(rep["sources"]["noise"]["pdk_open_pdks"], "a" * 40)  # the edit reached the PDK line
+        self.assertTrue(any("PDK revision differs between/within sources: aaaaaaaaaaaa <- noise (recorded)" in l
+                            for l in rep["limitations"]))
 
     def test_partial_grid_flagged(self):
-        t = (self.root / "sim/cmrr/records/20261010-163601-0127eb7.md").read_text()
+        p = self.root / CMRR_MD
+        t = p.read_text()
         t = "\n".join(l for l in t.splitlines() if not l.startswith("| ss / 125 C / 3.63 V")) + "\n"
-        (self.root / "sim/cmrr/records/20261010-163601-0127eb7.md").write_text(t)
+        p.write_text(t)
         rep = self.build()
         self.assertEqual(rows_by_key(rep)["cmrr"]["coverage"]["points"], 44)
         self.assertTrue(any("partial grid" in l for l in rows_by_key(rep)["cmrr"]["limitations"]))
@@ -751,7 +792,7 @@ class Mutations(ScratchRootTest):
         mp.write_text(json.dumps(manifest()))
         args = ["--root", str(self.root), "--manifest", str(mp), "--out-dir", str(self.root / "o")]
         self.assertEqual(cr.main(args), 0)
-        rec = self.root / "sim/cmrr/records/20261010-163601-0127eb7.md"
+        rec = self.root / CMRR_MD
         rec.write_text(rec.read_text() + "\nextra line\n")
         self.assertEqual(cr.main(args + ["--check"]), 1)
 
@@ -759,7 +800,7 @@ class Mutations(ScratchRootTest):
         mp = self.root / "m.json"
         mp.write_text(json.dumps(manifest()))
         args = ["--root", str(self.root), "--manifest", str(mp), "--out-dir", str(self.root / "o")]
-        (self.root / "sim/cmrr/records/20261010-163601-0127eb7.md").unlink()
+        (self.root / CMRR_MD).unlink()
         self.assertEqual(cr.main(args), 2)
         self.assertFalse((self.root / "o").exists())
         self.assertEqual(cr.main(args + ["--check"]), 2)
@@ -856,7 +897,7 @@ class Mutations(ScratchRootTest):
 
     def test_latest_selection_skips_nothing_superseded(self):
         sel = cr.latest_selection(self.root)
-        self.assertEqual(sel["gain-gbw-pm"], "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md")
+        self.assertEqual(sel["gain-gbw-pm"], f"{GAIN}{GAIN_REC}.md")
         self.assertEqual(sel, json.loads(MANIFEST.read_text())["experiments"])
 
     def test_latest_selection_ignores_side_study_records(self):
@@ -864,18 +905,28 @@ class Mutations(ScratchRootTest):
         rec = self.root / "sim/gain-gbw-pm/records/29991231-235959-0000000.md"
         rec.write_text("# gain/GBW/PM passive-corner study (RZ x CC) -- record 29991231-235959-0000000\n")
         self.assertEqual(cr.latest_selection(self.root)["gain-gbw-pm"],
-                         "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md")
+                         f"{GAIN}{GAIN_REC}.md")
 
-    def test_latest_selection_skips_pending_pdk_pin_records(self):
-        # issue #240: records re-run under a pin the report has not adopted yet sit beside the
-        # selected ones and must not win by recency; an unlisted pin still does
-        pin = cr.PENDING_PDK_PINS[0]
-        rec = self.root / "sim/gain-gbw-pm/records/29991231-235959-0000000.md"
+    def test_latest_selection_never_picks_a_deferred_record(self):
+        # issue #240: DEFERRED_RECORDS names committed records that are the newest of their
+        # experiment yet stay unselected for a reason of their own (the report has no cmrr-mc grid
+        # extractor; the psrr-mc grid record is a new campaign, not a re-pin counterpart), so
+        # --latest must not pick them by recency. Each really is the newest: lift its deferral and
+        # it wins. A record that is not listed still wins by recency, whatever its PDK pin.
+        sel = cr.latest_selection(self.root)
+        self.assertEqual(sel, json.loads(MANIFEST.read_text())["experiments"])
+        for rel, why in cr.DEFERRED_RECORDS.items():
+            exp = Path(rel).parent.parent.name
+            with self.subTest(exp):
+                self.assertTrue((self.root / rel).is_file(), rel)  # a committed record, never a stray name
+                self.assertTrue(why, rel)
+                self.assertNotEqual(sel[exp], rel)
+                self.assertLess(Path(sel[exp]).stem, Path(rel).stem)  # record ids start with their date
+                with mock.patch.dict(cr.DEFERRED_RECORDS, clear=True):
+                    self.assertEqual(cr.latest_selection(self.root)[exp], rel)
         body = "# Record 29991231-235959-0000000\n\n- **PDK revision**: gf180mcuD, open_pdks `%s` (via ciel-default)\n"
-        rec.write_text(body % pin)
-        self.assertEqual(cr.latest_selection(self.root)["gain-gbw-pm"],
-                         "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md")
-        rec.write_text(body % ("0" * 40))
+        rec = self.root / "sim/gain-gbw-pm/records/29991231-235959-0000000.md"
+        rec.write_text(body % ("f" * 40))
         self.assertEqual(cr.latest_selection(self.root)["gain-gbw-pm"],
                          "sim/gain-gbw-pm/records/29991231-235959-0000000.md")
 
@@ -911,22 +962,37 @@ class MeasurementConfigFreshness(ScratchRootTest):
         fingerprint_record(self.root, self.rec)
 
     def test_unfingerprinted_records_disclosed_as_unknown(self):
+        # the selected records are the fingerprinted f6eeac7 re-pin set (issue #240): all current,
+        # so nothing selected is disclosed as unknown
         rep = cr.build(self.root, manifest())
-        sel = json.loads(MANIFEST.read_text())["experiments"]
         for e, s in rep["sources"].items():
-            if e in (cr.CMRR_MC_EXP, cr.GAIN_MC_EXP, cr.ICMR_EXP):
-                # registered (issue #197 / #180) but the committed records predate their fingerprint:
-                # disclosed as unknown, never "current", and never given a back-filled fingerprint
-                self.assertEqual(s["measurement_config"]["status"], "unknown", e)
-                self.assertIn("predates measurement fingerprinting", s["measurement_config"]["detail"], e)
-                continue
             self.assertEqual(s["measurement_config"]["status"], "current", e)
-        ic = rep["sources"][cr.ICMR_EXP]["measurement_config"]
-        self.assertEqual(ic["status"], "unknown")
-        self.assertIn("predates measurement fingerprinting", ic["detail"])
-        joined = " ".join(rep["limitations"])
-        self.assertIn(f"{cr.ICMR_EXP}: measurement-configuration freshness unknown", joined)
-        self.assertIn("freshness unknown", cr.render_md(rep))
+        # no selected experiment is disclosed as unknown (the 27-cell side studies predate
+        # fingerprinting and still are, under their own `supplementary` limitations)
+        self.assertEqual([l for l in rep["limitations"]
+                          if "freshness unknown" in l and not l.startswith("supplementary ")], [])
+        # a record without the fingerprint is disclosed as unknown, never "current", and never given a
+        # back-filled fingerprint: strip it from the registered experiments whose committed records
+        # once predated their instrumentation (issues #180, #197)
+        for exp in (cr.CMRR_MC_EXP, cr.GAIN_MC_EXP, cr.ICMR_EXP):
+            with self.subTest(exp):
+                self.tearDown()
+                self.setUp()
+                p = self.root / manifest()["experiments"][exp]
+                t = p.read_text()
+                self.assertIn("- **Measurement fingerprint**:", t)
+                t = re.sub(r"(?m)^- \*\*Measurement fingerprint\*\*:.*\n", "", t)
+                t = re.sub(r"(?ms)^## Measurement fingerprint inputs\n.*?^```\n(\n|\Z)", "", t)
+                p.write_text(t)
+                rep = self.build()
+                mc = rep["sources"][exp]["measurement_config"]
+                self.assertEqual(mc["status"], "unknown")
+                self.assertIn("predates measurement fingerprinting", mc["detail"])
+                self.assertNotIn("fingerprint", mc)  # no fabricated historical fingerprint
+                self.assertIn(f"{exp}: measurement-configuration freshness unknown", " ".join(rep["limitations"]))
+                self.assertIn("freshness unknown", cr.render_md(rep))
+        self.tearDown()
+        self.setUp()
         # a pre-fingerprinting record (the pre-retune cmrr, archival: its DUT is not the current one)
         # is still disclosed as unknown, never "current"
         old = cr.build(self.root, {"experiments": {"cmrr": LEGACY_RECS["cmrr"]}}, archival=True)
@@ -1127,34 +1193,28 @@ class MigratedExperimentFreshness(ScratchRootTest):
         stamp_record(self.root, exp, self.sel[exp])
 
     def test_all_selected_experiments_are_registered(self):
-        # input-common-mode registered since issue #180; its committed records predate the
-        # fingerprint and are disclosed as unknown. The mismatch MC campaigns (cmrr-mc #124,
-        # gain-gbw-pm-mc #172) are uninstrumented by policy: no measurement fingerprint exists,
-        # freshness is disclosed as unknown. step-response (issue #198) is registered for its
-        # SUPPLEMENTARY study; no experiment of that name is selected under "experiments".
+        # input-common-mode is registered since issue #180 and the mismatch MC campaigns (cmrr-mc
+        # #124, gain-gbw-pm-mc #172) since issue #197; the selected records are the fingerprinted
+        # f6eeac7 re-pin set (issue #240), so every one of them is instrumented and current.
+        # step-response (issue #198) is registered for its SUPPLEMENTARY study; no experiment of
+        # that name is selected under "experiments".
         self.assertEqual(sorted(cr.MEASUREMENT_CONFIG), sorted(["step-response"] + list(self.sel)))
         mc = cr.build(REPO, manifest())["sources"][cr.ICMR_EXP]["measurement_config"]
-        self.assertEqual(mc["status"], "unknown")
-        self.assertIn("predates measurement fingerprinting", mc["detail"])
+        self.assertEqual(mc["status"], "current")
+        self.assertIn("fingerprint", mc)
 
     def test_committed_legacy_records_stay_unknown(self):
-        # the selected (revised-design) records are all fingerprinted and current, except the
-        # ICMR, CMRR-MC and gain/GBW/PM-MC records: they predate their experiments' instrumentation
-        # (issues #180, #197).
+        # the selected (revised-design, re-pinned) records are all fingerprinted and current
         rep = cr.build(REPO, manifest())
         for e, src in rep["sources"].items():
-            if e in (cr.CMRR_MC_EXP, cr.GAIN_MC_EXP, cr.ICMR_EXP):  # committed records predate the fingerprint
-                self.assertEqual(src["measurement_config"]["status"], "unknown", e)
-                self.assertIn("predates measurement fingerprinting", src["measurement_config"]["detail"], e)
-                continue
             self.assertEqual(src["measurement_config"]["status"], "current", e)
-        gmc = rep["sources"][cr.GAIN_MC_EXP]["measurement_config"]
-        self.assertEqual(gmc["status"], "unknown")
-        self.assertIn("predates measurement fingerprinting", gmc["detail"])
-        self.assertNotIn("fingerprint", gmc)  # no fabricated historical fingerprint
+            self.assertIn("fingerprint", src["measurement_config"], e)
         joined = " ".join(rep["limitations"])
-        for e in ("noise", "cmrr", "psrr", "offset-mc", "gain-gbw-pm"):
+        for e in rep["sources"]:
             self.assertNotIn(f"{e}: measurement-configuration freshness unknown", joined)
+        self.assertEqual([l for l in rep["limitations"]
+                          if "freshness unknown" in l and not l.startswith("supplementary ")], [])
+        # the pre-retune records predate fingerprinting: disclosed as unknown, never back-filled
         old = cr.build(REPO, {"experiments": {**{e: p for e, p in LEGACY_RECS.items()},
                                               "slew-swing-power": f"{SSP}{LEGACY_FULL_SSP_REC}.md"}}, archival=True)
         for e, src in old["sources"].items():
@@ -1165,7 +1225,7 @@ class MigratedExperimentFreshness(ScratchRootTest):
             self.assertIn(f"{e}: measurement-configuration freshness unknown", ojoined)
         self.assertIn("slew-swing-power (", ojoined)
 
-    def test_stamped_records_are_current_and_others_stay_unknown(self):
+    def test_stamped_records_are_current_and_so_are_the_others(self):
         for exp in EXP_BENCH:
             with self.subTest(exp):
                 self.fresh()
@@ -1173,13 +1233,7 @@ class MigratedExperimentFreshness(ScratchRootTest):
                 rep = cr.build(self.root, self.m)
                 self.assertEqual(rep["sources"][exp]["measurement_config"]["status"], "current")
                 for e, src in rep["sources"].items():
-                    if e == exp:
-                        continue
-                    if e in (cr.CMRR_MC_EXP, cr.GAIN_MC_EXP, cr.ICMR_EXP):  # committed record predates fingerprinting
-                        self.assertEqual(src["measurement_config"]["status"], "unknown", e)
-                        self.assertIn("predates measurement fingerprinting", src["measurement_config"]["detail"])
-                    else:  # every other selected record is fingerprinted
-                        self.assertEqual(src["measurement_config"]["status"], "current", e)
+                    self.assertEqual(src["measurement_config"]["status"], "current", e)
                 self.assertFalse(any(l.startswith(f"{exp}: measurement-configuration") for l in rep["limitations"]))
 
     def test_changed_input_with_unchanged_dut_is_rejected_naming_experiment_and_group(self):
@@ -1231,6 +1285,12 @@ class MigratedExperimentFreshness(ScratchRootTest):
                     corners = root2 / "sim" / exp / "corners"  # retained evidence follows the record id
                     if (corners / Path(rel).stem).is_dir():
                         shutil.move(corners / Path(rel).stem, corners / "20991231-235959-0000000")
+                    # issue #240: cited evidence whose bytes are a tracked copy the record declares
+                    # byte-identical follows as well (a copy of the copy under the new record id)
+                    for cited, (tracked, _) in cr.stored_twins((root2 / other).read_text(), exp)["exact"].items():
+                        new_cited = root2 / cited.replace(Path(rel).stem, "20991231-235959-0000000")
+                        new_cited.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy(root2 / tracked, new_cited)
                     stamp_record(root2, exp, other)
                     m2 = manifest(**{exp.replace("-", "_"): other})
                     b = cr.build(root2, m2)["sources"][exp]["measurement_config"]["fingerprint"]
@@ -1356,7 +1416,7 @@ class OffsetGridRecord(ScratchRootTest):
             sys.path.pop(0)
         import csv
         by: dict = {}
-        with (REPO / OFF_GRID_CSV).open(newline="") as fh:
+        with (REPO / OFF_GRID_TWIN).open(newline="") as fh:  # the tracked copy the selected record declares
             for row in csv.DictReader(fh):
                 by.setdefault((row["corner"], row["temperature_c"], row["vdd_v"]), []).append(float(row["offset_v"]))
         for k in list(by)[:5] + list(by)[-2:]:
@@ -1401,10 +1461,11 @@ class OffsetGridRecord(ScratchRootTest):
         self.rejects(r"insufficient samples at ff / 125 C / 3.63 V: N=299")
 
     def test_insufficient_samples_in_retained_evidence_rejected(self):
-        p = self.root / OFF_GRID_CSV
+        p = self.root / OFF_GRID_TWIN
         lines = p.read_text().splitlines(keepends=True)
         drop = next(i for i, l in enumerate(lines) if l.startswith("sf,125.0,3.63,"))
         p.write_text("".join(lines[:drop] + lines[drop + 1:]))
+        self.rehash(OFF_GRID_MD, OFF_GRID_CSV, OFF_GRID_TWIN)
         self.rejects(r"insufficient samples in .*offset_samples\.csv at sf / 125 C / 3\.63 V: 299")
 
     def test_request_below_the_ratified_sample_count_rejected(self):
@@ -1414,16 +1475,28 @@ class OffsetGridRecord(ScratchRootTest):
         self.rejects(r"insufficient samples: .*N=200 per point.*N >= 300")
 
     def test_duplicate_sample_index_rejected(self):
-        p = self.root / OFF_GRID_CSV
+        p = self.root / OFF_GRID_TWIN
         lines = p.read_text().splitlines(keepends=True)
         i = next(i for i, l in enumerate(lines) if l.startswith("ss,27.0,2.97,1.485,7,"))
         lines[i + 1] = re.sub(r"^(ss,27\.0,2\.97,1\.485,)8,", r"\g<1>7,", lines[i + 1])
         p.write_text("".join(lines))
+        self.rehash(OFF_GRID_MD, OFF_GRID_CSV, OFF_GRID_TWIN)
         self.rejects(r"duplicate sample index 7 at ss / 27 C / 2\.97 V")
 
     def test_missing_retained_evidence_rejected(self):
-        (self.root / OFF_GRID_CSV).unlink()
-        self.rejects(r"retained per-sample evidence is missing: sim/offset-mc/corners/20261010-185141-e4be1ac")
+        # the cited path holds no bytes (issue #271): the record declares the tracked copy it is
+        # byte-identical to, and the loss of that copy is named
+        (self.root / OFF_GRID_TWIN).unlink()
+        self.rejects(r"retained per-sample evidence is missing: sim/offset-mc/corners/20261102-180605-ce516ce/"
+                     r"offset_samples\.csv \(declared byte-identical to the tracked sim/offset-mc/corners/"
+                     r"20261010-185141-e4be1ac/offset_samples\.csv, which is not in the checkout\)")
+        # with the declaration gone too, nothing pins or holds the samples
+        self.edit(OFF_GRID_MD,
+                  "| `sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv` | "
+                  "`sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv` | 1019240 | ", "| x | y | 0 | ")
+        self.rejects(r"retained per-sample evidence is missing: sim/offset-mc/corners/20261102-180605-ce516ce/"
+                     r"offset_samples\.csv \(not in the checkout, no tracked byte-identical copy declared, and no "
+                     r"entry in manifests/artifacts/\)")
 
     # ---- summaries vs each other and vs the samples ----
 
@@ -1437,17 +1510,28 @@ class OffsetGridRecord(ScratchRootTest):
         self.rejects(r"inconsistent summary at ff / 125 C / 3\.63 V: the record's skew .*retained evidence")
 
     def test_tampered_sample_rejected(self):
-        p = self.root / OFF_GRID_CSV
+        p = self.root / OFF_GRID_TWIN
         lines = p.read_text().splitlines(keepends=True)
         i = next(i for i, l in enumerate(lines) if l.startswith("fs,-40.0,3.3,1.65,0,"))
         cells = lines[i].rstrip("\n").split(",")
         cells[-1] = repr(float(cells[-1]) + 0.002)
         lines[i] = ",".join(cells) + "\n"
         p.write_text("".join(lines))
+        self.rehash(OFF_GRID_MD, OFF_GRID_CSV, OFF_GRID_TWIN)
         self.rejects(r"inconsistent summary at fs / -40 C / 3\.30 V: .*retained evidence")
 
+    def test_twin_copy_not_matching_its_declared_hash_rejected(self):
+        # issue #240: the tracked copy alone changed (the record still declares the original
+        # sha256): refused before any statistics are re-derived
+        p = self.root / OFF_GRID_TWIN
+        p.write_text(p.read_text() + "\n")
+        self.rejects(r"sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples\.csv is declared "
+                     r"byte-identical to sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples\.csv "
+                     r"\(sha256 67932852d4984cf5\) but hashes to")
+
     def test_wrong_vcm_in_samples_rejected(self):
-        self.edit(OFF_GRID_CSV, "typical,-40.0,2.97,1.485,0,", "typical,-40.0,2.97,1.65,0,")
+        self.edit(OFF_GRID_TWIN, "typical,-40.0,2.97,1.485,0,", "typical,-40.0,2.97,1.65,0,")
+        self.rehash(OFF_GRID_MD, OFF_GRID_CSV, OFF_GRID_TWIN)
         self.rejects(r"invalid sample 0 at typical / -40 C / 2\.97 V .*not the commanded 1\.485 V")
 
     def test_headline_worst_disagreeing_rejected(self):
@@ -1637,7 +1721,7 @@ class OffsetDriftView(unittest.TestCase):
         od = rep["offset_drift"]
         self.assertTrue(od["available"])
         self.assertEqual((od["n_per_point"], od["temps_c"], len(od["groups"])), (300, [-40.0, 27.0, 125.0], 15))
-        self.assertEqual(od["input_sha256"], hashlib.sha256((REPO / OFF_GRID_CSV).read_bytes()).hexdigest())
+        self.assertEqual(od["input_sha256"], hashlib.sha256((REPO / OFF_GRID_TWIN).read_bytes()).hexdigest())
         self.assertEqual(od["record_sha256"], hashlib.sha256((REPO / OFF_GRID_MD).read_bytes()).hexdigest())
         self.assertEqual(od["seed_independence"], "independent")
         # agrees with the row's own worst point (15.458 mV at typical / 27 C / 3.30 V)
@@ -1671,23 +1755,35 @@ class OffsetDriftView(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = make_root(Path(d))
             base = cr.build(root, manifest())["offset_drift"]
+
+            def rehash():
+                # the record declares the sha256 of the tracked copy its samples are (issue #240):
+                # keep that declaration truthful after each mutation, so the re-derivation checks
+                # are what refuses the record, not the declared-hash comparison
+                p = root / OFF_GRID_MD
+                t = p.read_text()
+                ((_, declared),) = cr.stored_twins(t, "offset-mc")["exact"].values()
+                p.write_text(t.replace(declared, hashlib.sha256((root / OFF_GRID_TWIN).read_bytes()).hexdigest(), 1))
+
             # a tampered sample no longer agrees with the record's summary: refused, not silently re-derived
-            p = root / OFF_GRID_CSV
+            p = root / OFF_GRID_TWIN
             lines = p.read_text().splitlines(keepends=True)
             i = next(i for i, l in enumerate(lines) if l.startswith("fs,-40.0,3.3,1.65,0,"))
             c = lines[i].rstrip("\n").split(",")
             c[-1] = repr(float(c[-1]) + 0.002)
             lines[i] = ",".join(c) + "\n"
             p.write_text("".join(lines))
+            rehash()
             with self.assertRaisesRegex(cr.ReportError, r"inconsistent summary"):
                 cr.build(root, manifest())
             # non-finite sample
             lines[i] = ",".join(c[:-1] + ["nan"]) + "\n"
             p.write_text("".join(lines))
+            rehash()
             with self.assertRaisesRegex(cr.ReportError, r"invalid sample 0"):
                 cr.build(root, manifest())
             # shared mismatch seeds across temperatures are disclosed (values untouched)
-            p.write_text((REPO / OFF_GRID_CSV).read_text())
+            p.write_text((REPO / OFF_GRID_TWIN).read_text())
             t = p.read_text().splitlines(keepends=True)
             a = next(i for i, l in enumerate(t) if l.startswith("typical,-40.0,2.97,1.485,0,"))
             b = next(i for i, l in enumerate(t) if l.startswith("typical,27.0,2.97,1.485,0,"))
@@ -1695,6 +1791,7 @@ class OffsetDriftView(unittest.TestCase):
             cb[6] = t[a].split(",")[6]
             t[b] = ",".join(cb)
             p.write_text("".join(t))
+            rehash()
             od = cr.build(root, manifest())["offset_drift"]
             self.assertEqual(od["seed_independence"], "shared")
             self.assertEqual(od["groups"][0]["drift_fit"], base["groups"][0]["drift_fit"])
@@ -1723,7 +1820,7 @@ class CmrrMismatchRecord(ScratchRootTest):
     def test_committed_selection_and_row(self):
         sel = json.loads(MANIFEST.read_text())["experiments"]
         self.assertEqual(sel["cmrr-mc"], CMC_MD)
-        self.assertEqual(sel["cmrr"], "sim/cmrr/records/20261010-163601-0127eb7.md")
+        self.assertEqual(sel["cmrr"], CMRR_MD)
         rep = cr.build(REPO, cr.load_manifest(MANIFEST))
         r = rows_by_key(rep)["cmrr"]
         # the row stays proposed-not-graded: no verdict, no worst value, no point counts
@@ -1747,6 +1844,7 @@ class CmrrMismatchRecord(ScratchRootTest):
         self.assertEqual(mc["controls"]["imbalance_shift_acm_vv"], 0.5461)
         self.assertEqual(mc["retained_evidence"]["samples"], 1500)
         self.assertEqual(mc["retained_evidence"]["points"], 5)
+        self.assertEqual(mc["retained_evidence"]["pinned_by"], "committed bytes")  # issue #240: re-derived
         self.assertEqual(rep["sources"]["cmrr-mc"]["retained_evidence"], mc["retained_evidence"])
         self.assertRegex(rep["sources"]["cmrr-mc"]["retained_evidence"]["sha256"], r"^[0-9a-f]{64}$")
         # linear and dB 3-sigma are distinct, labelled figures; the mismatch population is stated
@@ -1767,9 +1865,8 @@ class CmrrMismatchRecord(ScratchRootTest):
         text = json.dumps({k: v for k, v in r.items() if k != "spec_status"}) + "\n".join(
             l for l in cr.render_md(rep).splitlines() if "Spec status column" not in l and "| Proposed [DR-6]" not in l)
         self.assertNotRegex(text, r"(?<![\d.])77\.1\d* dB")
-        self.assertEqual(rep["sources"]["cmrr-mc"]["measurement_config"]["status"], "unknown")
-        self.assertTrue(any(l.startswith("cmrr-mc: measurement-configuration freshness unknown")
-                            for l in rep["limitations"]))
+        self.assertEqual(rep["sources"]["cmrr-mc"]["measurement_config"]["status"], "current")
+        self.assertFalse(any(l.startswith("cmrr-mc: measurement-configuration") for l in rep["limitations"]))
 
     def test_markdown_shows_both_blocks(self):
         md = cr.render_md(cr.build(REPO, cr.load_manifest(MANIFEST)))
@@ -1793,23 +1890,24 @@ class CmrrMismatchRecord(ScratchRootTest):
 
     def test_grid_selection_deferred(self):
         # the 45-point grid record 20261115-185812-3ece683 (issue #98) IS committed, but the nominal
-        # record stays selected DELIBERATELY, for three independent reasons (issue #373):
+        # record stays selected DELIBERATELY (issue #373):
         # 1. the report has no cmrr-mc grid extractor -- extract_cmrr_mc's Population regex expects
         #    one T/VDD pair and the grid record declares three of each, so the report build would
         #    fail with "no Population line";
-        # 2. the grid record's per-sample samples.csv is manifest-only (artifact store) and
-        #    cmrr_mc_crosscheck re-reads it from the checkout, so selecting it would fail --check
-        #    in a clean CI tree (2AMLogic/klayout-tools#5591);
-        # 3. the grid record's open_pdks pin f6eeac7 is in PENDING_PDK_PINS, so --latest filters it
-        #    out, and selecting it by hand would mix that pin into a report whose other rows are on
-        #    c6d73a3/afc17a1.
-        # Resolving all three belongs to the eventual selection swap (see sim/README.md, the
-        # "cmrr-mc --grid full" note). Pointing cmrr-mc at the grid record without that work breaks
-        # the report; do not delete or weaken this test to make such a swap pass silently.
+        # 2. its per-sample samples.csv is only in the artifact store: under the issue #240 ruling a
+        #    store-only file is pinned by its manifest entry rather than re-derived, so selecting the
+        #    grid record would put mismatch statistics in the report that no checkout re-derives;
+        # 3. the record is listed in DEFERRED_RECORDS, so --latest never picks it by recency.
+        # Ingesting the grid is the issue #98 follow-up, not the issue #240 re-pin (which selects the
+        # nominal record's f6eeac7 counterpart).
+        # Pointing cmrr-mc at the grid record without that work breaks the report; do not delete or
+        # weaken this test to make such a swap pass silently.
         sel = json.loads(MANIFEST.read_text())["experiments"]
         self.assertEqual(sel["cmrr-mc"], CMC_MD)
         # the deferred record itself stays committed and append-only
-        self.assertTrue((REPO / CMC / "records" / "20261115-185812-3ece683.md").is_file())
+        grid = f"{CMC}/records/20261115-185812-3ece683.md"
+        self.assertTrue((REPO / grid).is_file())
+        self.assertIn(grid, cr.DEFERRED_RECORDS)
 
     # ---- the record's own summaries ----
 
@@ -1945,11 +2043,12 @@ class PsrrMismatchRecord(ScratchRootTest):
 
     def test_committed_selection_and_row(self):
         # the 45-point grid record 20261108-220319-bb1a6a0 (issue #190) IS committed, but the nominal
-        # record is the selected one deliberately: the grid record's per-sample samples.csv is
-        # manifest-only (artifact store) and psrr_mc_crosscheck re-reads it from the checkout, so
-        # selecting it would fail --check in a clean CI tree (2AMLogic/klayout-tools#5591)
+        # record's f6eeac7 counterpart is the selected one deliberately: the grid record is a new
+        # campaign, not a re-pin counterpart, it is listed in DEFERRED_RECORDS (issue #240), and its
+        # per-sample samples.csv is only in the artifact store
         sel = json.loads(MANIFEST.read_text())["experiments"]
         self.assertEqual(sel["psrr-mc"], PMC_MD)
+        self.assertIn(f"{PMC}/records/20261108-220319-bb1a6a0.md", cr.DEFERRED_RECORDS)
         rep = cr.build(REPO, cr.load_manifest(MANIFEST))
         r = rows_by_key(rep)["psrr"]
         self.assertEqual((r["status"], r["verdict"], r["worst"], r["worst_corner"], r["points_pass"]),
@@ -1969,6 +2068,12 @@ class PsrrMismatchRecord(ScratchRootTest):
         self.assertEqual(mc["knee_rails"], 4)
         self.assertEqual(mc["controls"]["imbalance"]["PSRR-"]["shift_asup_vv"], 0.7145)
         self.assertEqual((mc["retained_evidence"]["samples"], mc["retained_evidence"]["points"]), (1500, 5))
+        # issue #240: the cited samples.csv is not in git; the record declares the tracked copy the
+        # report re-derives from (its stated sha256 is checked against the copy)
+        self.assertEqual((mc["retained_evidence"]["pinned_by"], mc["retained_evidence"]["read_from"]),
+                         ("tracked byte-identical copy", PMC_TWIN))
+        self.assertEqual(mc["retained_evidence"]["sha256"],
+                         hashlib.sha256((REPO / PMC_TWIN).read_bytes()).hexdigest())
         self.assertEqual(rep["sources"]["psrr-mc"]["retained_evidence"], mc["retained_evidence"])
         self.assertEqual(rep["sources"]["psrr-mc"]["measurement_config"]["status"], "current")
         lin = [f for f in r["figures"] if "linear 3-sigma" in f["label"]]
@@ -2034,25 +2139,31 @@ class PsrrMismatchRecord(ScratchRootTest):
         self.rejects(r"do not sum to the 5 knee rails", manifest(psrr_mc=PMC_MD))
 
     def test_missing_samples_csv_rejected(self):
-        (self.root / PMC_CSV).unlink()
-        self.rejects(r"retained per-sample evidence is missing: .*samples\.csv", manifest(psrr_mc=PMC_MD))
+        (self.root / PMC_TWIN).unlink()
+        self.rejects(r"retained per-sample evidence is missing: .*20261102-164715-66ddda7/samples\.csv "
+                     r"\(declared byte-identical to the tracked " + re.escape(PMC_TWIN) + r", which is not in the checkout\)",
+                     manifest(psrr_mc=PMC_MD))
 
     def test_tampered_samples_csv_rejected(self):
-        t = (self.root / PMC_CSV).read_text().split("\n")
+        p = self.root / PMC_TWIN
+        t = p.read_text().split("\n")
         i = t[0].split(",").index("pmc_psrr_vss_1k")
         r = t[1].split(",")
         r[i] = str(float(r[i]) + 100.0)
         t[1] = ",".join(r)
-        (self.root / PMC_CSV).write_text("\n".join(t))
+        p.write_text("\n".join(t))
+        self.rehash(PMC_MD, PMC_CSV, PMC_TWIN)
         self.rejects(r"disagree\(s\) with the retained evidence", manifest(psrr_mc=PMC_MD))
 
     def test_knee_flags_in_samples_csv_must_agree(self):
-        t = (self.root / PMC_CSV).read_text().split("\n")
+        p = self.root / PMC_TWIN
+        t = p.read_text().split("\n")
         i = t[0].split(",").index("knee_rails")
         r = t[1].split(",")
         r[i] = "vdd"
         t[1] = ",".join(r)
-        (self.root / PMC_CSV).write_text("\n".join(t))
+        p.write_text("\n".join(t))
+        self.rehash(PMC_MD, PMC_CSV, PMC_TWIN)
         self.rejects(r"knee rail|disagree\(s\) with the retained evidence", manifest(psrr_mc=PMC_MD))
 
     def test_stale_dut_names_psrr_mc(self):
@@ -2189,11 +2300,12 @@ class GainGbwPmMismatchRecord(ScratchRootTest):
                 self.assertEqual((s["n"], s["valid"], s["below_bound"], s["invalid"], s["fail_fraction"]),
                                  (300, 300, 0, 0, 0.0), f"{pt}/{rk}")
         rv = gmc["retained_evidence"]
-        self.assertEqual((rv["samples"], rv["points"]), (1500, 5))
-        self.assertRegex(rv["sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual((rv["samples"], rv["points"], rv["pinned_by"]), (1500, 5, "committed bytes"))
+        self.assertEqual(rv["sha256"], hashlib.sha256((REPO / GMC_CSV).read_bytes()).hexdigest())
         self.assertEqual(rep["sources"]["gain-gbw-pm-mc"]["retained_evidence"], rv)
-        self.assertEqual(rep["sources"]["gain-gbw-pm-mc"]["measurement_config"]["status"], "unknown")
+        self.assertEqual(rep["sources"]["gain-gbw-pm-mc"]["measurement_config"]["status"], "current")
         self.assertEqual(gmc["measurement_config"], rep["sources"]["gain-gbw-pm-mc"]["measurement_config"])
+        self.assertFalse(any(l.startswith("gain-gbw-pm-mc: measurement-configuration") for l in rep["limitations"]))
         # every row carries the population, its per-corner statistics and the honest disclosures
         for k in ("gain", "gbw", "pm"):
             figs = r[k]["figures"]
@@ -2209,7 +2321,7 @@ class GainGbwPmMismatchRecord(ScratchRootTest):
             self.assertIn("fleet runner klt version differs", lim, k)
             self.assertIn("mean - 3 sigma is a descriptive figure", lim, k)
             self.assertIn("does not establish yield: T1 signoff item 6", lim, k)
-            self.assertIn("measurement-configuration freshness unknown", lim, k)
+            self.assertNotIn("freshness unknown", lim, k)  # the selected record carries its fingerprint
 
     def test_markdown_shows_the_mismatch_block(self):
         md = cr.render_md(cr.build(REPO, cr.load_manifest(MANIFEST)))
@@ -2334,7 +2446,7 @@ class GainGbwPmMismatchRecord(ScratchRootTest):
         # every corner carries the (uniformly wrong) 70 dB bound: the cross-corner agreement gate
         # passes and the shared bound itself is rejected against the ratified spec bound
         self.edit(GMC_MD, "gain (>= 60.00 dB)", "gain (>= 70.00 dB)", 5)
-        self.rejects(r"gain-gbw-pm-mc:20261011-072005-9c9b0f1: record bound '>= 70\.00 dB' for Open-loop DC gain "
+        self.rejects(rf"gain-gbw-pm-mc:{GMC_REC}: record bound '>= 70\.00 dB' for Open-loop DC gain "
                      r"is not the current ratified bound \('>= 60 dB'\)")
 
     def test_stale_bound_unit_rejected(self):
@@ -2354,7 +2466,7 @@ class GainGbwPmMismatchRecord(ScratchRootTest):
 
     def test_missing_samples_csv_rejected(self):
         (self.root / GMC_CSV).unlink()
-        self.rejects(r"retained per-sample evidence is missing: sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples\.csv")
+        self.rejects(rf"retained per-sample evidence is missing: {re.escape(GMC_CSV)}")
 
     def test_tampered_sample_rejected(self):
         self.edit_csv(self.SAMPLE0, self.SAMPLE0.replace("96.01688145891897", "91.01688145891897"))
@@ -2458,7 +2570,7 @@ class ICMREvidence(ScratchRootTest):
         self.assertEqual(src["sha256"], hashlib.sha256((REPO / ICMR_MD).read_bytes()).hexdigest())
         self.assertEqual(r["source"]["sha256"], src["sha256"])
         self.assertEqual(src["dut_sha256"], "33b58dac62c747de")
-        self.assertEqual(src["pdk_open_pdks"], "c6d73a35f524070e85faff4a6a9eef49553ebc2b")
+        self.assertEqual(src["pdk_open_pdks"], "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7")  # the issue #240 re-pin
         self.assertEqual(r["coverage"]["points"], 45)
         ic = r["icmr"]
         self.assertFalse(ic["graded"])
@@ -2477,13 +2589,17 @@ class ICMREvidence(ScratchRootTest):
         self.assertEqual(ic["samples"]["total"], 6165)
         rv = ic["retained_evidence"]
         self.assertEqual((rv["path"], rv["samples"], rv["points"]), (ICMR_CSV, 6165, 45))
-        self.assertEqual(rv["sha256"], hashlib.sha256((REPO / ICMR_CSV).read_bytes()).hexdigest())
+        # issue #240: the cited samples.csv is not in git (issue #271); the record declares the tracked
+        # copy it is byte-identical to, and that copy is what the cross-check re-derives from
+        self.assertEqual((rv["pinned_by"], rv["read_from"]), ("tracked byte-identical copy", ICMR_TWIN))
+        self.assertEqual(rv["sha256"], hashlib.sha256((REPO / ICMR_TWIN).read_bytes()).hexdigest())
         self.assertEqual(ic["provenance"]["record_sha256"], src["sha256"])
         self.assertTrue(r["figures"])
         self.assertTrue(all("information only" in f["label"] for f in r["figures"]))
         joined = " ".join(r["limitations"])
-        for frag in ("not ratified", "follower-biased", "mismatch not covered", "freshness unknown"):
+        for frag in ("not ratified", "follower-biased", "mismatch not covered"):
             self.assertIn(frag, joined)
+        self.assertNotIn("freshness unknown", joined)  # the re-pin record carries its fingerprint
         # the revised-design record carries its disclosures itself: no separate addendum (the pre-retune one has)
         self.assertIsNone(ic["addendum"])
         # excluded from ratified compliance counts
@@ -2503,13 +2619,21 @@ class ICMREvidence(ScratchRootTest):
 
     # ---- measurement-configuration freshness (issue #180) ----
 
-    def test_committed_record_freshness_is_unknown_and_disclosed(self):
-        # the committed records predate the experiment's instrumentation: availability and
-        # structure are unaffected, the configuration freshness is just unknown
+    def test_unfingerprinted_record_freshness_is_unknown_and_disclosed(self):
+        # the selected record carries the fingerprint its driver writes (issue #240 re-pin, PR #294):
+        # current. Without it, availability and structure are unaffected and the configuration
+        # freshness is just unknown, never "current" and never back-filled
+        self.assertEqual(self.build()["sources"][cr.ICMR_EXP]["measurement_config"]["status"], "current")
+        p = self.root / ICMR_MD
+        t = p.read_text()
+        t = re.sub(r"(?m)^- \*\*Measurement fingerprint\*\*:.*\n", "", t)
+        t = re.sub(r"(?ms)^## Measurement fingerprint inputs\n.*?^```\n(\n|\Z)", "", t)
+        p.write_text(t)
         rep = self.build()
         mcst = rep["sources"][cr.ICMR_EXP]["measurement_config"]
         self.assertEqual(mcst["status"], "unknown")
         self.assertIn("predates measurement fingerprinting", mcst["detail"])
+        self.assertNotIn("fingerprint", mcst)
         self.assertIn(f"{cr.ICMR_EXP}: measurement-configuration freshness unknown",
                       " ".join(rep["limitations"]))
 
@@ -2569,9 +2693,10 @@ class ICMREvidence(ScratchRootTest):
         self.assertEqual(rep["summary"]["proposed_not_graded"], 3)
 
     def test_missing_retained_evidence_rejected(self):
-        (self.root / ICMR_CSV).unlink()
-        with self.assertRaisesRegex(cr.ReportError, "retained per-point evidence is missing"):
-            self.build()
+        (self.root / ICMR_TWIN).unlink()  # the tracked copy the cited samples.csv is declared identical to
+        self.rejects(r"retained per-point evidence is missing: " + re.escape(ICMR_CSV)
+                     + r" \(declared byte-identical to the tracked " + re.escape(ICMR_TWIN)
+                     + r", which is not in the checkout\)")
 
     # ---- stale DUT ----
 
@@ -2599,9 +2724,11 @@ class ICMREvidence(ScratchRootTest):
                           text, count=1)
         rel = f"{ICMR}/records/{self.NEW}.md"
         (self.root / rel).write_text(text)
+        # the samples follow the record id: the selected record's bytes are the tracked copy its
+        # `## Stored evidence` section declares byte-identical (issue #240), so copy those
         dst = self.root / ICMR / "corners" / self.NEW / "samples.csv"
         dst.parent.mkdir(parents=True)
-        shutil.copy(self.root / ICMR_CSV, dst)
+        shutil.copy(self.root / ICMR_TWIN, dst)
         return rel
 
     def test_superseded_icmr_selection_rejected(self):
@@ -2660,7 +2787,7 @@ class ICMREvidence(ScratchRootTest):
                     self.build()
 
     def test_record_disagreeing_with_retained_samples_rejected(self):
-        p = self.root / ICMR_CSV
+        p = self.root / ICMR_TWIN
         lines = p.read_text().splitlines(keepends=True)
         i = next(n for n, l in enumerate(lines) if l.startswith("typical,27,3.300,2.000,pass,"))
         lines[i] = lines[i].replace("typical,27,3.300,2.000,pass,pass,", "typical,27,3.300,2.000,fail,fail,", 1)
@@ -2668,14 +2795,16 @@ class ICMREvidence(ScratchRootTest):
         j = next(n for n, l in enumerate(lines) if l.startswith("typical,27,3.300,0.600,fail,fail,"))
         lines[j] = lines[j].replace("typical,27,3.300,0.600,fail,fail,", "typical,27,3.300,0.600,pass,pass,", 1)
         p.write_text("".join(lines))
+        self.rehash(ICMR_MD, ICMR_CSV, ICMR_TWIN)
         with self.assertRaisesRegex(cr.ReportError, r"typical / 27 C / 3\.30 V disagree with the retained evidence"):
             self.build()
 
     def test_malformed_retained_samples_rejected(self):
-        p = self.root / ICMR_CSV
+        p = self.root / ICMR_TWIN
         t = p.read_text()
         first = t.splitlines()[1]
         p.write_text(t + first + "\n")  # duplicate sample
+        self.rehash(ICMR_MD, ICMR_CSV, ICMR_TWIN)
         with self.assertRaisesRegex(cr.ReportError, "duplicate sample"):
             self.build()
 
@@ -2770,22 +2899,34 @@ class SupplementaryPassiveStudies(ScratchRootTest):
 
     def test_full_grid_studies_are_405_cell_full_scope(self):
         """Issue #150: the full-envelope records are selected under their own keys, parsed with
-        the same strictness, and described as the full passive-by-PVT cross product."""
+        the same strictness, and described as the full passive-by-PVT cross product. The
+        slew/swing/power one is the DR-0009 record (issue #322): each figure sweeps only the
+        passive axes it responds to, so it holds 585 cells, not 405 per figure."""
         rep = self.build()
-        for key in (self.GFULL, self.SFULL):
-            st = rep["supplementary"][key]
-            self.assertFalse(st["graded"])
-            sc = st["scope"]
-            self.assertEqual(sc["cells"], 405)
-            self.assertEqual(len(sc["points"]), 45)
-            self.assertTrue(sc["full_pvt_cross_product"])
-            self.assertIn("FULL passive-by-PVT cross product", sc["text"])
-            for f in st["figures"].values():
-                self.assertEqual(f["total"], 405)
-                self.assertEqual(f["pass"] + f["fail"], 405)
+        st = rep["supplementary"][self.GFULL]
+        self.assertFalse(st["graded"])
+        sc = st["scope"]
+        self.assertEqual(sc["cells"], 405)
+        self.assertEqual(len(sc["points"]), 45)
+        self.assertTrue(sc["full_pvt_cross_product"])
+        self.assertIn("FULL passive-by-PVT cross product", sc["text"])
+        for f in st["figures"].values():
+            self.assertEqual(f["total"], 405)
+            self.assertEqual(f["pass"] + f["fail"], 405)
+        st = rep["supplementary"][self.SFULL]
+        self.assertFalse(st["graded"])
+        sc = st["scope"]
+        self.assertEqual((sc["cells"], len(sc["points"])), (585, 45))
+        self.assertFalse(sc["full_pvt_cross_product"])  # per-figure axes, not the uniform 3 x 3
+        self.assertIn("FULL passive-by-PVT envelope", sc["text"])
+        self.assertIn("DR-0009", sc["text"])
+        cells = {k: (f["total"], f["pass"] + f["fail"]) for k, f in st["figures"].items()}
+        self.assertEqual(cells, {"power": (45, 45), "slew": (405, 405), "swing": (135, 135)})
+        self.assertEqual(sum(t for t, _ in cells.values()), 585)
         # the limited studies keep their 27-cell scope beside them
         self.assertEqual(rep["supplementary"][self.GKEY]["scope"]["cells"], 27)
         self.assertFalse(rep["supplementary"][self.GKEY]["scope"]["full_pvt_cross_product"])
+        self.assertEqual(rep["supplementary"][self.SKEY]["scope"]["cells"], 27)
 
     def test_scope_must_match_the_selected_key(self):
         sel = json.loads(MANIFEST.read_text())["supplementary"]
@@ -2997,13 +3138,30 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
     KEY = "psrr-passive-corners-full"
     WORST_10K = "| PSRR+ 10 kHz | **61.09** | ss / 125 C / 2.97 V / RZ worst / CC worst |"
     CELL = "| typical / -40 C / 2.97 V / RZ typical / CC best | 86.11 | 66.32 | 104.83 | 104.64 | +0.897 | +0.032 |"
-    BINDING_DAT = f"{PSRR_STUDY_DIR}/ss__r-worst__c-worst_125c_2.97v.psrr.dat"
+    BINDING_DAT = f"{PSRR_STUDY_TWIN}/ss__r-worst__c-worst_125c_2.97v.psrr.dat"  # the tracked copy (issue #240)
+    PARTITIONS = f"{PSRR_STUDY_DIR}/partitions.json"  # store-only in a clean checkout: manifest-pinned
+    PARTITIONS_MANIFEST = f"manifests/artifacts/psrr-{PSRR_STUDY_REC}.manifest.json"
+
+    def stage_plan(self, mutate=None):
+        """Fixture: the partition plan present at its cited path. The stored original is not in
+        git (issue #271) and the manifest pins its sha256, so drop that manifest from the scratch
+        root and lay down the committed plan of the twin run (same population) instead, then apply
+        `mutate(plan dict)`."""
+        (self.root / self.PARTITIONS_MANIFEST).unlink(missing_ok=True)
+        p = self.root / self.PARTITIONS
+        p.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / PSRR_STUDY_TWIN / "partitions.json", p)
+        d = json.loads(p.read_text())
+        if mutate:
+            mutate(d)
+            p.write_text(json.dumps(d))
+        return p
 
     # ---- positive: selected, hashed, displayed ----
     def test_explicitly_selected_beside_the_unchanged_primary_record(self):
         sel = json.loads(MANIFEST.read_text())
         self.assertEqual(sel["supplementary"][self.KEY], PSRR_STUDY_MD)
-        self.assertEqual(sel["experiments"]["psrr"], "sim/psrr/records/20261010-163854-0127eb7.md")  # 45-point primary
+        self.assertEqual(sel["experiments"]["psrr"], PSRR_MD)  # the 45-point primary (issue #240 re-pin)
         self.assertNotIn(PSRR_STUDY_MD, json.dumps(sel["experiments"]))
 
     def test_hashed_population_and_retained_evidence(self):
@@ -3020,18 +3178,30 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         self.assertEqual(st["population"], {"cells": 405, "typical_passive_cells": 45, "non_typical_cells": 360,
                                             "excitations": ["dm", "vdd", "vss"]})
         rv = st["retained_evidence"]
+        # issue #240: the cited directory holds no bytes in git; the record declares the run's curves
+        # byte-identical to tracked ones, and those are what the figures are re-derived from
         self.assertEqual((rv["path"], rv["psrr_dat_files"]), (PSRR_STUDY_DIR, 405))
+        self.assertEqual((rv["pinned_by"], rv["read_from"]), ("tracked byte-identical copy", PSRR_STUDY_TWIN))
+        self.assertNotIn("manifest", rv)
         # independent recomputation of the aggregate hash over every retained curve
-        names = sorted(p.name for p in (REPO / PSRR_STUDY_DIR).glob("*.psrr.dat"))
+        names = sorted(p.name for p in (REPO / PSRR_STUDY_TWIN).glob("*.psrr.dat"))
         self.assertEqual(len(names), 405)
-        listing = {n: f"{hashlib.sha256((REPO / PSRR_STUDY_DIR / n).read_bytes()).hexdigest()}  {n}\n" for n in names}
+        listing = {n: f"{hashlib.sha256((REPO / PSRR_STUDY_TWIN / n).read_bytes()).hexdigest()}  {n}\n" for n in names}
         order = [f"{m}__r-{r}__c-{c}_{t}c_{v}v.psrr.dat" for m in ("typical", "ff", "ss", "fs", "sf")
                  for t in ("-40", "27", "125") for v in ("2.97", "3.30", "3.63")
                  for r in ("typical", "best", "worst") for c in ("typical", "best", "worst")]
         self.assertEqual(rv["sha256"], hashlib.sha256("".join(listing[n] for n in order).encode()).hexdigest())
-        pj = f"{PSRR_STUDY_DIR}/partitions.json"
-        self.assertEqual(rv["partitions"], {"path": pj, "sha256": hashlib.sha256((REPO / pj).read_bytes()).hexdigest(),
-                                            "excitations": {"dm": 405, "vdd": 405, "vss": 405}})
+        # the partition plan is the one store-only input of the selection: verified against its
+        # manifest entry (operator ruling on #240, option a), never against a same-named file
+        pa = rv["partitions"]
+        self.assertEqual((pa["path"], pa["excitations"]), (self.PARTITIONS, {"dm": 405, "vdd": 405, "vss": 405}))
+        self.assertEqual((pa["pinned_by"], pa["manifest"]), (cr.PIN_MANIFEST, self.PARTITIONS_MANIFEST))
+        self.assertNotIn("read_from", pa)
+        doc = json.loads((REPO / self.PARTITIONS_MANIFEST).read_text())
+        (entry,) = [e for e in doc["entries"] if e["name"] == self.PARTITIONS]
+        self.assertEqual(pa["sha256"], entry["sha256"])
+        self.assertTrue(entry["uri"].endswith(entry["sha256"]))
+        self.assertFalse((REPO / self.PARTITIONS).exists())
 
     def test_both_rails_both_frequencies_binding_cells_and_deltas(self):
         f = self.build()["supplementary"][self.KEY]["figures"]
@@ -3064,7 +3234,7 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         r = rows_by_key(with_s)["psrr"]
         self.assertEqual((r["status"], r["verdict"], r["points_total"]), ("proposed-not-graded", None, None))
         self.assertEqual(r["coverage"]["points"], 45)
-        self.assertEqual(r["source"]["record_id"], "20261010-163854-0127eb7")
+        self.assertEqual(r["source"]["record_id"], PSRR_REC)
         note = next(l for l in r["limitations"] if PSRR_STUDY_REC in l)
         self.assertIn("no verdict", note)
         self.assertIn("PSRR+ 10 kHz worst 61.09 dB at ss / 125 C / 2.97 V, RZ worst, CC worst", note)
@@ -3074,8 +3244,12 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         self.assertIsNone(re.search(r"\b(PASS|FAIL)\b", sec.replace("PASS/FAIL verdict", "")), sec)
         self.assertIn("| PSRR+ 10 kHz | 61.09 | ss / 125 C / 2.97 V / RZ worst / CC worst |", sec)
         for frag in ("bias-generator supply sensitivity is excluded", "no RZ/CC mismatch and no layout parasitics",
-                     "matched devices", "fleet runner klt 0.5.0 vs client klt"):
+                     "matched devices", "in the artifact store, pinned by `"):
             self.assertIn(frag, sec)
+        self.assertRegex(sec, r"client-versus-fleet provenance: fleet runner klt [0-9.]+ vs client klt")
+        # the plan's store-only pin and the curves' tracked copies are disclosed where they are used
+        self.assertIn(f"`{self.PARTITIONS}` (in the artifact store, pinned by `{self.PARTITIONS_MANIFEST}`)", sec)
+        self.assertIn(f"read from the tracked byte-identical copies under [`{PSRR_STUDY_TWIN}`]", sec)
         self.assertNotIn(PSRR_STUDY_REC, cr.render_md(without))
 
     def test_evidence_sidecar_lists_the_study_ungraded(self):
@@ -3116,14 +3290,84 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         self.rejects(r"retained per-cell curve is missing: .*ss__r-worst__c-worst_125c_2.97v.psrr.dat")
 
     def test_partition_union_must_be_exact(self):
-        p = self.root / PSRR_STUDY_DIR / "partitions.json"
-        d = json.loads(p.read_text())
-        d["plan"]["vss"][2]["cells"].pop(0)
-        p.write_text(json.dumps(d))
+        # the plan present at its cited path (a host that fetched the stored bytes): checked itself
+        def drop(d):
+            d["plan"]["vss"][2]["cells"].pop(0)
+        self.stage_plan(drop)
         self.rejects(r"'vss' partitions are not exactly the 405-cell population \(0 overlapping, 0 unexpected, 1 missing")
-        d["plan"]["vss"][2]["cells"].append(d["plan"]["vss"][0]["cells"][0])
-        p.write_text(json.dumps(d))
+
+        def duplicate(d):
+            d["plan"]["vss"][2]["cells"].append(d["plan"]["vss"][0]["cells"][0])
+        self.stage_plan(duplicate)
         self.rejects(r"'vss' partitions are not exactly the 405-cell population \(1 overlapping")
+
+        def no_plan(d):
+            d["plan"].pop("vdd")
+        self.stage_plan(no_plan)
+        self.rejects(r"partitions\.json has no 'vdd' partition plan")
+
+    def test_store_only_plan_is_pinned_by_its_manifest_entry(self):
+        # issue #240, operator ruling option a: in a clean checkout the plan's bytes are absent, so
+        # the report verifies the artifact manifest entry that pins them and checks the record's own
+        # coverage lines instead of the plan, and says so
+        self.assertFalse((self.root / self.PARTITIONS).exists())
+        st = self.build()["supplementary"][self.KEY]
+        pa = st["retained_evidence"]["partitions"]
+        self.assertEqual((pa["pinned_by"], pa["manifest"], pa["excitations"]),
+                         (cr.PIN_MANIFEST, self.PARTITIONS_MANIFEST, {"dm": 405, "vdd": 405, "vss": 405}))
+        self.assertTrue(any("its membership is re-read only where the stored bytes are present" in l
+                            for l in st["limitations"]))
+        # the cited path without its manifest entry, its bytes or a declared twin is missing evidence
+        (self.root / self.PARTITIONS_MANIFEST).unlink()
+        self.rejects(r"retained partition membership is missing: " + re.escape(self.PARTITIONS))
+        # a malformed manifest entry is refused, never skipped
+        mp = self.root / self.PARTITIONS_MANIFEST
+        shutil.copy(REPO / self.PARTITIONS_MANIFEST, mp)
+        d = json.loads(mp.read_text())
+        (e,) = [e for e in d["entries"] if e["name"] == self.PARTITIONS]
+        e["sha256"] = "not-a-sha"
+        e["uri"] = "artifact:evidence/x/not-a-sha"
+        mp.write_text(json.dumps(d))
+        self.rejects(r"the entry naming " + re.escape(self.PARTITIONS) + r" is not a well-formed evidence pin")
+        # no manifest at all
+        mp.unlink()
+        self.rejects(r"retained partition membership is missing: " + re.escape(self.PARTITIONS))
+
+    def test_store_only_plan_present_but_not_the_stored_bytes_rejected(self):
+        # bytes at the cited path that do not hash to the manifest's pin are not the stored object
+        p = self.root / self.PARTITIONS
+        p.parent.mkdir(parents=True)
+        shutil.copy(REPO / PSRR_STUDY_TWIN / "partitions.json", p)
+        self.rejects(r"hashes to 62d7faf7457c0b29 but its artifact manifest entry "
+                     r"\(manifests/artifacts/psrr-20261018-220353-119ceb4\.manifest\.json\) pins e294782624b2bd14: "
+                     r"these are not the stored bytes")
+
+    def test_store_only_plan_coverage_line_must_state_the_population(self):
+        # the plan itself cannot be re-read, so a coverage line that does not state the exact
+        # population for every excitation is refused
+        self.edit(PSRR_STUDY_MD, "- **`vdd` coverage**: 5 partitions (typical: 81, ff: 81, ss: 81, fs: 81, sf: 81) "
+                  "-> union 405 cells, 0 overlapping, 0 missing (exactly the 405-cell population).",
+                  "- **`vdd` coverage**: 5 partitions (typical: 81, ff: 81, ss: 81, fs: 81, sf: 81) "
+                  "-> union 404 cells, 0 overlapping, 1 missing (exactly the 405-cell population).")
+        self.rejects(r"is pinned by manifests/artifacts/psrr-20261018-220353-119ceb4\.manifest\.json but not in this "
+                     r"checkout, and the record's 'vdd' coverage line states union 404 cells, 0 overlapping, 1 missing "
+                     r"\(expected 405 cells, 0 overlapping, 0 missing\)")
+        self.tearDown()
+        self.setUp()
+        self.edit(PSRR_STUDY_MD, "- **`vdd` coverage**: 5 partitions", "- **`vdd` scope**: 5 partitions")
+        self.rejects(r"the record's 'vdd' coverage line is missing \(expected 405 cells, 0 overlapping, 0 missing\)")
+
+    def test_require_retained_refuses_the_store_only_plan(self):
+        # a host that holds the stored bytes asks for the full re-derivation; without them the
+        # request is refused rather than silently downgraded
+        self.rejects(r"partitions\.json is pinned by manifests/artifacts/psrr-20261018-220353-119ceb4\.manifest\.json "
+                     r"but its bytes are not in this checkout and --require-retained was given", require_retained=True)
+        # ... and the plan, once present at its cited path, satisfies it (checked itself: no
+        # manifest entry names it any more, so it is plain committed bytes)
+        self.stage_plan()
+        pa = self.build(require_retained=True)["supplementary"][self.KEY]["retained_evidence"]["partitions"]
+        self.assertEqual((pa["pinned_by"], pa["excitations"]), (rc.PIN_COMMITTED, {"dm": 405, "vdd": 405, "vss": 405}))
+        self.assertNotIn("manifest", pa)
 
     # ---- nonfinite / disagreeing values ----
     def test_nonfinite_table_value_rejected(self):
@@ -3174,7 +3418,7 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         self.rejects(r"PSRR\+ 10 kHz worst over the typical-passive cells states 62.90 dB")
 
     def test_disagreement_with_the_primary_record_rejected(self):
-        self.edit("sim/psrr/records/20261010-163854-0127eb7.md", "| 10 kHz | **61.90** |", "| 10 kHz | **61.95** |")
+        self.edit(PSRR_MD, "| 10 kHz | **61.90** |", "| 10 kHz | **61.95** |")
         self.rejects(r"PSRR\+ 10 kHz worst over the typical-passive cells \(61.8991 dB\) disagrees with the selected "
                      r"PSRR grid record \(61.95 dB\)")
 
@@ -3193,7 +3437,7 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
     # ---- DUT and measurement-configuration freshness ----
     def test_wrong_dut_rejected(self):
         self.edit(PSRR_STUDY_MD, "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b", "0" * 64)
-        self.rejects(r"supplementary psrr-passive-corners-full:20261011-102729-6612014: the side study measures DUT "
+        self.rejects(rf"supplementary psrr-passive-corners-full:{PSRR_STUDY_REC}: the side study measures DUT "
                      r"0000000000000000, the selected records 33b58dac62c747de")
 
     def test_stale_dut_without_primary_selection_rejected(self):
@@ -3205,7 +3449,7 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         # the passive factors / sections are fingerprinted (issue #155): a changed map stales ONLY this study
         self.edit("sim/passive_corners.py", 'RES_FACTOR = {"typical": 1.0, "best": 0.8, "worst": 1.2}',
                   'RES_FACTOR = {"typical": 1.0, "best": 0.85, "worst": 1.2}')
-        self.rejects(r"stale measurement configuration: supplementary psrr-passive-corners-full:20261011-102729-6612014 "
+        self.rejects(rf"stale measurement configuration: supplementary psrr-passive-corners-full:{PSRR_STUDY_REC} "
                      r"was measured .*passive_study\.rz\.best\.factor")
         rep = self.build(archival=True)
         self.assertEqual(rep["supplementary"][self.KEY]["measurement_config"]["status"], "stale")
@@ -3227,7 +3471,11 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         self.rejects(r"retained measurement-fingerprint inputs hash to .* \(record altered or corrupt\)")
 
     def test_historical_artifacts_untouched_by_generation(self):
-        before = {p: p.read_bytes() for p in [self.root / PSRR_STUDY_MD, *(self.root / PSRR_STUDY_DIR).iterdir()]}
+        # the record, the tracked curves it declares byte-identical, and the manifest that pins its plan
+        paths = [self.root / PSRR_STUDY_MD, self.root / self.PARTITIONS_MANIFEST,
+                 *(self.root / PSRR_STUDY_TWIN).glob("*.psrr.dat")]
+        self.assertEqual(len(paths), 407)
+        before = {p: p.read_bytes() for p in paths}
         cr.render_md(self.build())
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
@@ -3357,7 +3605,7 @@ class StepResponseFollowerStudy(SupplementaryStudyTest):
         sel = json.loads(MANIFEST.read_text())
         self.assertEqual(sel["supplementary"][self.KEY], STEP_MD)
         self.assertNotIn(STEP_MD, json.dumps(sel["experiments"]))
-        self.assertEqual(sel["experiments"]["gain-gbw-pm"], "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md")
+        self.assertEqual(sel["experiments"]["gain-gbw-pm"], f"{GAIN}{GAIN_REC}.md")
 
     def test_hashed_population_and_retained_evidence(self):
         st = self.build()["supplementary"][self.KEY]
@@ -3374,10 +3622,13 @@ class StepResponseFollowerStudy(SupplementaryStudyTest):
         self.assertEqual(st["population"], {"points": 45, "valid": 45, "invalid": 0, "monotonic": 33,
                                             "not_settled": {"1 %": 0, "0.1 %": 0}, "edges_per_point": ["rise", "fall"]})
         rv = st["retained_evidence"]
+        # issue #240: the cited directory holds no bytes in git; the record declares the run's transients
+        # byte-identical to tracked ones, and those are what the figures are re-derived from
         self.assertEqual((rv["path"], rv["dat_files"]), (STEP_DIR, 45))
+        self.assertEqual((rv["pinned_by"], rv["read_from"]), ("tracked byte-identical copy", STEP_TWIN))
         names = [f"{m}_{t}c_{v}v.dat" for m in ("typical", "ff", "ss", "fs", "sf")
                  for t in ("-40", "27", "125") for v in ("2.97", "3.30", "3.63")]
-        listing = "".join(f"{hashlib.sha256((REPO / STEP_DIR / n).read_bytes()).hexdigest()}  {n}\n" for n in names)
+        listing = "".join(f"{hashlib.sha256((REPO / STEP_TWIN / n).read_bytes()).hexdigest()}  {n}\n" for n in names)
         self.assertEqual(rv["sha256"], hashlib.sha256(listing.encode()).hexdigest())
 
     def test_figures_match_the_record_and_the_evidence(self):
@@ -3502,11 +3753,13 @@ class StepResponseFollowerStudy(SupplementaryStudyTest):
                      r"transients give 70\.245")
 
     def test_missing_retained_transient_rejected(self):
-        (self.root / f"{STEP_DIR}/fs_125c_2.97v.dat").unlink()
-        self.rejects(r"retained per-point transient is missing: .*fs_125c_2\.97v\.dat")
+        (self.root / f"{STEP_TWIN}/fs_125c_2.97v.dat").unlink()  # the tracked copy the record declares
+        self.rejects(r"retained per-point transient is missing: " + re.escape(f"{STEP_DIR}/fs_125c_2.97v.dat")
+                     + r" \(declared byte-identical to the tracked same-named files of "
+                     + re.escape(Path(STEP_TWIN).name) + r", which are not in the checkout\)")
 
     def test_tampered_retained_transient_rejected(self):
-        p = self.root / f"{STEP_DIR}/fs_125c_2.97v.dat"
+        p = self.root / f"{STEP_TWIN}/fs_125c_2.97v.dat"
         lines = p.read_text().splitlines()
         i = next(i for i, l in enumerate(lines) if l and not l.startswith("#") and float(l.split()[0]) > 3.0e-7)
         c = lines[i].split()
@@ -3602,7 +3855,7 @@ class StepResponseFollowerStudy(SupplementaryStudyTest):
 
     def test_changed_step_configuration_fails_fingerprint_validation(self):
         self.edit(f"{STEP}/testbench/tb_step.spice", "CL vout 0 2p", "CL vout 0 3p")
-        self.rejects(r"stale measurement configuration: supplementary step-response-follower:20261011-140956-cb03235 "
+        self.rejects(rf"stale measurement configuration: supplementary step-response-follower:{STEP_REC} "
                      r"was measured with a different bench/analysis configuration than the current one "
                      r"\(changed bench\)")
         rep = self.build(archival=True)
@@ -3617,10 +3870,325 @@ class StepResponseFollowerStudy(SupplementaryStudyTest):
 
     # ---- generation never touches the historical evidence ----
     def test_historical_artifacts_untouched_by_generation(self):
-        paths = [self.root / STEP_MD, self.root / STEP_FIX_DAT] + list((self.root / STEP_DIR).glob("*.dat"))
+        # the record and every tracked transient it declares byte-identical (issue #240), not the
+        # empty cited directory a clean checkout holds
+        paths = {self.root / STEP_MD, self.root / STEP_FIX_DAT, *(self.root / STEP_TWIN).glob("*.dat")}
+        self.assertEqual(len(paths), 46)
         before = {p: p.read_bytes() for p in paths}
         cr.render_md(self.build())
         self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+
+class RetainedEvidencePins(unittest.TestCase):
+    """Issue #240 (operator ruling 2026-12-06, option a): how a record's retained evidence is
+    located and what pins it. CI stays offline and run bytes stay out of git (issue #271): bytes
+    in the checkout are re-derived, a file that is only in the artifact store is verified against
+    its manifest sha256 entry. Unit level: a tiny synthetic tree, no committed records."""
+
+    RID = "20261018-220353-119ceb4"
+    OTHER = "20261018-152838-0579f26"
+    REL = f"sim/psrr/corners/{RID}/samples.csv"
+    TRACKED = f"sim/psrr/corners/{OTHER}/samples.csv"
+    MANIFEST = f"manifests/artifacts/psrr-{RID}.manifest.json"
+    BYTES = b"a,b\n1,2\n"
+
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.addCleanup(self._t.cleanup)
+        self.root = Path(self._t.name)
+
+    def put(self, rel, data=b""):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+        return p
+
+    def entry(self, name=None, data=BYTES, **over):
+        sha = hashlib.sha256(data).hexdigest()
+        return {"name": name or self.REL, "sha256": sha, "size": len(data), "kind": "evidence",
+                "producer": {"tool": "klt"}, "uri": f"artifact:evidence/x/{sha}", **over}
+
+    def manifest(self, entries, version=1):
+        self.put(self.MANIFEST, json.dumps({"schema_version": version, "entries": entries}).encode())
+
+    def missing(self, rx, twins=None):
+        with self.assertRaisesRegex(cr.ReportError, rx):
+            rc.resolve_retained(self.root, self.REL, "lbl", twins)
+
+    # ---- the three pins ----
+
+    def test_committed_bytes(self):
+        self.put(self.REL, self.BYTES)
+        pin = rc.resolve_retained(self.root, self.REL, "lbl")
+        self.assertEqual((pin.pinned_by, pin.present, pin.manifest, pin.read_from, pin.path),
+                         (rc.PIN_COMMITTED, True, None, None, self.root / self.REL))
+        self.assertEqual(pin.sha256, hashlib.sha256(self.BYTES).hexdigest())
+        self.assertEqual(pin.report(), {"pinned_by": "committed bytes"})
+
+    def test_store_only_file_is_pinned_by_its_manifest_entry(self):
+        self.manifest([self.entry(), self.entry(f"sim/psrr/corners/{self.RID}/klt-report.json", b"{}")])
+        pin = rc.resolve_retained(self.root, self.REL, "lbl")
+        self.assertEqual((pin.pinned_by, pin.present, pin.path, pin.manifest),
+                         (rc.PIN_MANIFEST, False, None, self.MANIFEST))
+        self.assertEqual(pin.sha256, hashlib.sha256(self.BYTES).hexdigest())
+        self.assertEqual(pin.report(), {"pinned_by": "artifact manifest", "manifest": self.MANIFEST})
+        # a same-named file of another run is never substituted for a stored object
+        self.put(self.TRACKED, b"other run\n")
+        pin = rc.resolve_retained(self.root, self.REL, "lbl", {"exact": {}, "runs": [self.OTHER]})
+        self.assertEqual((pin.pinned_by, pin.present, pin.read_from), (rc.PIN_MANIFEST, False, None))
+
+    def test_fetched_stored_bytes_are_checked_against_their_pin_and_read(self):
+        self.manifest([self.entry()])
+        self.put(self.REL, self.BYTES)
+        pin = rc.resolve_retained(self.root, self.REL, "lbl")
+        self.assertEqual((pin.pinned_by, pin.present, pin.manifest), (rc.PIN_MANIFEST, True, self.MANIFEST))
+        self.assertEqual(pin.path, self.root / self.REL)
+        # ... and bytes at the cited path that are not the stored object are refused
+        self.put(self.REL, b"tampered\n")
+        self.missing(r"hashes to [0-9a-f]{16} but its artifact manifest entry \(manifests/artifacts/psrr-"
+                     r"20261018-220353-119ceb4\.manifest\.json\) pins [0-9a-f]{16}: these are not the stored bytes")
+
+    def test_tracked_copy_declared_byte_identical(self):
+        self.put(self.TRACKED, self.BYTES)
+        sha = hashlib.sha256(self.BYTES).hexdigest()
+        twins = {"exact": {self.REL: (self.TRACKED, sha)}, "runs": []}
+        pin = rc.resolve_retained(self.root, self.REL, "lbl", twins)
+        self.assertEqual((pin.pinned_by, pin.present, pin.read_from, pin.manifest),
+                         (rc.PIN_TWIN, True, self.TRACKED, None))
+        self.assertEqual(pin.report(), {"pinned_by": rc.PIN_TWIN, "read_from": self.TRACKED})
+        self.assertEqual(pin.identity(1500, 5), {"path": self.REL, "sha256": sha, "samples": 1500, "points": 5,
+                                                 "pinned_by": rc.PIN_TWIN, "read_from": self.TRACKED})
+        # a count-only declaration names the runs whose same-named files are the tracked copies;
+        # the first run that holds the file is read, and no hash is declared for it
+        twins = {"exact": {}, "runs": ["20261018-030154-517c6bb", self.OTHER]}
+        pin = rc.resolve_retained(self.root, self.REL, "lbl", twins)
+        self.assertEqual((pin.pinned_by, pin.read_from), (rc.PIN_TWIN, self.TRACKED))
+
+    # ---- refusals ----
+
+    def test_declared_hash_disagreement_rejected(self):
+        self.put(self.TRACKED, self.BYTES)
+        wrong = hashlib.sha256(b"something else").hexdigest()
+        twins = {"exact": {self.REL: (self.TRACKED, wrong)}, "runs": []}
+        with self.assertRaisesRegex(cr.ReportError, re.escape(self.TRACKED) + r" is declared byte-identical to "
+                                     + re.escape(self.REL) + r" \(sha256 " + wrong[:16] + r"\) but hashes to"):
+            rc.resolve_retained(self.root, self.REL, "lbl", twins)
+
+    def test_declared_copy_missing_rejected(self):
+        twins = {"exact": {self.REL: (self.TRACKED, "0" * 64)}, "runs": []}
+        self.missing(re.escape(self.TRACKED) + r", which is not in the checkout", twins)
+        twins = {"exact": {}, "runs": [self.OTHER]}
+        self.missing(r"retained evidence is missing: " + re.escape(self.REL) + r" \(declared byte-identical to the "
+                     r"tracked same-named files of " + self.OTHER + r", which are not in the checkout\)", twins)
+
+    def test_no_pin_at_all_is_missing(self):
+        self.missing(r"retained evidence is missing: " + re.escape(self.REL)
+                     + r" \(not in the checkout, no tracked byte-identical copy declared, and no entry in "
+                     r"manifests/artifacts/\)")
+        with self.assertRaisesRegex(cr.ReportError, r"retained per-sample evidence is missing"):
+            rc.retained_rows(self.root, self.REL, ("a",), "lbl")
+
+    def test_malformed_manifest_rejected(self):
+        self.put(self.MANIFEST, b"{not json")
+        self.missing(r"is not valid JSON")
+        self.manifest([self.entry()], version=2)
+        self.missing(r"is not \{schema_version: 1, entries: \[\.\.\.\]\}")
+        for bad in ({"sha256": "0" * 63}, {"size": 0}, {"size": True}, {"uri": "artifact:evidence/x/elsewhere"},
+                    {"uri": 5}):
+            with self.subTest(bad):
+                self.manifest([self.entry(**bad)])
+                self.missing(r"the entry naming " + re.escape(self.REL) + r" is not a well-formed evidence pin")
+        # an entry for another file does not pin this one
+        self.manifest([self.entry(f"sim/psrr/corners/{self.RID}/klt-report.json", b"{}")])
+        self.assertEqual(rc.manifest_entry(self.root, self.REL), (self.root / self.MANIFEST, None))
+
+    def test_only_corner_evidence_is_manifest_pinned(self):
+        self.manifest([self.entry()])
+        self.assertEqual(rc.manifest_entry(self.root, "design/netlist/opamp_two_stage.spice"), (None, None))
+        self.assertEqual(rc.manifest_entry(self.root, f"sim/psrr/records/{self.RID}.md"), (None, None))
+
+    # ---- the declarations a record makes ----
+
+    def test_stored_twins_read_both_declaration_forms(self):
+        sha = "a" * 64
+        text = ("# rec\n\n## Stored evidence\n\n"
+                f"| `sim/psrr/corners/{self.RID}/samples.csv` | `{self.TRACKED}` | 12 | `{sha}` |\n"
+                "| `sim/psrr/corners/x/other.csv` | `sim/psrr/corners/y/other.csv` | 3 | not-a-hash |\n\n"
+                "### Byte-identical\n\n"
+                f"`corners/{self.RID}/a.dat` (sha256 `{sha}`) is byte-identical to the tracked "
+                f"`sim/psrr/corners/{self.OTHER}/a.dat`, so it is not stored again.\n\n"
+                "417 further files of this run are byte-identical (same size and sha256) to files already "
+                f"tracked in git (405 in {self.OTHER}, 12 in 20261018-030154-517c6bb) and are not duplicated in "
+                "the store; they are not listed here.\n")
+        tw = rc.stored_twins(text, "psrr")
+        self.assertEqual(tw["exact"], {self.REL: (self.TRACKED, sha),
+                                       f"sim/psrr/corners/{self.RID}/a.dat": (f"sim/psrr/corners/{self.OTHER}/a.dat", sha)})
+        self.assertEqual(tw["runs"], [self.OTHER, "20261018-030154-517c6bb"])
+        self.assertEqual(rc.stored_twins("# rec without the section\n", "psrr"), {"exact": {}, "runs": []})
+
+    def test_retained_figure_wording_follows_the_pin(self):
+        rv = {"samples": 1500, "points": 5, "path": self.REL, "sha256": "c" * 64, "pinned_by": rc.PIN_MANIFEST,
+              "manifest": self.MANIFEST}
+        f = rc.retained_figure("mismatch per-point statistics", rv, " (information only)")
+        self.assertEqual(f["label"], "mismatch per-point statistics pinned by the artifact manifest (re-derived only "
+                                     "where the stored bytes are present) (information only)")
+        self.assertEqual(f["value"], "1500 samples at 5 points as the record states them (" + self.REL
+                         + ", sha256 " + "c" * 16 + ", pinned by " + self.MANIFEST + ")")
+        rv = {**rv, "pinned_by": rc.PIN_TWIN, "read_from": self.TRACKED}
+        del rv["manifest"]
+        f = rc.retained_figure("per-point statistics", rv, noun="corners")
+        self.assertEqual(f["label"], "per-point statistics re-derived from the retained samples")
+        self.assertEqual(f["value"], "1500 samples at 5 corners agree with the record (" + self.REL + ", sha256 "
+                         + "c" * 16 + "; read from " + self.TRACKED + ")")
+
+    def test_retained_set_names_the_one_tracked_directory(self):
+        def pin(pinned_by, read_from=None):
+            return rc.Retained("x", "0" * 64, pinned_by, read_from=read_from)
+        a = "sim/psrr/corners/r1/a.dat"
+        self.assertEqual(rc.retained_set([pin(rc.PIN_TWIN, a), pin(rc.PIN_TWIN, "sim/psrr/corners/r1/b.dat")]),
+                         {"pinned_by": rc.PIN_TWIN, "read_from": "sim/psrr/corners/r1"})
+        self.assertEqual(rc.retained_set([pin(rc.PIN_TWIN, a), pin(rc.PIN_TWIN, "sim/psrr/corners/r2/b.dat")]),
+                         {"pinned_by": rc.PIN_TWIN})
+        self.assertEqual(rc.retained_set([pin(rc.PIN_COMMITTED)]), {"pinned_by": rc.PIN_COMMITTED})
+        self.assertEqual(rc.retained_set([pin(rc.PIN_COMMITTED), pin(rc.PIN_TWIN, a)]), {"pinned_by": "mixed"})
+
+
+class RetainedEvidenceReport(ScratchRootTest):
+    """Issue #240 at report level: the inventory of retained evidence and its pins, a store-only
+    per-sample file disclosed as manifest-pinned (never silently re-derived from another run's
+    bytes), and `--require-retained` for a host that fetched the stored bytes."""
+
+    PMC_MANIFEST = f"manifests/artifacts/psrr-mc-{PMC_REC}.manifest.json"
+    PARTITIONS = f"{PSRR_STUDY_DIR}/partitions.json"
+
+    def inventory(self, rep):
+        inv = rep["retained_evidence"]
+        self.assertEqual([e["path"] for e in inv], sorted(e["path"] for e in inv))  # one entry per file, sorted
+        return {e["path"]: e for e in inv}
+
+    def test_inventory_lists_every_retained_file_with_its_pin(self):
+        by = self.inventory(self.build())
+        self.assertEqual(len(by), 8)
+        self.assertEqual(by[CMC_CSV], {"path": CMC_CSV, "sha256": hashlib.sha256((REPO / CMC_CSV).read_bytes()).hexdigest(),
+                                       "pinned_by": rc.PIN_COMMITTED})
+        self.assertEqual(by[GMC_CSV]["pinned_by"], rc.PIN_COMMITTED)
+        for cited, twin in ((ICMR_CSV, ICMR_TWIN), (PMC_CSV, PMC_TWIN), (OFF_GRID_CSV, OFF_GRID_TWIN),
+                            (PSRR_STUDY_DIR, PSRR_STUDY_TWIN), (STEP_DIR, STEP_TWIN)):
+            self.assertEqual((by[cited]["pinned_by"], by[cited]["read_from"]), (rc.PIN_TWIN, twin), cited)
+            self.assertNotIn("manifest", by[cited])
+        pa = by[self.PARTITIONS]
+        self.assertEqual((pa["pinned_by"], pa["manifest"]), (rc.PIN_MANIFEST, f"manifests/artifacts/psrr-{PSRR_STUDY_REC}.manifest.json"))
+        self.assertNotIn("read_from", pa)
+        # every cross-check's own block is the inventory's entry for it
+        rep = self.build()
+        r = rows_by_key(rep)
+        self.assertEqual(r["cmrr"]["cmrr_mc"]["retained_evidence"]["path"], CMC_CSV)
+        self.assertEqual(r["psrr"]["psrr_mc"]["retained_evidence"]["read_from"], PMC_TWIN)
+        self.assertEqual(r["gain"]["gain_gbw_pm_mc"]["retained_evidence"]["pinned_by"], rc.PIN_COMMITTED)
+        self.assertEqual(r[cr.ICMR_ROW_KEY]["icmr"]["retained_evidence"]["pinned_by"], rc.PIN_TWIN)
+        # the committed report carries exactly this inventory, and its Markdown the one-line summary
+        committed = json.loads((REPO / cr.OUT_DIR_REL / f"{cr.OUT_NAME}.json").read_text())
+        self.assertEqual(committed["retained_evidence"], rep["retained_evidence"])
+        md = cr.render_md(rep)
+        self.assertIn("- **Retained evidence** (how the cross-checked bytes are pinned): 8 file(s): 1 artifact "
+                      "manifest, 2 committed bytes, 5 tracked byte-identical copy. Bytes in the checkout are "
+                      "re-derived and checked against their record; a file that is only in the artifact store is "
+                      "verified against its manifests/artifacts/ manifest entry and disclosed where it is used "
+                      "(--require-retained demands the full re-derivation once the stored bytes are fetched)", md)
+        # nothing in the report resolves to a host path or names a tracked copy as the cited evidence
+        self.assertNotIn(str(REPO), json.dumps(rep["retained_evidence"]))
+
+    def store_only_psrr_mc_samples(self):
+        """Make the selected psrr-mc record's samples.csv store-only: drop the tracked copy it
+        declares byte-identical and that declaration, and pin the cited path in its manifest."""
+        (self.root / PMC_TWIN).unlink()
+        self.edit(PMC_MD, f"| `{PMC_CSV}` | `{PMC_TWIN}` | 1539795 | ", "| `x` | `y` | 0 | ")
+        mp = self.root / self.PMC_MANIFEST
+        d = json.loads(mp.read_text())
+        data = (REPO / PMC_TWIN).read_bytes()
+        sha = hashlib.sha256(data).hexdigest()
+        d["entries"].append({"name": PMC_CSV, "sha256": sha, "size": len(data), "kind": "evidence",
+                             "producer": {"tool": "klt"}, "uri": f"artifact:evidence/x/{sha}"})
+        mp.write_text(json.dumps(d))
+        return data
+
+    def test_store_only_samples_are_pinned_not_rederived_and_disclosed(self):
+        self.store_only_psrr_mc_samples()
+        rep = self.build()
+        rv = rows_by_key(rep)["psrr"]["psrr_mc"]["retained_evidence"]
+        self.assertEqual((rv["path"], rv["samples"], rv["points"]), (PMC_CSV, 1500, 5))
+        self.assertEqual((rv["pinned_by"], rv["manifest"]), (rc.PIN_MANIFEST, self.PMC_MANIFEST))
+        self.assertNotIn("read_from", rv)
+        fig = [f for f in rows_by_key(rep)["psrr"]["figures"] if "per-point statistics" in f["label"]]
+        self.assertEqual([f["label"] for f in fig], ["mismatch per-point statistics pinned by the artifact manifest "
+                                                     "(re-derived only where the stored bytes are present) "
+                                                     "(information only)"])
+        self.assertEqual(fig[0]["value"], "1500 samples at 5 points as the record states them (" + PMC_CSV
+                         + ", sha256 " + rv["sha256"][:16] + ", pinned by " + self.PMC_MANIFEST + ")")
+        # the record's statistics still stand on their own tables (nothing was re-derived from
+        # another run's bytes), and the inventory and its summary line say so
+        self.assertEqual(rows_by_key(rep)["psrr"]["psrr_mc"]["worst_per_figure"]["PSRR+ 10k"]["lin3"],
+                         {"value": 63.59, "at": "ss / 27 C / 3.30 V"})
+        by = self.inventory(rep)
+        self.assertEqual((by[PMC_CSV]["pinned_by"], by[PMC_CSV]["manifest"]), (rc.PIN_MANIFEST, self.PMC_MANIFEST))
+        md = cr.render_md(rep)
+        self.assertIn("8 file(s): 2 artifact manifest, 2 committed bytes, 4 tracked byte-identical copy", md)
+        self.assertIn("- mismatch per-point statistics pinned by the artifact manifest (re-derived only where the "
+                      "stored bytes are present) (information only): " + fig[0]["value"], md)
+        self.assertNotIn("read from", fig[0]["value"])  # no tracked copy was read in its place
+        # the committed report (all selected bytes present) is now stale against this scratch tree
+        self.assertEqual(cr.main(["--root", str(self.root), "--check"]), 1)
+
+    def test_require_retained_refuses_store_only_samples_and_passes_once_fetched(self):
+        data = self.store_only_psrr_mc_samples()
+        m = manifest()
+        self.rejects(r"psrr-mc:" + re.escape(PMC_REC) + r": " + re.escape(PMC_CSV) + r" is pinned by "
+                     + re.escape(self.PMC_MANIFEST) + r" but its bytes are not in this checkout and "
+                     r"--require-retained was given \(fetch them with `klt artifact get " + re.escape(self.PMC_MANIFEST)
+                     + r" --all -o <repo root>`\)", m, require_retained=True)
+        # the CLI refuses with exit 2 and publishes nothing
+        mp = self.root / "m.json"
+        mp.write_text(json.dumps(m))
+        args = ["--root", str(self.root), "--manifest", str(mp), "--out-dir", str(self.root / "o"), "--require-retained"]
+        self.assertEqual(cr.main(args), 2)
+        self.assertFalse((self.root / "o").exists())
+        # the stored bytes fetched to their cited path (hash-verified against the pin) are
+        # re-derived and agree with the record ...
+        fetched = self.root / PMC_CSV
+        fetched.parent.mkdir(parents=True)
+        fetched.write_bytes(data)
+        rep = self.build(m)
+        rv = rows_by_key(rep)["psrr"]["psrr_mc"]["retained_evidence"]
+        self.assertEqual((rv["pinned_by"], rv["samples"], rv["points"]), (rc.PIN_MANIFEST, 1500, 5))
+        # ... but --require-retained demands every store-only file: the PSRR study's partition
+        # plan is store-only too, so it still refuses until that is fetched as well
+        self.rejects(r"partitions\.json is pinned by manifests/artifacts/psrr-" + PSRR_STUDY_REC
+                     + r"\.manifest\.json but its bytes are not in this checkout and --require-retained was given",
+                     m, require_retained=True)
+        (self.root / f"manifests/artifacts/psrr-{PSRR_STUDY_REC}.manifest.json").unlink()
+        p = self.root / self.PARTITIONS
+        p.parent.mkdir(parents=True)
+        shutil.copy(REPO / PSRR_STUDY_TWIN / "partitions.json", p)
+        self.assertEqual(self.build(m, require_retained=True)["sources"]["psrr-mc"]["record_id"], PMC_REC)
+        # ... while bytes that are not the stored object are refused before anything is read
+        fetched.write_bytes(data + b"\n")
+        self.rejects(r"hashes to [0-9a-f]{16} but its artifact manifest entry .* pins [0-9a-f]{16}: these are not the "
+                     r"stored bytes", m)
+
+    def test_fetched_bytes_do_not_change_the_report(self):
+        # the report states the pin, not what this host happened to hold: a checkout with the
+        # stored bytes fetched renders the same bundle as the clean checkout
+        data = self.store_only_psrr_mc_samples()
+        clean = cr.render_json(self.build())
+        fetched = self.root / PMC_CSV
+        fetched.parent.mkdir(parents=True)
+        fetched.write_bytes(data)
+        self.assertEqual(cr.render_json(self.build()), clean)
+        # ... but the fetched bytes are still cross-checked: a record whose table disagrees with
+        # them is refused
+        self.edit(PMC_MD, "| typical / 27 C / 3.30 V | 300 | 101.09 | 3.35 | +1.80 | 94.79 | 95.43 | 97.11 | **94.78** | 91.04 |",
+                  "| typical / 27 C / 3.30 V | 300 | 101.59 | 3.35 | +1.80 | 94.79 | 95.43 | 97.11 | **94.78** | 91.54 |")
+        self.rejects(r"disagree\(s\) with the retained evidence .*samples\.csv")
 
 
 class AtomicPublication(ScratchRootTest):

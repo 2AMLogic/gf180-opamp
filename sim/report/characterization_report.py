@@ -58,15 +58,16 @@ from extract_mc import (  # noqa: F401
     extract_cmrr, extract_cmrr_mc, extract_gain_gbw_pm_mc, extract_offset, extract_psrr_mc,
     gain_gbw_pm_mc_crosscheck, offset_drift_view, offset_grid_crosscheck, offset_stats, psrr_mc_crosscheck)
 from report_common import (  # noqa: F401
-    DEFAULT_MANIFEST, DEFAULT_ROOT, DUT_REL, EXPERIMENTS, HERE, MULTI_RECORD, OUT_DIR_REL, OUT_NAME,
-    PENDING_PDK_PINS, ReportError, SCHEMA, STUDY_TITLES, _harness, clean_md, common_limitations, coverage_of, coverage_text,
-    fmt_point, grid_points, parse_fingerprint, parse_provenance, posix_rel, record_pdk_pin, section, sha256_file, split_cells)
+    DEFAULT_MANIFEST, DEFAULT_ROOT, DEFERRED_RECORDS, DUT_REL, EXPERIMENTS, HERE, MULTI_RECORD, OUT_DIR_REL, OUT_NAME,
+    PIN_MANIFEST, ReportError, SCHEMA, STUDY_TITLES, _harness, clean_md, common_limitations, coverage_of, coverage_text,
+    fmt_point, grid_points, parse_fingerprint, parse_provenance, posix_rel, record_pdk_pin, retained_figure, section,
+    sha256_file, split_cells, stored_twins)
 from extract_icmr import (  # noqa: F401
     ICMR_EXP, ICMR_ROW_KEY, _icmr_addendum, extract_icmr, icmr_crosscheck, icmr_evidence, icmr_figures)
 from studies import (  # noqa: F401
     SUPPLEMENTARY, _STEP_EDGES, _step_edge, study_observation, study_scope)
 from render import (  # noqa: F401
-    render_evidence, render_json, render_md)
+    retained_inventory_line, render_evidence, render_json, render_md)
 
 
 def extract_gain(text: str, label: str) -> dict:
@@ -293,7 +294,7 @@ def latest_selection(root: Path) -> dict:
         recs = sorted((root / "sim" / exp / "records").glob("*.md"))
         recs = [p for p in recs
                 if not p.read_text().lstrip().startswith(STUDY_TITLES.get(exp, ()) or ("\0",))
-                and record_pdk_pin(p.read_text()) not in PENDING_PDK_PINS]
+                and posix_rel(p, root) not in DEFERRED_RECORDS]
         if exp in MULTI_RECORD:
             # per row, the newest record that judged it; one path when they all agree
             picked: dict = {}
@@ -481,7 +482,7 @@ def current_dut_sha256(root: Path) -> str:
 
 
 def build_supplementary(root: Path, manifest: dict, spec_by_key: dict, dut_prefix: str | None, allow: set,
-                        archival: bool, spec_rel: str, extracted: dict | None = None) -> dict:
+                        archival: bool, spec_rel: str, extracted: dict | None = None, require: bool = False) -> dict:
     """Load, check and summarise the explicitly selected side studies (issue #121).
 
     Each study is hashed and parsed like a selected record (missing file, wrong directory or
@@ -496,6 +497,8 @@ def build_supplementary(root: Path, manifest: dict, spec_by_key: dict, dut_prefi
     ratified" (no grader exists, so a ratified row is an error, never a silent pass), and its
     adapter also re-derives its figures from retained per-cell curves (hashed) and checks them
     against the selected primary record of the same experiment (`extracted`), if any.
+    `require` asks the adapters for the full byte re-derivation of evidence that is otherwise
+    only pinned by its artifact manifest entry (issue #240, operator ruling option a).
     """
     out = {}
     cur = None if archival else current_dut_sha256(root)
@@ -518,7 +521,7 @@ def build_supplementary(root: Path, manifest: dict, spec_by_key: dict, dut_prefi
         label = f"{label}:{p.stem}"
         bound_free = bool(spec.get("bound_free"))
         if bound_free:
-            ex = spec["extract"](text, label, root, p.stem, (extracted or {}).get(exp))
+            ex = spec["extract"](text, label, root, p.stem, (extracted or {}).get(exp), require)
         else:
             ex = spec["extract"](text, label)
         prov = ex["prov"]
@@ -626,7 +629,11 @@ def psrr_study_observation(f: dict) -> str:
             f"{d['most_negative']['value']} .. {d['most_positive']['value']} dB over {d['cells']} cells)")
 
 
-def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", archival: bool = False) -> dict:
+def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", archival: bool = False,
+          require_retained: bool = False) -> dict:
+    """The report for `manifest`. `require_retained` refuses retained evidence whose bytes are
+    not in `root` (a host that fetched them from the artifact store asks for the full
+    re-derivation); without it such evidence is pinned by its manifest entry and disclosed."""
     exps = manifest["experiments"]
     allow = set(manifest.get("allow_superseded", []))
     sources, extracted, warnings = {}, {}, []
@@ -644,21 +651,22 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
                 warnings.append(w)
             text = p.read_text()
             ex = EXTRACTORS[exp](text, f"{exp}:{p.stem}")
+            twins = stored_twins(text, exp)
             if exp == ICMR_EXP:
-                ex["retained"] = icmr_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}")
+                ex["retained"] = icmr_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}", twins, require_retained)
                 ex["addendum"] = _icmr_addendum(root, p.stem)
                 if ex["addendum"]:
                     ex["limitations"].append(
                         f"the record has an addendum ({ex['addendum']['path']}, sha256 {ex['addendum']['sha256'][:16]}) "
                         "with disclosures and presentation corrections; read it with the record")
             if exp == "offset-mc" and ex.get("grid"):
-                ex["retained"] = offset_grid_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}")
+                ex["retained"] = offset_grid_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}", twins, require_retained)
             if exp == CMRR_MC_EXP:
-                ex["retained"] = cmrr_mc_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}")
+                ex["retained"] = cmrr_mc_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}", twins, require_retained)
             if exp == PSRR_MC_EXP:
-                ex["retained"] = psrr_mc_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}")
+                ex["retained"] = psrr_mc_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}", twins, require_retained)
             if exp == GAIN_MC_EXP:
-                ex["retained"] = gain_gbw_pm_mc_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}")
+                ex["retained"] = gain_gbw_pm_mc_crosscheck(root, p.stem, ex, f"{exp}:{p.stem}", twins, require_retained)
             if w:
                 ex["limitations"].append(w)
                 for r_ in ex.get("rows", {}).values():
@@ -770,7 +778,7 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
     spec_rows = parse_spec(root / spec_rel)
     spec_by_key = {r["key"]: r for r in spec_rows}
     supplementary = build_supplementary(root, manifest, spec_by_key, dut_prefix, allow, archival, spec_rel,
-                                        extracted)
+                                        extracted, require_retained)
     for k, st in supplementary.items():
         mcs = st["measurement_config"]
         if mcs["status"] == "stale":
@@ -855,9 +863,7 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
                                "value": f"{ctl['imbalance_shift_acm_vv']:+.4f} V/V "
                                         f"({ctl['imbalance_shift_acm_vv'] / ctl['imbalance_shift_se']:.1f} standard errors)",
                                "corner": None})
-        row["figures"].append({"label": "mismatch per-point statistics re-derived from the retained samples (information only)",
-                               "value": f"{rv['samples']} samples at {rv['points']} points agree with the record "
-                                        f"({rv['path']}, sha256 {rv['sha256'][:16]})", "corner": None})
+        row["figures"].append(retained_figure("mismatch per-point statistics", rv, " (information only)"))
         row["cmrr_mc"] = {
             "basis": "mismatch-inclusive, information only, not graded; linear 3-sigma and dB 3-sigma are separate figures",
             "population": {"processes": [k[0] for k in ex["order"]], "temperature_c": ex["t_c"], "vdd_v": ex["vdd"],
@@ -941,9 +947,7 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
         row["figures"].append({"label": "mismatch near-cancellation knee rails (DC figure = 0.1 Hz asymptote; "
                                         "information only)",
                                "value": f"{ex['knee_rails']} of {2 * ex['n_total']} sample rails", "corner": None})
-        row["figures"].append({"label": "mismatch per-point statistics re-derived from the retained samples (information only)",
-                               "value": f"{rv['samples']} samples at {rv['points']} points agree with the record "
-                                        f"({rv['path']}, sha256 {rv['sha256'][:16]})", "corner": None})
+        row["figures"].append(retained_figure("mismatch per-point statistics", rv, " (information only)"))
         if ex.get("grid"):
             population = {"grid": True, "processes": sorted({k[0] for k in ex["order"]}),
                           "temps_c": ex["temps_c"], "supplies_v": ex["supplies_v"],
@@ -998,10 +1002,7 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
                     "value": f"mean {s['mean_text']}, sigma {s['sigma_text']}, mean - 3 sigma {s['mean3_text']}; "
                              f"below bound {s['below']}, invalid {s['invalid']}, fail fraction {s['fraction_text']}",
                     "corner": None})
-        row["figures"].append({"label": "mismatch per-corner statistics re-derived from the retained samples "
-                                        "(information only)",
-                               "value": f"{rv['samples']} samples at {rv['points']} corners agree with the record "
-                                        f"({rv['path']}, sha256 {rv['sha256'][:16]})", "corner": None})
+        row["figures"].append(retained_figure("mismatch per-corner statistics", rv, " (information only)", "corners"))
         row["gain_gbw_pm_mc"] = {
             "basis": "mismatch-inclusive, information only, not graded; the deterministic record grades the "
                      "ratified bound over its matched-device PVT grid",
@@ -1096,10 +1097,7 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
             for q in ex["worst_tv"]:
                 row["figures"].append({"label": f"worst |mean| + 3 sigma at {q[1]} C / {q[2]} V (over the MOS corners)",
                                        "value": f"{st[q]['abs3']:.3f} mV", "corner": fmt_point(*q)})
-            rv = ex["retained"]
-            row["figures"].append({"label": "per-point statistics re-derived from the retained samples",
-                                   "value": f"{rv['samples']} samples at {rv['points']} points agree with the record "
-                                            f"({rv['path']}, sha256 {rv['sha256'][:16]})", "corner": None})
+            row["figures"].append(retained_figure("per-point statistics", ex["retained"]))
         elif k == "offset" and "offset-mc" in extracted:
             ex = extracted["offset-mc"]
             c, sg, tsg = ex["worst_sigma"]
@@ -1216,7 +1214,9 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
     extra = {"archival": True} if archival else {}  # key absent in current-design reports (bytes unchanged)
     if "offset-mc" in extracted:  # issue #184: derived, hashed, never graded
         extra["offset_drift"] = offset_drift_view(extracted["offset-mc"], sources["offset-mc"])
-    return {**extra,
+        if "retained" in extracted["offset-mc"]:  # only the grid record keeps per-sample evidence
+            sources["offset-mc"]["retained_evidence"] = extracted["offset-mc"]["retained"]
+    rep = {**extra,
         "schema": SCHEMA,
         "title": ("gf180-opamp characterization report (ARCHIVAL: not current-design signoff evidence)"
                   if archival else "gf180-opamp characterization report (generated; not evidence)"),
@@ -1235,14 +1235,48 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
         "limitations": glob_lim,
         "warnings": warnings,
     }
+    rep["retained_evidence"] = retained_inventory(rep)
+    return rep
+
+
+def retained_inventory(rep: dict) -> list:
+    """Every retained evidence file the report relied on, with its pin (issue #240).
+
+    Gathered from the built report so the list cannot drift from what the cross-checks read:
+    `pinned_by` says whether the bytes were in the checkout to re-derive from (committed, or a
+    tracked copy the record declares byte-identical) or only pinned by an artifact manifest
+    entry. One entry per file, sorted by path."""
+    out: dict = {}
+
+    def add(rv):
+        if isinstance(rv, dict) and {"path", "sha256", "pinned_by"} <= set(rv):
+            out[rv["path"]] = {k: rv[k] for k in ("path", "sha256", "pinned_by", "read_from", "manifest") if k in rv}
+            if "partitions" in rv:
+                add(rv["partitions"])
+
+    for r in rep["rows"]:
+        for key in ("cmrr_mc", "psrr_mc", "gain_gbw_pm_mc", "icmr"):
+            if key in r:
+                add(r[key]["retained_evidence"])
+    for s in rep["sources"].values():
+        add(s.get("retained_evidence"))
+    for st in rep["supplementary"].values():
+        add(st.get("retained_evidence"))
+    return [out[k] for k in sorted(out)]
 
 
 # --------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------
-def generate(root: Path, manifest_path: Path, spec_rel: str = "spec/target-spec.md", archival: bool = False) -> tuple:
-    rep = build(root, load_manifest(manifest_path), spec_rel, archival)
+def generate(root: Path, manifest_path: Path, spec_rel: str = "spec/target-spec.md", archival: bool = False,
+             require_retained: bool = False) -> tuple:
+    rep = build(root, load_manifest(manifest_path), spec_rel, archival, require_retained)
     return render_md(rep), render_json(rep)
+
+
+def retained_summary(rep: dict) -> str:
+    """One line on how the retained evidence behind `rep` is pinned (the report's inventory line)."""
+    return retained_inventory_line(rep)
 
 
 def publish(files: dict) -> None:
@@ -1284,6 +1318,10 @@ def main(argv=None) -> int:
     ap.add_argument("--archival", action="store_true",
                     help="historical report: skip the current-DUT gate. Needs --stdout or an explicit --out-dir, "
                          "writes no evidence sidecar, and cannot be combined with --check or --latest")
+    ap.add_argument("--require-retained", action="store_true",
+                    help="refuse retained evidence whose bytes are not in the checkout (pinned by an artifact "
+                         "manifest entry only): the full byte re-derivation, for a host that fetched the stored "
+                         "bytes with `klt artifact get <manifest> --all -o <repo root>`")
     a = ap.parse_args(argv)
     root = a.root.resolve()
     if a.archival:
@@ -1307,13 +1345,17 @@ def main(argv=None) -> int:
                 sup = load_manifest(a.manifest).get("supplementary")
                 if sup:
                     m["supplementary"] = sup
-            rep = build(root, m)
+            rep = build(root, m, require_retained=a.require_retained)
             md, js = render_md(rep), render_json(rep)
             if a.update_manifest and not a.check:
                 manifest_text = json.dumps(m, indent=2, sort_keys=True) + "\n"
         else:
-            md, js = generate(root, a.manifest, archival=a.archival)
+            rep = build(root, load_manifest(a.manifest), archival=a.archival, require_retained=a.require_retained)
+            md, js = render_md(rep), render_json(rep)
         evidence = None if a.archival else render_evidence(js)
+        # not part of the report: says which retained bytes this checkout re-derived and which
+        # are pinned by an artifact manifest entry only (issue #240, operator ruling option a)
+        print(f"characterization_report: retained evidence: {retained_summary(rep)}", file=sys.stderr)
     except ReportError as e:
         print(f"characterization_report: error: {e}", file=sys.stderr)
         return 2

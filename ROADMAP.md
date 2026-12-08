@@ -37,14 +37,17 @@ Done and evidenced:
   PSRR (DR-0006) and input common-mode (DR-0005) rows are proposed, not
   ratified. The 5 V stretch row is unopened.
 - **Ratified rows measured.** All six pass at 45/45 PVT points on the gm/ID-sized
-  schematic, passives at typical (records `20261010-161514-0127eb7`,
-  `20261010-161852-0127eb7`). Full-envelope passive studies (405 cells) exist
+  schematic, passives at typical (selected records `20261018-215225-119ceb4`,
+  `20261018-215237-119ceb4`, the `f6eeac7` re-pins of `20261010-161514-0127eb7`
+  and `20261010-161852-0127eb7` with unchanged values). Full-envelope passive studies (405 cells)
+  exist
   for gain/GBW/PM, slew/swing/power and PSRR as supplementary evidence.
 - **Open rows measured, no verdict.** Noise, offset, CMRR, PSRR and their
   mismatch Monte Carlos, input common-mode range and step response.
 - **PDK re-pin.** `sim/harness.py` pins open_pdks `f6eeac7` and the cited
-  experiments were re-run under it (PRs #243 to #294). The report still selects
-  the October `c6d73a3` records; switching it is the open part of #240.
+  experiments were re-run under it (PRs #243 to #294). `sim/report/selection.json`,
+  the characterization report and the signoff record select the `f6eeac7`
+  re-pin set since 2026-12-07; no graded headline moved.
 - **Layout pilot.** `layout/pilot/` holds seven isolated device cells, each
   `klt drc` clean (curated deck) and `klt lvs` match under klt 0.8.0 and
   `f6eeac7`. It is not block layout.

@@ -36,6 +36,8 @@ expect_fail() {
   local exp="$1" test="$2" src="$3" name="$4" pattern="$5" replacement="$6"
   rm -rf "$work/t"; mkdir "$work/t"
   cp -R "$repo/sim" "$repo/design" "$repo/spec" "$work/t/"
+  # the report verifies artifact-store evidence against manifests/artifacts (issue #240)
+  mkdir "$work/t/manifests" && cp -R "$repo/manifests/artifacts" "$work/t/manifests/"
   python3 - "$work/t/sim/$src" "$pattern" "$replacement" <<'PY'
 import sys
 p, a, b = sys.argv[1:]
@@ -317,8 +319,8 @@ expect_fail report test_spec_citation_check.py report/spec_citation_check.py \
   'elif c["rid"] != sel:' 'elif False:'
 expect_fail report spec_citation_check.py ../spec/target-spec.md \
   "data: gain row cites the older gain-gbw-pm record again" \
-  '[record `20261010-161514-0127eb7`](../sim/gain-gbw-pm/records/20261010-161514-0127eb7.md)' \
-  '[record `20261010-020141-1e51d1c`](../sim/gain-gbw-pm/records/20261010-020141-1e51d1c.md)'
+  '[record `20261018-215225-119ceb4`](../sim/gain-gbw-pm/records/20261018-215225-119ceb4.md)' \
+  '[record `20261010-161514-0127eb7`](../sim/gain-gbw-pm/records/20261010-161514-0127eb7.md)'
 
 # Derived offset temperature-drift view (issue #184): the report suite must catch a units
 # regression (uV -> mV scaling dropped) and a drift slope computed with the wrong temperature span.

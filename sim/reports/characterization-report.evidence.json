@@ -3,7 +3,7 @@
   "kind": "generic",
   "provenance": {
     "input": {
-      "content_hash": "sha256:1ef0e7d84323cd5e104b0c9f1d371f4779226f3d185186ddd82c80b78fe466a4",
+      "content_hash": "sha256:171812a685f3b3c3bb78a63ab17b50ed83d78f72a7a695e8bc5f79f7aab4a532",
       "path": "sim/reports/characterization-report.json"
     }
   },
@@ -15,9 +15,9 @@
     "offset_temperature_drift": {
       "available": true,
       "graded": false,
-      "input": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv",
+      "input": "sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv",
       "input_sha256": "67932852d4984cf5c5ce5672b6ceb00d02f71f643852609fa546ccf5d4f72ea4",
-      "record_sha256": "6d7f3da43d4c3c7a363d95931c52bf4b46b63635c6eb64dc9792cf7dfebec817",
+      "record_sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef",
       "verdict": null
     }
   },
@@ -34,36 +34,36 @@
       "bound_free": false,
       "cells": 27,
       "graded": false,
-      "path": "sim/gain-gbw-pm/records/20261010-161720-0127eb7.md",
+      "path": "sim/gain-gbw-pm/records/20261018-220333-119ceb4.md",
       "rows": [
         "gain",
         "gbw",
         "pm"
       ],
-      "sha256": "fa2e7d93d7e9d567da20e03927bfc9ab0d7bff0e5df52cf287ec049ffdbf679d"
+      "sha256": "360e3fffa383e062c8b50cf5fed0e60358094929a0967f02bcec19e6b3c4bf50"
     },
     "gain-gbw-pm-passive-corners-full": {
       "bound_free": false,
       "cells": 405,
       "graded": false,
-      "path": "sim/gain-gbw-pm/records/20261011-042113-c635487.md",
+      "path": "sim/gain-gbw-pm/records/20261018-220338-119ceb4.md",
       "rows": [
         "gain",
         "gbw",
         "pm"
       ],
-      "sha256": "8c049e8a42d8dd754f5d111b8e86ece11e6afe3d0bf48af735c46f3dd7cddf60"
+      "sha256": "65745cb97266905e72b3572b88f56dcdb7c1e5f4b97a9a88579854b36acc0e0c"
     },
     "psrr-passive-corners-full": {
       "bound_free": true,
       "cells": 405,
       "graded": false,
-      "path": "sim/psrr/records/20261011-102729-6612014.md",
+      "path": "sim/psrr/records/20261018-220353-119ceb4.md",
       "retained_evidence_sha256": "a55fc4104d983a7c024483d33e40357bed02be44845ea02ecb5e9be045907cbf",
       "rows": [
         "psrr"
       ],
-      "sha256": "2ec6169c300e2e471b355a277383435675d62800aabcbc78b5fd2e4309ce6b8d",
+      "sha256": "57bba4e3ef420fce348476545fd7632b71e84b0dd33d5b1772c97882661978ac",
       "verdict": null,
       "worst_db": {
         "PSRR+ 1 kHz": "81.02",
@@ -76,34 +76,34 @@
       "bound_free": false,
       "cells": 27,
       "graded": false,
-      "path": "sim/slew-swing-power/records/20261010-162823-0127eb7.md",
+      "path": "sim/slew-swing-power/records/20261018-220343-119ceb4.md",
       "rows": [
         "power",
         "slew",
         "swing"
       ],
-      "sha256": "a78e325795de32850ddc89d15ab9dbcc130dfa442c8ba8da73b3e9a49768432c"
+      "sha256": "58b190ce221956969eb538f03e69554142f37c461fab776efacaa21dcd4a2396"
     },
     "slew-swing-power-passive-corners-full": {
       "bound_free": false,
-      "cells": 405,
+      "cells": 585,
       "graded": false,
-      "path": "sim/slew-swing-power/records/20261011-052206-c635487.md",
+      "path": "sim/slew-swing-power/records/20261123-213924-a25bbbc.md",
       "rows": [
         "power",
         "slew",
         "swing"
       ],
-      "sha256": "240834c796aa2ebac968e4042fd18e1e874d2b5d46faeeb36ba039272f36cfda"
+      "sha256": "65f51685ba555f7b562ae772ea255378e36cf1c41c5584b1578a9ed2fcfc4136"
     },
     "step-response-follower": {
       "bound_free": true,
       "cells": 45,
       "graded": false,
-      "path": "sim/step-response/records/20261011-140956-cb03235.md",
+      "path": "sim/step-response/records/20261018-220328-119ceb4.md",
       "retained_evidence_sha256": "7da7a3e6e955d0c7e6d8e775e6c8784f2e83f1dc526e74e8f816189250c4b033",
       "rows": [],
-      "sha256": "31ef7cd885b1ae8b32ac7183fcc11419f793dfc2070b5ae2f2e8234ea430488d",
+      "sha256": "dbe5997be1f41b3e2bf3c15277456456f4fbb90ed6a5a4018ff6c373ac5cef9f",
       "verdict": null,
       "worst": {
         "Overshoot (worse edge)": "0.90",

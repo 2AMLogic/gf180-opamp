@@ -161,11 +161,14 @@ store rather than in git, listed by
 (fetch one with `klt artifact get <manifest>#<name>`, verify them all with
 `klt artifact verify <manifest>`). The three control CSVs came out
 byte-identical to the nominal record's, which git already tracks, so the
-manifest does not name them. Because the report's cross-check re-reads
-`corners/<rid>/samples.csv` from the checkout, the grid record is committed as
-evidence only and is **not** selected by the characterization report
-(2AMLogic/klayout-tools#5591); `sim/report/selection.json` still cites the
-nominal record `20261011-145434-286b06c`.
+manifest does not name them. The grid record is a new campaign, not a re-pin
+counterpart, so it is committed as evidence only and is **not** selected by
+the characterization report: `sim/report/characterization_report.py` lists it
+in `DEFERRED_RECORDS` (issue #240) and its per-sample bytes are in the
+artifact store, which a clean CI checkout can only pin by manifest entry.
+`sim/report/selection.json` cites the nominal record's open_pdks `f6eeac7`
+re-pin, `20261102-164715-66ddda7` (issue #240; the `c6d73a3` record
+`20261011-145434-286b06c` beside it has identical statistics and control CSVs).
 
 Two earlier full-campaign attempts (2026-10-12) left no record, as designed —
 the history that sized the shard count at 8. The first completed the grid

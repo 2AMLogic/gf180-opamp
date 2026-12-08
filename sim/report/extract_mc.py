@@ -6,8 +6,8 @@ import re
 import statistics
 from pathlib import Path
 from report_common import (
-    ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, grid_points, header_of,
-    parse_fingerprint, parse_provenance, reject_stray_sample, retained_rows, section, sha256_file, split_cells)
+    PIN_MANIFEST, ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, grid_points, header_of,
+    parse_fingerprint, parse_provenance, reject_stray_sample, retained_rows, section, split_cells)
 from extract_icmr import (
     _PT)
 
@@ -213,13 +213,22 @@ def extract_offset_grid(text: str, label: str) -> dict:
             "worst": w, "worst_tv": worst_tv, "n_total": n_total, "limitations": lim}
 
 
-def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
+def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: dict | None = None,
+                           require: bool = False) -> dict:
     """Re-derive every point's displayed statistics, and the worst points, from the record's
     retained per-sample evidence (corners/<rid>/offset_samples.csv), within the record's display
-    precision. Offline; no simulator."""
+    precision. Offline; no simulator. Samples that are only in the artifact store are not
+    re-derived: the record's own per-point table then feeds the derived drift view, and the
+    report says so (issue #240, operator ruling option a)."""
     rel = f"sim/offset-mc/corners/{rid}/offset_samples.csv"
     need = ("corner", "temperature_c", "vdd_v", "vcm_v", "sample_index", "offset_v")
-    p, fields, rows = retained_rows(root, rel, need, label)
+    pin, fields, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
+    if rows is None:
+        ex["sample_stats"] = {k: dict(v) for k, v in ex["stats"].items()}
+        ex["seed_independence"] = "unknown"
+        ex["samples_reread"] = False
+        return pin.identity(ex["n_total"], len(ex["order"]))
+    ex["samples_reread"] = True
     by: dict = {}
     seen = set()
     seeds: dict = {}  # (process, VDD, sample index) -> {T: mismatch_seed}, for the drift view's independence note
@@ -262,7 +271,7 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
     ex["seed_independence"] = ("unknown" if not seeds_known else
                                "shared" if any(len(set(d.values())) < len(d) for d in seeds.values())
                                else "independent")
-    return {"path": rel, "sha256": sha256_file(p), "samples": len(seen), "points": len(stats)}
+    return pin.identity(len(seen), len(stats))
 
 
 # --------------------------------------------------------------------------
@@ -357,8 +366,13 @@ def offset_drift_view(ex: dict, record: dict) -> dict:
     if ex.get("seed_independence") != "independent":
         lim.append(f"mismatch-seed independence across temperatures is {ex.get('seed_independence')}: if samples are "
                    "paired across temperatures the drift standard errors are conservative (too large)")
+    if ex["retained"].get("pinned_by") == PIN_MANIFEST and not ex.get("samples_reread"):
+        lim.append("the retained per-sample CSV is in the artifact store (pinned by "
+                   f"{ex['retained']['manifest']}) and its bytes are not in this checkout, so this view is derived "
+                   "from the record's per-point table at its 0.001 mV display precision, not from re-read samples")
     return {"available": True, "record": record["path"], "record_sha256": record["sha256"],
             "input": ex["retained"]["path"], "input_sha256": ex["retained"]["sha256"],
+            "input_pin": {k: v for k, v in ex["retained"].items() if k in ("pinned_by", "read_from", "manifest")},
             "units": "uV for offsets, uV/C for drifts", "temps_c": [_fin(t) for t in temps], "n_per_point": n,
             "resolution_threshold_se": DRIFT_RESOLVE_K, "seed_independence": ex.get("seed_independence"),
             "groups": groups,
@@ -627,13 +641,17 @@ def _cm_fig_crosscheck(got: dict, rec_stats: dict, rec_worst: dict, cols, what: 
                               f"evidence {rel}")
 
 
-def cmrr_mc_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
+def cmrr_mc_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: dict | None = None,
+                       require: bool = False) -> dict:
     """Re-derive every figure's per-point statistics, and the worst points, from the record's
-    retained per-sample evidence (corners/<rid>/samples.csv), within display precision. Offline."""
+    retained per-sample evidence (corners/<rid>/samples.csv), within display precision. Offline.
+    Samples that are only in the artifact store are reported by their manifest pin, not re-derived."""
     rel = f"sim/cmrr-mc/corners/{rid}/samples.csv"
     need = ["process", "temperature_c", "vdd_v", "sample_index", "valid"] + \
            [f"cmc_{q}_{s}" for _, _, s in CMRR_MC_FIGS for q in ("cmrr", "ad", "acm")]
-    p, _, rows = retained_rows(root, rel, need, label)
+    pin, _, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
+    if rows is None:
+        return pin.identity(ex["n_total"], len(ex["order"]))
     by: dict = {}
     seen = set()
     for r in rows:
@@ -656,7 +674,7 @@ def cmrr_mc_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
         got = {k: cmrr_mc_stats([v[("cmrr", s)] for v in by[k]], [v[("acm", s)] for v in by[k]],
                                 [v[("ad", s)] for v in by[k]]) for k in ex["order"]}
         _cm_fig_crosscheck(got, ex["stats"][key], ex["worst"][key], _CM_COLS, head, ex["order"], rel, label)
-    return {"path": rel, "sha256": sha256_file(p), "samples": len(seen), "points": len(by)}
+    return pin.identity(len(seen), len(by))
 
 
 # --------------------------------------------------------------------------
@@ -1029,10 +1047,12 @@ def _psrr_mc_grid_tv(text: str, label: str, stats: dict, order: list, temps, sup
                                       f"({stats[_pm_key(sname, key)][kk]['lin3']:.2f} ({kk[0]}))")
 
 
-def psrr_mc_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
+def psrr_mc_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: dict | None = None,
+                       require: bool = False) -> dict:
     """Re-derive every side's and figure's per-point statistics, the worst points and the knee
     accounting from the record's retained per-sample evidence (corners/<rid>/samples.csv),
-    within display precision. Offline."""
+    within display precision. Offline. Samples that are only in the artifact store are reported
+    by their manifest pin, not re-derived."""
     rel = f"sim/psrr-mc/corners/{rid}/samples.csv"
     qs = [(r, q, s) for _, r, _ in PSRR_MC_SIDES for _, _, s in PSRR_MC_FIGS for q in ("psrr", "asup")]
     need = ["process", "temperature_c", "vdd_v", "sample_index", "valid", "knee_rails"] + \
@@ -1040,7 +1060,9 @@ def psrr_mc_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
            ["pmc_ad_b0"] + [f"pmc_{r}_aband0" for _, r, _ in PSRR_MC_SIDES]
     if ex.get("grid"):
         need += ["vcm_v"]  # issue #190: the grid record's CSV carries the commanded VCM per point
-    p, _, rows = retained_rows(root, rel, need, label)
+    pin, _, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
+    if rows is None:
+        return pin.identity(ex["n_total"], len(ex["order"]))
     by: dict = {}
     seen = set()
     knee_csv = 0
@@ -1084,7 +1106,7 @@ def psrr_mc_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
             sk = _pm_key(sname, key)
             _cm_fig_crosscheck(got, ex["stats"][sk], ex["worst"][sk], PSRR_MC_COLS, f"{sname} {head}", ex["order"],
                                rel, label)
-    return {"path": rel, "sha256": sha256_file(p), "samples": len(seen), "points": len(by)}
+    return pin.identity(len(seen), len(by))
 
 
 # --------------------------------------------------------------------------
@@ -1235,15 +1257,19 @@ def extract_gain_gbw_pm_mc(text: str, label: str) -> dict:
             "n_invalid": n_invalid, "limitations": lim}
 
 
-def gain_gbw_pm_mc_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dict:
+def gain_gbw_pm_mc_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: dict | None = None,
+                              require: bool = False) -> dict:
     """Re-derive every corner's statistics from the record's retained per-sample evidence
     (corners/<rid>/samples.csv) within the record's display precision, and re-count the below-bound
     samples against the record's stated bounds. Validates the identity (exactly the indices
-    0..N-1 per corner, each once), the klt status and the finite valid metrics. Offline."""
+    0..N-1 per corner, each once), the klt status and the finite valid metrics. Offline. Samples
+    that are only in the artifact store are reported by their manifest pin, not re-derived."""
     rel = f"sim/{GAIN_MC_EXP}/corners/{rid}/samples.csv"
     need = ["process", "temperature_c", "vdd_v", "sample_index", "seed", "mismatch_seed", "process_seed",
             "klt_status", "valid", "reason"] + [col for _, col, _, _ in GAIN_MC_ROWS]
-    p, _, rows = retained_rows(root, rel, need, label)
+    pin, _, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
+    if rows is None:
+        return pin.identity(ex["n_total"], len(ex["order"]))
     by: dict = {}
     idx_by: dict = {}
     seen = set()
@@ -1312,4 +1338,4 @@ def gain_gbw_pm_mc_crosscheck(root: Path, rid: str, ex: dict, label: str) -> dic
             if bad:
                 raise ReportError(f"{label}: inconsistent summary at {fmt_point(*k)} ({rk}): the record's "
                                   f"{', '.join(bad)} disagree(s) with the retained evidence {rel}")
-    return {"path": rel, "sha256": sha256_file(p), "samples": len(seen), "points": len(idx_by)}
+    return pin.identity(len(seen), len(idx_by))
