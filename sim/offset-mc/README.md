@@ -193,7 +193,7 @@ statistics, the worst case (15.458 mV |mean| + 3 sigma at typical / 27 °C /
 grid's own conditions only, and the noise position. It proposes, ratifies and
 judges no limit: the noise and offset rows of `spec/target-spec.md` stay
 `[TBD]`, and whether this block's offset at the consumers' input common mode
-(LDO 1.20 V, bandgap about 0.705 V) would reach either consumer figure is
+(LDO 1.20 V, bandgap about 0.705 V, measured on the bandgap's earlier core) would reach either consumer figure is
 stated as unknown, not concluded.
 
 ## Running

@@ -237,16 +237,25 @@ def load_samples(path: Path, keys: list[r.Key], header: list[str]) -> Samples:
     return sm
 
 
-def check_samples(sm: Samples, keys: list[r.Key], n: int, vcm_of: dict[float, float], c: Checks, tag: str) -> dict:
+def check_samples(sm: Samples, keys: list[r.Key], n: int, vcm_of: dict[float, float], c: Checks, tag: str,
+                  recorded: bool = True) -> dict:
     """Counts per point, indices, axes/VCM, the follower window, the
     offset/vout cross-check and the seed identities. Returns the observed
-    extremes."""
+    extremes. `recorded=False` is the nominal-format CSV, which has no
+    temperature, supply or VCM column: those are the run's settings, taken from
+    the driver constants by the loader, so the point-set and VCM rows say so
+    and check only what the file records (corner, seeds, vout, offset)."""
     rows = sm.rows
     want = len(keys) * n
     c.add(not sm.malformed, f"{tag}: every record parses",
           f"{thousands(len(rows))} records x {sm.ncols} columns", _first(sm.malformed))
-    c.add(not sm.unexpected, f"{tag}: no record outside the point set",
-          f"every record's corner / T / VDD is one of the {len(keys)} points", _first(sm.unexpected))
+    if recorded:
+        c.add(not sm.unexpected, f"{tag}: no record outside the point set",
+              f"every record's corner / T / VDD is one of the {len(keys)} points", _first(sm.unexpected))
+    else:
+        c.add(not sm.unexpected, f"{tag}: no record outside the corner set",
+              f"every record's corner is one of the {len(keys)} corners; the file has no T / VDD column, so "
+              f"{r.TEMP_C:g} °C and {r.VDD_V:.2f} V are the run's settings, not checked here", _first(sm.unexpected))
     c.add(not sm.nonfinite, f"{tag}: finite `vout_v` / `offset_v`",
           f"all {thousands(len(rows))} finite", _first(sm.nonfinite))
     c.add(len(rows) == want, f"{tag}: row count", f"{thousands(len(rows))} rows = {len(keys)} points x N={n}",
@@ -258,10 +267,16 @@ def check_samples(sm: Samples, keys: list[r.Key], n: int, vcm_of: dict[float, fl
     c.add(not bad_idx, f"{tag}: sample indices per point", f"distinct and exactly 0…{n - 1} at every point",
           _first(bad_idx))
     vcm_bad = sum(1 for x in rows if abs(x.vcm - vcm_of[x.key[2]]) > r.TIE_TOL_V)
-    c.add(vcm_bad == 0 and not sm.unexpected, f"{tag}: grid axes and VCM on every record",
-          f"{thousands(len(rows))}/{thousands(want)} records; VCM within {r.TIE_TOL_V:g} V of "
-          f"{', '.join(f'{v:g}' for v in vcm_of.values())} V ({'VCM = VDD/2' if len(vcm_of) > 1 else 'the nominal VCM'})",
-          f"{vcm_bad} records disagree with the commanded VCM")
+    if recorded:
+        c.add(vcm_bad == 0 and not sm.unexpected, f"{tag}: grid axes and VCM on every record",
+              f"{thousands(len(rows))}/{thousands(want)} records; VCM within {r.TIE_TOL_V:g} V of "
+              f"{', '.join(f'{v:g}' for v in vcm_of.values())} V (VCM = VDD/2)",
+              f"{vcm_bad} records disagree with the commanded VCM")
+    else:
+        c.add(not sm.unexpected, f"{tag}: run settings (not recorded fields)",
+              f"the file records no T, VDD or VCM; {thousands(len(rows))} records are read under the run's "
+              f"{r.TEMP_C:g} °C / {r.VDD_V:.2f} V / VCM {r.VCM_V:g} V settings (assumed from the driver "
+              f"constants, not verified against a measurement)", "records outside the corner set")
     max_abs = max((abs(x.offset) for x in rows), default=0.0)
     out = sum(1 for x in rows if abs(x.offset) > r.OFFSET_VALID_ABS_V)
     c.add(out == 0, f"{tag}: valid follower window",
@@ -269,7 +284,8 @@ def check_samples(sm: Samples, keys: list[r.Key], n: int, vcm_of: dict[float, fl
           f"{out} records outside the window")
     tol = r.XCHK_TOL_V + r.TIE_TOL_V
     max_dev = max((abs(x.offset - (x.vout - x.vcm)) for x in rows), default=0.0)
-    c.add(max_dev <= tol, f"{tag}: `offset_v` agrees with `vout_v - vcm_v`",
+    c.add(max_dev <= tol, f"{tag}: `offset_v` agrees with `vout_v - vcm_v`" if recorded else
+          f"{tag}: `offset_v` agrees with `vout_v` − the assumed run VCM",
           f"largest deviation {max_dev:.1e} V, limit {tol:.1e} V (the driver's {r.XCHK_TOL_V:g} V cross-check "
           f"plus the {r.TIE_TOL_V:g} V VCM tie)", f"largest deviation {max_dev:.3e} V exceeds {tol:.1e} V")
     rnd = {x.seeds[0] for x in rows}
@@ -847,7 +863,7 @@ def render_note(b: Bundle) -> None:
         f"including load regulation. [LDO DR-0045, Q1–Q2]({consumer_url('gf180-ldo')})")
     add(f"- **Operating points differ.** The grid's VCM is VDD/2 ({vcm_list} V). The LDO holds its amplifier "
         f"inputs at {ldo['vcm_v']:.2f} V (DR-0045 Q2); the bandgap reports about {bg['vcm_v']:.4f} V at its "
-        f"nominal point only, unreported over its range (Q6). Whether this block's offset at those operating "
+        f"nominal point only, measured on its earlier core, before the Q2 array change, and unreported over its range (Q6). Whether this block's offset at those operating "
         f"points, without trim, would reach either consumer figure is **unknown**: it has not been measured. "
         f"Section 8 gives the measured common-mode limits for both voltages.")
     add(f"- **Systematic offset.** The {len(keys)} point means have a measured SD of {_uv(sp['sd_means_v'])} mV. "
@@ -890,7 +906,7 @@ def render_note(b: Bundle) -> None:
     add(f"- **Input common mode.** VCM = VDD/2 ({vcm_list} V) at every point. Offset at the consumers' VCM "
         f"remains unmeasured (§6). The matched follower passed at the LDO's {ldo['vcm_v']:.2f} V at all "
         f"45 PVT points, 15 mV above the common lower edge of 1.185 V. The smallest tail-device (XM5) "
-        f"saturation margin there was +11.1 mV. The bandgap's nominal {bg['vcm_v']:.4f} V is below every "
+        f"saturation margin there was +11.1 mV. The bandgap's nominal {bg['vcm_v']:.4f} V (measured on its earlier core, before the Q2 array change) is below every "
         "measured passing interval (lowest passing sample 0.925 V). A Stage 1 offset comparison at the Q6 "
         "common mode would first need a valid amplifier operating point there. "
         "[Follower input common-mode sweep](../../../input-common-mode/records/20261010-164310-0127eb7.md)")
@@ -964,7 +980,7 @@ def build(root: Path = REPO_ROOT) -> Bundle:
     check_report(sm, report, r.MC_N, vcm_of, c)
     hist_keys = [(p, r.TEMP_C, r.VDD_V) for p in r.CORNERS]
     hist_sm = load_samples(inputs["hist_csv"], hist_keys, HIST_CSV_HEADER)
-    check_samples(hist_sm, hist_keys, r.MC_N, {r.VDD_V: r.VCM_V}, c, "historical CSV")
+    check_samples(hist_sm, hist_keys, r.MC_N, {r.VDD_V: r.VCM_V}, c, "historical CSV", recorded=False)
     if c.problems:
         return empty
     try:

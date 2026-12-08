@@ -145,6 +145,16 @@ class CommittedOutputTests(unittest.TestCase):
         self.assertEqual(len(self.b.stats), 45)
         self.assertEqual({st.n for st in self.b.stats.values()}, {300})
 
+    def test_historical_csv_rows_do_not_claim_unrecorded_fields(self):
+        rows = {n: d for n, _, d in self.b.checks.rows if n.startswith("historical CSV")}
+        self.assertNotIn("historical CSV: grid axes and VCM on every record", rows)
+        self.assertNotIn("historical CSV: no record outside the point set", rows)
+        self.assertIn("no T / VDD column", rows["historical CSV: no record outside the corner set"])
+        self.assertIn("not verified against a measurement", rows["historical CSV: run settings (not recorded fields)"])
+        self.assertIn("historical CSV: `offset_v` agrees with `vout_v` − the assumed run VCM", rows)
+        # the retained 45-point CSV does record its conditions, so keeps the checked wording
+        self.assertIn("retained CSV: grid axes and VCM on every record", {n for n, _, _ in self.b.checks.rows})
+
     def test_historical_figure_is_cited_as_history_only(self):
         self.assertEqual(self.b.hist_worst, "sf")
         self.assertEqual(f"{self.b.nominal['sf'].worst_extreme*1e3:.3f}", "15.635")
