@@ -9,8 +9,22 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #532**: chore(loom): resync installed Loom to v0.20.125
+
+### 2026-12-08
+
+- **PR #531**: chore(loom): resync installed Loom to v0.20.112
+
 ### 2026-12-07
 
+- **PR #529**: chore(loom): resync installed Loom to v0.20.108
+- **PR #528**: fix(layout): checker compares the full producer-derived gen_params dict
+- **Issue #527** (closed): layout/pilot: check_consistency.py compares only a subset of gen_params, so producer drift in the unnamed keys still passes signoff
+- **PR #523**: refactor(layout): drop the checker's mirror of the pilot producer
+- **Issue #517** (closed): layout/pilot: drop check_consistency.py's mirror of tools/pilot.py and import the producer's derivation
+- **PR #522**: chore(loom): resync installed Loom to v0.20.103
 - **PR #521**: refactor(layout): share the schematic-to-generator parameter builders
 - **PR #518**: ci(selftest): drop python3-matplotlib from the selftest install and refresh the hash pins
 - **PR #514**: chore(loom): resync installed Loom to v0.20.101
