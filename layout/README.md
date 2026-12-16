@@ -40,9 +40,11 @@ Each stage starts with tool and PDK checks in the [shared runner](_regen.sh).
   for `gf180mcuD`. The runner also requires the directory `~/.ciel/gf180mcuD`.
 
 The runner uses the same KLayout version for the stage's Python helpers in
-a separate `uv run` environment. Each stage checks the engine reported by
-`klt` before replacing its outputs. A different engine can change GDS
-timestamps and the layout hashes recorded in the evidence.
+a separate `uv run` environment. The first and output stages check the engine
+reported by `klt` in a temporary directory before clearing their outputs.
+The pilot clears `gds/`, `ref/`, `extracted/` and `evidence/` before it
+checks the engine on the first generated cell. A different engine can change
+GDS timestamps and the layout hashes recorded in the evidence.
 
 ## Troubleshooting: scratch cleanup after `cd`
 
