@@ -11,6 +11,7 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-16
 
+- **PR #539**: chore(loom): resync installed Loom to v0.20.144
 - **PR #533**: chore(loom): resync installed Loom to v0.20.136
 - **PR #537**: docs: consolidate the layout regeneration setup
 - **Issue #536** (closed): Consolidate the layout regeneration setup in one README
