@@ -11,24 +11,19 @@ purely as probe sizes, and `regen.sh` re-derives them from the schematic.
 
 ## Regenerate (one command, from a clean checkout)
 
+Follow the [shared regeneration setup](../README.md#regeneration-setup),
+then run this command from the repository root.
+
 ```
 layout/pilot/regen.sh
 ```
 
-It refuses to run unless these identities match, then rebuilds every file
+The script checks the tool and PDK identities, then rebuilds every file
 under `gds/ ref/ extracted/ evidence/` and `results.json` (about 2 minutes,
 single process, no ngspice).
 
-| Item | Pinned identity |
-|---|---|
-| klayout-tools | `klt 0.9.3.dev3808+g1ad4a837f657` (commit `1ad4a837f657` of `2AMLogic/klayout-tools`, not a PyPI release — bumped from 0.8.0 together with `layout/first_stage/`, whose routing needs a klt change no release up to 0.9.2 carries; run from a throwaway env first on PATH, e.g. `uv venv V && uv pip install --python V/bin/python "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@1ad4a837f657" klayout==0.30.12 && PATH=V/bin:$PATH layout/pilot/regen.sh`) |
-| PDK | `gf180mcuD`, `open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`~/.ciel/gf180mcuD`) |
-| PDK variant | `gf180mcuD` (5LM, metal_top 11K, MIM option B), drawn and checked with klt's curated `gf180mcu` deck |
-| klayout python (labelling) | `klayout==0.30.12` via a throwaway `uv run --with` env |
-| klayout engine inside `klt` | `0.30.12` — **pin it explicitly.** Installing klayout-tools on its own leaves klayout unpinned and picks up whatever is newest, which changes the GDS timestamp records, every content hash in `evidence/`, and sets `klayout_version_mismatch: true` in each envelope's provenance. `tools/pilot.py` checks klt's reported engine against `PILOT_KLAYOUT_PIN` on the first generated cell and refuses the run on a mismatch. |
-
-Nothing is installed on the host. The PDK's metal stack was not previously
-pinned in this repo; `D` is chosen because the schematic's
+The pilot uses `gf180mcuD` (5LM, metal_top 11K, MIM option B) and klt's
+curated `gf180mcu` deck. Variant D was chosen because the schematic's
 `cap_mim_2f0_m4m5_noshield` is the M4/M5 MIM of the 5-metal option. A stack
 decision record, if wanted, belongs in `spec/`.
 
@@ -135,20 +130,17 @@ Model and terminal facts verified here:
   unchanged GDS.
   `parameter_tolerance` is `null` (exact compare), so the size of the
   perturbation is not load-bearing.
-- **A regeneration is reproducible in its verdicts, not byte-for-byte.** Two
-  fields move on every run no matter what: KLayout stamps the current date and
-  time into each GDS file's `BGNLIB`/`BGNSTR` records, so all seven
-  `gds/*.gds` files and therefore every `layout_sha256` / `input.content_hash`
-  below them change; and the `klt drc` / `klt extract` envelopes carry a
-  wall-clock `timing` block. Zeroing the GDS timestamp records shows the
-  geometry itself is bit-identical. `results.json`'s `cells` array holds no
-  timing or hash field and does come back byte-for-byte equal across runs; in
-  `negative_controls` only the `layout_sha256` / `reference_sha256` values move,
-  while every verdict field — `status`, `error_count`,
-  `device_property_errors`, `layout_sha256_matches_positive`, `tripped` — is
-  stable. When reviewing a regeneration, compare `results.json` -> `cells`, the
-  control verdicts, and the envelope statuses; do not expect a clean
-  `git diff` on `gds/`.
+- **Pilot reproducibility measured with klt 0.8.0 and KLayout 0.30.12.**
+  KLayout stamped the date and time into each GDS file's `BGNLIB`/`BGNSTR`
+  records. All seven `gds/*.gds` files and their `layout_sha256` /
+  `input.content_hash` values changed across runs. Zeroing the timestamps
+  yielded bit-identical geometry. The `klt drc` and `klt extract` envelopes
+  also recorded wall-clock `timing`. In `results.json`, the `cells` array
+  was byte-identical. In `negative_controls`, only `layout_sha256` and
+  `reference_sha256` varied. Every verdict field (`status`, `error_count`,
+  `device_property_errors`, `layout_sha256_matches_positive`, `tripped`)
+  was stable. Compare the `cells` array, control verdicts and envelope
+  statuses when reviewing a regeneration.
 - The `klt lvs` warnings counted in `evidence/*.lvs.klt.json` are
   `topology` entries saying an unused device class has no counterpart; there
   are zero error-severity findings.
@@ -183,7 +175,7 @@ No cell was edited by hand to make it pass, and no spec value was changed.
    foundry-equivalent DRC before any pilot cell is composed; the curated deck
    cannot see them (#3001).~~ Obsolete since klt 0.8.0: the curated `gf180mcu`
    deck carries `contact.ongrid.1`, `sab.separation.contact.1` (SB.4) and
-   `poly2.enclosing.sab.1` (SB.10) — 127 rules at the pin above,
+   `poly2.enclosing.sab.1` (SB.10) — 127 rules in the recorded run,
    `content_hash sha256:778e9a4e...` (114 rules, `sha256:0eb6df1b...` at klt
    0.8.0) — and klayout-tools #2999/#3000/#3001 are closed. The precondition
    this item set is met by the installed deck; the PDK runset itself remains

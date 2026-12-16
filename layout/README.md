@@ -10,13 +10,39 @@ Layout (klayout-tools driven) and DRC/LVS signoff artifacts.
   widened `diff_pair` column pitch — `unrouted_nets: []`, DRC clean, LVS match
   against the schematic cut with all eight nets as pins, and a negative
   control. A routed, labelled sub-block — not block layout, not signoff; see
-  its README for scope, placement/matching claims and the klt pin it needs.
+  its README for scope and placement/matching claims.
 - [`output_stage/`](output_stage/README.md): the output-stage + compensation
   sub-block (XM6, XM7, XMB1, XCC, XRZ) composed and routed from the pilot's
   generator mappings (issue #424) — `unrouted_nets: []`, DRC clean, LVS match
   against the schematic cut, with a negative control. A routed, labelled
   sub-block — not block layout, not signoff; see its README for scope,
   placement/matching claims and the inherited MIM orientation.
+
+## Regeneration setup
+
+From the repository root, use `uv` to install klayout-tools and its KLayout
+engine in the same environment. Put that environment first on `PATH` in
+the shell where you will run the stage's `regen.sh`.
+
+```bash
+uv venv layout/.venv
+uv pip install --python layout/.venv/bin/python \
+  "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@1ad4a837f657" \
+  "klayout==0.30.12"
+export PATH="$PWD/layout/.venv/bin:$PATH"
+```
+
+Each stage starts with tool and PDK checks in the [shared runner](_regen.sh).
+
+- `klt --version` must report `klt 0.9.3.dev3808+g1ad4a837f657`. This
+  checkout supports the `diff_pair` column pitch used by the first stage.
+- `klt pdk list` must report `open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
+  for `gf180mcuD`. The runner also requires the directory `~/.ciel/gf180mcuD`.
+
+The runner uses the same KLayout version for the stage's Python helpers in
+a separate `uv run` environment. Each stage checks the engine reported by
+`klt` before replacing its outputs. A different engine can change GDS
+timestamps and the layout hashes recorded in the evidence.
 
 ## Troubleshooting: scratch cleanup after `cd`
 

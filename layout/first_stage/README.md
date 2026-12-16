@@ -79,28 +79,18 @@ exactly (`results.json` → `extract.pins`).
 
 ## Regenerate (one command, from a clean checkout)
 
+Follow the [shared regeneration setup](../README.md#regeneration-setup),
+then run this command from the repository root.
+
 ```
 layout/first_stage/regen.sh
 ```
 
-Same identity gate as `layout/pilot/regen.sh`; refuses to run on any mismatch
-(exit 2), then rebuilds `gds/ ref/ extracted/ evidence/` and `results.json`.
+The script rebuilds `gds/ ref/ extracted/ evidence/` and `results.json`
+without running ngspice.
 
-| Item | Pinned identity |
-|---|---|
-| klayout-tools | `klt 0.9.3.dev3808+g1ad4a837f657` — commit `1ad4a837f657` of `2AMLogic/klayout-tools`, **not a PyPI release**: no release up to 0.9.2 carries `diff_pair`'s `pitch_x_um` (klt#6242, merged 2026-11-22). Reproduce in a throwaway env first on PATH: `uv venv V && uv pip install --python V/bin/python "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@1ad4a837f657" klayout==0.30.12 && PATH=V/bin:$PATH layout/first_stage/regen.sh` (that exact install reports the pinned version string) |
-| PDK | `gf180mcuD`, `open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`~/.ciel/gf180mcuD`) |
-| klayout python / klt's engine | `0.30.12`, pinned explicitly (`PILOT_KLAYOUT_PIN`); `tools/first_stage.py` refuses the run on a mismatch, before any output is replaced |
-
-Nothing is installed on the host; no ngspice is run. The pin was bumped from
-`klt 0.8.0` deliberately and together with `layout/pilot/regen.sh`, because
-the routing fix lands only in klt builds after 0.9.2; when a release carries
-it, bump both directories together again and re-verify the numbers here.
-`layout/output_stage/` still pins `klt 0.8.0` under its own issue and is not
-touched by this directory.
-
-Reproducibility, as measured in this directory at the pin above: two
-consecutive runs of `regen.sh` from a clean checkout produce **byte-identical
+With klt 0.9.3.dev3808+g1ad4a837f657 and KLayout 0.30.12, two
+consecutive runs of `regen.sh` from a clean checkout produced **byte-identical
 GDS files and a byte-identical `results.json`** (klt zeroes the GDS timestamp
 records, so there is no wall-clock content in the layout). The one moving
 field is `evidence/first_stage.extract.klt.json`'s `timing.*` block
