@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 """Tests for the layout-pilot negative-control gate predicate (issue #338),
-the shared 7-step composed-layout stage pipeline (issue #445) and the shared
-schematic-to-generator parameter builders (issue #519).
+the shared 7-step composed-layout stage pipeline (issue #445), the shared
+compose-request mechanics (issue #542) and the shared schematic-to-generator
+parameter builders (issue #519).
 
 No simulator, no klt, no PDK, no network: the gate's tripped predicate is a
 pure function, exercised on inline dicts, plus one check that it reproduces
 the verdicts recorded in the committed results.json. The stage-pipeline
 tests run run_stage_pipeline() end-to-end in a scratch stage directory with
 a stubbed pilot.klt / pilot.measure_bbox_um, against the committed
-schematic netlist. The parameter-builder tests bind the three pure builders
-and every producer (pilot main, both stage tools) to the committed results
-records byte for byte.
+schematic netlist. The routing-mechanics tests replay both stage tools'
+routing callbacks on their tracked evidence and bind the requests they emit
+to the committed compose requests byte for byte. The parameter-builder tests
+bind the three pure builders and every producer (pilot main, both stage
+tools) to the committed results records byte for byte.
 
     python3 layout/pilot/tools/test_pilot.py   # or: python3 -m unittest
 """
 import contextlib
+import copy
 import hashlib
 import importlib.util
 import io
@@ -677,6 +681,129 @@ class TestStageReferenceBytes(unittest.TestCase):
         self.assertIn("the five instance cards",
                       pilot.cut_ref(("XM1", "XM2", "XM3", "XM4", "XM5"),
                                     "penta", "a b", ("note",)))
+
+
+# ------------------------------------------ shared routing mechanics (#542) ---
+
+def replay_routed_request(name, mod):
+    """A stage tool's build_routed_request run offline on what the pipeline
+    hands it, read from the stage's tracked evidence: the placed request, the
+    placement response and the per-block generator reports. Returns (the
+    emitted request, serialized exactly as the pipeline writes
+    evidence/<cell>.compose.request.json; that committed file's text; the
+    placed request after the call; its copy taken before)."""
+    ev = HERE.parent.parent / name / "evidence"
+    cell = mod.CELL
+    placed_req = json.loads(
+        (ev / ("%s.placed.request.json" % cell)).read_text())
+    placed = json.loads((ev / ("%s.placed.json" % cell)).read_text())
+    gen_reports = {b["id"]: json.loads(
+                       (ev / b["generator_report"]).read_text())
+                   for b in placed_req["blocks"]}
+    before = copy.deepcopy(placed_req)
+    routed = mod.build_routed_request(placed_req, placed, gen_reports)
+    return (json.dumps(routed, indent=2),
+            (ev / ("%s.compose.request.json" % cell)).read_text(),
+            placed_req, before)
+
+
+class TestRoutedRequestBytes(unittest.TestCase):
+    """The compose-request mechanics shared through stage.py (issue #542)
+    must keep both production routing callbacks byte-faithful: replayed on
+    the tracked inputs, each emits its committed compose request exactly --
+    key order, routed-net order and coordinates included -- and leaves the
+    placed request it was given untouched. The committed waypoints happen to
+    carry at most two decimals, so the waypoint precision each stage passes
+    is pinned by TestSharedRoutingMechanics, not by these bytes."""
+
+    def _assert_committed(self, name, mod):
+        emitted, committed, placed_req, before = (
+            replay_routed_request(name, mod))
+        self.assertEqual(emitted, committed)
+        self.assertEqual(placed_req, before)
+
+    def test_first_stage_request_bytes(self):
+        self._assert_committed("first_stage", first_stage)
+
+    def test_output_stage_request_bytes(self):
+        self._assert_committed("output_stage", output_stage)
+
+
+class TestSharedRoutingMechanics(unittest.TestCase):
+    """stage.py's compose-request mechanics (issue #542): one implementation
+    of the port transform, the leg formatter and the request assembly that
+    both stage callbacks carried as a private copy each."""
+
+    def test_placed_ports_translate_by_the_block_offset(self):
+        placed = {"blocks": [{"id": "a", "offset_um": {"x": 10.0, "y": 3.0}},
+                             {"id": "b", "offset_um": {"x": -2.5, "y": 0.25}}]}
+        reports = {"a": {"ports": [{"name": "U0_D",
+                                    "x_um": 1.5, "y_um": 2.25}]},
+                   "b": {"ports": [{"name": "U0_G",
+                                    "x_um": 0.5, "y_um": 1.0},
+                                   {"name": "U0_D",
+                                    "x_um": 1.0, "y_um": 1.0}]}}
+        self.assertEqual(stage.placed_ports(placed, reports),
+                         {("a", "U0_D"): (11.5, 5.25),
+                          ("b", "U0_G"): (-2.0, 1.25),
+                          ("b", "U0_D"): (-1.5, 1.25)})
+
+    def test_format_leg_rounds_each_waypoint_to_the_given_precision(self):
+        wps = [[1.12345649, 2.0], [3.0, 4.5678949]]
+        for ndigits, want in ((6, [[1.123456, 2.0], [3.0, 4.567895]]),
+                              (4, [[1.1235, 2.0], [3.0, 4.5679]])):
+            with self.subTest(ndigits=ndigits):
+                self.assertEqual(
+                    stage.format_leg(("a", "U0_D"), ("b", "U0_G"), wps,
+                                     ndigits=ndigits),
+                    {"from_pin": {"block": "a", "port": "U0_D"},
+                     "to_pin": {"block": "b", "port": "U0_G"},
+                     "waypoints_um": want})
+
+    def test_routed_request_orders_nets_and_copies_the_placed_request(self):
+        placed_req = {"connectivity": [{"net": "b", "pins": [1]},
+                                       {"net": "a", "pins": [2]}],
+                      "options": {"cell_name": "t"}}
+        before = copy.deepcopy(placed_req)
+        planes = {"a": "metal3", "b": "metal2"}
+        legs = {"a": ["L1"], "b": ["L0"]}
+        routed = stage.routed_request(placed_req, planes, legs)
+        self.assertEqual(json.dumps(routed), json.dumps({
+            "connectivity": [{"net": "b", "pins": [1], "layer_role": "metal2",
+                              "legs": ["L0"]},
+                             {"net": "a", "pins": [2], "layer_role": "metal3",
+                              "legs": ["L1"]}],
+            "options": {"cell_name": "t"},
+            "routing": {"layer_role": "metal2", "width_um": 0.28}}))
+        routed["options"]["cell_name"] = "x"
+        routed["connectivity"][0]["legs"].append("L9")
+        routed["connectivity"][1]["pins"].append(3)
+        self.assertEqual(placed_req, before)
+        reordered = stage.routed_request(placed_req, planes, legs,
+                                         nets=("a", "b"))
+        self.assertEqual([c["net"] for c in reordered["connectivity"]],
+                         ["a", "b"])
+        self.assertEqual(reordered["options"], {"cell_name": "t"})
+
+    def test_stage_callbacks_route_through_the_shared_mechanics(self):
+        """Both production callbacks take their ports, their legs and their
+        request from stage.py -- each leg at the stage's own waypoint
+        precision -- not from a private copy of the transform or the format."""
+        for name, mod, ndigits in (("first_stage", first_stage, 6),
+                                   ("output_stage", output_stage, 4)):
+            with self.subTest(stage=name), contextlib.ExitStack() as stack:
+                spies = {n: stack.enter_context(
+                    mock.patch.object(stage, n, wraps=getattr(stage, n)))
+                    for n in ("placed_ports", "format_leg", "routed_request")}
+                emitted, _, _, _ = replay_routed_request(name, mod)
+            conn = json.loads(emitted)["connectivity"]
+            self.assertEqual(spies["format_leg"].call_count,
+                             sum(len(c["legs"]) for c in conn))
+            self.assertEqual({c.kwargs["ndigits"]
+                              for c in spies["format_leg"].call_args_list},
+                             {ndigits})
+            for n in ("placed_ports", "routed_request"):
+                self.assertEqual(spies[n].call_count, 1)
 
 
 # ------------------------------------------ shared generator params (#519) ---

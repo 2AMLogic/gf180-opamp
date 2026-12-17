@@ -36,7 +36,6 @@ What this builds (issue #424, the second slice of #241):
 Outputs are deterministic (no wall-clock content in the GDS; klt zeros
 the GDS timestamp records) and written under layout/output_stage/.
 """
-import json
 import os
 import sys
 
@@ -152,12 +151,7 @@ def build_routed_request(placed_req, placed, gen_reports):
     spacing and the MIM's 1.2 um foreign clearance; every coordinate itself
     derives from the placed response's port positions and bboxes.
     """
-    offsets = {b["id"]: b["offset_um"] for b in placed["blocks"]}
-    ports = {}
-    for bid, rep in gen_reports.items():
-        for p in rep["ports"]:
-            ports[(bid, p["name"])] = (p["x_um"] + offsets[bid]["x"],
-                                       p["y_um"] + offsets[bid]["y"])
+    ports = stage.placed_ports(placed, gen_reports)
     P = lambda b, n: ports[(b, n)]  # noqa: E731
 
     bx = {b["id"]: b["bbox_um"] for b in placed["blocks"]}
@@ -173,10 +167,8 @@ def build_routed_request(placed_req, placed, gen_reports):
     ch_m6_mb1, ch_mb1_m7, ch_m7_cc, ch_cc_rz = ch
     x_east = placed["bbox_um"]["x1"] + 2.1    # east of rz, outside the stream
 
-    def leg(net, a, b, wps):
-        return {"from_pin": {"block": a[0], "port": a[1]},
-                "to_pin": {"block": b[0], "port": b[1]},
-                "waypoints_um": [[round(x, 4), round(y, 4)] for x, y in wps]}
+    def leg(a, b, wps):
+        return stage.format_leg(a, b, wps, ndigits=4)
 
     m6s, m6g, m6d, m6tw = (P("m6", p) for p in ("U0_S", "U0_G", "U0_D", "TAP_W"))
     mb1s, mb1g, mb1d, mb1ts = (P("mb1", p) for p in ("U0_S", "U0_G", "U0_D", "TAP_S"))
@@ -189,54 +181,46 @@ def build_routed_request(placed_req, placed, gen_reports):
             # XM6 source up to the pfet well ring's west tap (S and B are both
             # vdd on the card); the wire runs through the tap-port column so
             # it overlaps the router's via pad there.
-            leg("vdd", ("m6", "U0_S"), ("m6", "TAP_W"),
+            leg(("m6", "U0_S"), ("m6", "TAP_W"),
                 [[m6tw[0], m6s[1]], [m6tw[0], m6tw[1]]]),
         ],
         "vss": [
-            leg("vss", ("mb1", "U0_S"), ("mb1", "TAP_S"),
+            leg(("mb1", "U0_S"), ("mb1", "TAP_S"),
                 [[ch_m6_mb1 - 0.1, mb1s[1]], [ch_m6_mb1 - 0.1, vss_lane],
                  [mb1ts[0], vss_lane]]),
-            leg("vss", ("mb1", "TAP_S"), ("m7", "TAP_S"),
+            leg(("mb1", "TAP_S"), ("m7", "TAP_S"),
                 [[mb1ts[0], vss_lane], [m7ts[0], vss_lane]]),
-            leg("vss", ("m7", "TAP_S"), ("m7", "U0_S"),
+            leg(("m7", "TAP_S"), ("m7", "U0_S"),
                 [[m7ts[0], vss_lane], [ch_mb1_m7 - 0.2, vss_lane],
                  [ch_mb1_m7 - 0.2, m7s[1]]]),
         ],
         "ibias": [
-            leg("ibias", ("mb1", "U0_D"), ("mb1", "U0_G"),
+            leg(("mb1", "U0_D"), ("mb1", "U0_G"),
                 [[ch_mb1_m7 - 0.6, mb1d[1]], [ch_mb1_m7 - 0.6, ibias_lane],
                  [mb1g[0], ibias_lane]]),
-            leg("ibias", ("mb1", "U0_G"), ("m7", "U0_G"),
+            leg(("mb1", "U0_G"), ("m7", "U0_G"),
                 [[mb1g[0], ibias_lane], [m7g[0], ibias_lane]]),
         ],
         "vout": [
-            leg("vout", ("m6", "U0_D"), ("m7", "U0_D"),
+            leg(("m6", "U0_D"), ("m7", "U0_D"),
                 [[ch_m6_mb1 + 0.1, m6d[1]], [ch_m6_mb1 + 0.1, vout_lane],
                  [ch_m7_cc - 1.0, vout_lane], [ch_m7_cc - 1.0, m7d[1]]]),
-            leg("vout", ("m7", "U0_D"), ("rz", "R0_A"),
+            leg(("m7", "U0_D"), ("rz", "R0_A"),
                 [[ch_m7_cc - 1.0, m7d[1]], [ch_m7_cc - 1.0, vout_lane],
                  [ch_cc_rz - 0.9, vout_lane], [ch_cc_rz - 0.9, ra[1]]]),
         ],
         "n2": [
-            leg("n2", ("m6", "U0_G"), ("cc", "C0_BOT"),
+            leg(("m6", "U0_G"), ("cc", "C0_BOT"),
                 [[m6g[0], n2_lane], [cb[0] - 1.95, n2_lane],
                  [cb[0] - 1.95, cb[1]]]),
         ],
         "nz": [
-            leg("nz", ("cc", "C0_TOP"), ("rz", "R0_B"),
+            leg(("cc", "C0_TOP"), ("rz", "R0_B"),
                 [[ct[0], nz_lane], [x_east, nz_lane], [x_east, rb[1]]]),
         ],
     }
 
-    routed = json.loads(json.dumps(placed_req))
-    routed["routing"] = {"layer_role": "metal2", "width_um": 0.28}
-    out = []
-    for c in routed["connectivity"]:
-        c["layer_role"] = NET_PLANE[c["net"]]
-        c["legs"] = LEGS[c["net"]]
-        out.append(c)
-    routed["connectivity"] = out
-    return routed
+    return stage.routed_request(placed_req, NET_PLANE, LEGS)
 
 
 #: the device-parameter compare per model: the MOS (W, L), the MIM's
