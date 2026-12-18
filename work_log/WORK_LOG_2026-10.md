@@ -2,6 +2,41 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-18
+
+- **PR #261**: refactor: share retained-CSV loading and CMRR/PSRR figure compare across report crosschecks
+- **Issue #260** (closed): Hoist duplicated retained-CSV preamble from five report crosschecks into report_common
+- **PR #259**: sim: cmrr-mc Monte Carlo re-run under f6eeac7 with client models staged
+- **PR #257**: fix(sim): stage client model files on batch submits and correct the staging note
+- **PR #256**: docs(sim): record c6d73a3 vs f6eeac7 model-file comparison and the staging blocker
+- **PR #254**: sim: new-pin ICMR, step-response and passive-corner study records (f6eeac7)
+- **PR #252**: sim: nominal offset Monte Carlo re-run under open_pdks f6eeac7
+- **PR #251**: docs: Guide document maintenance update
+- **PR #250**: sim: re-run five cited experiments under open_pdks f6eeac7
+
+### 2026-10-17
+
+- **PR #244**: refactor: hoist MC snapshot writer, request sanitiser and sha256 into harness
+- **Issue #238** (closed): Hoist duplicated MC snapshot writer and request sanitiser into sim/harness.py
+- **PR #245**: refactor: hoist per-bench fingerprint wrappers into harness.fingerprint_api
+- **Issue #237** (closed): Collapse 14 copy-pasted fingerprint wrappers in sim/*/measurement_config.py into a harness factory
+- **PR #243**: build: re-pin open_pdks to f6eeac7 via ciel, search ~/.ciel before ~/.volare
+- **PR #236**: refactor(sim): hoist corner indexing, point persistence and re-derivation into harness
+- **Issue #235** (closed): Hoist transient-runner corner indexing, point persistence and re-derivation loops into sim/harness
+- **PR #234**: refactor(sim): hoist MC submit wrapper and scalar parser into harness
+- **Issue #232** (closed): Hoist duplicated MC submit() and parse_scalars() into sim/harness
+- **PR #230**: refactor(sim): hoist duplicated transient and MC runner helpers into harness
+- **Issue #229** (closed): Consolidate remaining byte-identical runner helpers (step-response/overdrive-recovery, MC runners) into sim/harness.py
+- **PR #228**: refactor(sim): hoist describe_backend and fmt_finite into harness, use remote_of
+- **Issue #225** (closed): Consolidate triplicated describe_backend/_fmt and inline remote lookups into sim/harness.py
+- **PR #224**: refactor(sim): remove unused helpers, imports and locals
+- **Issue #223** (closed): Remove dead code in sim/: unused helpers, imports, locals
+- **PR #220**: refactor(sim): share Ibias/CL testbench override helpers via harness
+- **Issue #218** (closed): Consolidate duplicated Ibias/CL testbench override helpers into sim/harness.py
+- **PR #221**: refactor: split characterization_report.py into sibling modules
+- **Issue #219** (closed): Split sim/report/characterization_report.py (4,915 lines) into sibling modules
+- **PR #216**: docs: add owner-mapped handoff for guard-confinement evidence
+
 ### 2026-10-16
 
 - **PR #211**: sim(cmrr-mc): record seed re-probe on fleet klt 0.7.0 (still not partition-invariant)
