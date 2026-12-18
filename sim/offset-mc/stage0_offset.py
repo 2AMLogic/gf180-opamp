@@ -21,7 +21,8 @@ What it does
    on every row, finite values, the valid follower window, the offset/vout
    cross-check and the seed identities. The CSV is then compared row by row
    -- and byte for byte -- with `run_offset_mc.extract_grid` applied to the
-   retained `klt` report.
+   retained `klt` report. The report's recorded Monte Carlo settings must
+   agree with the retained measurement fingerprint.
 2. Statistics per grid point with the driver's definitions
    (`run_offset_mc.stats_of`): mean, sample sigma (n-1), 3 sigma,
    |mean| + 3 sigma, skew, excess kurtosis, empirical min/max; and pooled
@@ -32,12 +33,9 @@ What it does
    measurement fingerprint are checked against the re-derived values; the
    historical 27 C / 3.30 V record's figure is recomputed from its own
    samples (history only).
-4. The gap to the consumer figures is reported at the grid's own conditions
-   only, each figure labelled historical or descriptive, and the noise
-   position is recorded: the bandgap's output band is known (0.1-10 Hz at
-   VREF) but its threshold, amplifier share and amplifier-input-to-VREF noise
-   gain are open, and the LDO waives its noise row, so no amplifier-referred
-   band or bound exists to integrate against and none is invented.
+4. Operating-condition and statistical limits are recorded with the evidence.
+   Consumer comparisons, the noise integral and requirement ratification
+   are tracked separately in issue #545.
 
 Output (append-only: an existing file is never overwritten with different
 bytes; a changed derivation must mint a new directory):
@@ -112,13 +110,6 @@ CONSUMER_SOURCES = {
     },
 }
 SOURCES_READ_ON = "2026-12-07"
-
-CONSUMER_FIGURES = {
-    "gf180-bandgap": {"label": "historical DUT", "random_3s_v": 0.5319e-3, "systematic_v": None,
-                      "offset_to_vref_vv": 16.13, "vcm_v": 0.704704},
-    "gf180-ldo": {"label": "descriptive", "random_3s_v": 2.33e-3, "systematic_v": 0.61e-3,
-                  "offset_to_vout_vv": 1.5, "vcm_v": 1.20},
-}
 
 _HIST_WORST_RX = re.compile(r"^- \*\*Worst corner by \|mean\| \+ 3 sigma\*\*: `(\w+)` \((\d+\.\d+) mV\)", re.M)
 
@@ -530,6 +521,30 @@ def parse_record(text: str) -> dict:
     }
 
 
+def check_mc_settings(report: dict, rec: dict, c: Checks) -> None:
+    """Bind the recorded klt request to the fingerprint before extracting samples."""
+    fingerprint_mc = rec["inputs"].get("monte_carlo")
+    environment = report.get("environment") if isinstance(report, dict) else None
+    report_mc = environment.get("monte_carlo") if isinstance(environment, dict) else None
+    name = "klt report: Monte Carlo settings equal the fingerprint"
+    if not isinstance(fingerprint_mc, dict) or not isinstance(report_mc, dict):
+        c.bad(name, "expected objects at grid record fingerprint inputs.monte_carlo "
+              "and klt-report.json environment.monte_carlo")
+        return
+    problems = []
+    for field, expected_type in (("n", int), ("seed", int), ("vary", str)):
+        recorded = report_mc.get(field)
+        fingerprinted = fingerprint_mc.get(field)
+        if (type(recorded) is not expected_type or type(fingerprinted) is not expected_type
+                or recorded != fingerprinted):
+            problems.append(f"{field}: report {recorded!r}, fingerprint {fingerprinted!r} "
+                            f"(expected matching {expected_type.__name__} values)")
+    c.add(not problems, name,
+          "klt-report.json environment.monte_carlo agrees with the grid record's fingerprint inputs: "
+          f"n={report_mc.get('n')}, seed={report_mc.get('seed')}, vary={report_mc.get('vary')!r}",
+          _first(problems))
+
+
 def check_record(text: str, rec: dict, stats: dict, worst: dict, nominal: dict[str, r.Stats], hist_worst: str,
                  jobs: list[str], c: Checks) -> None:
     """The grid record against the re-derived statistics (display precision),
@@ -574,10 +589,12 @@ def check_record(text: str, rec: dict, stats: dict, worst: dict, nominal: dict[s
             and ax.get("supply_v") == supplies and ax.get("vcm_v") == vcms and mc.get("n") == r.MC_N
             and mc.get("seed") == r.MC_SEED and mc.get("vary") == r.MC_VARY
             and inputs.get("experiment") == r.mc.EXPERIMENT)
-    c.add(same, "grid record: fingerprinted conditions equal the CSV's",
-          "grid `full`, 5 corners x 3 temperatures x 3 supplies with VCM = VDD/2, "
-          f"monte_carlo {{n: {r.MC_N}, seed: {r.MC_SEED}, vary: \"{r.MC_VARY}\"}}",
-          "the fingerprinted axes or Monte Carlo settings differ from the grid the CSV was taken on")
+    c.add(same, "grid record: fingerprinted conditions equal driver constants",
+          "fingerprint inputs agree with the driver: grid `full`, 5 corners x 3 temperatures x 3 supplies "
+          "with VCM = VDD/2, "
+          f"monte_carlo {{n: {r.MC_N}, seed: {r.MC_SEED}, vary: \"{r.MC_VARY}\"}}; "
+          "CSV counts, axes and derived seed identities are checked separately",
+          "the fingerprinted axes or Monte Carlo settings differ from the driver constants")
 
 
 def check_history(text: str, nominal: dict[str, r.Stats], c: Checks) -> str:
@@ -644,26 +661,6 @@ def consumer_url(repo: str) -> str:
     return f"https://github.com/2AMLogic/{repo}/blob/{s['commit']}/{s['path']}"
 
 
-def consumer_gaps(worst: dict, stats: dict, grid: r.Stats) -> list[tuple[str, str, str, float, str, float, float]]:
-    """(consumer, figure, status label, figure mV, grid statistic, grid mV, ratio grid / consumer)."""
-    we = worst["extreme"]
-    comparables = [
-        ("worst-point 3σ (mismatch only)", stats[we].three_sigma),
-        ("worst-point |mean|+3σ", stats[we].worst_extreme),
-        ("whole-grid pooled |mean|+3σ", grid.worst_extreme),
-    ]
-    out = []
-    for who, fig in CONSUMER_FIGURES.items():
-        for stat_label, value in comparables:
-            out.append((who, "input-referred random offset, 3σ", fig["label"], fig["random_3s_v"] * 1e3, stat_label,
-                        value * 1e3, value / fig["random_3s_v"]))
-        if fig["systematic_v"] is not None:
-            largest = max(abs(s.mean) for s in stats.values())
-            out.append((who, "systematic offset, worst corner, input-referred", fig["label"], fig["systematic_v"] * 1e3,
-                        "largest point |mean| over the grid (sampling-noise-limited; see below)", largest * 1e3, largest / fig["systematic_v"]))
-    return out
-
-
 def render_csv(b: Bundle) -> None:
     vcm_of = _vcm_of()
     buf = io.StringIO()
@@ -700,7 +697,6 @@ def render_note(b: Bundle) -> None:
     sp, rec = b.spread, b.rec
     src = f"records/{OUT_DIRNAME}"
     dr_link = f"../../../../{DR_REL}"
-    bg, ldo = CONSUMER_FIGURES["gf180-bandgap"], CONSUMER_FIGURES["gf180-ldo"]
     src_lines = [f"  - `{repo}` — [{CONSUMER_SOURCES[repo]['path']}]({consumer_url(repo)}) at "
                  f"`{CONSUMER_SOURCES[repo]['commit'][:12]}` ({CONSUMER_SOURCES[repo]['questions']})."
                  for repo in CONSUMER_SOURCES]
@@ -710,12 +706,14 @@ def render_note(b: Bundle) -> None:
     add(f"- **What this is**: Stage 0 of [DR-0007]({dr_link}) §5 for the offset row, generated by "
         f"`{EXP_REL}/stage0_offset.py` from committed evidence only: the statistics of the retained 45-point "
         f"mismatch Monte Carlo, re-derived per point and pooled over the consumers' temperature/supply range, "
-        f"with integrity checks, the gap to the consumer figures and the noise position. "
+        f"with integrity checks and operating-condition limits. **Non-ratifying evidence.** "
         f"**Offline: no simulation, no `klt` run, no fleet submission, no spend, no new measurement.**")
     add(f"- **What it is not**: no numeric offset or noise limit is proposed, ratified or judged here, and "
         f"nothing below is a PASS/FAIL, a tail-yield claim or a consumer-compatibility verdict. The noise and "
         f"offset rows of `spec/target-spec.md` stay `[TBD]` (DR-3 residuals (e1), (e2)). Stage 1/2 of the plan "
-        f"need their own operator approval ([DR-0007]({dr_link}) §5, §7).")
+        f"need their own operator approval ([DR-0007]({dr_link}) §5, §7). Consumer allocation and competitor "
+        f"comparisons, offset-to-VREF transfer, and the noise integral (including the known 0.1–10 Hz VREF band) "
+        f"are tracked in [issue #545](https://github.com/2AMLogic/gf180-opamp/issues/545).")
     add(f"- **Reproduce**: `python3 {EXP_REL}/stage0_offset.py --check` re-derives this note and both tables "
         f"from the committed inputs and compares byte for byte (exit 0 = current). It needs CPython ≥ 3.12 "
         f"(the CSVs carry full-precision skew and excess kurtosis, which depend on the 3.12 compensated float `sum`); "
@@ -763,7 +761,7 @@ def render_note(b: Bundle) -> None:
     add("")
     add("Unity-gain follower, `vout − vinp`, input-referred. Values in mV; σ is the sample sigma (n−1); skew and "
         "excess kurtosis use population moments — the definitions of every committed record "
-        "(`run_offset_mc.stats_of`). The mean contains the systematic offset.")
+        "(`run_offset_mc.stats_of`). The point mean includes systematic offset and mismatch sampling variation.")
     add("")
     add("| corner | T (°C) | VDD (V) | VCM (V) | N | mean | σ | 3σ | \\|mean\\|+3σ | min | max | skew | ex.kurt |")
     add("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -787,7 +785,8 @@ def render_note(b: Bundle) -> None:
     below = all(p.stats.worst_extreme <= b.stats[p.worst].worst_extreme for p in b.pooled)
     add("Pooling concatenates the samples of the member points, so a pooled σ holds the within-point mismatch "
         "spread *and* the spread of the point means, and the pooled skew / kurtosis mix distributions. A pooled "
-        "row describes the retained samples; it is not a bound"
+        "row describes the retained samples only. Process corners have no population weights, so pooled "
+        "statistics are descriptive and the per-point basis is required for any future bound"
         + (", and here every pooled |mean|+3σ sits below the worst single point of its subset (last column)."
            if below else "; it is not comparable with the worst single point of its subset (last column)."))
     add("")
@@ -811,11 +810,9 @@ def render_note(b: Bundle) -> None:
         f"combined (check {len(b.checks.rows)}: the variance identity closes to {sp['identity_rel_err']:.1e}).")
     temps_sigma = [p.stats.sigma for p in b.pooled if p.group == "temperature"]
     sup_sigma = [p.stats.sigma for p in b.pooled if p.group == "supply"]
-    n_slice = next(p for p in b.pooled if p.group == "temperature").stats.n
-    add(f"- **Precision.** A σ estimated from N samples carries a relative standard error of about "
-        f"{rel_se_pct(n):.1f} % at N = {n} (one point), {rel_se_pct(n_slice):.2f} % at N = {thousands(n_slice)} "
-        f"(one temperature or supply) and {rel_se_pct(n_units):.2f} % at N = {thousands(n_units)} (whole grid), "
-        f"normal approximation. The pooled σ is {min(temps_sigma)*1e3:.3f}–{max(temps_sigma)*1e3:.3f} mV over the "
+    add(f"- **Precision.** A single-point σ estimated from N = {n} samples carries a relative standard error "
+        f"of about {rel_se_pct(n):.1f} % under the normal approximation. The pooled σ is "
+        f"{min(temps_sigma)*1e3:.3f}–{max(temps_sigma)*1e3:.3f} mV over the "
         f"three temperatures and {min(sup_sigma)*1e3:.3f}–{max(sup_sigma)*1e3:.3f} mV over the three supplies; "
         f"this note draws no conclusion from their ordering.")
     add("")
@@ -837,79 +834,23 @@ def render_note(b: Bundle) -> None:
         f"{_uv(grid_at_nominal)} mV. The two estimates differ by {abs(hist - grid_at_nominal)*1e3:.2f} mV. "
         f"[Nominal-only re-mint](../20261018-130136-fbdbf60.md)")
     add("")
-    add("## 6. Gap to the consumer figures — at the grid's own conditions only")
+    add("## 6. Operating-condition limits")
     add("")
-    add("The consumer figures describe each consumer's **own in-tree amplifier**, are input-referred like the "
-        "grid statistic, and are quoted from the sources in §1. The two consumers differ in kind. "
-        "`gf180-bandgap` **does state an allocation**: any amplifier occupying its slot must meet the "
-        "0.5319 mV input-referred random 3σ input-offset allocation of its untrimmed budget (Q4); the figure's "
-        "provenance is a historical schematic, and its offset-to-VREF gain was measured on an earlier core "
-        "(labelled **historical DUT** there). `gf180-ldo`'s figures are **descriptive** (committed but descriptive: "
-        "the in-tree amplifier's budgeted contribution), and it allocates no separate amplifier offset ceiling (DR-0045 Q1).")
-    add("")
-    add("| Consumer figure | Status | Value (mV) | Grid statistic (this note) | Value (mV) | Ratio grid / consumer |")
-    add("|---|---|---|---|---|---|")
-    for who, what, label, figure, stat_label, value, ratio in consumer_gaps(b.worst, b.stats, grid):
-        add(f"| `{who}` {what} | {label} | {figure:g} | {_cell(stat_label)} | {value:.3f} | {ratio:.1f}× |")
-    add("")
-    add(f"- `gf180-bandgap` states its figure with the offset-to-VREF gain it was budgeted at: "
-        f"{bg['random_3s_v']*1e3:.4f} mV × {bg['offset_to_vref_vv']:g} V/V = "
-        f"{bg['random_3s_v']*bg['offset_to_vref_vv']*1e3:.2f} mV at VREF. The table compares input-referred values.")
-    add(f"- The LDO's divider gain is 1/β = {ldo['offset_to_vout_vv']:g}. Applying that gain to the worst grid "
-        f"|mean|+3σ ({_uv(b.stats[we].worst_extreme)} mV at VCM = {_vcm_of()[we[2]]:g} V) gives "
-        f"{ldo['offset_to_vout_vv']*b.stats[we].worst_extreme*1e3:.1f} mV at VOUT. This hypothetical output term "
-        "exceeds the LDO's descriptive 18 mV one-sided static allowance. Assessing its ratified ±36 mV "
-        "regulator-only window requires offset at the LDO's operating point and the other regulator errors, "
-        f"including load regulation. [LDO DR-0045, Q1–Q2]({consumer_url('gf180-ldo')})")
-    add(f"- **Operating points differ.** The grid's VCM is VDD/2 ({vcm_list} V). The LDO holds its amplifier "
-        f"inputs at {ldo['vcm_v']:.2f} V (DR-0045 Q2); the bandgap reports about {bg['vcm_v']:.4f} V at its "
-        f"nominal point only, measured on its earlier core, before the Q2 array change, and unreported over its range (Q6). Whether this block's offset at those operating "
-        f"points, without trim, would reach either consumer figure is **unknown**: it has not been measured. "
-        f"Section 8 gives the measured common-mode limits for both voltages.")
-    add(f"- **Systematic offset.** The {len(keys)} point means have a measured SD of {_uv(sp['sd_means_v'])} mV. "
-        f"Their estimated standard errors (point σ/√{n}) average {_uv(sp['expected_sd_means_v'])} mV. "
-        f"The largest absolute mean, {_uv(sp['max_abs_mean_v'])} mV, includes sampling variation, "
-        "so the table's ratio cannot isolate systematic offset. With mismatch switched off "
-        "(`sw_stat_mismatch = 0`), the grid record's deterministic control measures **−0.003 mV** "
-        f"at typical / 27 °C / 3.30 V. [Grid record, Controls section](../{SOURCE_RECORD}.md)")
-    add("- Every ratio above compares two different circuits at two different input common-mode voltages. No "
-        "ratio is a verdict. The bandgap's 0.5319 mV is an allocation for any amplifier in its slot, but the "
-        "amplifier target here stays `[TBD]` and compatibility at the bandgap's operating point is **unknown**; "
-        "the LDO's figures allocate no ceiling.")
-    add("")
-    add("## 7. Noise — known output band, no amplifier requirement")
-    add("")
-    add("DR-0007 §5 Stage 0 also re-integrates the retained noise spectra over each consumer-requested band "
-        "\"once Q3/Q5 define it\". The consumers define an output band at most, never an amplifier requirement:")
-    add("")
-    add("| Consumer | Answer | Source |")
-    add("|---|---|---|")
-    add(f"| `gf180-ldo` (Q3) | Output noise **not budgeted**: the output-noise row is explicitly waived "
-        f"(DR-0004 amendment A11, README note 7). The stretch column names a conditional \"10 Hz–100 kHz µVrms "
-        f"row if a consumer asks for one\" with no number, weighting or amplifier share. | "
-        f"[DR-0045 § Q3]({consumer_url('gf180-ldo')}) |")
-    add(f"| `gf180-bandgap` (Q5) | Output band **0.1–10 Hz at VREF** (known); the threshold is **not budgeted — "
-        f"TBD**, awaiting an operator ruling (A6), and the amplifier allocation and the "
-        f"amplifier-input-to-VREF noise gain are not stated. Its tracker holds a candidate derivation, "
-        f"labelled unratified there. | "
-        f"[`design/amplifier-allocation-answers.md` § Q5]({consumer_url('gf180-bandgap')}) |")
-    add("")
-    add("So the only known band is the bandgap's **0.1–10 Hz at VREF**; what is missing is the amplifier "
-        "requirement — a threshold, the amplifier's allocation and the amplifier-input-to-VREF noise gain — and "
-        "none is invented here: no threshold, no margin, no figure. Stage 0 of #62 is the offline offset increment, "
-        "so the noise integral over 0.1–10 Hz (recomputable from the retained spectra, which start at 0.1 Hz) is "
-        "**deferred**, not performed: the retained spectra are untouched and the noise row of "
-        "`spec/target-spec.md` stays `[TBD]` (DR-3 residual (e1)).")
-    add("")
-    add("## 8. Operating-condition limits and what this note does not establish")
-    add("")
-    add(f"- **Input common mode.** VCM = VDD/2 ({vcm_list} V) at every point. Offset at the consumers' VCM "
-        f"remains unmeasured (§6). The matched follower passed at the LDO's {ldo['vcm_v']:.2f} V at all "
-        f"45 PVT points, 15 mV above the common lower edge of 1.185 V. The smallest tail-device (XM5) "
-        f"saturation margin there was +11.1 mV. The bandgap's nominal {bg['vcm_v']:.4f} V (measured on its earlier core, before the Q2 array change) is below every "
-        "measured passing interval (lowest passing sample 0.925 V). A Stage 1 offset comparison at the Q6 "
-        "common mode would first need a valid amplifier operating point there. "
+    add(f"- **Input common mode.** VCM = VDD/2 ({vcm_list} V) at every point. "
+        f"The LDO holds its amplifier inputs at 1.20 V (DR-0045 Q2); the bandgap reports about 0.7047 V "
+        f"at its nominal point only, measured on its earlier core before the Q2 array change (Q6). "
+        f"Offset at these consumer common modes and reachability without trim remain unknown. "
+        "In the mismatch-off follower sweep, 1.20 V passed at all 45 PVT points with a minimum XM5 "
+        "saturation margin of +11.1 mV; validity under mismatch at that voltage is unmeasured. "
+        "The bandgap's nominal common mode is below every measured passing interval "
+        "(lowest passing sample 0.925 V). "
         "[Follower input common-mode sweep](../../../input-common-mode/records/20261010-164310-0127eb7.md)")
+    add(f"- **Systematic offset.** The {len(keys)} point means have a measured SD of {_uv(sp['sd_means_v'])} mV "
+        f"and estimated standard errors (point σ/√{n}) averaging {_uv(sp['expected_sd_means_v'])} mV. "
+        f"The largest absolute mean, {_uv(sp['max_abs_mean_v'])} mV, includes sampling variation. "
+        "With mismatch switched off (`sw_stat_mismatch = 0`), the grid record's deterministic control "
+        "measures **−0.003 mV** at typical / 27 °C / 3.30 V. "
+        f"[Grid record, Controls section](../{SOURCE_RECORD}.md)")
     add("- **Mismatch scope.** MOS mismatch only (`vary: \"mismatch\"`, `sw_stat_mismatch = 1`); global process "
         "enters through the five MOS corners only. `res_typical` + `mimcap_typical` at every point: the deck "
         "carries no resistor or MIM mismatch, and RZ/CC carry no DC current, so the DC offset does not depend on "
@@ -934,7 +875,7 @@ def render_note(b: Bundle) -> None:
         "(offset at the consumer VCM) and Stage 2 (noise at a consumer band) need their own operator approval "
         f"([DR-0007]({dr_link}) §5, §7), and the numeric record opens only after that (§7).")
     add("")
-    add("## 9. Reproduce")
+    add("## 7. Reproduce")
     add("")
     add("```")
     add(f"python3 {EXP_REL}/stage0_offset.py --check")
@@ -970,12 +911,17 @@ def build(root: Path = REPO_ROOT) -> Bundle:
     keys = r.grid_keys("full")
     temps, supplies, vcms = r.mc.grid_axes("full")
     vcm_of = dict(zip(supplies, vcms))
-    sm = load_samples(inputs["csv"], keys, CSV_HEADER)
-    facts = check_samples(sm, keys, r.MC_N, vcm_of, c, "retained CSV")
     try:
         report = json.loads(inputs["report"].read_bytes())
     except ValueError as exc:
         raise Stage0Error(f"{inputs['report']}: not JSON ({exc})") from None
+    record_text = inputs["record"].read_text(encoding="utf-8")
+    rec = parse_record(record_text)
+    check_mc_settings(report, rec, c)
+    if c.problems:
+        return empty
+    sm = load_samples(inputs["csv"], keys, CSV_HEADER)
+    facts = check_samples(sm, keys, r.MC_N, vcm_of, c, "retained CSV")
     jobs = [str(j.get("job_id", "?")) for j in r.remote_jobs(report)]
     check_report(sm, report, r.MC_N, vcm_of, c)
     hist_keys = [(p, r.TEMP_C, r.VDD_V) for p in r.CORNERS]
@@ -993,10 +939,9 @@ def build(root: Path = REPO_ROOT) -> Bundle:
         c.bad("historical record: corners", f"{len(r.CORNERS)} corners", f"{sorted(hist)}")
         return empty
     worst = r.worst_points(stats)
-    rec = parse_record(inputs["record"].read_text(encoding="utf-8"))
     hist_text = inputs["hist_record"].read_text(encoding="utf-8")
     hist_worst = check_history(hist_text, hist, c)
-    check_record(inputs["record"].read_text(encoding="utf-8"), rec, stats, worst, hist, hist_worst, jobs, c)
+    check_record(record_text, rec, stats, worst, hist, hist_worst, jobs, c)
     pooled = pooled_rows(sm.by_point, keys, stats)
     spread, closed = spread_facts(stats, next(p for p in pooled if p.group == "grid").stats)
     c.add(closed, "pooled-variance identity",

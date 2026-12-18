@@ -18,6 +18,7 @@ import contextlib
 import copy
 import datetime
 import io
+import json
 import re
 import sys
 import tempfile
@@ -207,31 +208,30 @@ class CommittedOutputTests(unittest.TestCase):
         self.assertLess(self.b.spread["sd_means_v"] * 1e3, 1.0)
         self.assertAlmostEqual(s.rel_se_pct(300), 4.09, places=2)
 
-    def test_consumer_gap_is_labelled_and_grid_conditions_only(self):
-        rows = s.consumer_gaps(self.b.worst, self.b.stats, next(p for p in self.b.pooled if p.group == "grid").stats)
-        self.assertEqual(len(rows), 7)
-        self.assertEqual({row[0] for row in rows}, {"gf180-bandgap", "gf180-ldo"})
-        self.assertEqual({(row[0], row[2]) for row in rows},
-                         {("gf180-bandgap", "historical DUT"), ("gf180-ldo", "descriptive")})
-        for _, _, _, figure, _, value, ratio in rows:
-            self.assertAlmostEqual(ratio, value / figure)
-        bg_3s = next(row for row in rows if row[0] == "gf180-bandgap" and row[4].startswith("worst-point 3σ"))
-        self.assertAlmostEqual(bg_3s[6], self.b.stats[self.b.worst["extreme"]].three_sigma / 0.5319e-3)
-        self.assertEqual(f"{bg_3s[6]:.1f}", "27.9")
-        for needle in ("at the grid's own conditions only", "historical DUT", "committed but descriptive",
-                       "is **unknown**: it has not been measured", "23.2 mV at VOUT",
-                       "1.20 V (DR-0045 Q2)", "0.7047 V", "1.485, 1.65, 1.815 V"):
-            with self.subTest(needle=needle):
-                self.assertIn(needle, self.b.note)
-
-    def test_noise_distinguishes_known_band_from_missing_requirement(self):
+    def test_note_limits_evidence_to_measured_operating_conditions(self):
         note = self.b.note
-        self.assertNotIn("no consumer band", note)
-        for needle in ("Output band **0.1–10 Hz at VREF** (known)", "none is invented here",
-                       "Output noise **not budgeted**", "threshold is **not budgeted — TBD**",
-                       "amplifier-input-to-VREF noise gain", "**deferred**, not performed"):
-            self.assertIn(needle, note)
-        self.assertNotRegex(note.split("## 7. Noise")[1].split("## 8.")[0], r"\d\s*µVrms")
+        for needle in ("Non-ratifying evidence", "1.20 V (DR-0045 Q2)", "0.7047 V",
+                       "1.485, 1.65, 1.815 V", "reachability without trim remain unknown",
+                       "validity under mismatch at that voltage is unmeasured",
+                       "Process corners have no population weights", "statistics are descriptive"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, note)
+        for needle in ("Ratio grid / consumer", "23.2 mV at VOUT", "0.5319 mV"):
+            self.assertNotIn(needle, note)
+
+    def test_ratification_questions_link_to_follow_up(self):
+        note = self.b.note
+        self.assertIn("https://github.com/2AMLogic/gf180-opamp/issues/545", note)
+        self.assertIn("0.1–10 Hz VREF band", note)
+        self.assertIn("offset-to-VREF transfer", note)
+        self.assertNotIn("## 7. Noise", note)
+
+    def test_report_settings_check_identifies_both_sources(self):
+        rows = {name: detail for name, _, detail in self.b.checks.rows}
+        detail = rows["klt report: Monte Carlo settings equal the fingerprint"]
+        self.assertIn("klt-report.json environment.monte_carlo", detail)
+        self.assertIn("grid record's fingerprint inputs", detail)
+        self.assertIn("n=300, seed=45, vary='mismatch'", detail)
 
     def test_note_keeps_both_rows_open_and_ratifies_nothing(self):
         note = self.b.note
@@ -259,7 +259,7 @@ class CommittedOutputTests(unittest.TestCase):
 
     def test_every_markdown_table_is_well_formed(self):
         widths = table_widths(self.b.note)
-        self.assertEqual(len(widths), 6)
+        self.assertEqual(len(widths), 4)
         for table in widths:
             with self.subTest(width=table[0]):
                 self.assertEqual(len(set(table)), 1, table)
@@ -536,7 +536,7 @@ class RecordCheckTests(unittest.TestCase):
         mutated = mutate(self.text, '"monte_carlo":{"model_switch":"sw_stat_mismatch","n":300,',
                          '"monte_carlo":{"model_switch":"sw_stat_mismatch","n":301,')
         self.assertIn("grid record: measurement fingerprint", "\n".join(self.problems(mutated)))
-        self.assertIn("grid record: fingerprinted conditions equal the CSV's", "\n".join(self.problems(mutated)))
+        self.assertIn("grid record: fingerprinted conditions equal driver constants", "\n".join(self.problems(mutated)))
 
     def test_fingerprint_hash_change_is_caught(self):
         mutated = mutate(self.text, "sha256 `d433e96768d0fd07", "sha256 `000000000000fd07")
@@ -608,6 +608,49 @@ class ParityTests(unittest.TestCase):
         self.assertEqual([c[:3] + c[4:] for c in note_cells], rec_cells)
         vcm_of = dict(zip(*r.mc.grid_axes("full")[1:]))
         self.assertEqual([c[3] for c in note_cells], [f"{vcm_of[float(c[2])]:g}" for c in rec_cells])
+
+
+class ReportSettingsTests(unittest.TestCase):
+    def test_contradictory_settings_refuse_all_output(self):
+        b = committed()
+        report = json.loads(b.inputs["report"].read_bytes())
+        mc = report["environment"]["monte_carlo"]
+        original = mc.copy()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, source in b.inputs.items():
+                target = root / source.relative_to(s.REPO_ROOT)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if name == "report":
+                    report_path = target
+                else:
+                    target.symlink_to(source)
+            out_dir = root / s.EXP_REL / "records" / s.OUT_DIRNAME
+            for field, value in (("n", 299), ("seed", 46), ("vary", "process")):
+                with self.subTest(field=field):
+                    mc.update(original)
+                    mc[field] = value
+                    report_path.write_text(json.dumps(report), encoding="utf-8")
+                    for args in ([], ["--stdout"], ["--check"]):
+                        with mock.patch.object(s, "REPO_ROOT", root), \
+                                contextlib.redirect_stdout(io.StringIO()) as out, \
+                                contextlib.redirect_stderr(io.StringIO()) as err:
+                            self.assertEqual(s.main(args), 1)
+                        self.assertIn("Monte Carlo settings equal the fingerprint", err.getvalue())
+                        self.assertIn(f"{field}: report {value!r}, fingerprint {original[field]!r}", err.getvalue())
+                        self.assertEqual(out.getvalue(), "")
+                        self.assertFalse(out_dir.exists())
+
+    def test_missing_or_malformed_settings_fail(self):
+        rec = committed().rec
+        valid = {field: rec["inputs"]["monte_carlo"][field] for field in ("n", "seed", "vary")}
+        for settings in (None, [], {}, dict(valid, n="300"), dict(valid, seed=True),
+                         dict(valid, vary=None)):
+            with self.subTest(settings=settings):
+                c = s.Checks()
+                s.check_mc_settings({"environment": {"monte_carlo": settings}}, rec, c)
+                self.assertTrue(c.problems)
+                self.assertIn("Monte Carlo settings equal the fingerprint", c.problems[0])
 
 
 class CliTests(unittest.TestCase):
@@ -697,9 +740,6 @@ class HelperTests(unittest.TestCase):
     def test_sources_are_pinned(self):
         self.assertEqual(s.SOURCE_RECORD, "20261010-185141-e4be1ac")
         self.assertEqual(s.OUT_DIRNAME, "20261010-185141-e4be1ac-stage0")
-        self.assertEqual((s.CONSUMER_FIGURES["gf180-bandgap"]["random_3s_v"], s.CONSUMER_FIGURES["gf180-ldo"]["random_3s_v"]),
-                         (0.5319e-3, 2.33e-3))
-        self.assertAlmostEqual(0.5319e-3 * 16.13 * 1e3, 8.58, places=2)
 
 
 if __name__ == "__main__":

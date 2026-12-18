@@ -163,7 +163,7 @@ record for the offset row (issue #120): `sim/report/characterization_report.py`
 parses both record formats and re-derives every per-point statistic and the
 worst points from `corners/<record>/offset_samples.csv`.
 
-## DR-0007 Stage 0 (issue #62): offline re-derivation at the consumers' range
+## DR-0007 Stage 0 (issue #62): offline offset evidence
 
 `stage0_offset.py` is Stage 0 of the noise/offset requirement plan
 ([DR-0007](../../spec/decision-records/0007-noise-offset-requirement-basis.md)
@@ -176,6 +176,8 @@ byte), re-derives the per-point statistics with the driver's definitions and
 pools them over the consumers' temperature/supply range (the whole grid, plus
 each temperature, supply, MOS corner and T × VDD cell), and checks the
 record's tables, headline and fingerprint against what it derived. The
+report's recorded Monte Carlo n, seed and variation mode must match the
+measurement fingerprint. The
 historical 27 °C / 3.30 V record's figure is recomputed the same way, as
 history only.
 
@@ -187,14 +189,14 @@ records/20261010-185141-e4be1ac-stage0/stage0_offset_per_point.csv   45 rows, fu
 records/20261010-185141-e4be1ac-stage0/stage0_offset_pooled.csv      21 pooled subsets, full precision
 ```
 
-The note gives provenance, the integrity results, the per-point and pooled
-statistics, the worst case (15.458 mV |mean| + 3 sigma at typical / 27 °C /
-3.30 V, the figure issue #62 cites), the gap to the consumer figures at the
-grid's own conditions only, and the noise position. It proposes, ratifies and
-judges no limit: the noise and offset rows of `spec/target-spec.md` stay
-`[TBD]`, and whether this block's offset at the consumers' input common mode
-(LDO 1.20 V, bandgap about 0.705 V, measured on the bandgap's earlier core) would reach either consumer figure is
-stated as unknown, not concluded.
+The non-ratifying note gives provenance, integrity results, per-point and
+descriptive pooled statistics, the worst case (15.458 mV |mean| + 3 sigma
+at typical / 27 °C / 3.30 V), the older nominal result as history, and
+the operating-condition limits. Both specification rows remain `[TBD]`.
+Offset at the consumers' input common modes (LDO 1.20 V and bandgap about
+0.705 V from its earlier core) remains unknown. The consumer and competitor
+comparisons, offset-to-VREF transfer, and noise integral are tracked in
+[issue #545](https://github.com/2AMLogic/gf180-opamp/issues/545).
 
 ## Running
 
