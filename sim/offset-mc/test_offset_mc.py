@@ -14,6 +14,7 @@ Monte Carlo grid.
 from __future__ import annotations
 
 import math
+import re
 import shutil
 import sys
 import tempfile
@@ -501,6 +502,51 @@ class GridTests(unittest.TestCase):
         probs = r.grid_rollup_crosscheck(st, rep)
         self.assertEqual(len(probs), 1)
         self.assertIn("fs / 27 C / 3.63 V", probs[0])
+
+    def test_grid_rollup_crosscheck_requires_distinct_known_ids(self):
+        rep = grid_report(4)
+        st = r.grid_stats(r.extract_grid(rep, "full", 4)[0])
+        keys = list(st)[:2]
+        cid = {k: next(re.sub(r"/mc\d+$", "", c["corner_id"]) for c in rep["corners"] if r._point_of(c) == k)
+               for k in keys}
+
+        def entry(k, ident=None, scale=1.0):
+            return {"corner_id": ident or cid[k], "mean": st[k].mean, "stddev": scale * st[k].sigma}
+
+        def run(entries):
+            rep["measurements"] = [{"name": "vos_v", "monte_carlo": {"by_corner": entries}}]
+            only = {k: st[k] for k in keys}
+            return r.grid_rollup_crosscheck(only, rep)
+
+        self.assertEqual(run([entry(keys[0]), entry(keys[1])]), [])
+        # wrong statistics under an unknown ID: must not be skipped silently
+        self.assertTrue(any("matches no grid point" in p for p in
+                            run([entry(keys[0]), entry(keys[1], cid[keys[1]] + "-typo", 2.0)])))
+        # wrong statistics under the next point's ID: duplicate, not overwritten
+        self.assertTrue(any("duplicate corner_id" in p for p in
+                            run([entry(keys[0]), entry(keys[1], cid[keys[0]], 2.0)])))
+
+    def test_malformed_rollup_is_an_integrity_error_not_an_empty_rollup(self):
+        rep = grid_report(4)
+        st = r.grid_stats(r.extract_grid(rep, "full", 4)[0])
+        good = [{"corner_id": re.sub(r"/mc\d+$", "", c["corner_id"]), "mean": 0.0, "stddev": 1.0}
+                for c in rep["corners"][:2]]
+
+        def run(by_corner):
+            rep["measurements"] = [{"name": "vos_v", "monte_carlo": {"by_corner": by_corner}}]
+            return r.grid_rollup_crosscheck(st, rep)
+
+        # a non-object entry among valid ones (JSON null) is named, not dropped
+        self.assertTrue(any("by_corner`[0]" in p for p in run([None] + good)))
+        # an object keyed by corner id instead of a list is named, not iterated as strings
+        self.assertTrue(any("not a list" in p for p in run({e["corner_id"]: e for e in good})))
+        with self.assertRaises(r.RollupIntegrityError):
+            r.klt_rollup(rep)
+        # a genuinely absent rollup keeps its existing behaviour
+        rep["measurements"] = [{"name": "vos_v", "monte_carlo": {}}]
+        self.assertEqual(r.grid_rollup_crosscheck(st, rep), [])
+        rep["measurements"] = [{"name": "vos_v"}]
+        self.assertEqual(r.klt_rollup(rep), {})
 
     def test_nominal_reference_reproduces_the_committed_27c_record(self):
         ref = r.nominal_reference()
