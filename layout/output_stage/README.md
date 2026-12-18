@@ -66,31 +66,19 @@ with `.subckt output_stage n2 vout ibias vdd vss` (`nz` internal).
 
 ## Regenerate (one command, from a clean checkout)
 
+Follow the [shared regeneration setup](../README.md#regeneration-setup),
+then run this command from the repository root.
+
 ```
 layout/output_stage/regen.sh
 ```
 
-Same identity gate as `layout/pilot/regen.sh` and
-`layout/first_stage/regen.sh`; refuses to run on any mismatch, then rebuilds
-`gds/ ref/ extracted/ evidence/` and `results.json`. The pin was bumped from
-`klt 0.8.0` deliberately (issue #432) so all three sibling directories share
-one klt identity; #424's original AC froze it because the bump was out of
-scope there, not because the pin was permanent. When a release carries
-commit `1ad4a837f657`, bump all three directories together again and
-re-verify the numbers here.
+The script rebuilds `gds/ ref/ extracted/ evidence/` and `results.json`
+without running ngspice.
 
-| Item | Pinned identity |
-|---|---|
-| klayout-tools | `klt 0.9.3.dev3808+g1ad4a837f657` — commit `1ad4a837f657` of `2AMLogic/klayout-tools`, **not a PyPI release**: no release up to 0.9.2 carries it (`layout/first_stage/` needs its `diff_pair` `pitch_x_um`, klt#6242). Reproduce in a throwaway env first on PATH: `uv venv V && uv pip install --python V/bin/python "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@1ad4a837f657" klayout==0.30.12 && PATH=V/bin:$PATH layout/output_stage/regen.sh` (that exact install reports the pinned version string) |
-| PDK | `gf180mcuD`, `open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`~/.ciel/gf180mcuD`) |
-| klayout python / klt's engine | `0.30.12`, pinned explicitly (`PILOT_KLAYOUT_PIN`); `tools/output_stage.py` refuses the run on a mismatch |
-
-Nothing is installed on the host; no ngspice is run.
-
-**Reproducibility, as measured at the pin above (klt
-0.9.3.dev3808+g1ad4a837f657 / klayout 0.30.12): regenerations are
-byte-identical.** Two consecutive runs of `regen.sh` from a clean checkout
-produce the same composed-GDS sha256
+With klt 0.9.3.dev3808+g1ad4a837f657 and KLayout 0.30.12, two
+consecutive runs of `regen.sh` from a clean checkout produced the same
+composed-GDS sha256
 (`9555a13c4d1b14e20c9d41b4eb49296ff503f546b87a532d9eb7d76acbde5587`) and a
 byte-identical `results.json` (verified with `cmp` while preparing this
 README). The one moving field across runs is
