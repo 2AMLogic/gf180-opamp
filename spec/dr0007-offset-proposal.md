@@ -11,8 +11,8 @@
   [`target-spec.md`](target-spec.md): the noise and offset rows stay
   `[TBD]` (DR-3 residuals (e1), (e2)). It authorizes no simulation, fleet
   submission, spend, circuit change or new measurement. Acceptance of the
-  PR that carries it completes this draft's review only; the numeric
-  ratification is the numbered record's own independent two-key approval.
+  PR that carries it completes this draft's review. The numbered record
+  needs its own independent reviews and operator approval (§5).
 - **Date**: 2026-12-19. **Build base**: `87b47b5d` (`origin/main`).
 - **Prepared by**: Builder agent, issue #62 — the preparation direction
   selected on 2026-12-19 (option a: a consumer-derived offset proposal with
@@ -137,8 +137,23 @@ ratified.
 - **No tail-yield demonstration.** 3σ at N = 300 is a statistic. A
   single-point σ carries a relative standard error of about 4.1 %, the worst
   of 45 noisy estimates is biased high, and N = 300 cannot check the tails.
-- **Systematic offset at one point only.** Mismatch-off, −0.003 mV at
-  typical / 27 °C / 3.30 V; the other 44 points are unmeasured (O5).
+- **Mismatch-off follower error at VCM = VDD/2 (O5).** The matched-device
+  ICMR bench retains the DC servo follower's output across the grid. Select
+  `2 * vcm_v == vdd_v` in the [tracked samples](../sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv)
+  identified by the [ICMR record](../sim/input-common-mode/records/20261102-223808-79ec73a.md#stored-evidence).
+  All 45 distinct PVT points pass the ICMR criteria. Their signed tracking
+  error, `1000 * (vout_v - vcm_v)`, ranges from **−0.035 to +0.015 mV**
+  at the CSV's 1 µV output resolution. This observable includes finite
+  follower gain (Stage 0 offset note §6).
+- **Nominal cross-check.** At typical / 27 °C / 3.30 V the ICMR output is
+  1.649986 V for a 1.650 V input, giving **−0.014 mV**. The dedicated
+  offset bench directly measures `v(vout) - v(vinp)` on a wired follower
+  at 10 µA. Its single deterministic switch-off control gives **−0.003 mV**.
+  The displayed values differ by 11 µV, more than one ICMR output digit.
+  The same offset bench's 40 switch-off Monte Carlo units all give
+  −0.014 mV at displayed precision. The records do not isolate the cause
+  of the deterministic control's difference. Keep both readings with their
+  methods when reporting systematic offset. [Offset controls](../sim/offset-mc/records/20261102-180605-ce516ce.md#controls)
 - **Pin currency.** The grid record predates the current harness pin; the
   re-mint at the current pin, record `20261102-180605-ce516ce`, reports a
   byte-identical sample file (Stage 0 note §1).
@@ -221,7 +236,7 @@ inputs that bear on this row. Every row is open.
 | O2 | Offset-to-VREF gain on the **current core**; amplifier VCM over the range | Validity of `G_off` beyond the historical DUT; the measured comparison at the bandgap VCM | `gf180-bandgap` | 16.13 V/V and ≈ 0.7047 V are historical DUT, the VCM nominal only | V/V; `sns1`/`sns2` per PVT point |
 | O3 | Offset at VCM = 1.20 V with mismatch on | Measured compliance at the LDO VCM | This block | Unmeasured; a DR-0007 §5 Stage 1 item that needs execution approval | σ ratios against the VDD/2 grid (§4.4) |
 | O4 | A valid operating point near VCM = 0.70 V | Any measurement at the bandgap VCM | This block (none as drawn) and `gf180-bandgap` (its common-mode choice) | ≈ 0.7047 V is below every passing interval | A common mode inside the measured ICMR, or a changed slot requirement |
-| O5 | Systematic (mismatch-off) offset over the 45 points | The counterpart of the LDO's 0.61 mV systematic worst corner | This block | Measured at one point (−0.003 mV); a deterministic run is not authorized | Per-point mismatch-off offset |
+| O5 | Systematic (mismatch-off) offset over the 45 points | Comparison with the LDO's 0.61 mV systematic worst corner | This block | ICMR follower error is available at every mid-supply point. The dedicated offset bench has a deterministic control only at nominal (§3.2). | Cite the retained range for mid-supply follower error. A claim specific to the dedicated bench still needs a disposition of the nominal discrepancy. |
 | N1 | 0.1–10 Hz VREF noise threshold (ruling A6) | Noise row | `gf180-bandgap` operator | TBD | µVrms, 0.1–10 Hz at VREF |
 | N2 | Amplifier share α of that budget | Noise row | `gf180-bandgap` | Not stated | Fraction of the power budget |
 | N3 | Amplifier-input-to-VREF noise gain over 0.1–10 Hz | Noise row | `gf180-bandgap` | Not stated; only the DC 16.13 V/V is committed | `\|H(f)\|`, or a flat V/V with its band of validity |
@@ -253,13 +268,12 @@ path. Every failed or invalid unit is kept and counted. Out of scope (§5
 Stage 3): passive spread, global process beyond the five corners, VCM axes
 beyond those named by Q2/Q6, and the historical 13 500-unit-per-VCM matrix.
 
-**Further validation identified.** None is approved or requested by this
-draft; each would need its own approval.
+**Further validation.** Each new run would need its own approval.
 
 | Item | Question | Scope | Pre-submit estimate required |
 |---|---|---|---|
 | Stage 1 (O3) | Does offset at VCM = 1.20 V with mismatch on differ from the VDD/2 grid? | DR-0007 §5 as written: 45 points × one added VCM × N = 100 first pass = 4 500 units, base seed 45 (paired with the grid); escalate to N = 300 only on points whose σ differs from the matching VDD/2 σ by more than the N = 100 sampling error (≈ 7 %); mismatch-off and M1 width-imbalance controls; decided on σ ratios, not on a PASS/FAIL against any limit | Wall time and Spot cost of the 4 500-unit request, and of the escalation, are unknown until a pre-submit estimate is produced. The only figure on record is DR-0007 §5's linear scaling of the sharded 13 500-unit wall time: ≈ 1 600 s (± 50 %), an estimate, not a measurement. Spot cost is a named unknown |
-| Systematic offset (O5) | What is the mismatch-off offset over the 45 points? | 45 deterministic units (mismatch off) on the existing follower bench. Not a DR-0007 §5 stage; needs its own scope | A pre-submit estimate (not produced) |
+| Systematic offset (O5) | Does the dedicated bench reproduce the ICMR follower error at the off-nominal points? | Use the retained 45-point range for mid-supply tracking error. If the numbered record needs the dedicated measurement, first reconcile the nominal controls and identify which off-nominal points need a matched comparison. | Zero new units for the retained range. Any dedicated comparison needs a separate scope, estimate and operator approval. |
 | Stage 2 (noise) | Would a consumer noise band need new runs? | None for 0.1–10 Hz, which lies inside the retained 0.1 Hz–10 MHz sweep and is already integrated. A band below 0.1 Hz, or a corner not on the grid, would need one `klt sim` `.noise` request on the 45-point grid | None while N1–N3 are open |
 
 The operator's approval of any of these must cite DR-0007's PR, the Q1–Q6
@@ -298,8 +312,8 @@ Not unconditionally, and not for the noise row.
   the validation of §4.4 — the operator's call.
 - **B4 — no Stage 1/2 execution is approved.** Any run the record is to
   rely on needs the separate approval with its pre-submit estimate.
-- **B5 — ratification.** The numbered record itself needs independent
-  two-key approval; this draft's review is not it.
+- **B5 — ratification.** The numbered record needs both non-author spec
+  reviews and the operator's approval of its carrying PR (§5).
 
 An unresolved condition is an acceptable result for this draft: its
 completion point is review acceptance, and #62 stays open for the numbered
@@ -323,8 +337,12 @@ must (DR-0007 §7 and the parent acceptance criteria remaining on #62):
 5. disclose the measured gap of §3 as measured, not met, and leave the
    limit where the derivation puts it: an unreachable limit is routed, not
    loosened (DR-0007 §4 rule 5);
-6. obtain independent two-key ratification: Judge review plus
-   Champion/operator merge of that record's PR.
+6. obtain both independent, non-author spec reviews on that record's PR.
+   The [EE key](../ratification/ee-key/SKILL.md) assesses technical soundness
+   and the [market key](../ratification/market-key/SKILL.md) assesses
+   competitiveness. The PR also goes through Judge review and Champion/operator
+   merge. The operator's approval of the PR carrying the derived limit
+   ratifies it under [DR-0007 §1](decision-records/0007-noise-offset-requirement-basis.md).
 
 Decisions reserved for the operator, none made here: whether the bandgap's
 allocation is accepted as this block's allocation; the A6 disposition (B1,
