@@ -111,14 +111,20 @@ and the other rows' predictions stand until measured.
 Slew rate, output swing and quiescent power are measured and pass at 45/45
 PVT points ([record `20261018-215237-119ceb4`](../sim/slew-swing-power/records/20261018-215237-119ceb4.md)).
 Area and post-layout verification depend on layout, which has no committed
-evidence. All measured results above are schematic-level with passives at
-typical only: the PVT grid varies the MOS corner, temperature and supply, and
-independent resistor/capacitor corners are not covered (record policy line,
-see also `20261018-215237-119ceb4`), so "PASS" means MOS/T/VDD-grid only.
-The records cited above are the open_pdks `f6eeac7` re-pin set of
-[`sim/README.md`](../sim/README.md) ("PDK re-pin re-runs", issue #240); the
-`c6d73a3` records they replace reported the same values and stay committed
-unchanged.
+evidence. The six graded schematic results use 45 PVT points that vary MOS
+corner, temperature and supply with typical resistor and capacitor models.
+The minimum phase margin on this grid is 71.99°. Supplementary AC studies
+vary RZ and CC independently at three PVT points (27 cells) and across all
+45 points (405 cells). Both sweeps give a minimum phase margin of 64.47°.
+See the [27-cell study](../sim/gain-gbw-pm/records/20261018-220333-119ceb4.md)
+and the [405-cell study](../sim/gain-gbw-pm/records/20261018-220338-119ceb4.md).
+
+The open_pdks `f6eeac7` re-pin reproduced the six graded worst-case values
+and their 45/45 pass counts from `c6d73a3`. At typical / 27 °C / 3.30 V,
+both grids report 273.66 µW of quiescent power. The separate local nominal
+control measured 266.3 µW on `c6d73a3` and 273.7 µW on `f6eeac7`. The
+[PDK re-pin notes](../sim/README.md#pdk-re-pin-re-runs-issue-240) list the
+local control changes under “Values that differ”.
 
 The input common-mode range row is **not** one of
 [DR-3](decision-records/0003-target-spec-ratification.md)'s dispositions.
