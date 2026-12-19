@@ -124,7 +124,7 @@ def render_offset_drift(a, od: dict) -> None:
     if not od["available"]:
         a(f"Not available: {od['reason']}.")
         return
-    a(f"Derived offline from the retained per-sample offsets of the selected offset Monte Carlo record "
+    a(f"Derived offline from the per-point table of the selected offset Monte Carlo record "
       f"([`{od['record']}`]({link_from_reports(od['record'])}), sha256 `{od['record_sha256']}`; samples "
       f"{ev_cite({'path': od['input'], **od['input_pin']})}, sha256 `{od['input_sha256']}`). No simulation was run, "
       f"no verdict is given and no bound is proposed. Offsets in uV, drifts in uV/C; N={od['n_per_point']} per point; "
@@ -185,7 +185,7 @@ def retained_inventory_line(rep: dict) -> str:
     by: dict = {}
     for e in rep["retained_evidence"]:
         by[e["pinned_by"]] = by.get(e["pinned_by"], 0) + 1
-    line = f"{len(rep['retained_evidence'])} file(s): " + ", ".join(f"{n} {k}" for k, n in sorted(by.items()))
+    line = f"{len(rep['retained_evidence'])} entries: " + ", ".join(f"{n} {k}" for k, n in sorted(by.items()))
     if by.get(PIN_MANIFEST):
         line += (". Bytes in the checkout are re-derived and checked against their record; a file that is only in "
                  "the artifact store is verified against its manifests/artifacts/ manifest entry and disclosed "

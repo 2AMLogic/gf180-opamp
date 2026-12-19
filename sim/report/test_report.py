@@ -79,6 +79,8 @@ PSRR_STUDY_REC = "20261018-220353-119ceb4"  # issue #155 full RZ x CC x PVT stud
 PSRR_STUDY_MD = f"{PSRR}/records/{PSRR_STUDY_REC}.md"
 PSRR_STUDY_DIR = f"{PSRR}/corners/{PSRR_STUDY_REC}"  # cited dir; its curves are the tracked copies below
 PSRR_STUDY_TWIN = f"{PSRR}/corners/20261018-152838-0579f26"
+PSRR_PLAN = f"{PSRR_STUDY_DIR}/partitions.json"
+PSRR_MANIFEST = f"manifests/artifacts/psrr-{PSRR_STUDY_REC}.manifest.json"
 STEP = "sim/step-response"
 STEP_REC = "20261018-220328-119ceb4"  # issue #113 retuned follower step record (ungraded supplementary, #198; #240 re-pin)
 STEP_PRE_RETUNE_REC = "20261010-082214-a2cc91f"  # issue #113 first record: pre-retune DUT
@@ -156,6 +158,12 @@ def rows_by_key(rep):
     return {r["key"]: r for r in rep["rows"]}
 
 
+def artifact_entry(name, data):
+    sha = hashlib.sha256(data).hexdigest()
+    return {"name": name, "sha256": sha, "size": len(data), "kind": "evidence",
+            "producer": {"tool": "klt"}, "uri": f"artifact:evidence/x/{sha}"}
+
+
 class ScratchRootTest(unittest.TestCase):
     """Base fixture: a throw-away copy of the committed records + spec, per test.
 
@@ -214,6 +222,25 @@ class ScratchRootTest(unittest.TestCase):
         now = hashlib.sha256((self.root / copy_rel).read_bytes()).hexdigest()
         self.assertEqual(t.count(declared), 1, f"{rec_rel}: the declared sha256 must occur exactly 1x")
         p.write_text(t.replace(declared, now, 1))
+
+    def stage_plan(self, mutate=None):
+        """Use the tracked plan as fixture data and update both pins in the scratch tree."""
+        data = (REPO / PSRR_STUDY_TWIN / "partitions.json").read_bytes()
+        if mutate:
+            plan = json.loads(data)
+            mutate(plan)
+            data = json.dumps(plan).encode()
+        p = self.root / PSRR_PLAN
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+        mp = self.root / PSRR_MANIFEST
+        doc = json.loads(mp.read_text())
+        entry = next(e for e in doc["entries"] if e["name"] == PSRR_PLAN)
+        new = artifact_entry(PSRR_PLAN, data)
+        self.edit(PSRR_STUDY_MD, f"| `{PSRR_PLAN}` | {entry['size']} | `{entry['sha256']}` |",
+                  f"| `{PSRR_PLAN}` | {new['size']} | `{new['sha256']}` |")
+        entry.update(new)
+        mp.write_text(json.dumps(doc))
 
 
 class SupplementaryStudyTest(ScratchRootTest):
@@ -1598,8 +1625,8 @@ class OffsetDriftView(unittest.TestCase):
                 k = cr._okey(proc, t, vdd)
                 order.append(k)
                 stats[k] = cr.offset_stats(self.samples(m, s, n))
-        return {"grid": True, "order": order, "sample_stats": stats, "n_per_point": n,
-                "seed_independence": "independent", "retained": {"path": "x.csv", "sha256": "0" * 64}}
+        return {"grid": True, "order": order, "stats": stats, "n_per_point": n,
+                "retained": {"path": "x.csv", "sha256": "0" * 64}}
 
     REC = {"path": "r.md", "sha256": "1" * 64}
 
@@ -1669,7 +1696,7 @@ class OffsetDriftView(unittest.TestCase):
         rev = {("ff", "3.63"): dict(reversed(list(g2.items()))), ("typical", "3.30"): dict(reversed(list(g1.items())))}
         ex = self.make_ex(rev)
         ex["order"] = list(reversed(ex["order"]))
-        ex["sample_stats"] = dict(reversed(list(ex["sample_stats"].items())))
+        ex["stats"] = dict(reversed(list(ex["stats"].items())))
         b = cr.offset_drift_view(ex, self.REC)
         key = lambda g: (g["process"], g["vdd_v"])
         self.assertEqual({key(g): g for g in a["groups"]}, {key(g): g for g in b["groups"]})
@@ -1723,18 +1750,18 @@ class OffsetDriftView(unittest.TestCase):
         self.assertEqual((od["n_per_point"], od["temps_c"], len(od["groups"])), (300, [-40.0, 27.0, 125.0], 15))
         self.assertEqual(od["input_sha256"], hashlib.sha256((REPO / OFF_GRID_TWIN).read_bytes()).hexdigest())
         self.assertEqual(od["record_sha256"], hashlib.sha256((REPO / OFF_GRID_MD).read_bytes()).hexdigest())
-        self.assertEqual(od["seed_independence"], "independent")
+        self.assertEqual(od["seed_independence"], "unknown")
         # agrees with the row's own worst point (15.458 mV at typical / 27 C / 3.30 V)
         w = od["worst_overall"]
         self.assertEqual((w["process"], w["temp_c"], w["vdd_v"]), ("typical", 27.0, "3.30"))
-        self.assertAlmostEqual(w["abs3_uv"] / 1e3, 15.458, places=3)
+        self.assertAlmostEqual(w["abs3_uv"] / 1e3, 15.458, delta=0.002)
         self.assertAlmostEqual(w["abs_mean_uv"] + w["three_sigma_uv"], w["abs3_uv"], places=3)
         # no verdict anywhere; the ratified-row summary is untouched
         self.assertNotIn("\"verdict\"", json.dumps(od))
         self.assertEqual(rows_by_key(rep)["offset"]["verdict"], None)
         md = cr.render_md(rep)
         self.assertIn("## Offset temperature drift and systematic-vs-statistical split (derived; not graded)", md)
-        self.assertIn("| typical | 3.30 | 27 | 618.7 | 14839.4 | 15458.1 | 4.0 % |", md)
+        self.assertIn("| typical | 3.30 | 27 | 619.0 | 14838.0 | 15457.0 | 4.0 % |", md)
         ev = json.loads(cr.render_evidence(cr.render_json(rep)))
         self.assertEqual(ev["report_derived"]["offset_temperature_drift"]["input_sha256"], od["input_sha256"])
         self.assertFalse(ev["report_derived"]["offset_temperature_drift"]["graded"])
@@ -1782,7 +1809,7 @@ class OffsetDriftView(unittest.TestCase):
             rehash()
             with self.assertRaisesRegex(cr.ReportError, r"invalid sample 0"):
                 cr.build(root, manifest())
-            # shared mismatch seeds across temperatures are disclosed (values untouched)
+            # Changes confined to seed columns leave the table-based drift figures unchanged.
             p.write_text((REPO / OFF_GRID_TWIN).read_text())
             t = p.read_text().splitlines(keepends=True)
             a = next(i for i, l in enumerate(t) if l.startswith("typical,-40.0,2.97,1.485,0,"))
@@ -1793,7 +1820,7 @@ class OffsetDriftView(unittest.TestCase):
             p.write_text("".join(t))
             rehash()
             od = cr.build(root, manifest())["offset_drift"]
-            self.assertEqual(od["seed_independence"], "shared")
+            self.assertEqual(od["seed_independence"], base["seed_independence"])
             self.assertEqual(od["groups"][0]["drift_fit"], base["groups"][0]["drift_fit"])
             self.assertNotEqual(od["input_sha256"], base["input_sha256"])
 
@@ -3139,23 +3166,8 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
     WORST_10K = "| PSRR+ 10 kHz | **61.09** | ss / 125 C / 2.97 V / RZ worst / CC worst |"
     CELL = "| typical / -40 C / 2.97 V / RZ typical / CC best | 86.11 | 66.32 | 104.83 | 104.64 | +0.897 | +0.032 |"
     BINDING_DAT = f"{PSRR_STUDY_TWIN}/ss__r-worst__c-worst_125c_2.97v.psrr.dat"  # the tracked copy (issue #240)
-    PARTITIONS = f"{PSRR_STUDY_DIR}/partitions.json"  # store-only in a clean checkout: manifest-pinned
-    PARTITIONS_MANIFEST = f"manifests/artifacts/psrr-{PSRR_STUDY_REC}.manifest.json"
-
-    def stage_plan(self, mutate=None):
-        """Fixture: the partition plan present at its cited path. The stored original is not in
-        git (issue #271) and the manifest pins its sha256, so drop that manifest from the scratch
-        root and lay down the committed plan of the twin run (same population) instead, then apply
-        `mutate(plan dict)`."""
-        (self.root / self.PARTITIONS_MANIFEST).unlink(missing_ok=True)
-        p = self.root / self.PARTITIONS
-        p.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / PSRR_STUDY_TWIN / "partitions.json", p)
-        d = json.loads(p.read_text())
-        if mutate:
-            mutate(d)
-            p.write_text(json.dumps(d))
-        return p
+    PARTITIONS = PSRR_PLAN
+    PARTITIONS_MANIFEST = PSRR_MANIFEST
 
     # ---- positive: selected, hashed, displayed ----
     def test_explicitly_selected_beside_the_unchanged_primary_record(self):
@@ -3342,6 +3354,36 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
                      r"\(manifests/artifacts/psrr-20261018-220353-119ceb4\.manifest\.json\) pins e294782624b2bd14: "
                      r"these are not the stored bytes")
 
+    def test_plan_manifest_must_agree_with_the_record(self):
+        mp = self.root / self.PARTITIONS_MANIFEST
+        doc = json.loads(mp.read_text())
+        plan = next(e for e in doc["entries"] if e["name"] == self.PARTITIONS)
+        plan.update(artifact_entry(self.PARTITIONS, (REPO / PSRR_STUDY_TWIN / "partitions.json").read_bytes()))
+        mp.write_text(json.dumps(doc))
+        self.rejects(r"artifact manifest entry for .*partitions\.json .*disagrees with the selected record")
+
+    def test_missing_plan_manifest_cannot_use_the_older_plan(self):
+        shutil.copy(REPO / PSRR_STUDY_TWIN / "partitions.json", self.root / PSRR_STUDY_TWIN)
+        (self.root / self.PARTITIONS_MANIFEST).unlink()
+        self.rejects(r"partitions\.json \(the record lists it as stored, but its artifact manifest entry is missing\)",
+                     require_retained=True)
+
+    def test_reads_the_manifest_once_per_build(self):
+        manifest_path = self.root / self.PARTITIONS_MANIFEST
+        read_text = Path.read_text
+        reads = []
+
+        def count_reads(path, *args, **kwargs):
+            if path == manifest_path:
+                reads.append(path)
+            return read_text(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", count_reads):
+            self.build()
+            self.assertEqual(len(reads), 1)
+            self.build()
+            self.assertEqual(len(reads), 2)
+
     def test_store_only_plan_coverage_line_must_state_the_population(self):
         # the plan itself cannot be re-read, so a coverage line that does not state the exact
         # population for every excitation is refused
@@ -3362,12 +3404,11 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
         # request is refused rather than silently downgraded
         self.rejects(r"partitions\.json is pinned by manifests/artifacts/psrr-20261018-220353-119ceb4\.manifest\.json "
                      r"but its bytes are not in this checkout and --require-retained was given", require_retained=True)
-        # ... and the plan, once present at its cited path, satisfies it (checked itself: no
-        # manifest entry names it any more, so it is plain committed bytes)
+        # The fetched plan retains its manifest pin and satisfies the full check.
         self.stage_plan()
         pa = self.build(require_retained=True)["supplementary"][self.KEY]["retained_evidence"]["partitions"]
-        self.assertEqual((pa["pinned_by"], pa["excitations"]), (rc.PIN_COMMITTED, {"dm": 405, "vdd": 405, "vss": 405}))
-        self.assertNotIn("manifest", pa)
+        self.assertEqual((pa["pinned_by"], pa["excitations"]), (rc.PIN_MANIFEST, {"dm": 405, "vdd": 405, "vss": 405}))
+        self.assertEqual(pa["manifest"], self.PARTITIONS_MANIFEST)
 
     # ---- nonfinite / disagreeing values ----
     def test_nonfinite_table_value_rejected(self):
@@ -4012,6 +4053,7 @@ class RetainedEvidencePins(unittest.TestCase):
     def test_stored_twins_read_both_declaration_forms(self):
         sha = "a" * 64
         text = ("# rec\n\n## Stored evidence\n\n"
+                f"| `sim/psrr/corners/{self.RID}/b.dat` | 12 | `{sha}` |\n"
                 f"| `sim/psrr/corners/{self.RID}/samples.csv` | `{self.TRACKED}` | 12 | `{sha}` |\n"
                 "| `sim/psrr/corners/x/other.csv` | `sim/psrr/corners/y/other.csv` | 3 | not-a-hash |\n\n"
                 "### Byte-identical\n\n"
@@ -4021,10 +4063,11 @@ class RetainedEvidencePins(unittest.TestCase):
                 f"tracked in git (405 in {self.OTHER}, 12 in 20261018-030154-517c6bb) and are not duplicated in "
                 "the store; they are not listed here.\n")
         tw = rc.stored_twins(text, "psrr")
+        self.assertEqual(tw["stored"], {f"sim/psrr/corners/{self.RID}/b.dat": (sha, 12)})
         self.assertEqual(tw["exact"], {self.REL: (self.TRACKED, sha),
                                        f"sim/psrr/corners/{self.RID}/a.dat": (f"sim/psrr/corners/{self.OTHER}/a.dat", sha)})
         self.assertEqual(tw["runs"], [self.OTHER, "20261018-030154-517c6bb"])
-        self.assertEqual(rc.stored_twins("# rec without the section\n", "psrr"), {"exact": {}, "runs": []})
+        self.assertEqual(rc.stored_twins("# rec without the section\n", "psrr"), {"stored": {}, "exact": {}, "runs": []})
 
     def test_retained_figure_wording_follows_the_pin(self):
         rv = {"samples": 1500, "points": 5, "path": self.REL, "sha256": "c" * 64, "pinned_by": rc.PIN_MANIFEST,
@@ -4063,7 +4106,7 @@ class RetainedEvidenceReport(ScratchRootTest):
 
     def inventory(self, rep):
         inv = rep["retained_evidence"]
-        self.assertEqual([e["path"] for e in inv], sorted(e["path"] for e in inv))  # one entry per file, sorted
+        self.assertEqual([e["path"] for e in inv], sorted(e["path"] for e in inv))
         return {e["path"]: e for e in inv}
 
     def test_inventory_lists_every_retained_file_with_its_pin(self):
@@ -4090,7 +4133,7 @@ class RetainedEvidenceReport(ScratchRootTest):
         committed = json.loads((REPO / cr.OUT_DIR_REL / f"{cr.OUT_NAME}.json").read_text())
         self.assertEqual(committed["retained_evidence"], rep["retained_evidence"])
         md = cr.render_md(rep)
-        self.assertIn("- **Retained evidence** (how the cross-checked bytes are pinned): 8 file(s): 1 artifact "
+        self.assertIn("- **Retained evidence** (how the cross-checked bytes are pinned): 8 entries: 1 artifact "
                       "manifest, 2 committed bytes, 5 tracked byte-identical copy. Bytes in the checkout are "
                       "re-derived and checked against their record; a file that is only in the artifact store is "
                       "verified against its manifests/artifacts/ manifest entry and disclosed where it is used "
@@ -4106,9 +4149,7 @@ class RetainedEvidenceReport(ScratchRootTest):
         mp = self.root / self.PMC_MANIFEST
         d = json.loads(mp.read_text())
         data = (REPO / PMC_TWIN).read_bytes()
-        sha = hashlib.sha256(data).hexdigest()
-        d["entries"].append({"name": PMC_CSV, "sha256": sha, "size": len(data), "kind": "evidence",
-                             "producer": {"tool": "klt"}, "uri": f"artifact:evidence/x/{sha}"})
+        d["entries"].append(artifact_entry(PMC_CSV, data))
         mp.write_text(json.dumps(d))
         return data
 
@@ -4132,7 +4173,7 @@ class RetainedEvidenceReport(ScratchRootTest):
         by = self.inventory(rep)
         self.assertEqual((by[PMC_CSV]["pinned_by"], by[PMC_CSV]["manifest"]), (rc.PIN_MANIFEST, self.PMC_MANIFEST))
         md = cr.render_md(rep)
-        self.assertIn("8 file(s): 2 artifact manifest, 2 committed bytes, 4 tracked byte-identical copy", md)
+        self.assertIn("8 entries: 2 artifact manifest, 2 committed bytes, 4 tracked byte-identical copy", md)
         self.assertIn("- mismatch per-point statistics pinned by the artifact manifest (re-derived only where the "
                       "stored bytes are present) (information only): " + fig[0]["value"], md)
         self.assertNotIn("read from", fig[0]["value"])  # no tracked copy was read in its place
@@ -4142,10 +4183,9 @@ class RetainedEvidenceReport(ScratchRootTest):
     def test_require_retained_refuses_store_only_samples_and_passes_once_fetched(self):
         data = self.store_only_psrr_mc_samples()
         m = manifest()
-        self.rejects(r"psrr-mc:" + re.escape(PMC_REC) + r": " + re.escape(PMC_CSV) + r" is pinned by "
-                     + re.escape(self.PMC_MANIFEST) + r" but its bytes are not in this checkout and "
-                     r"--require-retained was given \(fetch them with `klt artifact get " + re.escape(self.PMC_MANIFEST)
-                     + r" --all -o <repo root>`\)", m, require_retained=True)
+        command = f"klt artifact get '{self.PMC_MANIFEST}#{PMC_CSV}' -o {PMC_CSV}"
+        self.rejects(re.escape(f"--require-retained was given (fetch them with `{command}`)"),
+                     m, require_retained=True)
         # the CLI refuses with exit 2 and publishes nothing
         mp = self.root / "m.json"
         mp.write_text(json.dumps(m))
@@ -4165,10 +4205,7 @@ class RetainedEvidenceReport(ScratchRootTest):
         self.rejects(r"partitions\.json is pinned by manifests/artifacts/psrr-" + PSRR_STUDY_REC
                      + r"\.manifest\.json but its bytes are not in this checkout and --require-retained was given",
                      m, require_retained=True)
-        (self.root / f"manifests/artifacts/psrr-{PSRR_STUDY_REC}.manifest.json").unlink()
-        p = self.root / self.PARTITIONS
-        p.parent.mkdir(parents=True)
-        shutil.copy(REPO / PSRR_STUDY_TWIN / "partitions.json", p)
+        self.stage_plan()
         self.assertEqual(self.build(m, require_retained=True)["sources"]["psrr-mc"]["record_id"], PMC_REC)
         # ... while bytes that are not the stored object are refused before anything is read
         fetched.write_bytes(data + b"\n")
@@ -4189,6 +4226,48 @@ class RetainedEvidenceReport(ScratchRootTest):
         self.edit(PMC_MD, "| typical / 27 C / 3.30 V | 300 | 101.09 | 3.35 | +1.80 | 94.79 | 95.43 | 97.11 | **94.78** | 91.04 |",
                   "| typical / 27 C / 3.30 V | 300 | 101.59 | 3.35 | +1.80 | 94.79 | 95.43 | 97.11 | **94.78** | 91.54 |")
         self.rejects(r"disagree\(s\) with the retained evidence .*samples\.csv")
+
+    def test_direct_path_must_match_the_offset_twin_declaration(self):
+        cited = self.root / OFF_GRID_CSV
+        cited.parent.mkdir(parents=True)
+        cited.write_bytes((REPO / OFF_GRID_TWIN).read_bytes() + b"\n")
+        self.rejects(r"offset_samples\.csv hashes to .* but the record's byte-identical copy declaration pins")
+
+    def test_offset_bundle_is_identical_after_fetching_samples(self):
+        data = (REPO / OFF_GRID_TWIN).read_bytes()
+        mp = self.root / f"manifests/artifacts/offset-mc-{OFF_GRID_REC}.manifest.json"
+        doc = json.loads(mp.read_text())
+        doc["entries"].append(artifact_entry(OFF_GRID_CSV, data))
+        mp.write_text(json.dumps(doc))
+
+        def bundle():
+            rep = self.build()
+            self.assertEqual(rep["offset_drift"]["groups"][0]["points"][0]["mean_uv"], 31.0)
+            report_json = cr.render_json(rep)
+            return cr.render_md(rep), report_json, cr.render_evidence(report_json)
+
+        offline = bundle()
+        cited = self.root / OFF_GRID_CSV
+        cited.parent.mkdir(parents=True)
+        cited.write_bytes(data)
+        self.assertEqual(bundle(), offline)
+
+    def test_fetched_step_response_set_keeps_manifest_in_rendered_bundle(self):
+        # Warm the cache with the same record and bytes from the tracked copies.
+        self.assertEqual(self.inventory(self.build())[STEP_DIR]["pinned_by"], rc.PIN_TWIN)
+        fetched = self.root / STEP_DIR
+        fetched.mkdir(parents=True)
+        manifest_rel = f"manifests/artifacts/step-response-{STEP_REC}.manifest.json"
+        mp = self.root / manifest_rel
+        doc = json.loads(mp.read_text()) if mp.exists() else {"schema_version": 1, "entries": []}
+        for twin in (self.root / STEP_TWIN).glob("*.dat"):
+            data = twin.read_bytes()
+            (fetched / twin.name).write_bytes(data)
+            doc["entries"].append(artifact_entry(f"{STEP_DIR}/{twin.name}", data))
+        mp.write_text(json.dumps(doc))
+        rep = self.build()
+        self.assertEqual(self.inventory(rep)[STEP_DIR]["manifest"], manifest_rel)
+        self.assertIn(f"`{STEP_DIR}` (in the artifact store, pinned by `{manifest_rel}`)", cr.render_md(rep))
 
 
 class AtomicPublication(ScratchRootTest):

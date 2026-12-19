@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -81,6 +82,7 @@ _EVIDENCE_PATH = re.compile(r"^sim/([^/]+)/corners/([^/]+)/")
 _REL_PATH = r"sim/[A-Za-z0-9_./+-]+"
 _SHA64 = re.compile(r"^[0-9a-f]{64}$")
 _RID = r"[0-9a-f]{8}-[0-9a-f]{6}-[0-9a-f]{7}"
+_STORED_ROW = re.compile(r"^\| `(" + _REL_PATH + r")` \| ([0-9]+) \| `([0-9a-f]{64})` \|$", re.M)
 #: `## Stored evidence` declarations that a run's file is NOT in the store because its bytes
 #: are already tracked for another record: a table row, a prose line, and the count-only
 #: summary the writer emits when the identical files are not listed.
@@ -119,6 +121,11 @@ class Retained:
         """The `retained` block every per-sample cross-check reports."""
         return {"path": self.rel, "sha256": self.sha256, "samples": samples, "points": points, **self.report()}
 
+    def fetch_command(self) -> str:
+        """Fetch this manifest entry into its cited path from the repository root."""
+        selector = shlex.quote(f"{self.manifest}#{self.rel}")
+        return f"klt artifact get {selector} -o {shlex.quote(self.rel)}"
+
 
 def retained_set(pins: list) -> dict:
     """The pin a set of retained files share, and the one tracked directory they were read
@@ -128,6 +135,9 @@ def retained_set(pins: list) -> dict:
     dirs = {p.read_from.rsplit("/", 1)[0] for p in pins if p.read_from}
     if d["pinned_by"] == PIN_TWIN and len(dirs) == 1:
         d["read_from"] = dirs.pop()
+    manifests = {p.manifest for p in pins if p.manifest}
+    if d["pinned_by"] == PIN_MANIFEST and len(manifests) == 1:
+        d["manifest"] = manifests.pop()
     return d
 
 
@@ -151,28 +161,25 @@ def retained_figure(what: str, rv: dict, info: str = "", noun: str = "points") -
 
 
 def stored_twins(text: str, exp: str) -> dict:
-    """The tracked files a record's `## Stored evidence` section names as byte-identical to
-    its own (issue #271): `exact` maps this run's name to (tracked path, sha256); `runs`
-    lists the record ids whose same-named files a count-only summary declares identical.
-    A record without the section declares nothing."""
+    """Parse the record's stored-file pins and tracked copies (issue #271).
+
+    `stored` maps stored paths to (sha256, size), `exact` maps explicit twins to
+    (tracked path, sha256), and `runs` lists the runs named in a count-only twin summary.
+    """
     sec = section(text, "Stored evidence")
+    stored = {m.group(1): (m.group(3), int(m.group(2))) for m in _STORED_ROW.finditer(sec)}
     exact = {m.group(1): (m.group(2), m.group(3)) for m in _TWIN_ROW.finditer(sec)}
     for m in _TWIN_PROSE.finditer(sec):
         exact[f"sim/{exp}/{m.group(1)}"] = (m.group(3), m.group(2))
     runs = []
     for m in _TWIN_SUMMARY.finditer(sec):
         runs += [r for r in _TWIN_RUN.findall(m.group(1)) if r not in runs]
-    return {"exact": exact, "runs": runs}
+    return {"stored": stored, "exact": exact, "runs": runs}
 
 
-def manifest_entry(root: Path, rel: str) -> tuple:
-    """(manifest path or None, its entry named `rel` or None) for `sim/<bench>/corners/<rid>/...`."""
-    m = _EVIDENCE_PATH.match(rel)
-    if not m:
-        return None, None
-    mp = root / ARTIFACTS_REL / f"{m.group(1)}-{m.group(2)}.manifest.json"
+def _manifest_entries(root: Path, mp: Path) -> dict | None:
     if not mp.is_file():
-        return None, None
+        return None
     try:
         doc = json.loads(mp.read_text())
     except ValueError as e:
@@ -180,38 +187,75 @@ def manifest_entry(root: Path, rel: str) -> tuple:
     entries = doc.get("entries") if isinstance(doc, dict) else None
     if not isinstance(entries, list) or doc.get("schema_version") != 1:
         raise ReportError(f"{posix_rel(mp, root)} is not {{schema_version: 1, entries: [...]}}")
-    for e in entries:
-        if isinstance(e, dict) and e.get("name") == rel:
-            sha = e.get("sha256")
-            if (not isinstance(sha, str) or not _SHA64.match(sha)
-                    or not (isinstance(e.get("size"), int) and not isinstance(e["size"], bool) and e["size"] > 0)
-                    or not (isinstance(e.get("uri"), str) and e["uri"].endswith(sha))):
-                raise ReportError(f"{posix_rel(mp, root)}: the entry naming {rel} is not a well-formed evidence pin")
-            return mp, e
-    return mp, None
+    by_name = {}
+    for entry in entries:
+        if isinstance(entry, dict) and isinstance(entry.get("name"), str):
+            by_name.setdefault(entry["name"], entry)
+    return by_name
 
 
-def resolve_retained(root: Path, rel: str, label: str, twins: dict | None = None, what: str = "evidence") -> Retained:
+def manifest_entry(root: Path, rel: str, cache: dict | None = None) -> tuple:
+    """Return the manifest path and its entry for a run file, if present.
+
+    A caller resolving a set of files can share an index for that operation.
+    """
+    m = _EVIDENCE_PATH.match(rel)
+    if not m:
+        return None, None
+    mp = root / ARTIFACTS_REL / f"{m.group(1)}-{m.group(2)}.manifest.json"
+    if cache is None:
+        entries = _manifest_entries(root, mp)
+    else:
+        if mp not in cache:
+            cache[mp] = _manifest_entries(root, mp)
+        entries = cache[mp]
+    if entries is None:
+        return None, None
+    entry = entries.get(rel)
+    if entry is not None:
+        sha = entry.get("sha256")
+        if (not isinstance(sha, str) or not _SHA64.fullmatch(sha)
+                or type(entry.get("size")) is not int or entry["size"] <= 0
+                or not isinstance(entry.get("uri"), str) or not entry["uri"].endswith(sha)):
+            raise ReportError(f"{posix_rel(mp, root)}: the entry naming {rel} is not a well-formed evidence pin")
+    return mp, entry
+
+
+def resolve_retained(root: Path, rel: str, label: str, twins: dict | None = None, what: str = "evidence",
+                     *, manifest_cache: dict | None = None) -> Retained:
     """Locate a record's retained evidence file and establish what pins it.
 
-    Resolution order: the cited path in this checkout (a manifest entry for it must then
-    agree with the bytes); an artifact manifest entry, which pins the file without its bytes
-    being here (a same-named file of another run is never substituted for a stored object);
-    a tracked file the record declares byte-identical (its stated sha256, when it states one,
-    must match); otherwise the evidence is missing (`what` names it).
+    Check explicit record pins before preferring the cited bytes, then the manifest
+    entry, then a declared tracked copy. A named stored file requires its manifest entry.
     """
-    mp, entry = manifest_entry(root, rel)
+    twins = twins or {}
+    stored = twins.get("stored", {}).get(rel)
+    _, twin_sha = twins.get("exact", {}).get(rel, (None, None))
+    mp, entry = manifest_entry(root, rel, manifest_cache)
+    if stored is not None and entry is None:
+        raise ReportError(f"{label}: retained {what} is missing: {rel} (the record lists it as stored, "
+                          "but its artifact manifest entry is missing)")
+    if entry is not None:
+        manifest = posix_rel(mp, root)
+        if ((stored is not None and stored != (entry["sha256"], entry["size"]))
+                or (twin_sha is not None and twin_sha != entry["sha256"])):
+            raise ReportError(f"{label}: artifact manifest entry for {rel} ({manifest}) "
+                              "disagrees with the selected record's evidence pin")
     p = root / rel
     if p.is_file():
         sha = sha256_file(p)
         if entry is not None and entry["sha256"] != sha:
             raise ReportError(f"{label}: {rel} hashes to {sha[:16]} but its artifact manifest entry "
                               f"({posix_rel(mp, root)}) pins {entry['sha256'][:16]}: these are not the stored bytes")
-        return Retained(rel, sha, PIN_MANIFEST if entry else PIN_COMMITTED,
-                        manifest=posix_rel(mp, root) if entry else None, path=p)
+        if twin_sha is not None and twin_sha != sha:
+            raise ReportError(f"{label}: {rel} hashes to {sha[:16]} but the record's byte-identical copy "
+                              f"declaration pins {twin_sha[:16]}")
+        if entry is not None:
+            return Retained(rel, sha, PIN_MANIFEST, manifest=manifest, path=p)
+        return Retained(rel, sha, PIN_COMMITTED, path=p)
     if entry is not None:
-        return Retained(rel, entry["sha256"], PIN_MANIFEST, manifest=posix_rel(mp, root))
-    twin = _declared_twin(root, rel, twins or {}, label, what)
+        return Retained(rel, entry["sha256"], PIN_MANIFEST, manifest=manifest)
+    twin = _declared_twin(root, rel, twins, label, what)
     if twin is not None:
         tp, declared = twin
         sha = sha256_file(tp)
@@ -258,7 +302,7 @@ def retained_rows(root: Path, rel: str, need, label: str, kind: str = "sample",
         if require:
             raise ReportError(f"{label}: {rel} is pinned by {pin.manifest} but its bytes are not in this "
                               "checkout and --require-retained was given (fetch them with "
-                              f"`klt artifact get {pin.manifest} --all -o <repo root>`)")
+                              f"`{pin.fetch_command()}`)")
         return pin, None, None
     p = pin.path
     with p.open(newline="") as fh:

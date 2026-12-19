@@ -39,9 +39,9 @@ Done and evidenced:
 - **Ratified rows measured.** All six pass at 45/45 PVT points on the gm/ID-sized
   schematic, passives at typical (selected records `20261018-215225-119ceb4`,
   `20261018-215237-119ceb4`, the `f6eeac7` re-pins of `20261010-161514-0127eb7`
-  and `20261010-161852-0127eb7` with unchanged values). Full-envelope passive studies (405 cells)
-  exist
-  for gain/GBW/PM, slew/swing/power and PSRR as supplementary evidence.
+  and `20261010-161852-0127eb7` with unchanged values). The supplementary full-envelope studies
+  cover 405 cells each for gain/GBW/PM and PSRR, and 585 cells for the DR-0009
+  per-figure slew/swing/power study.
 - **Open rows measured, no verdict.** Noise, offset, CMRR, PSRR and their
   mismatch Monte Carlos, input common-mode range and step response.
 - **PDK re-pin.** `sim/harness.py` pins open_pdks `f6eeac7` and the cited

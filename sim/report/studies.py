@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from report_common import (
     CORNER_ORDER, PIN_MANIFEST, ReportError, STUDY_TITLES, corner_sort_key, fmt_point, header_of,
-    parse_fingerprint, parse_provenance, resolve_retained, retained_set, section, sha256_file, split_cells,
+    parse_fingerprint, parse_provenance, resolve_retained, retained_set, section, split_cells,
     stored_twins)
 from extract_icmr import (
     _PT)
@@ -533,20 +533,20 @@ _COVERAGE_LINE = re.compile(r"^- \*\*`(\w+)` coverage\*\*: .*? -> union (\d+) ce
 
 
 def _psrr_partitions(root: Path, rid: str, want: list, label: str, text: str, twins: dict | None = None,
-                     require: bool = False) -> dict:
+                     require: bool = False, *, manifest_cache: dict | None = None) -> dict:
     """Fleet partition membership: per excitation, the union is exactly the study population.
 
     With `partitions.json` in the checkout the plan itself is checked. When the file is only in
     the artifact store (pinned by its manifest entry) the record's own coverage lines must state
     the same union for every excitation, and the report says the plan was not re-read."""
     rel = f"sim/psrr/corners/{rid}/partitions.json"
-    pin = resolve_retained(root, rel, label, twins, "partition membership")
+    pin = resolve_retained(root, rel, label, twins, "partition membership", manifest_cache=manifest_cache)
     stems = {_psrr_stem(k) for k in want}
     claim = {"cells": len(stems), "overlap": 0, "missing": 0}
     if not pin.present:
         if require:
             raise ReportError(f"{label}: {rel} is pinned by {pin.manifest} but its bytes are not in this checkout "
-                              "and --require-retained was given")
+                              f"and --require-retained was given (fetch it with `{pin.fetch_command()}`)")
         cover = {}
         for mode in PSRR_STUDY_EXCITATIONS:
             lines = [m for m in _COVERAGE_LINE.finditer(text) if m.group(1) == mode]
@@ -668,22 +668,24 @@ def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, prim
     # ---- retained curves: full-precision values, cross-checked against the rounded table ----
     cdir_rel = f"sim/psrr/corners/{rid}"
     twins = stored_twins(text, "psrr")
+    manifest_cache = {}
     vals = {fig[0]: {} for fig in PSRR_STUDY_FIGS}
     digests, axis, pins = [], None, []
     for k in order:
         name = f"{_psrr_stem(k)}.psrr.dat"
-        pin = resolve_retained(root, f"{cdir_rel}/{name}", label, twins, "per-cell curve")
+        pin = resolve_retained(root, f"{cdir_rel}/{name}", label, twins, "per-cell curve",
+                               manifest_cache=manifest_cache)
         if not pin.present:
             raise ReportError(f"{label}: retained per-cell curve {cdir_rel}/{name} is only in the artifact store "
                               f"(pinned by {pin.manifest}): the study's figures are re-derived from the curves, "
-                              "so fetch them with `klt artifact get <manifest> --all -o <repo root>` to report it")
+                              f"so fetch it with `{pin.fetch_command()}` to report it")
         path = pin.path
         freq, rows = _psrr_read_dat(path, label, f"{cdir_rel}/{name}")
         if axis is None:
             axis = freq
         elif len(freq) != len(axis) or any(abs(a / b - 1) > 1e-6 for a, b in zip(freq, axis)):
             raise ReportError(f"{label}: {cdir_rel}/{name} is on another frequency axis than the other cells")
-        digests.append(f"{sha256_file(path)}  {name}\n")
+        digests.append(f"{pin.sha256}  {name}\n")
         pins.append(pin)
         for flabel, _, col, f, tcol, _, _ in PSRR_STUDY_FIGS:
             v = _psrr_interp(freq, [r[col] for r in rows], f, label, f"{cdir_rel}/{name}")
@@ -698,7 +700,7 @@ def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, prim
             for k, d in deltas[flabel].items():
                 _psrr_check_claim(label, f"'{where}' {flabel} delta vs typical of {_psrr_cell_text(k)}",
                                   table[k][PSRR_STUDY_DELTA_COL[rail]], d)
-    partitions = _psrr_partitions(root, rid, want, label, text, twins, require)
+    partitions = _psrr_partitions(root, rid, want, label, text, twins, require, manifest_cache=manifest_cache)
     # ---- the record's rounded claims: binding cells and deltas ----
     bwhere = "## Binding cells at 1 kHz and 10 kHz"
     bind = {}
@@ -805,7 +807,7 @@ _STEP_EDGES = (("rise", "rise_t", "fall_t", +1), ("fall", "fall_t", None, -1))
 #: Aggregate retained-evidence hash method (same convention as the PSRR study).
 _STEP_DAT_METHOD = ("sha256 of the sha256sum-format listing (hex digest, two spaces, file name; one line "
                     "per point, in study order) of every per-point .dat transient")
-_STEP_CACHE: dict = {}  # (rid, record sha256, evidence sha256) -> extract result (treat as read-only)
+_STEP_CACHE: dict = {}  # (rid, record sha256, pin summary, evidence sha256) -> read-only extract result
 
 
 def _step_read_dat(path: Path, label: str, rel: str) -> tuple:
@@ -1026,19 +1028,22 @@ def extract_step_response_study(text: str, label: str, root: Path, rid: str,
     # pure function of this content). Treat the cached dict as read-only.
     cdir_rel = f"sim/step-response/corners/{rid}"
     twins = stored_twins(text, "step-response")
+    manifest_cache = {}
     digests, pins, paths = [], [], {}
     for k in order:
         name = f"{k[0]}_{k[1]}c_{k[2]}v.dat"
-        pin = resolve_retained(root, f"{cdir_rel}/{name}", label, twins, "per-point transient")
+        pin = resolve_retained(root, f"{cdir_rel}/{name}", label, twins, "per-point transient",
+                               manifest_cache=manifest_cache)
         if not pin.present:
             raise ReportError(f"{label}: retained per-point transient {cdir_rel}/{name} is only in the artifact "
                               f"store (pinned by {pin.manifest}): the study's figures are re-derived from the "
-                              "transients, so fetch them with `klt artifact get <manifest> --all -o <repo root>` "
+                              f"transients, so fetch it with `{pin.fetch_command()}` "
                               "to report it")
-        digests.append(f"{sha256_file(pin.path)}  {name}\n")
+        digests.append(f"{pin.sha256}  {name}\n")
         pins.append(pin)
         paths[k] = pin.path
-    ck = (rid, hashlib.sha256(text.encode()).hexdigest(),
+    pin_summary = retained_set(pins)
+    ck = (rid, hashlib.sha256(text.encode()).hexdigest(), tuple(pin_summary.items()),
           hashlib.sha256("".join(digests).encode()).hexdigest())
     if ck in _STEP_CACHE:
         return _STEP_CACHE[ck]
@@ -1256,7 +1261,7 @@ def extract_step_response_study(text: str, label: str, root: Path, rid: str,
     }
     retained = {"path": cdir_rel, "dat_files": len(digests),
                 "sha256": hashlib.sha256("".join(digests).encode()).hexdigest(),
-                "sha256_method": _STEP_DAT_METHOD, **retained_set(pins)}
+                "sha256_method": _STEP_DAT_METHOD, **pin_summary}
     out = {"prov": prov, "points": pts, "scope": {
                "points": [fmt_point(*k) for k in order], "cells": len(order), "full_pvt_cross_product": True,
                "text": (f"FULL ratified PVT grid: {len(cors['process'])} MOS corners x "

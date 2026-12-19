@@ -6,7 +6,7 @@ import re
 import statistics
 from pathlib import Path
 from report_common import (
-    PIN_MANIFEST, ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, grid_points, header_of,
+    ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, grid_points, header_of,
     parse_fingerprint, parse_provenance, reject_stray_sample, retained_rows, section, split_cells)
 from extract_icmr import (
     _PT)
@@ -217,22 +217,15 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
                            require: bool = False) -> dict:
     """Re-derive every point's displayed statistics, and the worst points, from the record's
     retained per-sample evidence (corners/<rid>/offset_samples.csv), within the record's display
-    precision. Offline; no simulator. Samples that are only in the artifact store are not
-    re-derived: the record's own per-point table then feeds the derived drift view, and the
-    report says so (issue #240, operator ruling option a)."""
+    precision. The drift view uses the record's table independently of whether the
+    samples are available to cross-check."""
     rel = f"sim/offset-mc/corners/{rid}/offset_samples.csv"
     need = ("corner", "temperature_c", "vdd_v", "vcm_v", "sample_index", "offset_v")
-    pin, fields, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
+    pin, _, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
     if rows is None:
-        ex["sample_stats"] = {k: dict(v) for k, v in ex["stats"].items()}
-        ex["seed_independence"] = "unknown"
-        ex["samples_reread"] = False
         return pin.identity(ex["n_total"], len(ex["order"]))
-    ex["samples_reread"] = True
     by: dict = {}
     seen = set()
-    seeds: dict = {}  # (process, VDD, sample index) -> {T: mismatch_seed}, for the drift view's independence note
-    seeds_known = "mismatch_seed" in fields
     for r in rows:
         try:
             k = _okey(r["corner"], r["temperature_c"], r["vdd_v"])
@@ -240,8 +233,6 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
         except (ValueError, KeyError, TypeError):
             raise ReportError(f"{label}: {rel}: malformed sample row {dict(r)}") from None
         reject_stray_sample(label, rel, k, idx, ex["stats"], seen)
-        if seeds_known:
-            seeds.setdefault((k[0], k[2], idx), {})[k[1]] = r["mismatch_seed"]
         if not math.isfinite(off) or abs(vcm - ex["vcm_of"][k[2]]) > 1e-6:
             raise ReportError(f"{label}: {rel}: invalid sample {idx} at {fmt_point(*k)} (non-finite offset or VCM "
                               f"{vcm:g} V, not the commanded {ex['vcm_of'][k[2]]:g} V)")
@@ -265,12 +256,6 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
     if w != ex["worst"]:
         raise ReportError(f"{label}: the record's worst points ({fmt_point(*ex['worst']['abs3'])} by |mean| + 3 sigma, "
                           f"{fmt_point(*ex['worst']['sigma'])} by sigma) disagree with the retained evidence {rel}")
-    # derived-view inputs (issue #184): the unrounded per-point statistics re-derived above, and whether any
-    # sample index reuses its mismatch seed across temperatures (then the per-temperature means are paired)
-    ex["sample_stats"] = stats
-    ex["seed_independence"] = ("unknown" if not seeds_known else
-                               "shared" if any(len(set(d.values())) < len(d) for d in seeds.values())
-                               else "independent")
     return pin.identity(len(seen), len(stats))
 
 
@@ -304,14 +289,12 @@ def _drift_entry(d: float, se: float) -> dict:
 
 
 def offset_drift_view(ex: dict, record: dict) -> dict:
-    """Offset temperature drift and systematic / statistical split, derived offline from the
-    per-sample statistics already cross-checked against the record (no simulation, no verdict, no
-    bound). `record` is the selected record's source entry (path, sha256)."""
-    if not ex.get("grid") or "sample_stats" not in ex:
+    """Derive the offset drift and split from the selected record's per-point table."""
+    if not ex.get("grid"):
         return {"available": False,
                 "reason": "the selected offset record is not a full PVT grid (single temperature): "
                           "no temperature drift can be derived"}
-    st, n = ex["sample_stats"], ex["n_per_point"]
+    st, n = ex["stats"], ex["n_per_point"]
     temps = sorted({float(k[1]) for k in ex["order"]})
     procs = []
     for k in ex["order"]:
@@ -363,18 +346,13 @@ def offset_drift_view(ex: dict, record: dict) -> dict:
            "the systematic part |mean| of a point still contains its own sampling error (standard error "
            "sigma/sqrt(N)); it is not a pure process-systematic offset",
            "evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision"]
-    if ex.get("seed_independence") != "independent":
-        lim.append(f"mismatch-seed independence across temperatures is {ex.get('seed_independence')}: if samples are "
-                   "paired across temperatures the drift standard errors are conservative (too large)")
-    if ex["retained"].get("pinned_by") == PIN_MANIFEST and not ex.get("samples_reread"):
-        lim.append("the retained per-sample CSV is in the artifact store (pinned by "
-                   f"{ex['retained']['manifest']}) and its bytes are not in this checkout, so this view is derived "
-                   "from the record's per-point table at its 0.001 mV display precision, not from re-read samples")
+    lim.append("this view uses the record's per-point table at its 0.001 mV display precision. "
+               "The table does not establish mismatch-seed independence across temperatures")
     return {"available": True, "record": record["path"], "record_sha256": record["sha256"],
             "input": ex["retained"]["path"], "input_sha256": ex["retained"]["sha256"],
             "input_pin": {k: v for k, v in ex["retained"].items() if k in ("pinned_by", "read_from", "manifest")},
             "units": "uV for offsets, uV/C for drifts", "temps_c": [_fin(t) for t in temps], "n_per_point": n,
-            "resolution_threshold_se": DRIFT_RESOLVE_K, "seed_independence": ex.get("seed_independence"),
+            "resolution_threshold_se": DRIFT_RESOLVE_K, "seed_independence": "unknown",
             "groups": groups,
             "worst_overall": {"process": allw["process"], "vdd_v": allw["vdd_v"], **allw["worst_point"]},
             "limitations": lim}

@@ -253,28 +253,27 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   the row.
 - Retained evidence and how it is pinned (issue #240, operator ruling
   2026-12-06 option a): a cross-check reads a record's retained bytes
-  wherever they are, in this order. The cited path in the checkout (committed
-  bytes; a `manifests/artifacts/` entry for it must then agree with the
-  bytes); else an artifact-manifest entry, which pins the file by its sha256
-  without its bytes being in git (issue #271) — never a same-named file of
-  another run; else a tracked file the record's `## Stored evidence` section
-  declares byte-identical (its stated sha256 must match); else the evidence
-  is missing and the build fails. Committed and tracked-identical bytes are
-  re-derived and checked against the record; a file that is only in the
-  artifact store is verified against its manifest entry and disclosed where
-  it is used. The JSON report lists every such file under
+  from the cited path in the checkout, an artifact manifest entry, or a
+  tracked copy the record declares byte-identical, in that order. Every
+  resolved file must match any SHA-256 explicitly stated for it in the
+  record's `## Stored evidence` section. A file listed as stored needs a
+  matching manifest entry. The report re-derives its cross-checks where
+  bytes are available. For a store-only file it verifies the manifest pin
+  and discloses that verification where the file is used. The JSON report
+  lists standalone files and aggregate study directories under
   `retained_evidence` with its `pinned_by` (`committed bytes`, `tracked
   byte-identical copy` or `artifact manifest`), the Markdown carries the
   one-line count, and the report text follows the pin, so a checkout that
   fetched the stored bytes renders the same bundle. `--require-retained`
   refuses any store-only file whose bytes are not in the checkout: the full
-  byte re-derivation for a host that ran
-  `klt artifact get <manifest> --all -o <repo root>`.
+  byte re-derivation for a host that fetched the missing files. From the
+  repository root, run the command printed for each missing object,
+  `klt artifact get "<manifest>#<name>" -o "<cited-path>"`.
 - Derived offset temperature drift (issue #184): the report section
   "Offset temperature drift and systematic-vs-statistical split" is computed
-  offline from the selected offset-MC record's retained per-sample CSV (the
-  samples already cross-checked against the record), with no simulation, no
-  verdict and no proposed bound. Per process corner and supply it lists the
+  offline from the selected offset-MC record's per-point table at its
+  published precision. The report cross-checks that table against the
+  per-sample CSV wherever the sample bytes are available. Per process corner and supply it lists the
   mean offset at each temperature with its standard error sigma/sqrt(N), the
   end-to-end, least-squares and per-segment drift in uV/C with standard errors
   (a drift within 2 standard errors is labelled *unresolved*, not a number to
@@ -835,10 +834,10 @@ intersection [1.185, 2.705] V are unchanged. The only values that moved are the 
 listed above under "Values that differ"; no stated tolerance covers them and no spec row depends on them.
 
 **How the report verifies this set offline** (operator ruling 2026-12-06, option a; see "Characterization report"
-above for the resolution order). Eight retained files: two committed bytes (the `cmrr-mc` and `gain-gbw-pm-mc`
-`samples.csv`) and five tracked byte-identical copies the selected records declare (the ICMR, offset-mc and psrr-mc
-`samples.csv`, the PSRR study's 405 `.psrr.dat` curves, the step study's 45 `.dat` transients) are re-derived and
-checked against their records; one file, the PSRR study's `partitions.json`, is only in the artifact store and is
+above for the resolution order). Eight inventory entries cover 456 files. The report re-derives checks from two
+committed CSVs (`cmrr-mc` and `gain-gbw-pm-mc`), three byte-identical tracked CSVs (ICMR, offset-mc and psrr-mc)
+and two tracked study sets (405 PSRR curves and 45 step-response transients). One file, the PSRR study's
+`partitions.json`, is only in the artifact store and is
 pinned by its `manifests/artifacts/` sha256 entry, its membership checked only through the record's own coverage
 lines. That last check is weaker than a re-read of the plan, and the report says so where it is used; a host that
 fetched the stored bytes runs `python3 sim/report/characterization_report.py --check --require-retained` for the full
@@ -854,5 +853,12 @@ were fetched from the artifact store with `klt artifact get`, each hash-verified
 `sm141064.ngspice` / `sm141064.spice` (sha256 `f905b073...`, klt's rewrite of the pinned tree's `sm141064.ngspice`,
 whose sha256 `f6f4a96e...` is the report's `source_sha256` and the `~/.ciel/gf180mcuD` file's hash on the pinned
 `f6eeac7` tree) and `sm141064_mim.spice` (`9b85cd00...`, byte-identical to the pinned tree's file): the same
-`f6eeac7` model files as the `cmrr-mc` and `offset-mc` records, so these are `f6eeac7`-model results. The other
-selected records' staging is as recorded in their notes above and was not re-fetched.
+`f6eeac7` model files as the `cmrr-mc` and `offset-mc` records, so these are `f6eeac7`-model results.
+
+The selected CMRR grid (`20261018-215233-119ceb4`) has two committed fleet reports. Both show
+`worker_environment.pdk.models_staged: true` and the same staged and runner model hashes listed above.
+The selected PSRR grid (`20261018-215235-119ceb4`) has three fleet reports pinned by its
+`manifests/artifacts/psrr-20261018-215235-119ceb4.manifest.json` entries. The staged-model observation for that
+grid comes from the run inspection documented above. Its stored reports were not fetched again for this review.
+Both records' Execution sections identify runner klt 0.7.0. Their inherited klt 0.5.0 provenance note predates
+these staged-model runs.

@@ -1240,12 +1240,12 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
 
 
 def retained_inventory(rep: dict) -> list:
-    """Every retained evidence file the report relied on, with its pin (issue #240).
+    """Inventory of retained evidence the report relied on, with its pins (issue #240).
 
     Gathered from the built report so the list cannot drift from what the cross-checks read:
     `pinned_by` says whether the bytes were in the checkout to re-derive from (committed, or a
     tracked copy the record declares byte-identical) or only pinned by an artifact manifest
-    entry. One entry per file, sorted by path."""
+    entry. One entry per standalone file or aggregate study directory, sorted by path."""
     out: dict = {}
 
     def add(rv):
@@ -1321,7 +1321,7 @@ def main(argv=None) -> int:
     ap.add_argument("--require-retained", action="store_true",
                     help="refuse retained evidence whose bytes are not in the checkout (pinned by an artifact "
                          "manifest entry only): the full byte re-derivation, for a host that fetched the stored "
-                         "bytes with `klt artifact get <manifest> --all -o <repo root>`")
+                         "files. Missing-file errors give the fetch command for each object")
     a = ap.parse_args(argv)
     root = a.root.resolve()
     if a.archival:
