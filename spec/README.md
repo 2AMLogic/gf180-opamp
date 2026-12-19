@@ -47,3 +47,11 @@ Target specification and decision records. Spec changes require a decision recor
   (**decided**, issue #322, operator ruling 2026-11-23: scopes the
   `slew-swing-power` passive RZ x CC matrix per figure — slew 3 x 3, swing RZ
   only, power neither; changes no spec row).
+- [`dr0007-offset-proposal.md`](dr0007-offset-proposal.md) — **working
+  proposal, pending review and numeric ratification** (issue #62): the
+  consumer-derived input-offset candidate for the row DR-3 residual (e2)
+  left `[TBD]`, the measured gap at the retained grid's conditions, and the
+  dated DR-0007 §7 readiness checklist. It sits outside the numbered
+  decision-record index above: it is not a decision record, ratifies no
+  number and changes no row (the noise and offset rows stay `[TBD]`); the
+  numbered record opens only under DR-0007 §7.
