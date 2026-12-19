@@ -529,40 +529,46 @@ def _psrr_read_dat(path: Path, label: str, rel: str) -> tuple:
     return freq, rows
 
 
-_COVERAGE_LINE = re.compile(r"^- \*\*`(\w+)` coverage\*\*: .*? -> union (\d+) cells, (\d+) overlapping, (\d+) missing", re.M)
+def _psrr_record_coverage(text: str, cells: int, label: str) -> None:
+    """Check the record's coverage claims independently of the local partition plan."""
+    lines = re.findall(r"^- \*\*`(\w+)` coverage\*\*:(.*)$", text, re.M)
+    expected = f"{cells} cells, 0 overlapping, 0 missing"
+    for mode in PSRR_STUDY_EXCITATIONS:
+        claims = [body for excitation, body in lines if excitation == mode]
+        if not claims:
+            raise ReportError(f"{label}: the record's '{mode}' coverage line is missing (expected {expected})")
+        if len(claims) > 1:
+            raise ReportError(f"{label}: duplicate '{mode}' coverage line in the record")
+        _, separator, union = claims[0].partition(" -> union ")
+        if not separator:
+            raise ReportError(f"{label}: the record's '{mode}' coverage line has no union (expected {expected})")
+        summary = union.strip().removesuffix(".").removesuffix(f" (exactly the {cells}-cell population)")
+        if summary != expected:
+            raise ReportError(f"{label}: the record's '{mode}' coverage line states union {summary} "
+                              f"(expected {expected})")
 
 
 def _psrr_partitions(root: Path, rid: str, want: list, label: str, text: str, twins: dict | None = None,
                      require: bool = False, *, manifest_cache: dict | None = None) -> dict:
-    """Fleet partition membership: per excitation, the union is exactly the study population.
+    """Check each excitation against the study population.
 
-    With `partitions.json` in the checkout the plan itself is checked. When the file is only in
-    the artifact store (pinned by its manifest entry) the record's own coverage lines must state
-    the same union for every excitation, and the report says the plan was not re-read."""
+    For a manifest-pinned plan, check the record's coverage even in a clean checkout.
+    Whenever the plan is present, also verify its partition membership and coverage."""
     rel = f"sim/psrr/corners/{rid}/partitions.json"
     pin = resolve_retained(root, rel, label, twins, "partition membership", manifest_cache=manifest_cache)
     stems = {_psrr_stem(k) for k in want}
-    claim = {"cells": len(stems), "overlap": 0, "missing": 0}
+    if require and not pin.present:
+        raise ReportError(f"{label}: {rel} is pinned by {pin.manifest} but its bytes are not in this checkout "
+                          f"and --require-retained was given (fetch it with `{pin.fetch_command()}`)")
+    if pin.pinned_by == PIN_MANIFEST:
+        _psrr_record_coverage(text, len(stems), f"{label}: {rel} (pinned by {pin.manifest})")
     if not pin.present:
-        if require:
-            raise ReportError(f"{label}: {rel} is pinned by {pin.manifest} but its bytes are not in this checkout "
-                              f"and --require-retained was given (fetch it with `{pin.fetch_command()}`)")
-        cover = {}
-        for mode in PSRR_STUDY_EXCITATIONS:
-            lines = [m for m in _COVERAGE_LINE.finditer(text) if m.group(1) == mode]
-            got = (int(lines[0].group(2)), int(lines[0].group(3)), int(lines[0].group(4))) if lines else None
-            if got != (claim["cells"], claim["overlap"], claim["missing"]):
-                raise ReportError(f"{label}: {rel} is pinned by {pin.manifest} but not in this checkout, and the "
-                                  f"record's '{mode}' coverage line {'is missing' if got is None else f'states union {got[0]} cells, {got[1]} overlapping, {got[2]} missing'} "
-                                  f"(expected {len(stems)} cells, 0 overlapping, 0 missing)")
-            cover[mode] = claim["cells"]
+        cover = dict.fromkeys(PSRR_STUDY_EXCITATIONS, len(stems))
         return {"path": rel, "sha256": pin.sha256, "excitations": cover, **pin.report()}
-    p = pin.path
     try:
-        d = json.loads(p.read_text())
+        d = json.loads(pin.path.read_text())
     except ValueError as e:
         raise ReportError(f"{label}: {rel} is not valid JSON: {e}") from e
-    stems = {_psrr_stem(k) for k in want}
     cover = {}
     for mode in PSRR_STUDY_EXCITATIONS:
         parts = (d.get("plan") or {}).get(mode)

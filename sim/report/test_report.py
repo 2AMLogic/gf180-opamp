@@ -3397,20 +3397,31 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
             self.build()
             self.assertEqual(len(reads), 2)
 
-    def test_store_only_plan_coverage_line_must_state_the_population(self):
-        # the plan itself cannot be re-read, so a coverage line that does not state the exact
-        # population for every excitation is refused
-        self.edit(PSRR_STUDY_MD, "- **`vdd` coverage**: 5 partitions (typical: 81, ff: 81, ss: 81, fs: 81, sf: 81) "
-                  "-> union 405 cells, 0 overlapping, 0 missing (exactly the 405-cell population).",
-                  "- **`vdd` coverage**: 5 partitions (typical: 81, ff: 81, ss: 81, fs: 81, sf: 81) "
-                  "-> union 404 cells, 0 overlapping, 1 missing (exactly the 405-cell population).")
-        self.rejects(r"is pinned by manifests/artifacts/psrr-20261018-220353-119ceb4\.manifest\.json but not in this "
-                     r"checkout, and the record's 'vdd' coverage line states union 404 cells, 0 overlapping, 1 missing "
-                     r"\(expected 405 cells, 0 overlapping, 0 missing\)")
-        self.tearDown()
-        self.setUp()
-        self.edit(PSRR_STUDY_MD, "- **`vdd` coverage**: 5 partitions", "- **`vdd` scope**: 5 partitions")
-        self.rejects(r"the record's 'vdd' coverage line is missing \(expected 405 cells, 0 overlapping, 0 missing\)")
+    def test_manifest_pinned_plan_requires_one_exact_coverage_claim_per_excitation(self):
+        line = ("- **`vdd` coverage**: 5 partitions (typical: 81, ff: 81, ss: 81, fs: 81, sf: 81) "
+                "-> union 405 cells, 0 overlapping, 0 missing (exactly the 405-cell population).")
+        partial = line.replace("405 cells, 0 overlapping, 0 missing", "404 cells, 0 overlapping, 1 missing")
+        vss = line.replace("`vdd`", "`vss`")
+        cases = (
+            (line, partial, r"'vdd' coverage line states union 404 cells, 0 overlapping, 1 missing "
+                            r"\(expected 405 cells, 0 overlapping, 0 missing\)"),
+            (line, line + "\n" + partial, r"duplicate 'vdd' coverage line"),
+            (line.replace("`vdd`", "`dm`"), "", r"'dm' coverage line is missing"),
+            (vss, vss.replace("0 overlapping", "1 overlapping"),
+             r"'vss' coverage line states union 405 cells, 1 overlapping, 0 missing"),
+        )
+
+        self.stage_plan()
+        record = self.root / PSRR_STUDY_MD
+        original = record.read_text()
+        for fetched in (True, False):
+            if not fetched:
+                (self.root / self.PARTITIONS).unlink()
+            for old, new, error in cases:
+                with self.subTest(fetched=fetched, error=error):
+                    self.assertEqual(original.count(old), 1)
+                    record.write_text(original.replace(old, new))
+                    self.rejects(error, require_retained=fetched)
 
     def test_require_retained_refuses_the_store_only_plan(self):
         # a host that holds the stored bytes asks for the full re-derivation; without them the
