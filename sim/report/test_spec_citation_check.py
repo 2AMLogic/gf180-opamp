@@ -22,8 +22,8 @@ import spec_citation_check as sc  # noqa: E402
 
 REPO = HERE.parent.parent
 SPEC = "spec/target-spec.md"
-GAIN_NEW, GAIN_OLD = "20261010-161514-0127eb7", "20261010-020141-1e51d1c"
-SWING_NEW, SSP_FULL = "20261010-161852-0127eb7", "20261009-143715-4d5aa43"
+GAIN_NEW, GAIN_OLD = "20261018-215225-119ceb4", "20261010-020141-1e51d1c"  # issue #240 re-pin selected
+SWING_NEW, SSP_FULL = "20261018-215237-119ceb4", "20261009-143715-4d5aa43"  # issue #240 re-pin selected
 
 
 def link(exp: str, rid: str) -> str:
@@ -84,13 +84,13 @@ class Committed(Base):
         # the offset cell contains an escaped `\|mean\|`; its citations sit after it: the selected
         # full-grid record (issue #120), then the nominal record labelled historical
         self.assertEqual([(c["rid"], c["labelled"]) for c in rows["offset"]],
-                         [("20261010-185141-e4be1ac", False), ("20261009-072205-96bf3cc", True)])
+                         [("20261102-180605-ce516ce", False), ("20261009-072205-96bf3cc", True)])
         self.assertEqual(rows["area"], [])
 
     def test_labelled_passive_and_superseded_citations_are_exempt(self):
         pm = {r["key"]: r for r in sc.spec_rows((REPO / SPEC).read_text())}["pm"]
         got = {c["rid"]: c["labelled"] for c in sc.citations(pm["status_raw"])}
-        self.assertEqual(got, {GAIN_NEW: False, "20261010-161720-0127eb7": True,
+        self.assertEqual(got, {GAIN_NEW: False, "20261018-220333-119ceb4": True,
                                GAIN_OLD: True})
 
 
@@ -123,7 +123,7 @@ class Drift(Base):
         self.assertEqual(self.failing_rows(), ["Input-referred noise"])
 
     def test_selected_record_not_cited(self):
-        self.edit_row("PSRR", link("psrr", "20261010-163854-0127eb7"), "a record")
+        self.edit_row("PSRR", link("psrr", "20261018-215235-119ceb4"), "a record")
         probs = self.problems()
         self.assertEqual(len(probs), 1)
         self.assertIn("cites no unlabelled psrr record", probs[0])
@@ -137,7 +137,7 @@ class Drift(Base):
 
 class Existence(Base):
     def test_missing_linked_record(self):
-        (self.root / "sim/cmrr-mc/records/20261010-202454-e4be1ac.md").unlink()
+        (self.root / "sim/cmrr-mc/records/20261018-185100-2cee40d.md").unlink()
         probs = self.problems()
         self.assertEqual(len(probs), 1)
         self.assertIn("does not exist", probs[0])
@@ -155,7 +155,7 @@ class Existence(Base):
         exps = {c["exp"] for c in sc.citations(cmrr["status_raw"])}
         self.assertEqual(exps, {"cmrr", "cmrr-mc"})
         self.assertEqual(self.problems(), [])
-        self.assertEqual(sc.selected_for(json.loads(self.manifest.read_text()), "cmrr-mc", None), "20261010-202454-e4be1ac")
+        self.assertEqual(sc.selected_for(json.loads(self.manifest.read_text()), "cmrr-mc", None), "20261018-185100-2cee40d")
 
     def test_cmrr_mc_selection_drift_fails(self):
         m = json.loads(self.manifest.read_text())
@@ -163,10 +163,10 @@ class Existence(Base):
         self.manifest.write_text(json.dumps(m))
         probs = self.problems()
         self.assertEqual(len(probs), 1)
-        self.assertIn("cites cmrr-mc record 20261010-202454-e4be1ac but sim/report/selection.json selects", probs[0])
+        self.assertIn("cites cmrr-mc record 20261018-185100-2cee40d but sim/report/selection.json selects", probs[0])
 
     def test_cmrr_mc_selected_but_not_cited_fails(self):
-        self.edit_row("CMRR", link("cmrr-mc", "20261010-202454-e4be1ac"), "a record")
+        self.edit_row("CMRR", link("cmrr-mc", "20261018-185100-2cee40d"), "a record")
         self.assertIn("cites no unlabelled cmrr-mc record", " ".join(self.problems()))
 
     def test_cmrr_mc_deselected_but_cited_fails(self):
@@ -181,7 +181,7 @@ class Existence(Base):
         exps = {c["exp"] for c in sc.citations(psrr["status_raw"])}
         self.assertEqual(exps, {"psrr", "psrr-mc"})
         self.assertEqual(self.problems(), [])
-        self.assertEqual(sc.selected_for(json.loads(self.manifest.read_text()), "psrr-mc", None), "20261011-145434-286b06c")
+        self.assertEqual(sc.selected_for(json.loads(self.manifest.read_text()), "psrr-mc", None), "20261102-164715-66ddda7")
 
     def test_psrr_mc_selection_drift_fails(self):
         m = json.loads(self.manifest.read_text())
@@ -189,10 +189,10 @@ class Existence(Base):
         self.manifest.write_text(json.dumps(m))
         probs = self.problems()
         self.assertEqual(len(probs), 1)
-        self.assertIn("cites psrr-mc record 20261011-145434-286b06c but sim/report/selection.json selects", probs[0])
+        self.assertIn("cites psrr-mc record 20261102-164715-66ddda7 but sim/report/selection.json selects", probs[0])
 
     def test_psrr_mc_selected_but_not_cited_fails(self):
-        self.edit_row("PSRR", link("psrr-mc", "20261011-145434-286b06c"), "a record")
+        self.edit_row("PSRR", link("psrr-mc", "20261102-164715-66ddda7"), "a record")
         self.assertIn("cites no unlabelled psrr-mc record", " ".join(self.problems()))
 
     def test_psrr_mc_deselected_but_cited_fails(self):

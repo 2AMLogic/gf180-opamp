@@ -7,8 +7,10 @@ the five MOS process corners, N = 300 per corner, seed 45, at 27 °C / 3.30 V /
 VCM = VDD/2 — the same axes and seed as `sim/offset-mc/`, so the two
 statistics describe the same device draws.
 
-That five-corner record
-([`20261010-202454-e4be1ac`](records/20261010-202454-e4be1ac.md)) is the one
+That five-corner record's open_pdks `f6eeac7` re-pin counterpart
+([`20261018-185100-2cee40d`](records/20261018-185100-2cee40d.md), issue #240;
+byte-identical `samples.csv` and tables to the `c6d73a3` record
+[`20261010-202454-e4be1ac`](records/20261010-202454-e4be1ac.md)) is the one
 the characterization report selects. A second, 45-point grid record
 ([`20261115-185812-3ece683`](records/20261115-185812-3ece683.md): the same
 mismatch draws extended to T −40 / 27 / 125 °C × VDD 2.97 / 3.30 / 3.63 V =

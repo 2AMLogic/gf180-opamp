@@ -8,8 +8,9 @@ import math
 import re
 from pathlib import Path
 from report_common import (
-    CORNER_ORDER, ReportError, STUDY_TITLES, corner_sort_key, fmt_point, header_of, parse_fingerprint,
-    parse_provenance, section, sha256_file, split_cells)
+    CORNER_ORDER, PIN_MANIFEST, ReportError, STUDY_TITLES, corner_sort_key, fmt_point, header_of,
+    parse_fingerprint, parse_provenance, resolve_retained, retained_set, section, split_cells,
+    stored_twins)
 from extract_icmr import (
     _PT)
 
@@ -528,17 +529,46 @@ def _psrr_read_dat(path: Path, label: str, rel: str) -> tuple:
     return freq, rows
 
 
-def _psrr_partitions(root: Path, rid: str, want: list, label: str) -> dict:
-    """Fleet partition membership: per excitation, the union is exactly the study population."""
+def _psrr_record_coverage(text: str, cells: int, label: str) -> None:
+    """Check the record's coverage claims independently of the local partition plan."""
+    lines = re.findall(r"^- \*\*`(\w+)` coverage\*\*:(.*)$", text, re.M)
+    expected = f"{cells} cells, 0 overlapping, 0 missing"
+    for mode in PSRR_STUDY_EXCITATIONS:
+        claims = [body for excitation, body in lines if excitation == mode]
+        if not claims:
+            raise ReportError(f"{label}: the record's '{mode}' coverage line is missing (expected {expected})")
+        if len(claims) > 1:
+            raise ReportError(f"{label}: duplicate '{mode}' coverage line in the record")
+        _, separator, union = claims[0].partition(" -> union ")
+        if not separator:
+            raise ReportError(f"{label}: the record's '{mode}' coverage line has no union (expected {expected})")
+        summary = union.strip().removesuffix(".").removesuffix(f" (exactly the {cells}-cell population)")
+        if summary != expected:
+            raise ReportError(f"{label}: the record's '{mode}' coverage line states union {summary} "
+                              f"(expected {expected})")
+
+
+def _psrr_partitions(root: Path, rid: str, want: list, label: str, text: str, twins: dict | None = None,
+                     require: bool = False, *, manifest_cache: dict | None = None) -> dict:
+    """Check each excitation against the study population.
+
+    For a manifest-pinned plan, check the record's coverage even in a clean checkout.
+    Whenever the plan is present, also verify its partition membership and coverage."""
     rel = f"sim/psrr/corners/{rid}/partitions.json"
-    p = root / rel
-    if not p.is_file():
-        raise ReportError(f"{label}: retained partition membership is missing: {rel}")
+    pin = resolve_retained(root, rel, label, twins, "partition membership", manifest_cache=manifest_cache)
+    stems = {_psrr_stem(k) for k in want}
+    if require and not pin.present:
+        raise ReportError(f"{label}: {rel} is pinned by {pin.manifest} but its bytes are not in this checkout "
+                          f"and --require-retained was given (fetch it with `{pin.fetch_command()}`)")
+    if pin.pinned_by == PIN_MANIFEST:
+        _psrr_record_coverage(text, len(stems), f"{label}: {rel} (pinned by {pin.manifest})")
+    if not pin.present:
+        cover = dict.fromkeys(PSRR_STUDY_EXCITATIONS, len(stems))
+        return {"path": rel, "sha256": pin.sha256, "excitations": cover, **pin.report()}
     try:
-        d = json.loads(p.read_text())
+        d = json.loads(pin.path.read_text())
     except ValueError as e:
         raise ReportError(f"{label}: {rel} is not valid JSON: {e}") from e
-    stems = {_psrr_stem(k) for k in want}
     cover = {}
     for mode in PSRR_STUDY_EXCITATIONS:
         parts = (d.get("plan") or {}).get(mode)
@@ -555,7 +585,7 @@ def _psrr_partitions(root: Path, rid: str, want: list, label: str) -> dict:
         if claim != {"cells": len(stems), "overlap": 0, "missing": 0}:
             raise ReportError(f"{label}: {rel}: '{mode}' coverage claim {claim} disagrees with its plan")
         cover[mode] = len(cells)
-    return {"path": rel, "sha256": sha256_file(p), "excitations": cover}
+    return {"path": rel, "sha256": pin.sha256, "excitations": cover, **pin.report()}
 
 
 def _psrr_check_claim(label: str, what: str, claim_s: str, derived: float, slack: float = PSRR_DAT_SLACK_DB) -> None:
@@ -578,7 +608,8 @@ def _psrr_extreme(label: str, what: str, vals: dict, pick, claim_k: tuple, claim
     return claim_k, vals[best_k]
 
 
-def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, primary: dict | None = None) -> dict:
+def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, primary: dict | None = None,
+                                require: bool = False) -> dict:
     """The full PSRR RZ x CC passive-corner study (issue #155), bound-free (issue #173).
 
     Population: the record's retained, hash-verified fingerprint inputs (`passive_study`: the
@@ -590,7 +621,11 @@ def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, prim
     and best cell, worst over the typical-passive cells, the passive shift of the worst case and
     the delta versus typical passives at matching PVT. No bound is read and no verdict is formed.
     `primary` (the selected 45-point PSRR record, if any) must agree with the typical-passive
-    worst values.
+    worst values. The curves must be in the checkout (committed, or a tracked copy the record
+    declares byte-identical): the figures come from them, so a study whose curves are only in
+    the artifact store is refused, never reported from its rounded tables. `partitions.json`
+    may be store-only: it is then pinned by its manifest entry and the record's own coverage
+    lines are checked instead of the plan (issue #240, operator ruling option a).
     """
     prov = study_provenance(text, label)
     head = header_of(text)
@@ -638,17 +673,26 @@ def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, prim
                           f"(first: {_psrr_cell_text(missing[0])})")
     # ---- retained curves: full-precision values, cross-checked against the rounded table ----
     cdir_rel = f"sim/psrr/corners/{rid}"
+    twins = stored_twins(text, "psrr")
+    manifest_cache = {}
     vals = {fig[0]: {} for fig in PSRR_STUDY_FIGS}
-    digests, axis = [], None
+    digests, axis, pins = [], None, []
     for k in order:
         name = f"{_psrr_stem(k)}.psrr.dat"
-        path = root / cdir_rel / name
+        pin = resolve_retained(root, f"{cdir_rel}/{name}", label, twins, "per-cell curve",
+                               manifest_cache=manifest_cache)
+        if not pin.present:
+            raise ReportError(f"{label}: retained per-cell curve {cdir_rel}/{name} is only in the artifact store "
+                              f"(pinned by {pin.manifest}): the study's figures are re-derived from the curves, "
+                              f"so fetch it with `{pin.fetch_command()}` to report it")
+        path = pin.path
         freq, rows = _psrr_read_dat(path, label, f"{cdir_rel}/{name}")
         if axis is None:
             axis = freq
         elif len(freq) != len(axis) or any(abs(a / b - 1) > 1e-6 for a, b in zip(freq, axis)):
             raise ReportError(f"{label}: {cdir_rel}/{name} is on another frequency axis than the other cells")
-        digests.append(f"{sha256_file(path)}  {name}\n")
+        digests.append(f"{pin.sha256}  {name}\n")
+        pins.append(pin)
         for flabel, _, col, f, tcol, _, _ in PSRR_STUDY_FIGS:
             v = _psrr_interp(freq, [r[col] for r in rows], f, label, f"{cdir_rel}/{name}")
             vals[flabel][k] = v
@@ -662,7 +706,7 @@ def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, prim
             for k, d in deltas[flabel].items():
                 _psrr_check_claim(label, f"'{where}' {flabel} delta vs typical of {_psrr_cell_text(k)}",
                                   table[k][PSRR_STUDY_DELTA_COL[rail]], d)
-    partitions = _psrr_partitions(root, rid, want, label)
+    partitions = _psrr_partitions(root, rid, want, label, text, twins, require, manifest_cache=manifest_cache)
     # ---- the record's rounded claims: binding cells and deltas ----
     bwhere = "## Binding cells at 1 kHz and 10 kHz"
     bind = {}
@@ -734,11 +778,15 @@ def extract_psrr_passive_study(text: str, label: str, root: Path, rid: str, prim
                "client (the fleet library is tied to the pinned revision only indirectly, via the record's cross-checks)")
     lim.append("bound-free: the PSRR bound is proposed by DR-6, not ratified, so these figures carry no PASS/FAIL "
                "verdict and are not compared with the proposed bound")
+    if partitions.get("pinned_by") == PIN_MANIFEST:
+        lim.append(f"the fleet partition plan (partitions.json under {cdir_rel}) is in the artifact store, pinned by "
+                   f"{partitions['manifest']} (sha256 {partitions['sha256'][:16]}); its membership is re-read only "
+                   "where the stored bytes are present, otherwise only the record's own coverage lines are checked")
     retained = {"path": cdir_rel, "psrr_dat_files": len(digests),
                 "sha256": hashlib.sha256("".join(digests).encode()).hexdigest(),
                 "sha256_method": "sha256 of the sha256sum-format listing (hex digest, two spaces, file name; one "
                                  "line per cell, in study order) of every per-cell .psrr.dat curve",
-                "partitions": partitions}
+                "partitions": partitions, **retained_set(pins)}
     return {"prov": prov, "points": pts, "figures": figures, "not_measured": {}, "limitations": lim,
             "retained": retained,
             "population": {"cells": len(want), "typical_passive_cells": len(typ_cells), "non_typical_cells": len(nontyp),
@@ -765,7 +813,7 @@ _STEP_EDGES = (("rise", "rise_t", "fall_t", +1), ("fall", "fall_t", None, -1))
 #: Aggregate retained-evidence hash method (same convention as the PSRR study).
 _STEP_DAT_METHOD = ("sha256 of the sha256sum-format listing (hex digest, two spaces, file name; one line "
                     "per point, in study order) of every per-point .dat transient")
-_STEP_CACHE: dict = {}  # (rid, record sha256, evidence sha256) -> extract result (treat as read-only)
+_STEP_CACHE: dict = {}  # (rid, record sha256, pin summary, evidence sha256) -> read-only extract result
 
 
 def _step_read_dat(path: Path, label: str, rel: str) -> tuple:
@@ -894,7 +942,7 @@ def _step_extreme(label: str, what: str, vals: dict, claim_s: str, claim_pt: tup
 
 
 def extract_step_response_study(text: str, label: str, root: Path, rid: str,
-                                primary: dict | None = None) -> dict:
+                                primary: dict | None = None, require: bool = False) -> dict:
     """The follower step-response record (issue #113), ungraded (issue #198).
 
     Population: the record's retained, hash-verified fingerprint inputs (`corners`: the full
@@ -904,7 +952,10 @@ def extract_step_response_study(text: str, label: str, root: Path, rid: str,
     reported) with the record's own fingerprinted timing/band parameters, checked against the
     record's rounded per-point table and its summary / worst-point claims. Not-settled results
     stay explicit (the named status, never zero); invalid points are counted and excluded from
-    the worsts. No bound is read and no verdict is formed.
+    the worsts. No bound is read and no verdict is formed. The transients must be in the
+    checkout (committed, or a tracked copy the record declares byte-identical): the figures
+    come from them, so a record whose transients are only in the artifact store is refused
+    whatever `require` says (that flag is accepted for the bound-free adapters' shared call).
     """
     prov = study_provenance(text, label)
     head = header_of(text)
@@ -982,21 +1033,30 @@ def extract_step_response_study(text: str, label: str, root: Path, rid: str,
     # previously derived result (the suite re-builds the same study many times; the result is a
     # pure function of this content). Treat the cached dict as read-only.
     cdir_rel = f"sim/step-response/corners/{rid}"
-    digests = []
+    twins = stored_twins(text, "step-response")
+    manifest_cache = {}
+    digests, pins, paths = [], [], {}
     for k in order:
         name = f"{k[0]}_{k[1]}c_{k[2]}v.dat"
-        path = root / cdir_rel / name
-        if not path.is_file():
-            raise ReportError(f"{label}: retained per-point transient is missing: {cdir_rel}/{name}")
-        digests.append(f"{sha256_file(path)}  {name}\n")
-    ck = (rid, hashlib.sha256(text.encode()).hexdigest(),
+        pin = resolve_retained(root, f"{cdir_rel}/{name}", label, twins, "per-point transient",
+                               manifest_cache=manifest_cache)
+        if not pin.present:
+            raise ReportError(f"{label}: retained per-point transient {cdir_rel}/{name} is only in the artifact "
+                              f"store (pinned by {pin.manifest}): the study's figures are re-derived from the "
+                              f"transients, so fetch it with `{pin.fetch_command()}` "
+                              "to report it")
+        digests.append(f"{pin.sha256}  {name}\n")
+        pins.append(pin)
+        paths[k] = pin.path
+    pin_summary = retained_set(pins)
+    ck = (rid, hashlib.sha256(text.encode()).hexdigest(), tuple(pin_summary.items()),
           hashlib.sha256("".join(digests).encode()).hexdigest())
     if ck in _STEP_CACHE:
         return _STEP_CACHE[ck]
     derived = {}
     for k in order:
         name = f"{k[0]}_{k[1]}c_{k[2]}v.dat"
-        t, vo, vi = _step_read_dat(root / cdir_rel / name, label, f"{cdir_rel}/{name}")
+        t, vo, vi = _step_read_dat(paths[k], label, f"{cdir_rel}/{name}")
         # the runner's whole-point validity rules (extract_step): a point failing them is
         # INVALID (counted, excluded from the worsts), never an error and never a fast settle
         if len(t) < 100 or any(b <= a for a, b in zip(t, t[1:])):
@@ -1207,7 +1267,7 @@ def extract_step_response_study(text: str, label: str, root: Path, rid: str,
     }
     retained = {"path": cdir_rel, "dat_files": len(digests),
                 "sha256": hashlib.sha256("".join(digests).encode()).hexdigest(),
-                "sha256_method": _STEP_DAT_METHOD}
+                "sha256_method": _STEP_DAT_METHOD, **pin_summary}
     out = {"prov": prov, "points": pts, "scope": {
                "points": [fmt_point(*k) for k in order], "cells": len(order), "full_pvt_cross_product": True,
                "text": (f"FULL ratified PVT grid: {len(cors['process'])} MOS corners x "
