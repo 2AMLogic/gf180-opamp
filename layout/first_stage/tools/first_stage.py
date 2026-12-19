@@ -196,13 +196,8 @@ def build_routed_request(placed_req, placed, gen_reports):
     vdd at the west stub, facing west) on both rows; those two different nets
     are what the widened column pitch (PITCH_MARGIN_UM) separates.
     """
-    offsets = {b["id"]: b["offset_um"] for b in placed["blocks"]}
     bbox = {b["id"]: b["bbox_um"] for b in placed["blocks"]}
-    ports = {}
-    for gid, rep in gen_reports.items():
-        for p in rep["ports"]:
-            ports[(gid, p["name"])] = (p["x_um"] + offsets[gid]["x"],
-                                       p["y_um"] + offsets[gid]["y"])
+    ports = stage.placed_ports(placed, gen_reports)
     P = lambda b, n: ports[(b, n)]  # noqa: E731
 
     y0, y1 = placed["bbox_um"]["y0"], placed["bbox_um"]["y1"]
@@ -237,10 +232,8 @@ def build_routed_request(placed_req, placed, gen_reports):
         x, y = P(b, p)
         return [round(x, 6), round(y, 6)]
 
-    def leg(net, a, b, wps):
-        return {"from_pin": {"block": a[0], "port": a[1]},
-                "to_pin": {"block": b[0], "port": b[1]},
-                "waypoints_um": [[round(x, 6), round(y, 6)] for x, y in wps]}
+    def leg(a, b, wps):
+        return stage.format_leg(a, b, wps, ndigits=6)
 
     q11s, q21s, q22s, q12s = (pt("in", p) for p in ("Q1_1_S", "Q2_1_S", "Q2_2_S", "Q1_2_S"))
     q11d, q21d, q22d, q12d = (pt("in", p) for p in ("Q1_1_D", "Q2_1_D", "Q2_2_D", "Q1_2_D"))
@@ -253,19 +246,19 @@ def build_routed_request(placed_req, placed, gen_reports):
 
     LEGS = {
         "vdd": [
-            leg("vdd", ("load", "M1_1_S"), ("load", "M1_2_S"),
+            leg(("load", "M1_1_S"), ("load", "M1_2_S"),
                 [[m11s[0], vdd_mid1], [m12s[0], vdd_mid1]]),
-            leg("vdd", ("load", "M2_1_S"), ("load", "M1_2_S"),
+            leg(("load", "M2_1_S"), ("load", "M1_2_S"),
                 [[m21s[0], vdd_mid1]]),
-            leg("vdd", ("load", "M2_2_S"), ("load", "M1_2_S"),
+            leg(("load", "M2_2_S"), ("load", "M1_2_S"),
                 [[m22s[0], vdd_mid3], [m12s[0], vdd_mid3]]),
-            leg("vdd", ("load", "M1_1_S"), ("load", "TAP_S"),
+            leg(("load", "M1_1_S"), ("load", "TAP_S"),
                 [[m11s[0] - 0.28, vdd_lane], [lt_s[0], vdd_lane]]),
         ],
         "vss": [
-            leg("vss", ("tail", "U0_S"), ("tail", "TAP_S"),
+            leg(("tail", "U0_S"), ("tail", "TAP_S"),
                 [[u0s[0] - 0.28, s_vss], [tt_s[0], s_vss]]),
-            leg("vss", ("tail", "TAP_S"), ("in", "TAP_S"),
+            leg(("tail", "TAP_S"), ("in", "TAP_S"),
                 [[tt_s[0], s_vss], [it_s[0], s_vss]]),
         ],
         # the four input-pair sources: a west bus joining the west column's
@@ -274,13 +267,13 @@ def build_routed_request(placed_req, placed, gen_reports):
         # pad, where x + 0.28 is only 0.16 from it), then the dodge lane
         # through the inter-block channel to XM5's drain
         "tail": [
-            leg("tail", ("in", "Q2_2_S"), ("in", "Q1_1_S"),
+            leg(("in", "Q2_2_S"), ("in", "Q1_1_S"),
                 [[q22s[0] - 0.28, q22s[1]], [q11s[0] - 0.28, q11s[1]]]),
-            leg("tail", ("in", "Q1_1_S"), ("in", "Q2_1_S"),
+            leg(("in", "Q1_1_S"), ("in", "Q2_1_S"),
                 [[q11s[0], s_tail], [q21s[0] + 0.28, s_tail], [q21s[0] + 0.28, q21s[1]]]),
-            leg("tail", ("in", "Q2_1_S"), ("in", "Q1_2_S"),
+            leg(("in", "Q2_1_S"), ("in", "Q1_2_S"),
                 [[q21s[0], q21s[1]], [q12s[0], q12s[1]]]),
-            leg("tail", ("in", "Q1_2_S"), ("tail", "U0_D"),
+            leg(("in", "Q1_2_S"), ("tail", "U0_D"),
                 [[q12s[0], tail_mid], [ch_in_tail, tail_mid], [ch_in_tail, u0d[1]],
                  [u0d[0] - 0.28, u0d[1]]]),
         ],
@@ -289,52 +282,44 @@ def build_routed_request(placed_req, placed, gen_reports):
         # load -- both row-1 gates joined along their own row, both columns
         # joined by the gate stub columns -- then north to the east input leg
         "n1": [
-            leg("n1", ("in", "Q1_1_D"), ("load", "M1_1_D"),
+            leg(("in", "Q1_1_D"), ("load", "M1_1_D"),
                 [[q11d[0], s_n1], [m11d[0], s_n1]]),
-            leg("n1", ("load", "M1_1_D"), ("load", "M1_1_G"),
+            leg(("load", "M1_1_D"), ("load", "M1_1_G"),
                 [[m11d[0], m11g[1]]]),
-            leg("n1", ("load", "M1_1_G"), ("load", "M2_1_G"),
+            leg(("load", "M1_1_G"), ("load", "M2_1_G"),
                 [[m21g[0], m21g[1]]]),
-            leg("n1", ("load", "M1_1_G"), ("load", "M2_2_G"),
+            leg(("load", "M1_1_G"), ("load", "M2_2_G"),
                 [[m11g[0], m22g[1]]]),
-            leg("n1", ("load", "M2_1_G"), ("load", "M1_2_G"),
+            leg(("load", "M2_1_G"), ("load", "M1_2_G"),
                 [[m21g[0], m12g[1]]]),
-            leg("n1", ("load", "M1_2_G"), ("load", "M1_2_D"),
+            leg(("load", "M1_2_G"), ("load", "M1_2_D"),
                 [[m12d[0] + 0.28, m12g[1]]]),
-            leg("n1", ("load", "M1_2_D"), ("in", "Q1_2_D"),
+            leg(("load", "M1_2_D"), ("in", "Q1_2_D"),
                 [[m12d[0], n_n1], [q12d[0], n_n1]]),
         ],
         # n2 stays north of the input pair: a south exit from Q2_1_D would
         # cross the vss tie (same plane) on the south yard lane
         "n2": [
-            leg("n2", ("load", "M2_1_D"), ("load", "M2_2_D"),
+            leg(("load", "M2_1_D"), ("load", "M2_2_D"),
                 [[m21d[0], s_n2], [w_n2, s_n2], [w_n2, n_n2], [m22d[0], n_n2]]),
-            leg("n2", ("load", "M2_2_D"), ("in", "Q2_2_D"),
+            leg(("load", "M2_2_D"), ("in", "Q2_2_D"),
                 [[m22d[0], n_n2], [q22d[0], n_n2]]),
-            leg("n2", ("load", "M2_1_D"), ("in", "Q2_1_D"),
+            leg(("load", "M2_1_D"), ("in", "Q2_1_D"),
                 [[ch_load_in, m21d[1]], [ch_load_in, n_n2], [x_east_n2, n_n2],
                  [x_east_n2, q21d[1]]]),
         ],
         "vinn": [
-            leg("vinn", ("in", "Q1_1_G"), ("in", "Q1_2_G"),
+            leg(("in", "Q1_1_G"), ("in", "Q1_2_G"),
                 [[q11g[0], vinn_lane], [q12g[0], vinn_lane]]),
         ],
         "vinp": [
-            leg("vinp", ("in", "Q2_1_G"), ("in", "Q2_2_G"),
+            leg(("in", "Q2_1_G"), ("in", "Q2_2_G"),
                 [[q21g[0], vinp_lane], [q22g[0], vinp_lane]]),
         ],
     }
 
-    routed = json.loads(json.dumps(placed_req))
-    routed["routing"] = {"layer_role": "metal2", "width_um": 0.28}
-    out = []
-    for net in ("vdd", "vss", "vinp", "vinn", "tail", "n1", "n2"):
-        c = next(c for c in routed["connectivity"] if c["net"] == net)
-        c["layer_role"] = NET_PLANE[net]
-        c["legs"] = LEGS[net]
-        out.append(c)
-    routed["connectivity"] = out
-    return routed
+    nets = ("vdd", "vss", "vinp", "vinn", "tail", "n1", "n2")
+    return stage.routed_request(placed_req, NET_PLANE, LEGS, nets=nets)
 
 
 #: the (W, L) device-parameter compare for the stage's MOS devices, shared

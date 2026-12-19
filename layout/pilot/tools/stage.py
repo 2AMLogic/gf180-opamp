@@ -28,6 +28,16 @@ pipeline preserves each stage's results.json schema and reference SPICE
 bytes byte-for-byte: a future regeneration must reproduce the committed
 evidence unchanged.
 
+The compose-request mechanics a build_routed_request hook needs live here
+too (issue #542), so a change to the request format or the port transform
+is one edit, not one per stage: placed_ports (the generator ports
+translated by the placed block offsets), format_leg (one explicit route
+leg, rounded to the precision the stage passes) and routed_request (the
+placed request copied -- it stays intact -- and given each net's plane and
+legs, in the order the stage names or the placed request's own). The
+routing plan itself stays in the stage hook: layer assignments, lanes,
+waypoint math and the rounding of intermediate pin coordinates.
+
 Offline tests: layout/pilot/tools/test_pilot.py (stubbed klt, stubbed
 measure_bbox_um). Do not call directly -- a stage tool's regen.sh pins the
 tool environment and checks the tool/PDK identities before the tool is
@@ -40,6 +50,47 @@ import shutil
 import pilot
 
 DECK = "gf180mcu"
+
+
+def placed_ports(placed, gen_reports):
+    """(block id, port name) -> the port's (x, y) in composed coordinates:
+    each generator report's port translated by its block's placed offset."""
+    offsets = {b["id"]: b["offset_um"] for b in placed["blocks"]}
+    ports = {}
+    for bid, rep in gen_reports.items():
+        for p in rep["ports"]:
+            ports[(bid, p["name"])] = (p["x_um"] + offsets[bid]["x"],
+                                       p["y_um"] + offsets[bid]["y"])
+    return ports
+
+
+def format_leg(a, b, wps, ndigits):
+    """One explicit route leg from pin `a` to pin `b` -- (block, port) pairs
+    -- through the waypoints `wps`, each coordinate rounded to `ndigits`
+    places."""
+    return {"from_pin": {"block": a[0], "port": a[1]},
+            "to_pin": {"block": b[0], "port": b[1]},
+            "waypoints_um": [[round(x, ndigits), round(y, ndigits)]
+                             for x, y in wps]}
+
+
+def routed_request(placed_req, planes, legs, nets=None):
+    """The routed compose request: a copy of `placed_req` (which stays
+    intact) with the routing defaults added, and each net's connectivity
+    entry given its plane `planes[net]` and explicit `legs[net]`. The
+    entries follow `nets`; by default the placed request's own order."""
+    routed = json.loads(json.dumps(placed_req))
+    routed["routing"] = {"layer_role": "metal2", "width_um": 0.28}
+    if nets is None:
+        nets = [c["net"] for c in routed["connectivity"]]
+    out = []
+    for net in nets:
+        c = next(c for c in routed["connectivity"] if c["net"] == net)
+        c["layer_role"] = planes[net]
+        c["legs"] = legs[net]
+        out.append(c)
+    routed["connectivity"] = out
+    return routed
 
 
 def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,

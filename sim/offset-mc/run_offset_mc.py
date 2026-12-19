@@ -455,17 +455,42 @@ def worst_corners(stats: dict[str, Stats]) -> dict[str, str]:
     return {"sigma": by_sigma, "extreme": by_ext}
 
 
-def klt_rollup(report: dict) -> dict[str, dict]:
-    """klt's own per-corner Monte Carlo rollup of `vos_v`, for cross-checking
-    the driver's statistics (empty when the report carries none)."""
-    out: dict[str, dict] = {}
+class RollupIntegrityError(ValueError):
+    """A report's `vos_v` Monte Carlo rollup is present but malformed."""
+
+
+def klt_rollup_entries(report: dict) -> list[dict]:
+    """Every `vos_v` Monte Carlo `by_corner` entry of the report, in order and
+    unreduced (duplicates preserved), for strict ID validation. A genuinely
+    absent rollup (no `monte_carlo`, or no / null `by_corner`) yields no
+    entries; a present one whose container or any entry has the wrong shape
+    raises `RollupIntegrityError` instead of being silently dropped."""
+    out: list[dict] = []
     for m in report.get("measurements", []) or []:
         if m.get("name") != "vos_v":
             continue
-        mc = m.get("monte_carlo") or {}
-        for b in mc.get("by_corner", []) or []:
-            out[str(b.get("corner_id", ""))] = b
+        mc = m.get("monte_carlo")
+        if mc is None:
+            continue
+        if not isinstance(mc, dict):
+            raise RollupIntegrityError(f"klt rollup: vos_v `monte_carlo` is {type(mc).__name__}, not an object")
+        by = mc.get("by_corner")
+        if by is None:
+            continue
+        if not isinstance(by, list):
+            raise RollupIntegrityError(f"klt rollup: vos_v `by_corner` is {type(by).__name__}, not a list")
+        for i, b in enumerate(by):
+            if not isinstance(b, dict):
+                raise RollupIntegrityError(
+                    f"klt rollup: vos_v `by_corner`[{i}] is {type(b).__name__}, not an object")
+            out.append(b)
     return out
+
+
+def klt_rollup(report: dict) -> dict[str, dict]:
+    """klt's own per-corner Monte Carlo rollup of `vos_v`, for cross-checking
+    the driver's statistics (empty when the report carries none)."""
+    return {str(b.get("corner_id", "")): b for b in klt_rollup_entries(report)}
 
 
 def rollup_crosscheck(stats: dict[str, Stats], rollup: dict[str, dict]) -> list[str]:
@@ -545,7 +570,12 @@ def worst_points(stats: dict[Key, Stats]) -> dict[str, Key]:
 def grid_rollup_crosscheck(stats: dict[Key, Stats], report: dict) -> list[str]:
     """klt's per-point `vos_v` rollup vs ours. The rollup's `corner_id` is a
     sample's `corner_id` without its `/mc<i>` suffix, so the point each
-    rollup entry belongs to is taken from the report's own samples."""
+    rollup entry belongs to is taken from the report's own samples.
+
+    Every rollup summary must map to exactly one distinct grid point: a
+    duplicate `corner_id`, an ID that matches no sample, or two IDs resolving
+    to one point is a problem (a bare dict of the entries would silently keep
+    the last duplicate and skip the unknown ID)."""
     base: dict[str, Key] = {}
     for c in report.get("corners", []):
         cid = str(c.get("corner_id", ""))
@@ -553,16 +583,38 @@ def grid_rollup_crosscheck(stats: dict[Key, Stats], report: dict) -> list[str]:
             base[re.sub(r"/mc\d+$", "", cid)] = _point_of(c)
         except (KeyError, TypeError, ValueError):
             continue
+    try:
+        entries = klt_rollup_entries(report)
+    except RollupIntegrityError as e:
+        return [str(e)]
     problems: list[str] = []
-    for cid, b in klt_rollup(report).items():
+    seen_ids: set[str] = set()
+    seen_points: dict[Key, str] = {}
+    for b in entries:
+        cid = str(b.get("corner_id", ""))
+        if cid in seen_ids:
+            problems.append(f"klt rollup: duplicate corner_id {cid!r}")
+            continue
+        seen_ids.add(cid)
         k = base.get(cid)
-        s = stats.get(k) if k else None
+        if k is None:
+            problems.append(f"klt rollup: corner_id {cid!r} matches no grid point of the report's samples")
+            continue
+        if k in seen_points:
+            problems.append(f"klt rollup: corner_ids {seen_points[k]!r} and {cid!r} both map to {fmt_key(k)}")
+            continue
+        seen_points[k] = cid
+        s = stats.get(k)
         if s is None:
             continue
         mean, sig = b.get("mean"), b.get("sigma", b.get("stddev"))
-        if _finite(mean) and abs(mean - s.mean) > 1e-9:
+        if not _finite(mean):
+            problems.append(f"{fmt_key(k)}: klt rollup mean is missing or not finite ({mean!r})")
+        elif abs(mean - s.mean) > 1e-9:
             problems.append(f"{fmt_key(k)}: klt rollup mean {mean:.9g} != {s.mean:.9g}")
-        if _finite(sig) and abs(sig - s.sigma) > max(1e-9, 1e-6 * s.sigma):
+        if not _finite(sig):
+            problems.append(f"{fmt_key(k)}: klt rollup sigma is missing or not finite ({sig!r})")
+        elif abs(sig - s.sigma) > max(1e-9, 1e-6 * s.sigma):
             problems.append(f"{fmt_key(k)}: klt rollup sigma {sig:.9g} != {s.sigma:.9g}")
     return problems
 
@@ -1145,7 +1197,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         stats = per_corner_stats(ex.samples, CORNERS)
         worst = worst_corners(stats)
-        stats_problems = rollup_crosscheck(stats, klt_rollup(report))
+        try:
+            stats_problems = rollup_crosscheck(stats, klt_rollup(report))
+        except RollupIntegrityError as e:
+            stats_problems = [str(e)]
         if mosfet_active(report) is False:
             stats_problems.append("klt reports the mosfet family mismatch as structurally inactive")
         if any(s.sigma <= 0 for s in stats.values()):

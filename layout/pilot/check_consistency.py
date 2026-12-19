@@ -16,20 +16,25 @@ results.json cannot pass unnoticed. Read-only: no file is written.
     python3 layout/pilot/check_consistency.py              # root from __file__
     python3 layout/pilot/check_consistency.py --root DIR   # scratch copy (tests)
 
-The re-derivations mirror tools/pilot.py at the version that produced the
-committed evidence (num_um, schematic_cards, the reference-card writers and
-NEG_CONTROLS); edit the two together. Stdlib only -- no klt, KLayout, PDK or
-simulator, so it also refuses to import the producer, which pulls in
-klayout.db. Exit: 0 consistent, 1 any inconsistency (all failures printed).
+The schematic-to-cell derivation is the producer's own, imported from
+tools/pilot.py (gen params, label map, reference pin order, reference card,
+control reference text, compare parameters, pin mapping, sharing rule, trip
+predicate): one copy, so a producer change that alters derived bytes fails
+here until layout/pilot/regen.sh is re-run under the pinned klt. Stdlib only
+-- no klt, KLayout, PDK or simulator (the producer imports klayout.db inside
+functions only). Exit: 0 consistent, 1 any inconsistency (all failures printed).
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+
+import pilot  # noqa: E402
 
 PILOT_REL = Path("layout/pilot")
 NETLIST_REL = Path("design/netlist/opamp_two_stage.spice")
@@ -42,28 +47,9 @@ SCHEMA_1 = "gf180-opamp.layout-pilot.results/1"
 SCHEMA_2 = "gf180-opamp.layout-pilot.results/2"
 KNOWN_SCHEMAS = (SCHEMA_1, SCHEMA_2)
 
-#: Cell-pin orders and label-name -> cell-pin maps, mirrored from tools/pilot.py.
-KIND_PINS = {"mos": ("D", "G", "S", "B"), "mim": ("BOT", "TOP"), "res": ("A", "B", "VSUB")}
-KIND_LABELS = {
-    "mos": {"U0_S": "S", "U0_D": "D", "U0_G": "G", "TAP_*": "B"},
-    "mim": {"C0_BOT": "BOT", "C0_TOP": "TOP"},
-    "res": {"R0_A": "A", "R0_B": "B"},
-}
-#: Schematic-card parameter keys that must be identical across the instances
-#: of one cell (tools/pilot.py asserts the same before generating).
+#: Schematic-card parameters that must be identical across the instances of
+#: one cell (tools/pilot.py's own sharing assertion looks at l / w / nf).
 KIND_DIM_KEYS = {"mos": ("l", "w", "nf"), "mim": ("c_width", "c_length"), "res": ("r_width", "r_length")}
-
-#: One negative control per device kind, mirrored from tools/pilot.py
-#: NEG_CONTROLS: cell -> (altered card parameter, the deliberately wrong value
-#: written into the control's reference netlist only).
-NEG_CONTROLS = {
-    "pilot_nfet_mb1_m5": ("w", "12u"),
-    "pilot_mim_cc": ("c_width", "20u"),
-    "pilot_rpoly_rz": ("r_length", "30u"),
-}
-
-#: tools/pilot.py hardcodes the MIM compare key instead of using the card model.
-MIM_COMPARE_MODEL = "cap_mim_2f0_m4m5_noshield"
 
 
 def sha256_hex(data: bytes) -> str:
@@ -75,91 +61,6 @@ def norm_sha(value) -> str:
     if not isinstance(value, str):
         return ""
     return value[len("sha256:"):] if value.startswith("sha256:") else value
-
-
-def num_um(tok):
-    """'3.6u' -> 3.6 (micrometres). Mirrors tools/pilot.py num_um."""
-    m = re.fullmatch(r"([0-9.]+)u", tok)
-    if not m:
-        raise ValueError("unsupported value " + str(tok))
-    return float(m.group(1))
-
-
-def schematic_cards(text):
-    """instance name -> (nodes, model, params); mirrors tools/pilot.py."""
-    text = re.sub(r"\n\+", " ", text)
-    cards = {}
-    for line in text.splitlines():
-        if not line.startswith("X"):
-            continue
-        toks = re.findall(r"[^\s=]+=(?:'[^']*'|\S+)|\S+", line)
-        name = toks[0]
-        params = {}
-        pos = []
-        for t in toks[1:]:
-            if "=" in t:
-                k, v = t.split("=", 1)
-                params[k.lower()] = v
-            else:
-                pos.append(t)
-        cards[name] = (pos[:-1], pos[-1], params)
-    return cards
-
-
-def ref_card_of(kind, model, prm, nf=None):
-    """The reference device card; mirrors tools/pilot.py's ref_card_of per kind.
-    The caller pins nf from the unmutated card for negative controls, as the
-    producer does by capturing it as a default argument."""
-    if kind == "mos":
-        if nf is None:
-            nf = int(prm["nf"])
-        return "XM1 D G S B %s L=%s W=%s nf=%d m=1" % (model, prm["l"], prm["w"], nf)
-    if kind == "mim":
-        return "XCC BOT TOP %s c_width=%s c_length=%s m=1" % (model, prm["c_width"], prm["c_length"])
-    return "XRZ A B VSUB %s r_width=%s r_length=%s m=1" % (model, prm["r_width"], prm["r_length"])
-
-
-def ref_netlist_text(cell, insts, kind, model, prm):
-    """Byte-exact re-derivation of ref/<cell>.klt.spice (tools/pilot.py)."""
-    pins = " ".join(KIND_PINS[kind])
-    return ("* schematic-derived reference for %s (dimensions from %s; ad/as/pd/ps omitted)\n"
-            ".subckt %s %s\n%s\n.ends\n"
-            % (cell, "+".join(insts), cell, pins, ref_card_of(kind, model, prm)))
-
-
-def negctl_ref_text(cell, kind, model, prm, param, wrong):
-    """Byte-exact re-derivation of ref/<cell>.negctl-<param>.klt.spice."""
-    pins = " ".join(KIND_PINS[kind])
-    nf = int(prm["nf"]) if kind == "mos" else None
-    return ("* NEGATIVE CONTROL for %s -- %s is deliberately %s (schematic value %s).\n"
-            "* klt lvs must report a mismatch with a device.property error against the\n"
-            "* unchanged gds/%s.gds; a match here would mean the device-parameter\n"
-            "* compare is insensitive to the dimensions this pilot claims it checks,\n"
-            "* and tools/pilot.py exits non-zero.\n"
-            ".subckt %s %s\n%s\n.ends\n"
-            % (cell, param, wrong, prm[param], cell, cell, pins,
-               ref_card_of(kind, model, dict(prm, **{param: wrong}), nf=nf)))
-
-
-def count_labels(port_names, mapping):
-    """Ports a label would be added to; mirrors tools/pilot.py add_labels
-    (an exact key match, or a prefix match for a key ending in '*')."""
-    n = 0
-    for name in port_names:
-        for k in mapping:
-            if name == k or (k.endswith("*") and str(name).startswith(k[:-1])):
-                n += 1
-                break
-    return n
-
-
-def expected_compare(kind, gp_flavor, model):
-    """The compare_parameters dict tools/pilot.py derives per kind."""
-    if kind == "mos":
-        return {gp_flavor: ["W", "L"]}
-    if kind == "mim":
-        return {MIM_COMPARE_MODEL: ["C", "A"]}
-    return {model: ["L", "W"]}
 
 
 class Checker:
@@ -190,7 +91,7 @@ class Checker:
         if not netlist.is_file():
             self.err(f"missing schematic netlist: {NETLIST_REL}")
             return self.errors
-        cards = schematic_cards(netlist.read_text())
+        cards = pilot.schematic_cards(netlist.read_text())
 
         results = self.load_json(RESULTS_REL, "results.json")
         if results is None:
@@ -220,7 +121,7 @@ class Checker:
                 continue  # already reported by check_cell_tables
             try:
                 self.check_cell(name, cj, rj, cards)
-            except (KeyError, IndexError, ValueError, TypeError) as e:
+            except (KeyError, IndexError, ValueError, TypeError, AssertionError) as e:
                 self.err(f"{name}: malformed record or schematic card ({type(e).__name__}: {e})")
 
         if schema == SCHEMA_2:
@@ -279,7 +180,7 @@ class Checker:
     # ------------------------------------------------------------ per cell ---
     def check_cell(self, name, cj, rj, cards):
         kind = rj.get("kind")
-        if kind not in KIND_PINS:
+        if kind not in pilot.REF_PINS:
             self.err(f"{name}: unknown kind {kind!r}")
             return
         insts = rj.get("schematic_instances") or []
@@ -290,60 +191,81 @@ class Checker:
         nodes, model, prm = cards[insts[0]]
 
         # every instance of the cell must be interchangeable for the generator
-        # (mirrors tools/pilot.py's sharing assertion, with model equality added)
+        # (the producer's sharing rule, with model equality added)
         dims = KIND_DIM_KEYS[kind]
+        unshared = pilot.unshared_instances(cards, insts, dims)
         for other in insts[1:]:
-            _, omodel, oprm = cards[other]
-            same_dims = all(oprm.get(k) == prm.get(k) for k in dims)
-            if not ((omodel == model and oprm == prm) or same_dims):
+            if other in unshared:
                 self.err(f"{name}: instances {insts[0]} and {other} do not share dimensions "
                          f"({dims}) or card, so one generator cell cannot correspond to both")
+            omodel = cards[other][1]
             if omodel != model:
                 self.err(f"{name}: instance {other} has model {omodel!r}, recorded model is {model!r}")
 
-        self.check_gen_params(name, kind, cj, rj, model, prm, nodes)
-        self.check_gen_evidence(name, kind, rj)
-        self.check_envelopes(name, kind, rj)
+        # one derivation, the producer's own: every check below that compares
+        # a recorded value with a derived one reads it from here
+        try:
+            derived = pilot.cell_derivation(cj, cards)
+        except (KeyError, IndexError, ValueError, TypeError, AssertionError) as e:
+            self.err(f"{name}: producer derivation failed on the schematic card "
+                     f"({type(e).__name__}: {e})")
+            return
+
+        self.check_gen_params(name, kind, cj, rj, model, prm, nodes, derived)
+        self.check_gen_evidence(name, kind, rj, derived)
+        self.check_envelopes(name, kind, rj, derived)
         self.check_hash_bindings(name, insts, kind, rj, model, prm)
 
-    def check_gen_params(self, name, kind, cj, rj, model, prm, nodes):
+    def check_gen_params(self, name, kind, cj, rj, model, prm, nodes, derived):
         if rj.get("model") != model:
             self.err(f"{name}: model {rj.get('model')!r} != netlist card model {model!r}")
         gp = rj.get("gen_params") or {}
+        want = derived["params"]
+
+        # the whole dict, unconditionally: the per-kind messages below name
+        # the schematic card behind the value, but read named keys only, so a
+        # producer edit to any other key (rows, num, dummy, add_guard_ring, ...)
+        # changes the GDS without one of them seeing it (issue #527)
+        if gp != want:
+            drift = sorted(k for k in set(gp) | set(want) if gp.get(k) != want.get(k))
+            self.err(f"{name}: gen_params {gp} != producer-derived {want} "
+                     f"(full-dict comparison, differs in {drift})")
 
         if kind == "mos":
-            nf = int(prm["nf"])
-            want = {"w_um": round(num_um(prm["w"]) / nf, 6), "l_um": num_um(prm["l"]), "fingers": nf}
-            for k, v in want.items():
+            for k in ("w_um", "l_um", "fingers"):
+                v = want[k]
                 if gp.get(k) != v:
                     self.err(f"{name}: gen_params.{k} {gp.get(k)!r} != schematic-derived {v!r} "
                              f"(w={prm['w']}, l={prm['l']}, nf={prm['nf']})")
             if gp.get("flavor") != cj.get("flavor"):
                 self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != cells.json flavor "
                          f"{cj.get('flavor')!r}")
+            if gp.get("flavor") != want["flavor"]:
+                self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != producer-derived "
+                         f"{want['flavor']!r}")
         elif kind == "mim":
             for k, card_k in (("plate_w_um", "c_width"), ("plate_h_um", "c_length")):
-                if gp.get(k) != num_um(prm[card_k]):
+                if gp.get(k) != want[k]:
                     self.err(f"{name}: gen_params.{k} {gp.get(k)!r} != card {card_k}={prm[card_k]}")
         else:
             for k, card_k in (("length_um", "r_length"), ("width_um", "r_width")):
-                if gp.get(k) != num_um(prm[card_k]):
+                if gp.get(k) != want[k]:
                     self.err(f"{name}: gen_params.{k} {gp.get(k)!r} != card {card_k}={prm[card_k]}")
-            if gp.get("flavor") != model.split("_")[-1]:
+            if gp.get("flavor") != want["flavor"]:
                 self.err(f"{name}: gen_params.flavor {gp.get('flavor')!r} != "
                          f"model suffix {model.split('_')[-1]!r}")
 
-        mapping = dict(zip(KIND_PINS[kind], nodes))
+        mapping = derived["sch_to_pins"]
         if rj.get("terminal_mapping_schematic_net_to_cell_pin") != mapping:
             self.err(f"{name}: terminal_mapping {rj.get('terminal_mapping_schematic_net_to_cell_pin')} "
-                     f"!= card nodes {nodes} mapped to {list(KIND_PINS[kind])}")
+                     f"!= producer-derived {mapping} (card nodes {nodes})")
 
-    def check_gen_evidence(self, name, kind, rj):
+    def check_gen_evidence(self, name, kind, rj, derived):
         gen = self.load_json(PILOT_REL / "evidence" / f"{name}.gen.json", f"{name} gen report")
         if gen is None:
             return
         ports = [p.get("name") for p in gen.get("ports") or []]
-        nlab = count_labels(ports, KIND_LABELS[kind])
+        nlab = pilot.count_labels(ports, derived["labels"])
         if rj.get("labels_added") != nlab:
             self.err(f"{name}: labels_added {rj.get('labels_added')} != {nlab} matching ports in "
                      f"the gen report")
@@ -358,7 +280,7 @@ class Checker:
         if rj.get("bbox_um") != want_bbox:
             self.err(f"{name}: bbox_um {rj.get('bbox_um')} != gen report extent {want_bbox}")
 
-    def check_envelopes(self, name, kind, rj):
+    def check_envelopes(self, name, kind, rj, derived):
         drc = self.load_json(PILOT_REL / "evidence" / f"{name}.drc.klt.json", f"{name} DRC envelope")
         ext = self.load_json(PILOT_REL / "evidence" / f"{name}.extract.klt.json", f"{name} extract envelope")
         lvs = self.load_json(PILOT_REL / "evidence" / f"{name}.lvs.klt.json", f"{name} LVS envelope")
@@ -397,7 +319,7 @@ class Checker:
                 self.err(f"{name}: lvs_klt.parameters_compared {l.get('parameters_compared')} != "
                          f"envelope options.compare_parameters {env_opts.get('compare_parameters')}")
             gp = (rj.get("gen_params") or {})
-            want_cmp = expected_compare(kind, gp.get("flavor"), rj.get("model"))
+            want_cmp = derived["compare"]
             if l.get("parameters_compared") != want_cmp:
                 self.err(f"{name}: lvs_klt.parameters_compared {l.get('parameters_compared')} != "
                          f"what the producer derives for a {kind} cell: {want_cmp}")
@@ -428,7 +350,7 @@ class Checker:
                 if norm_sha(env.get("reference_sha256")) != ref_sha:
                     self.err(f"{name}: sha256(ref/{name}.klt.spice) {ref_sha[:12]}... != LVS envelope "
                              f"environment.reference_sha256 {env.get('reference_sha256')!r}")
-                want = ref_netlist_text(name, insts, kind, model, prm)
+                want = pilot.ref_netlist_text(name, insts, kind, model, prm)
                 if ref_bytes.decode("utf-8", "replace") != want:
                     self.err(f"{name}: ref/{name}.klt.spice does not re-derive byte-for-byte from "
                              f"the schematic card ({'+'.join(insts)})")
@@ -459,24 +381,25 @@ class Checker:
             seen.add(key)
             try:
                 self.check_one_control(tag, ctl, name, param, rj_cells, cards)
-            except (KeyError, IndexError, ValueError, TypeError) as e:
+            except (KeyError, IndexError, ValueError, TypeError, AssertionError) as e:
                 self.err(f"{tag} ({name} {param}): malformed record or card "
                          f"({type(e).__name__}: {e})")
 
-        for cell, (param, _wrong) in sorted(NEG_CONTROLS.items()):
-            if (cell, param) not in seen:
-                self.err(f"results.json: the {cell} {param} negative control is missing "
+        for cell, nc in sorted(pilot.NEG_CONTROLS.items()):
+            expected_param = nc["param"]
+            if (cell, expected_param) not in seen:
+                self.err(f"results.json: the {cell} {expected_param} negative control is missing "
                          f"(tools/pilot.py runs one control per device kind)")
 
     def check_one_control(self, tag, ctl, name, param, rj_cells, cards):
         if name not in rj_cells:
             self.err(f"{tag}: control cell {name!r} is not a pilot cell in results.json")
             return
-        expected = NEG_CONTROLS.get(name)
+        expected = pilot.NEG_CONTROLS.get(name)
         if expected is None:
             self.err(f"{tag}: no negative control is defined for {name} in tools/pilot.py")
             return
-        exp_param, exp_wrong = expected
+        exp_param, exp_wrong = expected["param"], expected["wrong"]
         if param != exp_param:
             self.err(f"{tag}: altered_parameter {param!r} != producer's {exp_param!r}")
             return
@@ -542,7 +465,7 @@ class Checker:
         pos_env = self.load_json(PILOT_REL / "evidence" / f"{name}.lvs.klt.json",
                                  f"{name} positive LVS envelope") or {}
         pos_layout = norm_sha(((pos_env.get("environment")) or {}).get("layout_sha256"))
-        matches = bool(env_layout and env_layout == pos_layout)
+        matches = pilot.layout_sha256_matches({"layout_sha256": env_layout}, {"layout_sha256": pos_layout})
         if ctl.get("layout_sha256_matches_positive") != matches:
             self.err(f"{tag}: layout_sha256_matches_positive "
                      f"{ctl.get('layout_sha256_matches_positive')!r} != re-derived {matches!r}")
@@ -566,15 +489,16 @@ class Checker:
                     self.err(f"{tag}: positive_reference_sha256 != sha256 of ref/{name}.klt.spice")
 
             # the control's reference netlist re-derives byte-for-byte too
-            want = negctl_ref_text(name, kind, model, prm, param, exp_wrong)
+            want = pilot.negctl_ref_text(name, kind, model, prm, param, exp_wrong)
             got = self.pilot_path("ref", f"{name}.negctl-{param}.klt.spice").read_text()
             if got != want:
                 self.err(f"{tag}: ref/{name}.negctl-{param}.klt.spice does not re-derive "
                          f"byte-for-byte from the schematic card with {param}={exp_wrong}")
 
         # tripped is a derived field; re-derive it
-        tripped = bool(ctl.get("status") != "match" and isinstance(dpe, int) and dpe >= 1
-                       and ctl.get("layout_sha256_matches_positive"))
+        tripped = isinstance(dpe, int) and pilot.control_tripped({
+            "status": ctl.get("status"), "device_property_errors": dpe,
+            "layout_sha256_matches_positive": ctl.get("layout_sha256_matches_positive")})
         if ctl.get("tripped") != tripped:
             self.err(f"{tag}: tripped {ctl.get('tripped')!r} != re-derived {tripped!r}")
 
