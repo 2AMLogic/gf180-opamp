@@ -1751,7 +1751,7 @@ class OffsetDriftView(unittest.TestCase):
         self.assertEqual((od["n_per_point"], od["temps_c"], len(od["groups"])), (300, [-40.0, 27.0, 125.0], 15))
         self.assertEqual(od["input_sha256"], hashlib.sha256((REPO / OFF_GRID_TWIN).read_bytes()).hexdigest())
         self.assertEqual(od["record_sha256"], hashlib.sha256((REPO / OFF_GRID_MD).read_bytes()).hexdigest())
-        self.assertEqual(od["seed_independence"], "unknown")
+        self.assertEqual(od["seed_independence"], "independent")
         # agrees with the row's own worst point (15.458 mV at typical / 27 C / 3.30 V)
         w = od["worst_overall"]
         self.assertEqual((w["process"], w["temp_c"], w["vdd_v"]), ("typical", 27.0, "3.30"))
@@ -1833,8 +1833,10 @@ class OffsetDriftView(unittest.TestCase):
             p.write_text("".join(t))
             rehash()
             od = cr.build(root, manifest())["offset_drift"]
-            self.assertEqual(od["seed_independence"], base["seed_independence"])
-            self.assertEqual(od["groups"][0]["drift_fit"], base["groups"][0]["drift_fit"])
+            self.assertEqual(base["seed_independence"], "independent")
+            self.assertEqual(od["seed_independence"], "shared")
+            self.assertIn("paired", " ".join(od["limitations"]))
+            self.assertEqual(od["groups"], base["groups"])
             self.assertNotEqual(od["input_sha256"], base["input_sha256"])
 
     def test_nominal_only_selection_reports_drift_unavailable(self):
@@ -4316,6 +4318,7 @@ class RetainedEvidenceReport(ScratchRootTest):
 
         def bundle():
             rep = self.build()
+            self.assertEqual(rep["offset_drift"]["seed_independence"], "unknown")
             self.assertEqual(rep["offset_drift"]["groups"][0]["points"][0]["mean_uv"], 31.0)
             report_json = cr.render_json(rep)
             return cr.render_md(rep), report_json, cr.render_evidence(report_json)
@@ -4325,6 +4328,54 @@ class RetainedEvidenceReport(ScratchRootTest):
         cited.parent.mkdir(parents=True)
         cited.write_bytes(data)
         self.assertEqual(bundle(), offline)
+
+    def test_committed_offset_samples_with_and_without_seeds(self):
+        selection = {"experiments": {"offset-mc": OFF_GRID_MD}}
+        record = (self.root / OFF_GRID_MD).read_text()
+        self.edit(OFF_GRID_MD, next(line for line in record.splitlines() if OFF_GRID_TWIN in line), "")
+        cited = self.root / OFF_GRID_CSV
+        cited.parent.mkdir(parents=True)
+        shutil.copy(self.root / OFF_GRID_TWIN, cited)
+        drift = self.build(selection)["offset_drift"]
+        self.assertEqual(drift["input_pin"]["pinned_by"], rc.PIN_COMMITTED)
+        self.assertEqual(drift["seed_independence"], "independent")
+        self.edit(OFF_GRID_CSV, ",mismatch_seed,", ",unused,")
+        without_seeds = self.build(selection)["offset_drift"]
+        self.assertEqual(without_seeds["seed_independence"], "unknown")
+        self.assertEqual(without_seeds["groups"], drift["groups"])
+
+    def test_icmr_table_and_sample_checks_before_and_after_fetch(self):
+        selection = {"experiments": {cr.ICMR_EXP: ICMR_MD}}
+        data = (self.root / ICMR_TWIN).read_bytes()
+        (self.root / ICMR_TWIN).unlink()
+        entry = artifact_entry(ICMR_CSV, data)
+        record = (self.root / ICMR_MD).read_text()
+        twin_line = next(line for line in record.splitlines() if ICMR_TWIN in line)
+        self.edit(ICMR_MD, twin_line, f"| `{ICMR_CSV}` | {len(data)} | `{entry['sha256']}` |")
+        mp = self.root / f"manifests/artifacts/input-common-mode-{ICMR_REC}.manifest.json"
+        doc = json.loads(mp.read_text())
+        doc["entries"].append(entry)
+        mp.write_text(json.dumps(doc))
+
+        report = self.build(selection)
+        report_json, md = cr.render_json(report), cr.render_md(report)
+        row = rows_by_key(json.loads(report_json))[cr.ICMR_ROW_KEY]
+        limitation = next(note for note in row["limitations"] if "per-point tables" in note)
+        counts = next(f["value"] for f in row["figures"] if f["label"].startswith("(PVT point, VCM) samples"))
+        self.assertIn("wherever the sample bytes are available", limitation)
+        self.assertIn("6165", counts)
+        self.assertIn("wherever the sample bytes are available", counts)
+        self.assertIn(str(mp.relative_to(self.root)), counts)
+        for statement in (limitation, counts):
+            self.assertIn(statement, md)
+
+        self.rejects(r"samples\.csv is pinned by .*--require-retained", selection, require_retained=True)
+        cited = self.root / ICMR_CSV
+        cited.parent.mkdir(parents=True)
+        cited.write_bytes(data)
+        fetched = self.build(selection, require_retained=True)
+        self.assertEqual(cr.render_json(fetched), report_json)
+        self.assertEqual(cr.render_md(fetched), md)
 
     def test_fetched_step_response_set_keeps_manifest_in_rendered_bundle(self):
         # Warm the cache with the same record and bytes from the tracked copies.

@@ -239,12 +239,14 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   ratified counts). The report re-derives the conservative common interval
   (every disjoint component kept apart, never bridged), its edge-binding
   corners and brackets, the transition resolution, the explicit 1.20 V sample
-  at every point and the smallest saturation margins from the record's
-  per-point tables, then cross-checks them against the retained
-  `input-common-mode/corners/<rid>/samples.csv` (its sha256 is reported). A
-  disagreement, a malformed or overlapping interval, or a missing
-  `samples.csv` is an error. Without a selected ICMR record the row stays
-  explicitly missing; nothing is read from the spec status text. ICMR is
+  at every point and the smallest 1.20 V saturation margin from the record's
+  per-point tables. It cross-checks the figures, including the worst gain and
+  margin inside the common interval, against the retained
+  `input-common-mode/corners/<rid>/samples.csv` wherever the bytes are
+  available and reports the file's sha256. A disagreement, a malformed or
+  overlapping interval, or a missing CSV without a pin is an error.
+  Without a selected ICMR record the row stays explicitly missing. The
+  report never infers measurements from the spec status text. ICMR is
   instrumented for measurement-configuration freshness since issue #180 (the
   selected record, the issue #240 re-pin `20261102-223808-79ec73a`, carries
   the fingerprint and is current; a record without one is reported as
@@ -276,9 +278,13 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   offline from the selected offset-MC record's per-point table at its
   published precision, including the independently rounded 3 sigma and
   |mean| + 3 sigma columns. The report cross-checks that table against the
-  per-sample CSV wherever the sample bytes are available. Per process corner and supply it lists the
-  mean offset at each temperature with its standard error sigma/sqrt(N), the
-  end-to-end, least-squares and per-segment drift in uV/C with standard errors
+  per-sample CSV wherever the sample bytes are available. For committed
+  samples and declared tracked copies, it checks whether a sample index
+  reuses a mismatch seed across temperatures at the same process corner and
+  supply. A manifest pin leaves seed independence unknown. For each corner
+  and supply the report lists the mean offset at each temperature with its
+  standard error sigma/sqrt(N), the end-to-end, least-squares and per-segment
+  drift in uV/C with standard errors
   (a drift within 2 standard errors is labelled *unresolved*, not a number to
   quote), sigma versus temperature, and the worst |mean| + 3 sigma split into
   its systematic (|mean|) and statistical (3 sigma) parts. The grid has only

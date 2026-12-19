@@ -1300,13 +1300,13 @@
       "15 corner/supply groups are examined at the 2-standard-error threshold, so a few chance 'resolved' flags are expected even for zero true drift; one flag is not by itself a trend",
       "the systematic part |mean| of a point still contains its own sampling error (standard error sigma/sqrt(N)); it is not a pure process-systematic offset",
       "evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision",
-      "this view uses the record's per-point table at its 0.001 mV display precision. The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record. The table does not establish mismatch-seed independence across temperatures"
+      "this view uses the record's per-point table at its 0.001 mV display precision. The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record."
     ],
     "n_per_point": 300,
     "record": "sim/offset-mc/records/20261102-180605-ce516ce.md",
     "record_sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef",
     "resolution_threshold_se": 2.0,
-    "seed_independence": "unknown",
+    "seed_independence": "independent",
     "temps_c": [
       -40.0,
       27.0,
@@ -4889,7 +4889,7 @@
       "key": "input-common-mode-range",
       "limitations": [
         "bound proposed by a decision record and not ratified: this report grades ratified rows only, so the row is not graded and is counted neither among the ratified rows judged nor as not measured; see the spec status column for the evidence it cites",
-        "the figures listed for this row come from the selected ICMR record, re-derived from its per-point tables and cross-checked against its retained per-sample evidence; they are information only and are not compared with the proposed bound",
+        "the report checks the selected ICMR record's per-point tables and cross-checks its figures against the retained samples. The figures are information only and are not compared with the proposed bound",
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "follower-biased bench (unity-gain-follower DC operating point): the measured range is not an arbitrary-output-voltage input range and not an offset-accuracy claim",

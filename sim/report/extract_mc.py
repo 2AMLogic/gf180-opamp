@@ -6,7 +6,7 @@ import re
 import statistics
 from pathlib import Path
 from report_common import (
-    ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, grid_points, header_of,
+    PIN_MANIFEST, ReportError, common_limitations, corner_sort_key, coverage_of, fmt_point, grid_points, header_of,
     parse_fingerprint, parse_provenance, reject_stray_sample, retained_rows, section, split_cells)
 from extract_icmr import (
     _PT)
@@ -221,11 +221,16 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
     samples are available to cross-check."""
     rel = f"sim/offset-mc/corners/{rid}/offset_samples.csv"
     need = ("corner", "temperature_c", "vdd_v", "vcm_v", "sample_index", "offset_v")
-    pin, _, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
+    pin, fields, rows = retained_rows(root, rel, need, label, twins=twins, require=require)
+    ex["seed_independence"] = "unknown"
     if rows is None:
         return pin.identity(ex["n_total"], len(ex["order"]))
     by: dict = {}
     seen = set()
+    # Publish a seed comparison only for pins that guarantee the CSV in every checkout.
+    check_seeds = pin.pinned_by != PIN_MANIFEST and "mismatch_seed" in fields
+    seeds = set()
+    shared_seed = False
     for r in rows:
         try:
             k = _okey(r["corner"], r["temperature_c"], r["vdd_v"])
@@ -233,6 +238,11 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
         except (ValueError, KeyError, TypeError):
             raise ReportError(f"{label}: {rel}: malformed sample row {dict(r)}") from None
         reject_stray_sample(label, rel, k, idx, ex["stats"], seen)
+        if check_seeds and (seed := (r["mismatch_seed"] or "").strip()):
+            seed_key = (k[0], k[2], idx, seed)
+            if seed_key in seeds:  # same process, supply and sample index at another temperature
+                shared_seed = True
+            seeds.add(seed_key)
         if not math.isfinite(off) or abs(vcm - ex["vcm_of"][k[2]]) > 1e-6:
             raise ReportError(f"{label}: {rel}: invalid sample {idx} at {fmt_point(*k)} (non-finite offset or VCM "
                               f"{vcm:g} V, not the commanded {ex['vcm_of'][k[2]]:g} V)")
@@ -256,6 +266,10 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
     if w != ex["worst"]:
         raise ReportError(f"{label}: the record's worst points ({fmt_point(*ex['worst']['abs3'])} by |mean| + 3 sigma, "
                           f"{fmt_point(*ex['worst']['sigma'])} by sigma) disagree with the retained evidence {rel}")
+    if shared_seed:
+        ex["seed_independence"] = "shared"
+    elif len(seeds) == len(seen):
+        ex["seed_independence"] = "independent"
     return pin.identity(len(seen), len(stats))
 
 
@@ -347,13 +361,18 @@ def offset_drift_view(ex: dict, record: dict) -> dict:
            "sigma/sqrt(N)); it is not a pure process-systematic offset",
            "evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision"]
     lim.append("this view uses the record's per-point table at its 0.001 mV display precision. "
-               "The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record. "
-               "The table does not establish mismatch-seed independence across temperatures")
+               "The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record.")
+    independence = ex.get("seed_independence", "unknown")
+    if independence == "shared":
+        lim.append("some samples reuse a mismatch seed across temperatures. Those samples are paired, "
+                   "and the drift standard errors assume independence")
+    elif independence == "unknown":
+        lim.append("the per-point table does not establish mismatch-seed independence across temperatures")
     return {"available": True, "record": record["path"], "record_sha256": record["sha256"],
             "input": ex["retained"]["path"], "input_sha256": ex["retained"]["sha256"],
             "input_pin": {k: v for k, v in ex["retained"].items() if k in ("pinned_by", "read_from", "manifest")},
             "units": "uV for offsets, uV/C for drifts", "temps_c": [_fin(t) for t in temps], "n_per_point": n,
-            "resolution_threshold_se": DRIFT_RESOLVE_K, "seed_independence": "unknown",
+            "resolution_threshold_se": DRIFT_RESOLVE_K, "seed_independence": independence,
             "groups": groups,
             "worst_overall": {"process": allw["process"], "vdd_v": allw["vdd_v"], **allw["worst_point"]},
             "limitations": lim}

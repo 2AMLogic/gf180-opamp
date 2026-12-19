@@ -462,7 +462,8 @@ def icmr_figures(ex: dict) -> list:
         f"{fmt_point(*p)} {fmt_ivs(ex['per_point'][p])}" for p in dis) if dis else ""))
     rv = ex["retained"]
     if rv.get("pinned_by") == PIN_MANIFEST:
-        how = f"retained {rv['path']} pinned by {rv['manifest']}, not re-derived"
+        how = (f"counts from the record, cross-checked wherever the sample bytes are available "
+               f"({rv['path']}, pinned by {rv['manifest']})")
     else:
         how = f"re-derived from the retained {rv['path']}" + (f" (tracked copy {rv['read_from']})" if rv.get("read_from") else "")
     s = ex["samples"]

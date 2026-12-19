@@ -1178,10 +1178,12 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
                                   "report has no grader for the input common-mode range; extend the report to grade "
                                   "the ratified bound before regenerating it")
             ex = extracted[ICMR_EXP]
+            sample_scope = (" wherever the sample bytes are available"
+                            if ex["retained"]["pinned_by"] == PIN_MANIFEST else "")
             proposed_row(row, sr, coverage=ex["coverage"], source=src(ICMR_EXP), extra=[
-                "the figures listed for this row come from the selected ICMR record, re-derived from its per-point "
-                "tables and cross-checked against its retained per-sample evidence; they are information only and "
-                "are not compared with the proposed bound"] + list(ex["limitations"]))
+                "the report checks the selected ICMR record's per-point tables and cross-checks its figures "
+                f"against the retained samples{sample_scope}. The figures are information only and are not "
+                "compared with the proposed bound"] + list(ex["limitations"]))
             row["figures"] = icmr_figures(ex)
             row["icmr"] = icmr_evidence(ex, sources[ICMR_EXP])
         elif sr["proposed"]:
