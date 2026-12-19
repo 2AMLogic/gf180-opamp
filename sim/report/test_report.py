@@ -14,6 +14,7 @@ import math
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -1754,14 +1755,26 @@ class OffsetDriftView(unittest.TestCase):
         # agrees with the row's own worst point (15.458 mV at typical / 27 C / 3.30 V)
         w = od["worst_overall"]
         self.assertEqual((w["process"], w["temp_c"], w["vdd_v"]), ("typical", 27.0, "3.30"))
-        self.assertAlmostEqual(w["abs3_uv"] / 1e3, 15.458, delta=0.002)
+        self.assertEqual(w["abs3_uv"], 15458.0)
+        self.assertEqual(w["three_sigma_uv"], 14839.0)
         self.assertAlmostEqual(w["abs_mean_uv"] + w["three_sigma_uv"], w["abs3_uv"], places=3)
+        # Compare all 45 points to the independently rounded columns of the record.
+        ex = em.extract_offset_grid((REPO / OFF_GRID_MD).read_text(), OFF_GRID_MD)
+        seen = set()
+        for group in od["groups"]:
+            for point in group["points"]:
+                k = cr._okey(group["process"], point["temp_c"], group["vdd_v"])
+                seen.add(k)
+                self.assertEqual(point["three_sigma_uv"], round(ex["stats"][k]["three_sigma"] * 1e3, 6), k)
+                self.assertEqual(point["abs3_uv"], round(ex["stats"][k]["abs3"] * 1e3, 6), k)
+            self.assertEqual(group["worst_point"]["abs3_uv"], max(p["abs3_uv"] for p in group["points"]))
+        self.assertEqual(seen, set(ex["order"]))
         # no verdict anywhere; the ratified-row summary is untouched
         self.assertNotIn("\"verdict\"", json.dumps(od))
         self.assertEqual(rows_by_key(rep)["offset"]["verdict"], None)
         md = cr.render_md(rep)
         self.assertIn("## Offset temperature drift and systematic-vs-statistical split (derived; not graded)", md)
-        self.assertIn("| typical | 3.30 | 27 | 619.0 | 14838.0 | 15457.0 | 4.0 % |", md)
+        self.assertIn("| typical | 3.30 | 27 | 619.0 | 14839.0 | 15458.0 | 4.0 % |", md)
         ev = json.loads(cr.render_evidence(cr.render_json(rep)))
         self.assertEqual(ev["report_derived"]["offset_temperature_drift"]["input_sha256"], od["input_sha256"])
         self.assertFalse(ev["report_derived"]["offset_temperature_drift"]["graded"])
@@ -3402,8 +3415,12 @@ class PsrrFullPassiveStudy(SupplementaryStudyTest):
     def test_require_retained_refuses_the_store_only_plan(self):
         # a host that holds the stored bytes asks for the full re-derivation; without them the
         # request is refused rather than silently downgraded
+        self.assertFalse((self.root / self.PARTITIONS).parent.exists())
+        command = (f"mkdir -p {Path(self.PARTITIONS).parent} && "
+                   f"klt artifact get '{self.PARTITIONS_MANIFEST}#{self.PARTITIONS}' -o {self.PARTITIONS}")
         self.rejects(r"partitions\.json is pinned by manifests/artifacts/psrr-20261018-220353-119ceb4\.manifest\.json "
-                     r"but its bytes are not in this checkout and --require-retained was given", require_retained=True)
+                     r"but its bytes are not in this checkout and --require-retained was given \(fetch it with "
+                     + re.escape(f"`{command}`)"), require_retained=True)
         # The fetched plan retains its manifest pin and satisfies the full check.
         self.stage_plan()
         pa = self.build(require_retained=True)["supplementary"][self.KEY]["retained_evidence"]["partitions"]
@@ -3999,6 +4016,10 @@ class RetainedEvidencePins(unittest.TestCase):
         self.assertEqual(pin.report(), {"pinned_by": rc.PIN_TWIN, "read_from": self.TRACKED})
         self.assertEqual(pin.identity(1500, 5), {"path": self.REL, "sha256": sha, "samples": 1500, "points": 5,
                                                  "pinned_by": rc.PIN_TWIN, "read_from": self.TRACKED})
+        self.put(self.REL, self.BYTES)
+        local = rc.resolve_retained(self.root, self.REL, "lbl", twins)
+        self.assertEqual(local.identity(1500, 5), pin.identity(1500, 5))
+        self.assertEqual(local.path, self.root / self.TRACKED)
         # a count-only declaration names the runs whose same-named files are the tracked copies;
         # the first run that holds the file is read, and no hash is declared for it
         twins = {"exact": {}, "runs": ["20261018-030154-517c6bb", self.OTHER]}
@@ -4183,7 +4204,10 @@ class RetainedEvidenceReport(ScratchRootTest):
     def test_require_retained_refuses_store_only_samples_and_passes_once_fetched(self):
         data = self.store_only_psrr_mc_samples()
         m = manifest()
-        command = f"klt artifact get '{self.PMC_MANIFEST}#{PMC_CSV}' -o {PMC_CSV}"
+        command = (f"mkdir -p {Path(PMC_CSV).parent} && "
+                   f"klt artifact get '{self.PMC_MANIFEST}#{PMC_CSV}' -o {PMC_CSV}")
+        fetched = self.root / PMC_CSV
+        self.assertFalse(fetched.parent.exists())
         self.rejects(re.escape(f"--require-retained was given (fetch them with `{command}`)"),
                      m, require_retained=True)
         # the CLI refuses with exit 2 and publishes nothing
@@ -4192,11 +4216,19 @@ class RetainedEvidenceReport(ScratchRootTest):
         args = ["--root", str(self.root), "--manifest", str(mp), "--out-dir", str(self.root / "o"), "--require-retained"]
         self.assertEqual(cr.main(args), 2)
         self.assertFalse((self.root / "o").exists())
-        # the stored bytes fetched to their cited path (hash-verified against the pin) are
-        # re-derived and agree with the record ...
-        fetched = self.root / PMC_CSV
-        fetched.parent.mkdir(parents=True)
-        fetched.write_bytes(data)
+        # Execute the printed command with a local klt stub that requires an existing
+        # destination parent, just as the pinned artifact-get command does.
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        klt = bin_dir / "klt"
+        argv = ["artifact", "get", f"{self.PMC_MANIFEST}#{PMC_CSV}", "-o", PMC_CSV]
+        klt.write_text(f"#!{sys.executable}\nimport sys\nfrom pathlib import Path\n"
+                       f"assert sys.argv[1:] == {argv!r}\n"
+                       f"Path(sys.argv[-1]).write_bytes(Path({str(REPO / PMC_TWIN)!r}).read_bytes())\n")
+        klt.chmod(0o755)
+        subprocess.run(command, shell=True, check=True, cwd=self.root,
+                       env={**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"})
+        self.assertEqual(fetched.read_bytes(), data)
         rep = self.build(m)
         rv = rows_by_key(rep)["psrr"]["psrr_mc"]["retained_evidence"]
         self.assertEqual((rv["pinned_by"], rv["samples"], rv["points"]), (rc.PIN_MANIFEST, 1500, 5))
@@ -4232,6 +4264,37 @@ class RetainedEvidenceReport(ScratchRootTest):
         cited.parent.mkdir(parents=True)
         cited.write_bytes((REPO / OFF_GRID_TWIN).read_bytes() + b"\n")
         self.rejects(r"offset_samples\.csv hashes to .* but the record's byte-identical copy declaration pins")
+
+    def test_local_copies_of_declared_traces_must_match_and_keep_their_citation(self):
+        def bundle():
+            rep = self.build()
+            report_json = cr.render_json(rep)
+            return cr.render_md(rep), report_json, cr.render_evidence(report_json)
+
+        baseline = bundle()
+        # Both selected studies name prior runs with byte-identical traces in a
+        # count-only declaration. Copy two actual traces into their cited paths.
+        traces = [
+            (STEP_TWIN, STEP_DIR, "ff_-40c_2.97v.dat"),
+            (PSRR_STUDY_TWIN, PSRR_STUDY_DIR, "ff__r-best__c-best_-40c_2.97v.psrr.dat"),
+        ]
+        for tracked, cited, name in traces:
+            target = self.root / cited / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(self.root / tracked / name, target)
+        self.assertEqual(bundle(), baseline)
+        for tracked, cited, name in traces:
+            with self.subTest(name=name):
+                target = self.root / cited / name
+                data = target.read_bytes()
+                lines = data.decode().splitlines()
+                cols = lines[1].split()
+                cols[1] = f"{float(cols[1]) + 1e-6:.12e}"
+                lines[1] = " ".join(cols)
+                target.write_text("\n".join(lines) + "\n")
+                self.rejects(re.escape(f"{cited}/{name}") + r" hashes to .* but its declared byte-identical "
+                             r"copy .* hashes to")
+                target.write_bytes(data)
 
     def test_offset_bundle_is_identical_after_fetching_samples(self):
         data = (REPO / OFF_GRID_TWIN).read_bytes()

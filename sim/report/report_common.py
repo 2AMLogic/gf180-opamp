@@ -124,7 +124,8 @@ class Retained:
     def fetch_command(self) -> str:
         """Fetch this manifest entry into its cited path from the repository root."""
         selector = shlex.quote(f"{self.manifest}#{self.rel}")
-        return f"klt artifact get {selector} -o {shlex.quote(self.rel)}"
+        parent = shlex.quote(str(Path(self.rel).parent))
+        return f"mkdir -p {parent} && klt artifact get {selector} -o {shlex.quote(self.rel)}"
 
 
 def retained_set(pins: list) -> dict:
@@ -225,8 +226,9 @@ def resolve_retained(root: Path, rel: str, label: str, twins: dict | None = None
                      *, manifest_cache: dict | None = None) -> Retained:
     """Locate a record's retained evidence file and establish what pins it.
 
-    Check explicit record pins before preferring the cited bytes, then the manifest
-    entry, then a declared tracked copy. A named stored file requires its manifest entry.
+    A named stored file requires its manifest entry. Validate any cited bytes against
+    their manifest entry or declared tracked copy, keeping the same pin whether or not
+    the cited bytes are present. Otherwise use the committed bytes at the cited path.
     """
     twins = twins or {}
     stored = twins.get("stored", {}).get(rel)
@@ -242,27 +244,28 @@ def resolve_retained(root: Path, rel: str, label: str, twins: dict | None = None
             raise ReportError(f"{label}: artifact manifest entry for {rel} ({manifest}) "
                               "disagrees with the selected record's evidence pin")
     p = root / rel
-    if p.is_file():
-        sha = sha256_file(p)
-        if entry is not None and entry["sha256"] != sha:
+    sha = sha256_file(p) if p.is_file() else None
+    if entry is not None:
+        if sha is not None and entry["sha256"] != sha:
             raise ReportError(f"{label}: {rel} hashes to {sha[:16]} but its artifact manifest entry "
                               f"({posix_rel(mp, root)}) pins {entry['sha256'][:16]}: these are not the stored bytes")
-        if twin_sha is not None and twin_sha != sha:
-            raise ReportError(f"{label}: {rel} hashes to {sha[:16]} but the record's byte-identical copy "
-                              f"declaration pins {twin_sha[:16]}")
-        if entry is not None:
-            return Retained(rel, sha, PIN_MANIFEST, manifest=manifest, path=p)
-        return Retained(rel, sha, PIN_COMMITTED, path=p)
-    if entry is not None:
-        return Retained(rel, entry["sha256"], PIN_MANIFEST, manifest=manifest)
+        return Retained(rel, entry["sha256"], PIN_MANIFEST, manifest=manifest, path=p if sha is not None else None)
+    if sha is not None and twin_sha is not None and twin_sha != sha:
+        raise ReportError(f"{label}: {rel} hashes to {sha[:16]} but the record's byte-identical copy "
+                          f"declaration pins {twin_sha[:16]}")
     twin = _declared_twin(root, rel, twins, label, what)
     if twin is not None:
         tp, declared = twin
-        sha = sha256_file(tp)
-        if declared is not None and declared != sha:
+        tracked_sha = sha256_file(tp)
+        if declared is not None and declared != tracked_sha:
             raise ReportError(f"{label}: {posix_rel(tp, root)} is declared byte-identical to {rel} "
-                              f"(sha256 {declared[:16]}) but hashes to {sha[:16]}")
-        return Retained(rel, sha, PIN_TWIN, read_from=posix_rel(tp, root), path=tp)
+                              f"(sha256 {declared[:16]}) but hashes to {tracked_sha[:16]}")
+        if sha is not None and sha != tracked_sha:
+            raise ReportError(f"{label}: {rel} hashes to {sha[:16]} but its declared byte-identical copy "
+                              f"{posix_rel(tp, root)} hashes to {tracked_sha[:16]}")
+        return Retained(rel, tracked_sha, PIN_TWIN, read_from=posix_rel(tp, root), path=tp)
+    if sha is not None:
+        return Retained(rel, sha, PIN_COMMITTED, path=p)
     raise ReportError(f"{label}: retained {what} is missing: {rel} (not in the checkout, no tracked "
                       "byte-identical copy declared, and no entry in manifests/artifacts/)")
 

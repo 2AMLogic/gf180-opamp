@@ -10,7 +10,7 @@
       "file": "manifests/attest/item-10.evidence.json"
     },
     "8": {
-      "content_hash": "sha256:ab3d80abd8ec8192617e0663d6ac0308adf39a3bbf80e1052e76fa0a4bf59973",
+      "content_hash": "sha256:dc2a06c2b11be4fbd22dae3836ce68e889273f80c6b9aa66494eb6f8dcea6e5d",
       "file": "sim/reports/characterization-report.evidence.json"
     },
     "9": {

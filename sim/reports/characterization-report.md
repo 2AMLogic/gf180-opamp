@@ -400,30 +400,30 @@ Derived offline from the per-point table of the selected offset Monte Carlo reco
 
 | Process | VDD (V) | Temperature (C) | \|mean\| systematic (uV) | 3 sigma statistical (uV) | \|mean\| + 3 sigma (uV) | Systematic share |
 |---|---|---|---|---|---|---|
-| typical | 2.97 | -40 | 31.0 | 14601.0 | 14632.0 | 0.2 % |
-| typical | 3.30 | 27 | 619.0 | 14838.0 | 15457.0 | 4.0 % |
+| typical | 2.97 | -40 | 31.0 | 14600.0 | 14631.0 | 0.2 % |
+| typical | 3.30 | 27 | 619.0 | 14839.0 | 15458.0 | 4.0 % |
 | typical | 3.63 | 125 | 693.0 | 14340.0 | 15033.0 | 4.6 % |
-| ff | 2.97 | -40 | 259.0 | 14088.0 | 14347.0 | 1.8 % |
+| ff | 2.97 | -40 | 259.0 | 14087.0 | 14347.0 | 1.8 % |
 | ff | 3.30 | -40 | 85.0 | 14793.0 | 14878.0 | 0.6 % |
-| ff | 3.63 | 125 | 275.0 | 14496.0 | 14771.0 | 1.9 % |
-| ss | 2.97 | 27 | 371.0 | 13884.0 | 14255.0 | 2.6 % |
-| ss | 3.30 | -40 | 449.0 | 13773.0 | 14222.0 | 3.2 % |
-| ss | 3.63 | 125 | 8.0 | 14178.0 | 14186.0 | 0.1 % |
-| fs | 2.97 | 27 | 328.0 | 14514.0 | 14842.0 | 2.2 % |
-| fs | 3.30 | 125 | 331.0 | 13617.0 | 13948.0 | 2.4 % |
-| fs | 3.63 | -40 | 478.0 | 13800.0 | 14278.0 | 3.3 % |
-| sf | 2.97 | -40 | 249.0 | 13821.0 | 14070.0 | 1.8 % |
+| ff | 3.63 | 125 | 275.0 | 14497.0 | 14772.0 | 1.9 % |
+| ss | 2.97 | 27 | 371.0 | 13885.0 | 14255.0 | 2.6 % |
+| ss | 3.30 | -40 | 449.0 | 13772.0 | 14220.0 | 3.2 % |
+| ss | 3.63 | 125 | 8.0 | 14178.0 | 14187.0 | 0.1 % |
+| fs | 2.97 | 27 | 328.0 | 14515.0 | 14843.0 | 2.2 % |
+| fs | 3.30 | 125 | 331.0 | 13616.0 | 13947.0 | 2.4 % |
+| fs | 3.63 | -40 | 478.0 | 13801.0 | 14279.0 | 3.3 % |
+| sf | 2.97 | 125 | 243.0 | 13827.0 | 14070.0 | 1.7 % |
 | sf | 3.30 | 27 | 373.0 | 13773.0 | 14146.0 | 2.6 % |
 | sf | 3.63 | 125 | 227.0 | 14814.0 | 15041.0 | 1.5 % |
 
-Worst point of the grid: typical / 27 C / 3.30 V, |mean| + 3 sigma = 15457.0 uV = 619.0 uV systematic (|mean|) + 14838.0 uV statistical (3 sigma); mismatch-seed independence across temperatures: unknown.
+Worst point of the grid: typical / 27 C / 3.30 V, |mean| + 3 sigma = 15458.0 uV = 619.0 uV systematic (|mean|) + 14839.0 uV statistical (3 sigma); mismatch-seed independence across temperatures: unknown.
 
 - Limitation: 3 temperatures (-40, 27, 125 C) only: the drift is a two-segment description of the measured points, not a fitted law; nothing is extrapolated below the lowest or above the highest temperature, and curvature inside a segment is not resolved
 - Limitation: each mean has standard error sigma/sqrt(N) with N=300; a drift is called resolved only when |drift| > 2 of its own standard errors (points treated as independent), otherwise it is unresolved and its value is a noisy estimate, not a measurement
 - Limitation: 15 corner/supply groups are examined at the 2-standard-error threshold, so a few chance 'resolved' flags are expected even for zero true drift; one flag is not by itself a trend
 - Limitation: the systematic part |mean| of a point still contains its own sampling error (standard error sigma/sqrt(N)); it is not a pure process-systematic offset
 - Limitation: evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision
-- Limitation: this view uses the record's per-point table at its 0.001 mV display precision. The table does not establish mismatch-seed independence across temperatures
+- Limitation: this view uses the record's per-point table at its 0.001 mV display precision. The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record. The table does not establish mismatch-seed independence across temperatures
 
 ## Supplementary side studies (measured side evidence; not graded)
 

@@ -303,20 +303,20 @@ def offset_drift_view(ex: dict, record: dict) -> dict:
     keys = sorted({(k[0], k[2]) for k in ex["order"]}, key=lambda q: (procs.index(q[0]), float(q[1])))
     groups = []
     for proc, vdd in keys:
-        raw = []
+        raw, pts = [], []
         for t in temps:
             s = st[(proc, f"{t:g}", vdd)]
             mean, sig = s["mean"] * 1e3, s["sigma"] * 1e3  # mV -> uV
-            raw.append((t, mean, sig, sig / math.sqrt(s["n"]), s["n"]))
-        pts = []
-        for t, mean, sig, se, nn in raw:
-            a3 = abs(mean) + 3 * sig
-            pts.append({"temp_c": _fin(t), "n": nn, "mean_uv": _fin(mean), "sigma_uv": _fin(sig),
-                        "se_mean_uv": _fin(se), "abs_mean_uv": _fin(abs(mean)), "three_sigma_uv": _fin(3 * sig),
+            se = sig / math.sqrt(s["n"])
+            raw.append((t, mean, se))
+            # The record rounds these columns independently at its display precision.
+            three_sigma, a3 = s["three_sigma"] * 1e3, s["abs3"] * 1e3
+            pts.append({"temp_c": _fin(t), "n": s["n"], "mean_uv": _fin(mean), "sigma_uv": _fin(sig),
+                        "se_mean_uv": _fin(se), "abs_mean_uv": _fin(abs(mean)), "three_sigma_uv": _fin(three_sigma),
                         "abs3_uv": _fin(a3), "systematic_fraction": _fin(abs(mean) / a3) if a3 > 0 else None})
         g = {"process": proc, "vdd_v": vdd, "points": pts}
         if len(raw) >= 2:
-            ts, ms, ses = [r[0] for r in raw], [r[1] for r in raw], [r[3] for r in raw]
+            ts, ms, ses = [r[0] for r in raw], [r[1] for r in raw], [r[2] for r in raw]
             span = ts[-1] - ts[0]
             g["drift_end_to_end"] = {"from_c": _fin(ts[0]), "to_c": _fin(ts[-1]),
                                      **_drift_entry((ms[-1] - ms[0]) / span, math.hypot(ses[0], ses[-1]) / span)}
@@ -347,6 +347,7 @@ def offset_drift_view(ex: dict, record: dict) -> dict:
            "sigma/sqrt(N)); it is not a pure process-systematic offset",
            "evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision"]
     lim.append("this view uses the record's per-point table at its 0.001 mV display precision. "
+               "The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record. "
                "The table does not establish mismatch-seed independence across temperatures")
     return {"available": True, "record": record["path"], "record_sha256": record["sha256"],
             "input": ex["retained"]["path"], "input_sha256": ex["retained"]["sha256"],

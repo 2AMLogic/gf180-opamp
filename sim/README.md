@@ -253,12 +253,14 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   the row.
 - Retained evidence and how it is pinned (issue #240, operator ruling
   2026-12-06 option a): a cross-check reads a record's retained bytes
-  from the cited path in the checkout, an artifact manifest entry, or a
-  tracked copy the record declares byte-identical, in that order. Every
-  resolved file must match any SHA-256 explicitly stated for it in the
-  record's `## Stored evidence` section. A file listed as stored needs a
-  matching manifest entry. The report re-derives its cross-checks where
-  bytes are available. For a store-only file it verifies the manifest pin
+  from the cited path in the checkout or a tracked copy the record declares
+  byte-identical. Every resolved file must match any SHA-256 explicitly
+  stated for it in the record's `## Stored evidence` section. A file listed
+  as stored needs a matching manifest entry. Local bytes at a cited path
+  must match the manifest entry or declared tracked copy when applicable.
+  Matching local copies keep the same evidence citation. The report
+  re-derives its cross-checks where bytes are available. For a store-only
+  file it verifies the manifest pin
   and discloses that verification where the file is used. The JSON report
   lists standalone files and aggregate study directories under
   `retained_evidence` with its `pinned_by` (`committed bytes`, `tracked
@@ -268,11 +270,12 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   refuses any store-only file whose bytes are not in the checkout: the full
   byte re-derivation for a host that fetched the missing files. From the
   repository root, run the command printed for each missing object,
-  `klt artifact get "<manifest>#<name>" -o "<cited-path>"`.
+  `mkdir -p "<cited-path-parent>" && klt artifact get "<manifest>#<name>" -o "<cited-path>"`.
 - Derived offset temperature drift (issue #184): the report section
   "Offset temperature drift and systematic-vs-statistical split" is computed
   offline from the selected offset-MC record's per-point table at its
-  published precision. The report cross-checks that table against the
+  published precision, including the independently rounded 3 sigma and
+  |mean| + 3 sigma columns. The report cross-checks that table against the
   per-sample CSV wherever the sample bytes are available. Per process corner and supply it lists the
   mean offset at each temperature with its standard error sigma/sqrt(N), the
   end-to-end, least-squares and per-segment drift in uV/C with standard errors
