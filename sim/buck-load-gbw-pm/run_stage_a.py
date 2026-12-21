@@ -723,6 +723,8 @@ def c2_sweep_clause(sweeps: list[SweepRun] | None) -> str:
     if not sweeps:
         return "no soft-start VCM sweep"
     failed = [r.name for r in sweeps if not r.ok_run]
+    if len(failed) == len(sweeps):
+        return "the static DC input sweeps were attempted but none yielded a result"
     if failed:
         return ("the start-up ramp is covered only by the DC input sweep (static, not a transient), "
                 "which gave no result for: " + ", ".join(failed))

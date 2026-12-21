@@ -247,6 +247,13 @@ class CaseSelection(unittest.TestCase):
         self.assertIn("DC input sweep (static, not a transient), which gave no result for: open loop |", c2)
         self.assertNotIn("follower", c2)
 
+    def test_c2_row_all_sweeps_failed(self):
+        S.configure(1.5)
+        names = ("follower", "open loop -1 mV", "open loop 0 mV", "open loop +1 mV")
+        c2 = line(record([sweep(name, ok=False) for name in names]), "| C2 |")
+        self.assertIn("static DC input sweeps were attempted but none yielded a result", c2)
+        self.assertNotIn("covered", c2)
+
 
 class Sweep(unittest.TestCase):
     def test_parse_wrdata(self):
