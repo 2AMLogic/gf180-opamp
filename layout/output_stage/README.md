@@ -174,4 +174,7 @@ tap rings.
 - `evidence/`: every klt envelope (gen ×5, placed + routed compose
   requests/responses, deck rules, DRC, extract, LVS, negative control) —
   the raw output the table above quotes
-- `results.json`: the summary the driver asserts and the README quotes
+- `results.json`: the summary the driver asserts and the README quotes;
+  `layout/check_stage_evidence.py` re-checks offline, in CI, that this
+  summary and every DRC / extract / LVS / negative-control envelope record
+  the committed `gds/output_stage.gds`'s digest (issue #553)

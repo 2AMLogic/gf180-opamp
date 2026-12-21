@@ -190,7 +190,9 @@ envelope has no `environment` block, not a missing hash.)
 - `results.json`: per-run verdicts, the deck content hash and the routed GDS
   sha256 (under `routed`); the envelope tamper asserts — LVS
   `environment.layout_sha256`, DRC `provenance.input.content_hash` — live in
-  `tools/first_stage.py`
+  `tools/first_stage.py`, and `layout/check_stage_evidence.py` re-checks
+  every one of those bindings against the committed GDS offline in CI
+  (issue #553)
 
 No cell was edited by hand to make anything pass, and no spec value was
 changed.
