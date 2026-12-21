@@ -25,6 +25,12 @@ on GlobalFoundries GF180MCU, a 180 nm open CMOS PDK, designed and verified by AI
 - Spec changes go through `spec/` with a decision record; agents do not
   relax the ratified spec to make results pass.
 
+## Direction
+
+Where this project is going, and what is next, is in [`ROADMAP.md`](ROADMAP.md).
+Read it before proposing or planning work. `WORK_PLAN.md` is a generated
+snapshot of the tracker, not direction.
+
 <!-- BEGIN LOOM ORCHESTRATION -->
 This repository uses [Loom](https://github.com/rjwalters/loom) for AI-powered development orchestration — see the Loom repository for the full guide (roles, labels, worktrees, configuration). When installed, Loom also writes a locally-substituted copy of that guide to `.loom/CLAUDE.md`.
 <!-- END LOOM ORCHESTRATION -->
