@@ -586,6 +586,9 @@ def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndar
         return r
     try:
         vec = read_raw(raw, ("v(vc)", "v(vinp)", "v(fbn)"))
+    except OSError as exc:
+        r.note = f"cannot read rawfile: {exc}"
+        return r
     except ValueError as exc:
         r.note = f"unparseable rawfile: {exc}"
         return r
@@ -595,13 +598,12 @@ def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndar
         r.note = "differential input phasor ~0: stimulus not reaching the DUT"
         return r
     r.freq, r.aol = freq, vec["v(vc)"] / vdiff
-    r.ok_run = True
     if beta is not None:
-        if not np.allclose(freq, freq_beta, rtol=1e-9):
-            r.ok_run = False
+        if freq_beta is None or freq.shape != freq_beta.shape or not np.allclose(freq, freq_beta, rtol=1e-9):
             r.note = "frequency axis differs from the 1/beta run"
             return r
         r.result = small_signal(freq, r.aol, beta)
+    r.ok_run = True
     return r
 
 

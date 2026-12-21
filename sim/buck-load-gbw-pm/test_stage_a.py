@@ -6,8 +6,10 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -170,6 +172,37 @@ class Isolation(unittest.TestCase):
         runs = self.retained_runs()
         runs[S.LFB_INADEQUATE] = None
         self.assertIn("no usable AC trace", self.control_problem(runs))
+
+    def check_failed_ac_control(self, expected_note):
+        freq_beta, beta = load_dat(self.RETAINED_RECORD / "beta.dat")
+        with tempfile.TemporaryDirectory() as scratch:
+            work = Path(scratch)
+            name = "ac_lfb10000"
+            (work / f"{name}.raw").touch()
+            pdk = S.Pdk(work, "gf180mcuD", "test")
+            with patch.object(S, "run_ngspice", return_value=("", work / f"{name}.cir")):
+                control = S.run_ac(work, pdk, name, S.LFB_INADEQUATE, S.VC_BIAS_ASSUMED, beta, freq_beta)
+
+        self.assertFalse(control.ok_run)
+        self.assertIsNone(control.result)
+        self.assertIn(expected_note, control.note)
+        runs = self.retained_runs()
+        runs[S.LFB_INADEQUATE] = control.result
+        problem = self.control_problem(runs)
+        self.assertIn("no usable AC trace", problem)
+        verdict = S.classify(region_valid=True, servo_ok=True, iso_problems=[problem],
+                             plateau_ok=True, ac_region_reproduces=True)
+        self.assertEqual((verdict["kind"], verdict["stop"]), ("bench-fault", False))
+
+    def test_run_ac_short_control_trace(self):
+        freq, aol = load_dat(self.RETAINED_RECORD / "ac_lfb10000.dat")
+        vectors = {"frequency": freq[:5], "v(vc)": aol[:5], "v(vinp)": np.ones(5), "v(fbn)": np.zeros(5)}
+        with patch.object(S, "read_raw", return_value=vectors):
+            self.check_failed_ac_control("frequency axis differs from the 1/beta run")
+
+    def test_run_ac_unreadable_control_rawfile(self):
+        with patch.object(S, "read_raw", side_effect=PermissionError("permission denied")):
+            self.check_failed_ac_control("permission denied")
 
     def test_unusable_control_trace_reported(self):
         f, aol = two_pole()
