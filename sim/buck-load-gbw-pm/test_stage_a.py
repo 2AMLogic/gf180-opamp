@@ -29,6 +29,11 @@ def dev(on=True, sat=True, name="M1"):
     return S.DevOp(name, "r", 5e-6, 0.8 if on else 0.5, 0.68, 1.0 if sat else 0.0, 0.1, 1e-5, on, sat)
 
 
+def load_dat(path):
+    d = np.loadtxt(path)
+    return d[:, 0], d[:, 1] + 1j * d[:, 2]
+
+
 class Plateau(unittest.TestCase):
     def test_flat_passes(self):
         f, h = two_pole()
@@ -114,9 +119,18 @@ class Classification(unittest.TestCase):
 
 
 class Isolation(unittest.TestCase):
+    RETAINED_RECORD = HERE / "corners" / "20261112-230854-c12a109"
+    RETAINED_TRACE_FILES = ((S.LFB_NOMINAL, "ac_nominal"), (1e8, "ac_lfb1e+08"), (1e10, "ac_lfb1e+10"),
+                            (S.LFB_INADEQUATE, "ac_lfb10000"))
+
     def run_for(self, lfb, plateau_ok=True, fx=1e5, ph=-120.0, dc=90.0):
-        return {"plateau": {"ok": plateau_ok, "dc_db": dc, "reason": ""},
+        pl = dict(ok=plateau_ok, reason="" if plateau_ok else "no plateau: lowest decade varies 2.000 dB",
+                  spread_db=0.01 if plateau_ok else 2.0, phase_deg=0.0 if plateau_ok else 60.0, dc_db=dc)
+        return {"plateau": pl,
                 "crossings": [{"f_hz": fx, "direction": "down", "phase_deg": ph, "margin_deg": 180 + ph}]}
+
+    def analyzed(self, aol):
+        return S.small_signal(freqs()[:len(aol)], aol, np.full(len(aol), 0.01))
 
     def runs(self, over=None):
         r = {S.LFB_NOMINAL: self.run_for(1), 1e8: self.run_for(1), 1e10: self.run_for(1),
@@ -124,12 +138,60 @@ class Isolation(unittest.TestCase):
         r.update(over or {})
         return r
 
+    def retained_runs(self):
+        _, beta = load_dat(self.RETAINED_RECORD / "beta.dat")
+        r = {}
+        for lfb, name in self.RETAINED_TRACE_FILES:
+            f, aol = load_dat(self.RETAINED_RECORD / f"{name}.dat")
+            r[lfb] = S.small_signal(f, aol, beta)
+        return r
+
+    def control_problem(self, runs):
+        p = S.isolation_verdict(runs)
+        self.assertEqual(len(p), 1, p)
+        self.assertRegex(p[0], rf"^inadequate Lfb {S.LFB_INADEQUATE:g}\b")
+        return p[0]
+
     def test_ok(self):
         self.assertEqual(S.isolation_verdict(self.runs()), [])
 
+    def test_retained_control_passes_the_study(self):
+        runs = self.retained_runs()
+        self.assertFalse(runs[S.LFB_INADEQUATE]["plateau"]["ok"])
+        self.assertEqual(S.isolation_verdict(runs), [])
+
     def test_inadequate_must_be_rejected(self):
-        p = S.isolation_verdict(self.runs({S.LFB_INADEQUATE: self.run_for(1)}))
-        self.assertTrue(any("NOT rejected" in x for x in p))
+        self.assertIn("NOT rejected", self.control_problem(self.runs({S.LFB_INADEQUATE: self.run_for(1)})))
+
+    def test_missing_control_reported(self):
+        self.assertIn("no usable AC trace", self.control_problem(self.runs({S.LFB_INADEQUATE: None})))
+
+    def test_missing_retained_control_reported(self):
+        runs = self.retained_runs()
+        runs[S.LFB_INADEQUATE] = None
+        self.assertIn("no usable AC trace", self.control_problem(runs))
+
+    def test_unusable_control_trace_reported(self):
+        f, aol = two_pole()
+        bad = aol.copy()
+        bad[3] = np.nan
+        for why, trace in (("non-finite data", bad), ("too few points or mismatched shapes", aol[:5])):
+            with self.subTest(why):
+                res = self.analyzed(trace)
+                self.assertEqual(res["plateau"], dict(ok=False, reason=why))
+                self.assertIn(f"no usable AC trace ({why})", self.control_problem(
+                    self.runs({S.LFB_INADEQUATE: res})))
+
+    def test_control_defect_is_bench_fault(self):
+        f, aol = two_pole()
+        controls = {"missing": None, "passes the plateau check": self.run_for(1),
+                    "unusable trace": self.analyzed(aol[:5])}
+        for label, control in controls.items():
+            with self.subTest(label):
+                p = S.isolation_verdict(self.runs({S.LFB_INADEQUATE: control}))
+                c = S.classify(region_valid=True, servo_ok=True, iso_problems=p, plateau_ok=True,
+                               ac_region_reproduces=True)
+                self.assertEqual((c["kind"], c["stop"]), ("bench-fault", False))
 
     def test_disagreement_reported(self):
         p = S.isolation_verdict(self.runs({1e8: self.run_for(1, fx=1.2e5)}))
