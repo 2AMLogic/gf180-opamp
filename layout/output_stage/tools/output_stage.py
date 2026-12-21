@@ -244,14 +244,13 @@ def build_neg_control(cards, true_ref):
     touched."""
     nc = NEG_CONTROL
     true_value = cards[nc["instance"]][2][nc["param"]]
-    tok = "%s=%s" % (nc["param"], true_value)
-    assert tok in true_ref, tok
     text = ("* NEGATIVE CONTROL for %s -- %s %s deliberately %s (schematic %s).\n"
             "* klt lvs must report a mismatch with a device.property error against\n"
             "* the unchanged gds/%s.gds; a match would mean the (C, A) compare is\n"
             "* insensitive to the plate size this slice claims it checks.\n%s"
             % (CELL, nc["instance"], nc["param"], nc["wrong"], true_value, CELL,
-               true_ref.replace(tok, "%s=%s" % (nc["param"], nc["wrong"]))))
+               pilot.replace_card_param(true_ref, nc["instance"], nc["param"],
+                                        true_value, nc["wrong"])))
     return text, {"altered_parameter": nc["param"],
                   "schematic_value": true_value, "control_value": nc["wrong"],
                   "parameters_compared": {"cap_mim_2f0_m4m5_noshield": ["C", "A"]}}

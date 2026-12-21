@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tests for the layout-pilot negative-control gate predicate (issue #338),
 the shared 7-step composed-layout stage pipeline (issue #445), the shared
-compose-request mechanics (issue #542) and the shared schematic-to-generator
-parameter builders (issue #519).
+compose-request mechanics (issue #542), the shared schematic-to-generator
+parameter builders (issue #519) and the shared negative-control reference
+mutation (issue #559).
 
 No simulator, no klt, no PDK, no network: the gate's tripped predicate is a
 pure function, exercised on inline dicts, plus one check that it reproduces
@@ -13,7 +14,10 @@ schematic netlist. The routing-mechanics tests replay both stage tools'
 routing callbacks on their tracked evidence and bind the requests they emit
 to the committed compose requests byte for byte. The parameter-builder tests
 bind the three pure builders and every producer (pilot main, both stage
-tools) to the committed results records byte for byte.
+tools) to the committed results records byte for byte. The reference-mutation
+tests exercise the shared card-parameter replacement on inline cards and
+both stage tools' negative-control callbacks on scratch copies of their
+committed references.
 
     python3 layout/pilot/tools/test_pilot.py   # or: python3 -m unittest
 """
@@ -681,6 +685,158 @@ class TestStageReferenceBytes(unittest.TestCase):
         self.assertIn("the five instance cards",
                       pilot.cut_ref(("XM1", "XM2", "XM3", "XM4", "XM5"),
                                     "penta", "a b", ("note",)))
+
+
+# --------------------------------- shared reference mutation (#559) ---
+
+TWO_CAPS = (
+    ".subckt t a b\n"
+    "XCC a b cap C_WIDTH=16.8u c_length=16.8u m=1\n"
+    "XCC2 a b cap c_width=16.8u c_length=16.8u m=1\n"
+    ".ends\n")
+STAGE_TOOLS = {"first_stage": first_stage, "output_stage": output_stage}
+
+
+def replace_once(text, old, new):
+    """`text` with its single `old` replaced by `new`: a scratch edit that
+    must land exactly once, in the true cut and in the control's copy alike,
+    or the copy is not the probe the test names."""
+    assert text.count(old) == 1, (old, text.count(old))
+    return text.replace(old, new)
+
+
+def committed_ref(name, suffix=""):
+    """A stage's committed reference under ref/: its true cut, or with
+    `suffix` '.negctl-w' / '.negctl-c_width' the negative control's copy."""
+    return (HERE.parent.parent / name / "ref" /
+            ("%s%s.klt.spice" % (name, suffix))).read_text()
+
+
+def scratch_edits():
+    """The issue's probes as (stage, control-copy suffix, probe, (old, new)):
+    a scratch edit of a stage's true cut that lands exactly once there and
+    once in the control's committed copy, so the control built from the
+    scratch cut compares with the committed control under the same edit."""
+    return (
+        ("first_stage", ".negctl-w", "XM1's W moved onto a continuation line",
+         ("XM1 n1 vinn tail vss nfet_03v3 L=1u W=",
+          "XM1 n1 vinn tail vss nfet_03v3 L=1u\n+ W=")),
+        ("first_stage", ".negctl-w", "XM1's key in lower case",
+         ("XM1 n1 vinn tail vss nfet_03v3 L=1u W=",
+          "XM1 n1 vinn tail vss nfet_03v3 L=1u w=")),
+        ("output_stage", ".negctl-c_width", "XCC's key in upper case",
+         ("cap_mim_2f0_m4m5_noshield c_width=",
+          "cap_mim_2f0_m4m5_noshield C_WIDTH=")),
+        ("output_stage", ".negctl-c_width", "XCC's c_width moved onto a continuation line",
+         ("cap_mim_2f0_m4m5_noshield c_width=",
+          "cap_mim_2f0_m4m5_noshield\n+ c_width=")),
+        ("output_stage", ".negctl-c_width", "a second capacitor of the same width",
+         ("XRZ vout nz vss ppolyf_u_1k",
+          "XCC2 n2 nz cap_mim_2f0_m4m5_noshield c_width=16.8u c_length=16.8u m=1\n"
+          "XRZ vout nz vss ppolyf_u_1k")),
+    )
+
+
+class TestReplaceCardParam(unittest.TestCase):
+    """pilot.replace_card_param (issue #559): one implementation of 'this
+    instance's parameter, and only that one, changes' for a reference cut by
+    cut_ref, which both stage callbacks carried as a private copy each -- a
+    first-line regex in first_stage, a global string replace in output_stage.
+    The card is found by its first token plus its '+' continuation lines, and
+    the parameter is a schematic_cards() token: whole key, any case, the
+    expected value. TWO_CAPS is two capacitor cards of the same plate width,
+    the first with its key in upper case: an instance's parameter is told
+    apart by the card it sits on and matched in any case, never by the value
+    alone."""
+
+    def test_replaces_only_the_named_instances_parameter(self):
+        self.assertEqual(
+            pilot.replace_card_param(TWO_CAPS, "XCC", "c_width", "16.8u", "20u"),
+            TWO_CAPS.replace("C_WIDTH=16.8u", "C_WIDTH=20u"))
+
+    def test_finds_the_parameter_on_a_continuation_line(self):
+        for cont in ("+ W=3.6u", "+W=3.6u"):
+            with self.subTest(continuation=cont):
+                card = ("XM1 n1 vinn tail vss nfet_03v3 L=1u nf=2\n"
+                        "%s ad='int((nf+1)/2) * W/nf * 0.18u'\n"
+                        "+ m=1\n" % cont)
+                self.assertEqual(
+                    pilot.replace_card_param(card, "XM1", "w", "3.6u", "7.2u"),
+                    card.replace("W=3.6u", "W=7.2u"))
+
+    def test_the_key_is_a_whole_token(self):
+        """'w' is not the tail of 'c_width'."""
+        with self.assertRaises(ValueError):
+            pilot.replace_card_param(TWO_CAPS, "XCC2", "w", "16.8u", "20u")
+
+    def test_finds_every_parameter_the_parser_reads(self):
+        """Parser parity on the committed cards: every parameter
+        schematic_cards() records for every instance of a stage's reference
+        is exactly one token for the helper, and changing it changes what
+        the parser reads for that instance and parameter, nothing else."""
+        for name, mod in STAGE_TOOLS.items():
+            parsed = pilot.schematic_cards(committed_ref(name))
+            for inst in mod.INSTANCES:
+                for param, value in sorted(parsed[inst][2].items()):
+                    with self.subTest(stage=name, instance=inst, param=param):
+                        after = pilot.schematic_cards(pilot.replace_card_param(
+                            committed_ref(name), inst, param, value, "X"))
+                        self.assertEqual(after[inst][2],
+                                         dict(parsed[inst][2], **{param: "X"}))
+                        self.assertEqual({k: v for k, v in after.items() if k != inst},
+                                         {k: v for k, v in parsed.items() if k != inst})
+
+    def test_absent_target_fails(self):
+        for probe, instance, param, original in (
+                ("no such card", "XRZ", "c_width", "16.8u"),
+                ("no such value", "XCC", "c_length", "17u"),
+                ("no such key", "XCC", "w", "16.8u")):
+            with self.subTest(probe=probe), \
+                    self.assertRaisesRegex(ValueError, "not found"):
+                pilot.replace_card_param(TWO_CAPS, instance, param, original, "20u")
+
+    def test_ambiguous_target_fails(self):
+        for probe, ref in (("the card twice",
+                            TWO_CAPS.replace(".ends", "XCC a b cap c_width=16.8u m=1\n.ends")),
+                           ("the key twice",
+                            TWO_CAPS.replace("C_WIDTH=16.8u",
+                                             "C_WIDTH=16.8u c_width=16.8u"))):
+            with self.subTest(probe=probe), \
+                    self.assertRaisesRegex(ValueError, "ambiguous"):
+                pilot.replace_card_param(ref, "XCC", "c_width", "16.8u", "20u")
+
+
+class TestNegControlReferenceMutation(unittest.TestCase):
+    """Both stage tools' build_neg_control hooks mutate the reference through
+    pilot.replace_card_param and keep their own choice of wrong value, header
+    wording and metadata (issue #559)."""
+
+    def test_stage_callbacks_mutate_through_the_shared_helper(self):
+        """Each production callback hands the true cut, its instance, its
+        parameter and both values to the shared helper exactly once."""
+        for name, mod, call in (
+                ("first_stage", first_stage, ("XM1", "w", "3.6u", "7.2u")),
+                ("output_stage", output_stage, ("XCC", "c_width", "16.8u", "20u"))):
+            with self.subTest(stage=name):
+                true_ref = pilot.cut_ref(mod.INSTANCES, mod.CELL,
+                                         mod.SUBNET_PORTS, mod.REF_NOTE)
+                with mock.patch.object(pilot, "replace_card_param",
+                                       wraps=pilot.replace_card_param) as spy:
+                    mod.build_neg_control(CARDS, true_ref)
+                spy.assert_called_once_with(true_ref, *call)
+
+    def test_callbacks_mutate_scratch_copies_of_the_committed_references(self):
+        """On each scratch copy of a stage's true cut, the control is the
+        committed control with the same edit applied: the intended parameter
+        changed in place -- on a continuation line, under a key in either
+        case -- the equal value on another instance untouched, and every
+        other byte the same."""
+        for name, suffix, probe, (old, new) in scratch_edits():
+            with self.subTest(stage=name, probe=probe):
+                ctl_text, _ = STAGE_TOOLS[name].build_neg_control(
+                    CARDS, replace_once(committed_ref(name), old, new))
+                self.assertEqual(ctl_text,
+                                 replace_once(committed_ref(name, suffix), old, new))
 
 
 # ------------------------------------------ shared routing mechanics (#542) ---
