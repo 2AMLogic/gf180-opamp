@@ -3,7 +3,7 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T00:13:48Z (snapshot; compare against live labels)_
+_Generated: 2026-12-21T21:15:33Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -25,12 +25,13 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#241**: T1 items 2, 3, 4, 11: compose the full op-amp core layout from the pilot cells and mint klt DRC, LVS and ERC evidence *(held)*
 - **#242**: T1 item 5: cite the retained klt sim reports per spec row, with declared gaps for rows not yet covered *(held)*
 - **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows *(held)*
+- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -43,12 +44,13 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
+- **#552**: Require a measured plateau rejection for the buck-load isolation control
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#556**: fix(sim): report a missing or unusable buck-load isolation control
 
 ## Approved (Awaiting Merge)
 
@@ -63,11 +65,11 @@ Issues carrying `loom:curated`.
 
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(curated)*
 - **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence *(curated)*
-- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)* *(held)*
+- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#559**: Share instance-scoped LVS negative-control reference mutation *(hermit)*
 
 ## Epics
 
@@ -79,13 +81,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 2 |
 | Very important | 1 |
-| Important | 4 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 3 |
-| PRs awaiting review | 0 |
+| Important | 5 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| In Progress (`loom:building`) | 2 |
+| Held, no other bucket | 2 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 2 |
 | Curated | 3 |
-| Architect / Hermit proposals | 0 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
