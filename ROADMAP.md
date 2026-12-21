@@ -94,7 +94,9 @@ Done and evidenced:
 - **Full core layout with DRC, LVS and ERC evidence** (#241; T1 items 2, 3, 4,
   11). Compose `layout/opamp_two_stage/` from the two routed sub-blocks and the
   shared generator mappings. Done when the signoff record renders those four
-  items `met`. Carries two decisions the sub-blocks left open: the MIM plate
+  items `met` and the PDK runset DRC result is recorded beside the
+  curated-deck one, as #241's acceptance criteria require (open question 5).
+  Carries two decisions the sub-blocks left open: the MIM plate
   orientation (inherited, not decided, per
   [`layout/output_stage/README.md`](layout/output_stage/README.md)) and a
   metal-stack record for `gf180mcuD` in `spec/`.
@@ -149,16 +151,27 @@ The labelled backlog has ready items; list them with
 
 1. Issue #62 records option (a) as selected on 2026-12-19 but "not an operator
    ruling". Does the operator confirm option (a) as the direction for DR-0007?
-2. The consumer-derived offset candidate named on #62 is far below the measured
-   14.839 mV random 3 sigma. If that candidate is ratified the row fails as
-   sized. Is an offset-reduction change to the amplifier in scope for this
-   block, or does the consumer slot change?
+2. The consumer-derived offset candidate named on #62 is the gf180-bandgap
+   slot allocation, 0.5319 mV random 3 sigma. The measured 14.839 mV random
+   3 sigma is 27.9 times that, but all 45 points of the retained grid are at
+   VCM = VDD/2 (1.65 V at the worst point), so the comparison establishes a
+   gap at the measured condition only. Offset at the consumer common mode is
+   unmeasured
+   ([stage 0 record](sim/offset-mc/records/20261010-185141-e4be1ac-stage0/stage0.md),
+   section 6), so ratifying the candidate alone would leave compliance there
+   unknown. With a gap shown at VDD/2 and compliance at the consumer common
+   mode unknown, is an offset-reduction change to the amplifier in scope for
+   this block, or does the consumer slot change?
 3. DR-0005 (input common-mode row) and DR-0006 (CMRR and PSRR bounds) have
    read `proposed` since October. Are they to be ratified as written, revised,
    or left open until the layout exists?
 4. Noise, offset, CMRR and input common-mode are measured at typical passives
    only. Do they need RZ x CC sweeps before T1 item 5 is claimed, or does a
    written argument do?
-5. `layout/pilot/README.md` says the PDK DRC runset is unavailable on the
-   workers and is no longer run. Is curated-deck DRC enough for T1 item 3 on
-   the core, or must the PDK runset run first?
+5. #241's acceptance criteria require DRC clean on the curated deck with its
+   coverage gaps quoted, and the PDK runset DRC result recorded beside it.
+   [`layout/pilot/README.md`](layout/pilot/README.md) also calls for
+   PDK-runset DRC on the whole block, and says the PDK runset is unavailable
+   on the workers and is no longer run there. Curated-deck evidence alone
+   does not finish #241 as written. Where does the PDK deck run for the core,
+   or is #241's acceptance criterion revised?
