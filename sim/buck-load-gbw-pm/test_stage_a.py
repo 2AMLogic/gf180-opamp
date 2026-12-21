@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import sys
 import unittest
+from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -27,6 +29,28 @@ def two_pole(a0_db=80.0, p1=100.0, p2=2e6):
 
 def dev(on=True, sat=True, name="M1"):
     return S.DevOp(name, "r", 5e-6, 0.8 if on else 0.5, 0.68, 1.0 if sat else 0.0, 0.1, 1e-5, on, sat)
+
+
+def record(sweeps):
+    """A record rendered without a simulator; only its header and the C1-C4 table matter here."""
+    with mock.patch.object(S, "ngspice_version", return_value="ngspice-test"):
+        return S.build_record(record="t", stamp=datetime(2026, 12, 21), pdk=S.Pdk(Path("/nonexistent"), "gf180mcuD", "test"),
+                              regions=[], nominal=None, vc_runs=[], iso={}, iso_problems=[],
+                              cls={"kind": "valid", "faults": []}, beta_errs=[], argv=[], sha="0000000", sweeps=sweeps)
+
+
+def line(md, prefix):
+    hits = [l for l in md.splitlines() if l.startswith(prefix)]
+    assert len(hits) == 1, hits
+    return hits[0]
+
+
+def sweep(name, ok=True):
+    """A DC input sweep result; an ok one carries data so the record's section 4 renders."""
+    if not ok:
+        return S.SweepRun(name, False, "no result")
+    vin = np.arange(0.0, 1.5001, 0.05)
+    return S.SweepRun(name, True, "", vin, {"v(vc)": vin.copy(), "v(xdut.tail)": np.full_like(vin, 0.6)})
 
 
 class Plateau(unittest.TestCase):
@@ -179,6 +203,56 @@ class Cm1p5(unittest.TestCase):
     def test_sweep_benches_guarded(self):
         self.assertEqual(S.guard_tb(S.TB_SWEEP_FOLLOWER.read_text(), name="f"), [])
         self.assertEqual(S.guard_tb(S.TB_SWEEP_OPEN.read_text(), name="o"), [])
+
+
+class CaseSelection(unittest.TestCase):
+    """Each common-mode case is defined once and selected as a unit, provenance included."""
+
+    def tearDown(self):
+        S.configure(0.6)
+
+    def test_switch_selects_the_complete_case(self):
+        for vcm in (0.6, 1.5, 0.6):
+            S.configure(vcm)
+            self.assertEqual(S.CFG, S.VCM_CASES[vcm])
+
+    def test_record_describes_the_selected_case(self):
+        for vcm in (0.6, 1.5, 0.6):
+            S.configure(vcm)
+            case = S.VCM_CASES[vcm]
+            md = record([sweep("follower")] if case["sweep"] else [])
+            self.assertEqual(line(md, "- **Consumer load of record**"), f"- **Consumer load of record**: {case['load_note']}")
+            self.assertIn(f"Rbot = {case['rbot']}", line(md, "- **Common mode / Rbot**"))
+            c2 = line(md, "| C2 |")
+            self.assertIn(f"VREF = FBN = {vcm:g} V as stated by the consumer ({case['c2_src']})", c2)
+            if case["sweep"]:
+                self.assertIn("covered only by the DC input sweep", c2)
+            else:
+                self.assertIn("; no soft-start VCM sweep", c2)
+
+    def test_c2_row_absent_sweep(self):
+        S.configure(1.5)
+        for sweeps in ([], None):
+            c2 = line(record(sweeps), "| C2 |")
+            self.assertTrue(c2.endswith("; no soft-start VCM sweep |"), c2)
+            self.assertNotIn("DC input sweep", c2)
+
+    def test_c2_row_successful_sweep(self):
+        c2 = line(record([sweep("follower"), sweep("open loop")]), "| C2 |")
+        self.assertIn("the start-up ramp is covered only by the DC input sweep (static, not a transient) |", c2)
+        self.assertNotIn("no result", c2)
+
+    def test_c2_row_failed_sweep(self):
+        c2 = line(record([sweep("follower"), sweep("open loop", ok=False)]), "| C2 |")
+        self.assertIn("DC input sweep (static, not a transient), which gave no result for: open loop |", c2)
+        self.assertNotIn("follower", c2)
+
+    def test_c2_row_all_sweeps_failed(self):
+        S.configure(1.5)
+        names = ("follower", "open loop -1 mV", "open loop 0 mV", "open loop +1 mV")
+        c2 = line(record([sweep(name, ok=False) for name in names]), "| C2 |")
+        self.assertIn("static DC input sweeps were attempted but none yielded a result", c2)
+        self.assertNotIn("covered", c2)
 
 
 class Sweep(unittest.TestCase):
