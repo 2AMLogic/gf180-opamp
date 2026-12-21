@@ -49,13 +49,15 @@ the same approval); 2 if `ngspice` is missing.
 
 A result is a **finding** only when the closure-independent region check itself
 shows XM1/XM2/XM5 not on and saturated at VCM = 0.6 V; Stage B is then not run.
-A region check that yields no verdict — a failed run, or a missing device value
-— is a **bench fault**, never a finding: the stop rule needs an observed device
-state. Servo non-convergence, a failed `Lfb` isolation study or plateau check, or a
-small-signal bench region the region check does not reproduce is likewise a
-**bench fault**. `VC_bias` is an assumption (C3) and is reported at ±0.15 V.
+All three region checks must have measurements. A failed run or missing device
+value at the nominal `VC_bias` or either offset (±0.15 V) is a **bench fault**.
+The record identifies the affected VC and the cause. With complete measurements,
+the nominal point supplies the physical region verdict. Servo non-convergence,
+a failed `Lfb` isolation study or plateau check, or a small-signal bench region
+the region check does not reproduce is likewise a **bench fault**. The nominal
+`VC_bias` is an assumption (C3).
 
-`test_stage_a.py` replays the retained `corners/<id>/region_0.log` files of both
+`test_stage_a.py` replays all three retained `corners/<id>/region_*.log` files of both
 records through the simulator-free half of the runner (`region_from_log`,
 `classify_runs`, `exit_code`), intact and with evidence removed, so the
 finding / valid / bench-fault verdicts and the exit code are checked without a

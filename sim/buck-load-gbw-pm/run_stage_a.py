@@ -491,18 +491,21 @@ def exit_code(cls: dict) -> int:
 def classify_runs(regions: list[RegionRun], nominal: AcRun, vc_runs: list[AcRun],
                   iso_problems: list[str], sweeps: list[SweepRun]) -> dict:
     """`classify` fed from the run results: the simulator-free half of `main`,
-    so retained logs replay offline. The verdict reads the nominal region check
-    (the pair and tail do not depend on `VC`)."""
+    so retained logs replay offline. All VC points must be measured. The nominal
+    point determines the pair and tail's physical region, independent of VC."""
     servo_ok = all(r.ok_run for r in (nominal, *vc_runs))
     plateau_ok = all(r.result and r.result["plateau"]["ok"] for r in (nominal, *vc_runs))
-    region = regions[0]
+    nominal_region = regions[0]
+    missing_regions = [f"VC = {r.vc:.2f} V: {'; '.join(r.reasons)}"
+                       for r in regions if not r.measured]
     # The small-signal bench must not report an invalid pair/tail the region check lacks;
     # with no region verdict or no converged servo there is nothing to reproduce.
     _, ac_region_valid, _ = region_verdict(nominal.ops) if nominal.ops else (False, False, ["no op"])
-    cls = classify(region_measured=region.measured, region_reasons=region.reasons, region_valid=region.valid,
+    cls = classify(region_measured=not missing_regions, region_reasons=missing_regions,
+                   region_valid=nominal_region.valid,
                    servo_ok=servo_ok, iso_problems=iso_problems, plateau_ok=plateau_ok,
-                   ac_region_reproduces=(not servo_ok or not region.measured
-                                         or ac_region_valid == region.valid))
+                   ac_region_reproduces=(not servo_ok or not nominal_region.measured
+                                         or ac_region_valid == nominal_region.valid))
 
     bad_sweeps = [r.name for r in sweeps if not r.ok_run]
     if bad_sweeps:

@@ -257,14 +257,20 @@ class Replay(unittest.TestCase):
     """Retained region logs replayed through the simulator-free half of the runner,
     every other bench check passing (issue #551)."""
 
-    def verdict(self, vcm, region_log):
+    def verdict(self, vcm, region_log=None, region_index=0):
         S.configure(vcm)
         ops = S.device_ops(S.parse_values((RETAINED[vcm] / "ac_nominal.log").read_text()))
         nominal = passing_ac("ac_nominal", S.VC_BIAS_ASSUMED, ops)
         vc_runs = [passing_ac(f"ac_vc{o:+.2f}", S.VC_BIAS_ASSUMED + o, ops) for o in S.VC_OFFSETS[1:]]
-        region = S.region_from_log(region_log, S.VC_BIAS_ASSUMED)
-        cls = S.classify_runs([region], nominal, vc_runs, [], [])
-        return region, cls, S.exit_code(cls)
+        regions = []
+        for i, offset in enumerate(S.VC_OFFSETS):
+            if i == region_index and region_log is not None:
+                log = region_log
+            else:
+                log = (RETAINED[vcm] / f"region_{i}.log").read_text()
+            regions.append(S.region_from_log(log, S.VC_BIAS_ASSUMED + offset))
+        cls = S.classify_runs(regions, nominal, vc_runs, [], [])
+        return regions[region_index], cls, S.exit_code(cls)
 
     def tearDown(self):
         S.configure(0.6)
@@ -274,7 +280,7 @@ class Replay(unittest.TestCase):
         return "\n".join(ln for ln in log.splitlines() if accessor not in ln)
 
     def test_intact_1p50v_log_stays_valid(self):
-        region, cls, code = self.verdict(1.5, (RETAINED[1.5] / "region_0.log").read_text())
+        region, cls, code = self.verdict(1.5)
         self.assertTrue(region.measured and region.valid)
         self.assertEqual((cls["kind"], cls["stop"], code), ("valid", False, 0))
 
@@ -284,7 +290,24 @@ class Replay(unittest.TestCase):
         self.assertFalse(region.measured)
         self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
         self.assertEqual(cls["faults"], ["closure-independent region check did not complete: "
-                                         "M1: operating point missing (vgs)"])
+                                         "VC = 1.40 V: M1: operating point missing (vgs)"])
+
+    def test_missing_vgs_at_lower_vc_is_a_bench_fault(self):
+        log = self.without((RETAINED[1.5] / "region_1.log").read_text(), "xm1.m0[vgs]")
+        region, cls, code = self.verdict(1.5, log, region_index=1)
+        self.assertFalse(region.measured)
+        self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
+        self.assertEqual(cls["faults"], ["closure-independent region check did not complete: "
+                                         "VC = 1.25 V: M1: operating point missing (vgs)"])
+
+    def test_empty_upper_vc_log_is_a_bench_fault_at_either_common_mode(self):
+        for vcm in RETAINED:
+            with self.subTest(vcm=vcm):
+                region, cls, code = self.verdict(vcm, "", region_index=2)
+                self.assertFalse(region.measured)
+                self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
+                self.assertEqual(cls["faults"], ["closure-independent region check did not complete: "
+                                                 "VC = 1.55 V: operating point not produced"])
 
     def test_empty_region_log_is_a_bench_fault(self):
         region, cls, code = self.verdict(1.5, "")
@@ -300,7 +323,7 @@ class Replay(unittest.TestCase):
         self.assertTrue(any("singular matrix" in f for f in cls["faults"]), cls["faults"])
 
     def test_intact_0p60v_log_stays_a_finding(self):
-        region, cls, code = self.verdict(0.6, (RETAINED[0.6] / "region_0.log").read_text())
+        region, cls, code = self.verdict(0.6)
         self.assertTrue(region.measured)
         self.assertFalse(region.valid)
         self.assertEqual((cls["kind"], cls["stop"], code), ("finding", True, 0))
