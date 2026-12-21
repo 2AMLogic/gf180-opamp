@@ -17,6 +17,14 @@ Layout (klayout-tools driven) and DRC/LVS signoff artifacts.
   against the schematic cut, with a negative control. A routed, labelled
   sub-block — not block layout, not signoff; see its README for scope,
   placement/matching claims and the inherited MIM orientation.
+- `check_stage_evidence.py` / `test_check_stage_evidence.py`: the stdlib-only
+  offline check that each routed sub-block's committed evidence describes its
+  committed GDS — sha256 of `gds/<cell>.gds` against the digest recorded in
+  `results.json` and in the DRC, extract, LVS and negative-control envelopes
+  (issue #553). `regen.sh` asserts those bindings only while it runs, and CI
+  cannot run it, so this runs in CI (`signoff.yml`) before klt is installed;
+  a swapped or edited GDS left with intact reports fails here, naming the
+  stage and the artifact.
 
 ## Regeneration setup
 

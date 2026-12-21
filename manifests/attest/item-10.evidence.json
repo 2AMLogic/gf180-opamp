@@ -3,7 +3,7 @@
   "provenance": {
     "deck": null,
     "input": {
-      "content_hash": "sha256:93b6ba0ef51503bd80760b23f31683f7104ba7bddb1714b88ce6cfa6397a46b0",
+      "content_hash": "sha256:dbf7fc997162a9cb6cc7f5e12f60218e2320548470e5d475a45142c798735634",
       "path": {
         "path": "manifests/attest/repo-hygiene.json",
         "scope": "repo"
