@@ -78,10 +78,8 @@ allocation any amplifier in the slot must meet. The LDO's DR-0045 declares
 its figures "not a ceiling allocated to any amplifier occupying the slot"
 and sends a replacement to its ±36 mV window instead. DR-0007 §4 rule 1
 takes `A_off` from the consumer's amplifier allocation, so the first is an
-input to the rule and the second is not. Whether the bandgap would hold a
-replacement amplifier to its incumbent's line, or to what its budget's
-closure admits, is a question for that consumer and is carried as O7
-(§2.4, §4.3).
+input to the rule and the second is not. Q4 therefore covers a replacement
+amplifier. O7 concerns a possible change to that allocation (§2.4, §4.3).
 
 ### 2.2 Derivation
 
@@ -139,8 +137,8 @@ stated conditions (2.97–3.63 V, −40…125 °C).
 
 - **One consumer-stated allocation exists and is used alone.** It is not
   averaged with any other figure and no looser figure is picked (DR-0007
-  §4 rule 3). A looser figure can be computed from the closing headroom of
-  the same budget; §2.4 gives it and the reasons it is not the candidate.
+  §4 rule 3). Section 2.4 compares the residual calculated from the budget
+  table alone with the margin in the consumer's combined accuracy record.
 - **The LDO stays unset** (rule 4). It allocates no ceiling, and its 2.33 mV
   and 0.61 mV describe its in-tree amplifier, so narrowing a claim to them
   would not create a requirement. §2.1 gives the basis for treating it
@@ -177,16 +175,22 @@ reasons.
    deterministic corners and must lie inside 1.176–1.224 V. The
    deterministic corner spread and the centring therefore share the window
    with mismatch. §5c records that spread as 20.43 mV of the 48 mV window.
-   §5d records the combined verdict, with the amplifier line at 8.58 mV, as
-   passing 81/81 with a worst margin of **+2.194 mV** (binding corner
-   `bjt_ff` / 125 °C / 3.63 V). §5f puts the deterministic spread of the
-   current core at 22.5 mV and leaves the combined verdict to be re-run. An
-   amplifier line of 20.68 mV would raise the random RSS from 11.42 to
-   22.0 mV, roughly +10.6 mV on a 3σ half-interval whose recorded slack is
-   2.2 mV. These are the consumer's figures, on its historical DUT. They
-   are quoted to show that the table's headroom is not available to one
-   line, not to derive another allocation. What the closure does admit for
-   a replacement amplifier is the consumer's derivation to make (O7).
+   On the historical schematic, §5d reports 81/81 corners passing with a
+   worst margin of **+2.194 mV**. After the core retune, §5f records a
+   deterministic spread of 22.5 mV. The October 16 combined record for
+   that retuned schematic reports **81/81 baseline corners passing**. The
+   worst margin fell to **+1.356 mV** above the lower VREF limit at the
+   same corner (`bjt_ff`, 125 °C, 3.63 V). Doubling the assumed resistor
+   mismatch coefficient (`par_r`) in the sensitivity analysis gives
+   **3/27 failing corners at 125 °C**. [Retuned core, combined accuracy and resistor sensitivity](https://github.com/2AMLogic/gf180-bandgap/blob/0cb910b138bf5befec6f7f8a2b15f0347c3dd74a/sim/suite/combined/20261016-013300-999e5cf.md)
+
+   The +1.356 mV is the simulated margin of the whole bandgap with its
+   in-tree amplifier. Substituting 20.68 mV for the amplifier's 8.58 mV
+   line in the budget table would raise its random RSS from 11.42 mV to
+   22.0 mV. The 1.282 mV input-referred figure is that hypothetical
+   allocation divided by the historical mean transfer.
+   Assigning a different share to the amplifier requires a revised
+   consumer allocation (O7).
 3. **DR-0007 §4 does not let this draft take the looser of two readings.**
    Rule 3 forbids picking the looser limit, DR-0007 §1 bars a limit chosen
    from this block's measured performance, and rule 5 sends an unreachable
@@ -237,7 +241,7 @@ Both retained Stage 0 notes are cited: the
 | **Ratio, random 3σ to random 3σ** | **27.9×** (14.839 / 0.5319 = 27.90) | — |
 | Linear statistic, kept apart | `\|mean\|+3σ` = **15.458 mV** at the same point (mean −0.619 mV). It adds the point mean, which carries any systematic offset and a sampling error of σ/√300 | Stage 0 note §5 |
 | Ratio on the linear statistic — not like-for-like | 29.1× | finding note §2.2 |
-| Ratio against the two readings §2 sets aside — neither is a candidate | 28.0× against 0.5293 mV (worst-corner transfer, §2.2); 11.6× against 1.282 mV (closing-headroom arithmetic, §2.4) | — |
+| Ratio against the two readings §2 sets aside — neither is a candidate | 28.0× against 0.5293 mV (worst-corner transfer, §2.2); 11.6× against 1.282 mV (budget-table arithmetic, §2.4) | — |
 
 The two statistics answer different questions: random 3σ is the mismatch
 spread alone, the form of the consumer's allocation; `|mean|+3σ` is the
@@ -347,12 +351,10 @@ a consumer renegotiation. It does not loosen the limit.
      close 27.9× with the ratified rows held — and becomes a technique
      record if sizing cannot (finding note §3.1 (c)). Any simulation it
      needs is a separate approval.
-  2. *A consumer renegotiation on the `gf180-bandgap` tracker.* The
-     allocation itself (O7: the incumbent's line, or a re-allocation from
-     the budget's closure, which only the consumer can grant), with the
-     consumer-side inputs that stay open on either route: the transfer on
-     the current core (O2) and a common mode at which this block can
-     operate (O4).
+  2. *A consumer renegotiation on the `gf180-bandgap` tracker.* Ask the
+     consumer whether it would authorize a revised slot allocation (O7).
+     Both routes still need the transfer on the current core (O2) and a
+     common mode at which this block can operate (O4).
 
   This draft chooses neither (§5, §6). The first is unevidenced here and
   the second is unanswered, so the numbered record cannot report the limit
@@ -419,7 +421,7 @@ row is open.
 | O3 | Offset at VCM = 1.20 V with mismatch on | Measured compliance at the LDO VCM | This block | Unmeasured; a DR-0007 §5 Stage 1 item that needs execution approval | σ ratios against the VDD/2 grid (§4.4) |
 | O4 | A valid operating point near VCM = 0.70 V | Any measurement at the bandgap VCM | This block (none as drawn) and `gf180-bandgap` (its common-mode choice) | ≈ 0.7047 V is below every passing interval | A common mode inside the measured ICMR, or a changed slot requirement |
 | O5 | Systematic (mismatch-off) offset over the 45 points | Comparison with the LDO's 0.61 mV systematic worst corner | This block | ICMR follower error is available at every mid-supply point. The dedicated offset bench has a deterministic control only at nominal (§3.2). | Cite the retained range for mid-supply follower error. A claim specific to the dedicated bench still needs a disposition of the nominal discrepancy. |
-| O7 | Which figure binds a replacement amplifier in the bandgap slot, and at which transfer | The premise of the candidate (§2.1, §2.4); mean or worst-corner `G_off` (§2.2); the consumer route of §3.4 | `gf180-bandgap` | Stated: its in-tree amplifier's line, 8.58 mV at VREF = 0.5319 mV × the mean 16.13 V/V, declared binding on the slot. Not stated: whether a replacement is held to that line or to what the budget's closure admits, and whether the line is a per-corner ceiling at VREF | A statement on the consumer's tracker: the line confirmed as the slot's ceiling, or a re-allocation in mV at VREF with its conditions and transfer. Until then the stated line stands (§2.4) |
+| O7 | Would the consumer authorize a different allocation or set a per-corner VREF ceiling? | Consumer renegotiation (§3.4) and transfer choice (§2.2) | `gf180-bandgap` | Q4 sets the present requirement for every amplifier in the untrimmed slot, including a replacement, at 0.5319 mV input-referred random 3σ. The 8.58 mV VREF line uses the historical mean of 16.13 V/V. | If renegotiation is pursued, record the consumer's decision on its tracker. For a per-corner VREF ceiling, specify the mV limit, applicable corners and worst-corner DC transfer on the retuned core (O2). |
 | N1 | 0.1–10 Hz VREF noise threshold (ruling A6) | Noise row | `gf180-bandgap` operator | TBD | µVrms, 0.1–10 Hz at VREF |
 | N2 | Amplifier share α of that budget | Noise row | `gf180-bandgap` | Not stated | Fraction of the power budget |
 | N3 | Amplifier-input-to-VREF noise gain over 0.1–10 Hz | Noise row | `gf180-bandgap` | Not stated; only the DC 16.13 V/V is committed | `\|H(f)\|`, or a flat V/V with its band of validity |
@@ -512,8 +514,8 @@ must (DR-0007 §7 and the parent acceptance criteria remaining on #62):
 2. apply DR-0007 §4 mechanically to the allocation as the consumer then
    states it. Today that is the §2 derivation. It is carried with its
    premise (§2.1, §2.4) and its transfer choice (§2.2) stated, and it is
-   re-run, not copied, if the consumer answers O7 or re-takes the transfer
-   (O2);
+   re-run if the consumer changes the allocation (O7) or re-takes the
+   transfer (O2);
 3. keep derivation, ratification and measured verdict as separate sections;
 4. keep values `[TBD]` until ratified, then apply the approved target-spec,
    consumer-evidence and report-pin updates through its own PR, with links
@@ -536,9 +538,9 @@ must (DR-0007 §7 and the parent acceptance criteria remaining on #62):
    merge. The operator's approval of the PR carrying the derived limit
    ratifies it under [DR-0007 §1](decision-records/0007-noise-offset-requirement-basis.md).
 
-Decisions reserved for the operator, none made here: whether the bandgap's
-allocation is accepted as this block's allocation, and whether the
-consumer's answer to O7 must come first (§2.4); the A6 disposition (B1,
+Decisions reserved for the operator, none made here: whether to adopt the
+stated bandgap allocation as this block's limit or pursue a revised
+consumer allocation through O7 (§2.4); the A6 disposition (B1,
 B2); whether measured compliance at the consumer VCMs must precede
 ratification or is recorded as unknown (B3); the rule-5 route (§3.4); and
 the row's disposition pattern — the finding note §3.1 lists the options
