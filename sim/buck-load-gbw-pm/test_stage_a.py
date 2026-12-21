@@ -93,27 +93,49 @@ class Crossings(unittest.TestCase):
         self.assertAlmostEqual(down[0]["margin_deg"], want, delta=0.5)
 
 
+NAN = float("nan")
+
+
 class Region(unittest.TestCase):
     def ops(self, **kw):
         return {"xm1": dev(name="M1", **kw), "xm2": dev(name="M2", **kw), "xm5": dev(name="M5")}
 
-    def test_valid(self):
-        self.assertTrue(S.region_verdict(self.ops())[0])
+    def lost(self, name="M5"):
+        return S.DevOp(name, "r", NAN, NAN, NAN, NAN, NAN, NAN, False, False)
 
-    def test_pair_off_invalid(self):
-        ok, why = S.region_verdict(self.ops(on=False))
-        self.assertFalse(ok)
+    def test_valid(self):
+        self.assertEqual(S.region_verdict(self.ops()), (True, True, []))
+
+    def test_pair_off_is_a_measured_invalid_region(self):
+        measured, valid, why = S.region_verdict(self.ops(on=False))
+        self.assertEqual((measured, valid), (True, False))
         self.assertTrue(any("off" in w for w in why))
 
-    def test_missing_is_invalid_not_valid(self):
+    def test_missing_is_never_valid_and_not_measured(self):
         ops = self.ops()
-        ops["xm5"] = S.DevOp("M5", "r", float("nan"), float("nan"), float("nan"), float("nan"),
-                             float("nan"), float("nan"), False, False)
-        self.assertFalse(S.region_verdict(ops)[0])
+        ops["xm5"] = self.lost()
+        measured, valid, why = S.region_verdict(ops)
+        self.assertEqual((measured, valid), (False, False))
+        self.assertEqual(why, ["M5: operating point missing (id, vgs, vth, vds, vdsat)"])
+
+    def test_missing_reason_names_the_value(self):
+        ops = self.ops()
+        ops["xm1"] = S.DevOp("M1", "r", 5e-6, NAN, 0.68, 1.0, 0.1, 1e-5, False, True)
+        self.assertEqual(S.region_verdict(ops)[2], ["M1: operating point missing (vgs)"])
+
+    def test_partially_measured_is_not_measured(self):
+        ops = self.ops()
+        ops["xm1"] = self.lost("M1")
+        self.assertEqual(S.region_verdict(ops)[:2], (False, False))
+
+    def test_unmeasured_device_carries_no_region_label(self):
+        self.assertEqual(self.lost().region, "n/a")
+        self.assertEqual((dev().region, dev(sat=False).region, dev(on=False).region), ("sat", "triode", "off"))
 
 
 class Classification(unittest.TestCase):
-    base = dict(region_valid=True, servo_ok=True, iso_problems=[], plateau_ok=True, ac_region_reproduces=True)
+    base = dict(region_measured=True, region_reasons=[], region_valid=True, servo_ok=True,
+                iso_problems=[], plateau_ok=True, ac_region_reproduces=True)
 
     def test_valid(self):
         self.assertEqual(S.classify(**self.base)["kind"], "valid")
@@ -121,6 +143,27 @@ class Classification(unittest.TestCase):
     def test_invalid_region_is_finding_and_stops(self):
         c = S.classify(**{**self.base, "region_valid": False})
         self.assertEqual((c["kind"], c["stop"]), ("finding", True))
+
+    def test_unmeasured_region_is_bench_fault_not_finding(self):
+        lost = ["M1: operating point missing (vgs)"]
+        c = S.classify(**{**self.base, "region_measured": False, "region_reasons": lost, "region_valid": False})
+        self.assertEqual((c["kind"], c["stop"]), ("bench-fault", False))
+        self.assertEqual(len(c["faults"]), 1)
+        self.assertIn(lost[0], c["faults"][0])
+
+    def test_failed_region_run_named_in_the_fault(self):
+        c = S.classify(**{**self.base, "region_measured": False, "region_valid": False,
+                          "region_reasons": ["operating point not produced", "Error: singular matrix"]})
+        self.assertEqual(c["kind"], "bench-fault")
+        self.assertIn("singular matrix", c["faults"][0])
+
+    def test_exit_code(self):
+        base = {k: v for k, v in self.base.items() if not k.startswith("region")}
+        for region, code in (((True, [], True), 0), ((True, [], False), 0),
+                             ((False, ["M1: operating point missing (vgs)"], False), 1)):
+            cls = S.classify(**{**base, "region_measured": region[0], "region_reasons": region[1],
+                                "region_valid": region[2]})
+            self.assertEqual(S.exit_code(cls), code)
 
     def test_servo_failure_is_bench_fault_not_finding(self):
         self.assertEqual(S.classify(**{**self.base, "servo_ok": False})["kind"], "bench-fault")
@@ -269,6 +312,103 @@ class Sweep(unittest.TestCase):
     def test_rail_flags(self):
         got = S.rail_flags(np.array([0.0, 0.5, 3.25, float("nan")]))
         self.assertEqual(got, ["low", "ok", "high", "undefined"])
+
+
+CORNERS = HERE / "corners"
+#: The two retained Stage A records: 1.50 V classified `valid`, 0.60 V a `finding`.
+RETAINED = {1.5: CORNERS / "20261112-230854-c12a109", 0.6: CORNERS / "20261110-084324-e8a2a7b"}
+
+
+def passing_ac(name, vc, ops):
+    """An `AcRun` whose servo converged and whose plateau check passes."""
+    r = S.AcRun(name, S.LFB_NOMINAL, vc, True, [], ops, {})
+    f, h = two_pole()
+    r.freq, r.aol, r.result = f, h, S.small_signal(f, h, np.full_like(h, 0.01))
+    return r
+
+
+class Replay(unittest.TestCase):
+    """Retained region logs replayed through the simulator-free half of the runner,
+    every other bench check passing (issue #551)."""
+
+    def verdict(self, vcm, region_log=None, region_index=0):
+        S.configure(vcm)
+        ops = S.device_ops(S.parse_values((RETAINED[vcm] / "ac_nominal.log").read_text()))
+        nominal = passing_ac("ac_nominal", S.VC_BIAS_ASSUMED, ops)
+        vc_runs = [passing_ac(f"ac_vc{o:+.2f}", S.VC_BIAS_ASSUMED + o, ops) for o in S.VC_OFFSETS[1:]]
+        regions = []
+        for i, offset in enumerate(S.VC_OFFSETS):
+            if i == region_index and region_log is not None:
+                log = region_log
+            else:
+                log = (RETAINED[vcm] / f"region_{i}.log").read_text()
+            regions.append(S.region_from_log(log, S.VC_BIAS_ASSUMED + offset))
+        cls = S.classify_runs(regions, nominal, vc_runs, [], [])
+        return regions[region_index], cls, S.exit_code(cls)
+
+    def tearDown(self):
+        S.configure(0.6)
+
+    @staticmethod
+    def without(log, accessor):
+        return "\n".join(ln for ln in log.splitlines() if accessor not in ln)
+
+    def test_intact_1p50v_log_stays_valid(self):
+        region, cls, code = self.verdict(1.5)
+        self.assertTrue(region.measured and region.valid)
+        self.assertEqual((cls["kind"], cls["stop"], code), ("valid", False, 0))
+
+    def test_omitted_xm1_vgs_is_a_bench_fault(self):
+        log = self.without((RETAINED[1.5] / "region_0.log").read_text(), "xm1.m0[vgs]")
+        region, cls, code = self.verdict(1.5, log)
+        self.assertFalse(region.measured)
+        self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
+        self.assertEqual(cls["faults"], ["closure-independent region check did not complete: "
+                                         "VC = 1.40 V: M1: operating point missing (vgs)"])
+
+    def test_missing_vgs_at_lower_vc_is_a_bench_fault(self):
+        log = self.without((RETAINED[1.5] / "region_1.log").read_text(), "xm1.m0[vgs]")
+        region, cls, code = self.verdict(1.5, log, region_index=1)
+        self.assertFalse(region.measured)
+        self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
+        self.assertEqual(cls["faults"], ["closure-independent region check did not complete: "
+                                         "VC = 1.25 V: M1: operating point missing (vgs)"])
+
+    def test_empty_upper_vc_log_is_a_bench_fault_at_either_common_mode(self):
+        for vcm in RETAINED:
+            with self.subTest(vcm=vcm):
+                region, cls, code = self.verdict(vcm, "", region_index=2)
+                self.assertFalse(region.measured)
+                self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
+                self.assertEqual(cls["faults"], ["closure-independent region check did not complete: "
+                                                 "VC = 1.55 V: operating point not produced"])
+
+    def test_empty_region_log_is_a_bench_fault(self):
+        region, cls, code = self.verdict(1.5, "")
+        self.assertFalse(region.measured)
+        self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
+        self.assertTrue(any("operating point not produced" in f for f in cls["faults"]), cls["faults"])
+
+    def test_failed_region_run_is_a_bench_fault(self):
+        log = (RETAINED[1.5] / "region_0.log").read_text() + "\nError: singular matrix\n"
+        region, cls, code = self.verdict(1.5, log)
+        self.assertFalse(region.ok_run or region.measured)
+        self.assertEqual((cls["kind"], code), ("bench-fault", 1))
+        self.assertTrue(any("singular matrix" in f for f in cls["faults"]), cls["faults"])
+
+    def test_intact_0p60v_log_stays_a_finding(self):
+        region, cls, code = self.verdict(0.6)
+        self.assertTrue(region.measured)
+        self.assertFalse(region.valid)
+        self.assertEqual((cls["kind"], cls["stop"], code), ("finding", True, 0))
+        self.assertTrue(any("is off" in r for r in region.reasons), region.reasons)
+        self.assertTrue(any("not saturated" in r for r in region.reasons), region.reasons)
+
+    def test_partially_measured_0p60v_log_is_not_a_finding(self):
+        log = self.without((RETAINED[0.6] / "region_0.log").read_text(), "xm1.m0[vgs]")
+        region, cls, code = self.verdict(0.6, log)
+        self.assertFalse(region.measured)
+        self.assertEqual((cls["kind"], cls["stop"], code), ("bench-fault", False, 1))
 
 
 if __name__ == "__main__":
