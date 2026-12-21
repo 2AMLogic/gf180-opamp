@@ -90,18 +90,27 @@ POLARITY_TOL_DEG = 10.0
 MIN_POINTS = 20
 SPOT_FREQS_HZ = (1e3, 2e4, 1.5e5, 1e6, 2e6, 1e7, 1e8)
 
-#: Run configuration. Defaults reproduce the 0.6 V record of 20261110-084324-e8a2a7b;
-#: `configure()` (the --vcm flag) switches to the consumer's new common mode.
-CFG = {
-    "vcm": 0.6, "rbot": "5k", "load": LOAD_INC, "sweep": False,
-    "load_note": ("`2AMLogic/gf180-buck` `design/netlists/compensator.spice`, read 2026-11-10 at "
-                  "main `b671d9e38321873caa9574f553d05473844c8bfc`; equal to DR-0008 §2.1 (guarded by the runner)"),
+#: Run configuration. Each common-mode case is defined once, provenance included, and
+#: `configure()` (the --vcm flag) selects the complete case into `CFG`. The 0.6 V case
+#: reproduces the record of 20261110-084324-e8a2a7b; 1.5 V is the consumer's new common mode.
+VCM_CASES = {
+    0.6: {
+        "vcm": 0.6, "rbot": "5k", "load": LOAD_INC, "sweep": False,
+        "load_note": ("`2AMLogic/gf180-buck` `design/netlists/compensator.spice`, read 2026-11-10 at "
+                      "main `b671d9e38321873caa9574f553d05473844c8bfc`; equal to DR-0008 §2.1 (guarded by the runner)"),
+        "c2_src": "gf180-buck design/compensator.md",
+    },
+    1.5: {
+        "vcm": 1.5, "rbot": "50k", "load": LOAD_INC_CM1P5, "sweep": True,
+        "load_note": ("`2AMLogic/gf180-buck` PR #132 (closes gf180-buck#131), merge commit "
+                      "`003fe17f85ca35fc63c3f9835404b2aa8135951a`, `spec/decision-records/0008-ea-input-common-mode.md` §4: "
+                      "VREF = FBN = 1.50 V, Rtop/Rbot = 10 kΩ / 50 kΩ (was 5 kΩ), every compensator value unchanged "
+                      "(the consumer's `compensator.spice` at that sha still shows 5 kΩ; the DR text is the source). "
+                      "Guarded by the runner; `testbench/consumer_load_cm1p5.inc`"),
+        "c2_src": "gf180-buck PR #132, DR 0008 §3",
+    },
 }
-CM1P5_LOAD_NOTE = ("`2AMLogic/gf180-buck` PR #132 (closes gf180-buck#131), merge commit "
-                   "`003fe17f85ca35fc63c3f9835404b2aa8135951a`, `spec/decision-records/0008-ea-input-common-mode.md` §4: "
-                   "VREF = FBN = 1.50 V, Rtop/Rbot = 10 kΩ / 50 kΩ (was 5 kΩ), every compensator value unchanged "
-                   "(the consumer's `compensator.spice` at that sha still shows 5 kΩ; the DR text is the source). "
-                   "Guarded by the runner; `testbench/consumer_load_cm1p5.inc`")
+CFG = dict(VCM_CASES[0.6])
 SWEEP_STEP_V, SWEEP_MAX_V = 0.05, 1.5
 SWEEP_OFFSETS_V = (-1e-3, 0.0, 1e-3)
 RAIL_MARGIN_V = 0.10
@@ -112,14 +121,14 @@ def vcm_s() -> str:
 
 
 def configure(vcm: float) -> None:
-    """Select the common-mode case. 0.6 V = the original record's network;
+    """Select the common-mode case as a unit. 0.6 V = the original record's network;
     1.5 V = the consumer's DR 0008 (gf180-buck) network plus the input sweep."""
-    if abs(vcm - 0.6) < 1e-9:
-        CFG.update(vcm=0.6, rbot="5k", load=LOAD_INC, sweep=False)
-    elif abs(vcm - 1.5) < 1e-9:
-        CFG.update(vcm=1.5, rbot="50k", load=LOAD_INC_CM1P5, sweep=True, load_note=CM1P5_LOAD_NOTE)
-    else:
-        raise ValueError("--vcm must be 0.6 (original record) or 1.5 (consumer DR 0008 of gf180-buck)")
+    for key, case in VCM_CASES.items():
+        if abs(vcm - key) < 1e-9:
+            CFG.clear()
+            CFG.update(case)
+            return
+    raise ValueError("--vcm must be 0.6 (original record) or 1.5 (consumer DR 0008 of gf180-buck)")
 
 
 ERROR_RE = re.compile(
@@ -136,8 +145,7 @@ CONSUMER_ITEMS = (
     ("C1", "EA supply is the 3.3 V control rail with the +-10 % band",
      "assumed: 3.30 V only (Stage A is one corner); the band is Stage B's axis"),
     ("C2", "EA reference/feedback node at the stated common mode in every mode incl. start-up",
-     "assumed: VREF = FBN = {vcm} as stated by the consumer ({src}); the start-up ramp is covered only by "
-     "the DC input sweep (static, not a transient)"),
+     "assumed: VREF = FBN = {vcm} as stated by the consumer ({src}); {sweep}"),
     ("C3", "PWM-comparator input capacitance on VC and the VC swing/bias needed",
      f"assumed: VC_bias = {VC_BIAS_ASSUMED:.2f} V (derivation in the record); comparator input "
      "approximated by the gate of the consumer's XCPM1 (consumer_load.inc)"),
@@ -709,6 +717,18 @@ def region_table(ops: dict[str, DevOp], only: tuple[str, ...] | None = None) -> 
     return rows
 
 
+def c2_sweep_clause(sweeps: list[SweepRun] | None) -> str:
+    """C2's start-up clause, rendered from the sweep results the record writer was
+    given: an absent or failed sweep is reported as just that."""
+    if not sweeps:
+        return "no soft-start VCM sweep"
+    failed = [r.name for r in sweeps if not r.ok_run]
+    if failed:
+        return ("the start-up ramp is covered only by the DC input sweep (static, not a transient), "
+                "which gave no result for: " + ", ".join(failed))
+    return "the start-up ramp is covered only by the DC input sweep (static, not a transient)"
+
+
 def build_record(*, record: str, stamp: datetime, pdk: Pdk, regions: list[RegionRun],
                  nominal: AcRun | None, vc_runs: list[AcRun], iso: dict[float, AcRun],
                  iso_problems: list[str], cls: dict, beta_errs: list[str], argv: list[str],
@@ -760,10 +780,9 @@ def build_record(*, record: str, stamp: datetime, pdk: Pdk, regions: list[Region
     a("")
     a("| # | Item | Status in this record |")
     a("|---|---|---|")
-    src = ("gf180-buck design/compensator.md" if CFG["vcm"] == 0.6
-           else "gf180-buck PR #132, DR 0008 §3")
+    src, sweep = CFG["c2_src"], c2_sweep_clause(sweeps)
     for c, item, status in CONSUMER_ITEMS:
-        a(f"| {c} | {item} | {status.format(vcm=vcm_s(), src=src) if '{vcm}' in status else status} |")
+        a(f"| {c} | {item} | {status.format(vcm=vcm_s(), src=src, sweep=sweep) if '{vcm}' in status else status} |")
     a("")
     a(f"`VC_bias` = {nom_vc:.2f} V **(assumed)**: duty = 1.8 V / 5 V (Vin 5 V nominal, gf180-buck "
       f"`design/compensator.md`) = 0.36; ramp 1.18–1.80 V (0.613 V p-p, gf180-buck `design/README.md` osc_ramp "
