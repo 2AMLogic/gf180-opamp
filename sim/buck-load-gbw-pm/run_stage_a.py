@@ -383,6 +383,13 @@ def plateau_check(freq: np.ndarray, h: np.ndarray) -> dict:
     return dict(ok=True, reason="", **res)
 
 
+def plateau_measured(pl: dict) -> bool:
+    """True when `plateau_check` got as far as measuring the lowest decade. A
+    rejection without a measurement (too few points, non-finite data, bad axis)
+    says the trace was unusable, not that the isolation was inadequate."""
+    return math.isfinite(pl.get("spread_db", float("nan")))
+
+
 def level_crossings(freq: np.ndarray, db: np.ndarray, level: float = 0.0) -> list[tuple[float, str]]:
     """All crossings of `level` dB, interpolated linearly in (log10 f, dB);
     direction 'down' or 'up'."""
@@ -432,7 +439,9 @@ def isolation_verdict(runs: dict[float, dict | None]) -> list[str]:
     `small_signal` result (None = the run failed). Lfb in LFB_ISOLATION and the
     nominal must agree (DC gain within ISO_GAIN_DB; first downward |T| = 1
     crossing within ISO_FREQ_REL; its loop phase within ISO_PHASE_DEG); the
-    deliberately inadequate LFB_INADEQUATE must be REJECTED by the plateau check."""
+    deliberately inadequate LFB_INADEQUATE must be REJECTED by the plateau check
+    ON A MEASURED TRACE: a missing result or a trace the check cannot measure
+    proves nothing about the check, so it is a problem too."""
     problems: list[str] = []
     ref = runs.get(LFB_NOMINAL)
     if ref is None or not ref["plateau"]["ok"]:
@@ -454,8 +463,13 @@ def isolation_verdict(runs: dict[float, dict | None]) -> list[str]:
             if abs(x["phase_deg"] - ref_x["phase_deg"]) > ISO_PHASE_DEG:
                 problems.append(f"Lfb {lfb:g}: loop phase at crossing differs by more than {ISO_PHASE_DEG} deg")
     bad = runs.get(LFB_INADEQUATE)
-    if bad is not None and bad["plateau"]["ok"]:
-        problems.append(f"inadequate Lfb {LFB_INADEQUATE:g} was NOT rejected by the plateau check")
+    tag = f"inadequate Lfb {LFB_INADEQUATE:g}"
+    if bad is None:
+        problems.append(f"{tag}: no usable AC trace (no result from the control run)")
+    elif bad["plateau"]["ok"]:
+        problems.append(f"{tag} was NOT rejected by the plateau check")
+    elif not plateau_measured(bad["plateau"]):
+        problems.append(f"{tag}: no usable AC trace ({bad['plateau']['reason']})")
     return problems
 
 
@@ -641,6 +655,9 @@ def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndar
         return r
     try:
         vec = read_raw(raw, ("v(vc)", "v(vinp)", "v(fbn)"))
+    except OSError as exc:
+        r.note = f"cannot read rawfile: {exc}"
+        return r
     except ValueError as exc:
         r.note = f"unparseable rawfile: {exc}"
         return r
@@ -650,13 +667,12 @@ def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndar
         r.note = "differential input phasor ~0: stimulus not reaching the DUT"
         return r
     r.freq, r.aol = freq, vec["v(vc)"] / vdiff
-    r.ok_run = True
     if beta is not None:
-        if not np.allclose(freq, freq_beta, rtol=1e-9):
-            r.ok_run = False
+        if freq_beta is None or freq.shape != freq_beta.shape or not np.allclose(freq, freq_beta, rtol=1e-9):
             r.note = "frequency axis differs from the 1/beta run"
             return r
         r.result = small_signal(freq, r.aol, beta)
+    r.ok_run = True
     return r
 
 
