@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 LAYOUT_DIR = Path(__file__).resolve().parent
@@ -195,6 +197,39 @@ class StageEvidence(unittest.TestCase):
         self.assertEqual(self.errors(), ["first_stage: missing results.json"])
 
     # ------------------------------------------------------ record shape --
+    def test_non_object_record_fails_naming_the_stage_and_file(self):
+        artifacts = dict.fromkeys((stage, rel) for stage, rel, _path in BINDINGS)
+        for stage, rel in artifacts:
+            path = self.stage_file(stage, rel)
+            original = path.read_bytes()
+            try:
+                for payload in ("null", "[]", "false"):
+                    with self.subTest(stage=stage, rel=rel, payload=payload):
+                        path.write_text(payload)
+                        output = StringIO()
+                        with redirect_stdout(output):
+                            status = self.check()
+                        self.assertEqual(status, 1, output.getvalue())
+                        self.assertIn(f"INCONSISTENT: {stage}: {rel}", output.getvalue())
+            finally:
+                path.write_bytes(original)
+
+    def test_non_object_nested_record_fails_naming_the_file_and_key(self):
+        stage = "output_stage"
+        lvs = f"evidence/{stage}.lvs.klt.json"
+        for rel, key_path in (
+            ("results.json", ("routed",)),
+            ("results.json", ("lvs",)),
+            ("results.json", ("negative_control",)),
+            (lvs, ("provenance",)),
+            (lvs, ("provenance", "input")),
+            (lvs, ("environment",)),
+        ):
+            with self.subTest(rel=rel, key_path=key_path):
+                errors = self.fresh(stage, rel, key_path, ["malformed"])
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(f"{stage}: {rel} {'.'.join(key_path)}", errors[0])
+
     def test_unknown_schema_fails_loudly(self):
         errors = self.fresh("first_stage", "results.json", ("schema",),
                             "gf180-opamp.layout-first-stage.results/9")

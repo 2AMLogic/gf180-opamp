@@ -76,16 +76,24 @@ class Checker:
     def stage_path(self, stage: str, *parts) -> Path:
         return self.root.joinpath(LAYOUT_REL, stage, *parts)
 
-    def load_json(self, stage: str, rel: str):
+    def require_object(self, stage: str, where: str, value) -> dict | None:
+        if isinstance(value, dict):
+            return value
+        self.err(f"{stage}: {where}: expected a JSON object")
+        return None
+
+    def load_json(self, stage: str, rel: str) -> dict | None:
         p = self.stage_path(stage, rel)
+        label = rel if rel == "results.json" else f"envelope {rel}"
         if not p.is_file():
-            self.err(f"{stage}: missing envelope {rel}")
+            self.err(f"{stage}: missing {label}")
             return None
         try:
-            return json.loads(p.read_text())
+            record = json.loads(p.read_text())
         except (OSError, ValueError) as e:
-            self.err(f"{stage}: unreadable envelope {rel} ({e})")
+            self.err(f"{stage}: unreadable {label} ({e})")
             return None
+        return self.require_object(stage, rel, record)
 
     def bind(self, stage, gds_rel, gds_sha, where, got):
         """One committed record of the routed GDS's digest must be present and
@@ -95,23 +103,13 @@ class Checker:
 
     def check(self) -> list[str]:
         for stage, schema in STAGES.items():
-            try:
-                self.check_stage(stage, schema)
-            except (KeyError, IndexError, ValueError, TypeError, AttributeError,
-                    AssertionError) as e:
-                self.err(f"{stage}: malformed record ({type(e).__name__}: {e})")
+            self.check_stage(stage, schema)
         return self.errors
 
     # ------------------------------------------------------------ per stage ---
     def check_stage(self, stage: str, schema: str):
-        rp = self.stage_path(stage, "results.json")
-        if not rp.is_file():
-            self.err(f"{stage}: missing results.json")
-            return
-        try:
-            results = json.loads(rp.read_text())
-        except (OSError, ValueError) as e:
-            self.err(f"{stage}: unreadable results.json ({e})")
+        results = self.load_json(stage, "results.json")
+        if results is None:
             return
         got_schema = results.get("schema")
         if got_schema != schema:
@@ -119,7 +117,9 @@ class Checker:
                      f"interpret an unknown record version rather than passing vacuously")
             return
 
-        routed = results.get("routed") or {}
+        routed = self.require_object(stage, "results.json routed", results.get("routed"))
+        if routed is None:
+            return
         cell = routed.get("cell")
         if not isinstance(cell, str) or not cell:
             self.err(f"{stage}: results.json routed.cell is missing; it names the routed GDS")
@@ -134,11 +134,10 @@ class Checker:
         # the summaries in results.json
         self.bind(stage, gds_rel, gds_sha, "results.json routed.layout_sha256",
                   routed.get("layout_sha256"))
-        self.bind(stage, gds_rel, gds_sha, "results.json lvs.layout_sha256",
-                  (results.get("lvs") or {}).get("layout_sha256"))
-        ctl = results.get("negative_control") or {}
-        self.bind(stage, gds_rel, gds_sha, "results.json negative_control.layout_sha256",
-                  ctl.get("layout_sha256"))
+        lvs = self.require_object(stage, "results.json lvs", results.get("lvs"))
+        if lvs is not None:
+            self.bind(stage, gds_rel, gds_sha, "results.json lvs.layout_sha256",
+                      lvs.get("layout_sha256"))
 
         # the envelopes: each one's record of the layout it checked
         self.check_envelope(stage, gds_rel, gds_sha, f"evidence/{cell}.drc.klt.json", lvs=False)
@@ -146,7 +145,13 @@ class Checker:
                             lvs=False)
         self.check_envelope(stage, gds_rel, gds_sha, f"evidence/{cell}.lvs.klt.json", lvs=True)
 
-        # the negative control's envelope, at the path the producer writes it
+        # the negative control's summary and envelope
+        ctl = self.require_object(stage, "results.json negative_control",
+                                  results.get("negative_control"))
+        if ctl is None:
+            return
+        self.bind(stage, gds_rel, gds_sha, "results.json negative_control.layout_sha256",
+                  ctl.get("layout_sha256"))
         param = ctl.get("altered_parameter")
         if not isinstance(param, str) or not param:
             self.err(f"{stage}: results.json negative_control.altered_parameter is missing; it "
@@ -162,14 +167,19 @@ class Checker:
         env = self.load_json(stage, rel)
         if env is None:
             return
-        inp = (env.get("provenance") or {}).get("input") or {}
-        self.bind(stage, gds_rel, gds_sha, f"{rel} provenance.input.content_hash",
-                  inp.get("content_hash"))
-        if inp.get("role") != "layout":
-            self.err(f"{stage}: {rel} provenance.input.role {inp.get('role')!r} != 'layout'")
+        provenance = self.require_object(stage, f"{rel} provenance", env.get("provenance"))
+        if provenance is not None:
+            inp = self.require_object(stage, f"{rel} provenance.input", provenance.get("input"))
+            if inp is not None:
+                self.bind(stage, gds_rel, gds_sha, f"{rel} provenance.input.content_hash",
+                          inp.get("content_hash"))
+                if inp.get("role") != "layout":
+                    self.err(f"{stage}: {rel} provenance.input.role {inp.get('role')!r} != 'layout'")
         if lvs:
-            self.bind(stage, gds_rel, gds_sha, f"{rel} environment.layout_sha256",
-                      (env.get("environment") or {}).get("layout_sha256"))
+            environment = self.require_object(stage, f"{rel} environment", env.get("environment"))
+            if environment is not None:
+                self.bind(stage, gds_rel, gds_sha, f"{rel} environment.layout_sha256",
+                          environment.get("layout_sha256"))
 
 
 def main(argv=None) -> int:
