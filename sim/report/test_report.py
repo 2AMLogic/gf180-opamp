@@ -1839,6 +1839,44 @@ class OffsetDriftView(unittest.TestCase):
             self.assertEqual(od["groups"], base["groups"])
             self.assertNotEqual(od["input_sha256"], base["input_sha256"])
 
+    def test_seed_independence_compares_temperatures_across_sample_indices(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = make_root(Path(d))
+            selection = manifest()
+            sample_path = root / OFF_GRID_TWIN
+            record_path = root / OFF_GRID_MD
+            record = record_path.read_text()
+            ((_, declared),) = cr.stored_twins(record, "offset-mc")["exact"].values()
+            baseline = cr.build(root, selection)["offset_drift"]
+            self.assertEqual(baseline["seed_independence"], "independent")
+            lines = sample_path.read_text().splitlines(keepends=True)
+            source = next(line for line in lines if line.startswith("typical,-40.0,2.97,1.485,7,"))
+            seed = source.split(",")[6]
+
+            for prefix, replacement, expected in (
+                ("typical,27.0,2.97,1.485,8,", seed, "shared"),
+                ("typical,125.0,2.97,1.485,8,", "0" + seed, "shared"),
+                ("typical,27.0,3.3,1.65,8,", seed, "independent"),
+                ("ff,27.0,2.97,1.485,8,", seed, "independent"),
+                ("typical,-40.0,2.97,1.485,8,", seed, "unknown"),
+                ("typical,27.0,2.97,1.485,8,", "", "unknown"),
+                ("typical,27.0,2.97,1.485,8,", "invalid", "unknown"),
+            ):
+                with self.subTest(target=prefix, replacement=replacement):
+                    changed = lines.copy()
+                    i = next(i for i, line in enumerate(changed) if line.startswith(prefix))
+                    cells = changed[i].split(",")
+                    cells[6] = replacement
+                    changed[i] = ",".join(cells)
+                    sample_path.write_text("".join(changed))
+                    record_path.write_text(record.replace(declared, hashlib.sha256(sample_path.read_bytes()).hexdigest(), 1))
+                    report = cr.build(root, selection)
+                    drift = report["offset_drift"]
+                    self.assertEqual(drift["seed_independence"], expected)
+                    self.assertEqual(drift["groups"], baseline["groups"])
+                    if expected == "shared":
+                        self.assertIn("Those samples are paired", cr.render_md(report))
+
     def test_nominal_only_selection_reports_drift_unavailable(self):
         with tempfile.TemporaryDirectory() as d:
             root = make_root(Path(d))

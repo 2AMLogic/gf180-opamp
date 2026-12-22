@@ -229,8 +229,7 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
     seen = set()
     # Publish a seed comparison only for pins that guarantee the CSV in every checkout.
     check_seeds = pin.pinned_by != PIN_MANIFEST and "mismatch_seed" in fields
-    seeds = set()
-    shared_seed = False
+    seeds_by_point: dict[tuple, set[int]] = {}
     for r in rows:
         try:
             k = _okey(r["corner"], r["temperature_c"], r["vdd_v"])
@@ -238,11 +237,13 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
         except (ValueError, KeyError, TypeError):
             raise ReportError(f"{label}: {rel}: malformed sample row {dict(r)}") from None
         reject_stray_sample(label, rel, k, idx, ex["stats"], seen)
-        if check_seeds and (seed := (r["mismatch_seed"] or "").strip()):
-            seed_key = (k[0], k[2], idx, seed)
-            if seed_key in seeds:  # same process, supply and sample index at another temperature
-                shared_seed = True
-            seeds.add(seed_key)
+        if check_seeds:
+            try:
+                seed = int(r["mismatch_seed"])
+            except (ValueError, TypeError):
+                pass  # Missing or nonnumeric seeds cannot establish independence.
+            else:
+                seeds_by_point.setdefault(k, set()).add(seed)
         if not math.isfinite(off) or abs(vcm - ex["vcm_of"][k[2]]) > 1e-6:
             raise ReportError(f"{label}: {rel}: invalid sample {idx} at {fmt_point(*k)} (non-finite offset or VCM "
                               f"{vcm:g} V, not the commanded {ex['vcm_of'][k[2]]:g} V)")
@@ -266,9 +267,19 @@ def offset_grid_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: di
     if w != ex["worst"]:
         raise ReportError(f"{label}: the record's worst points ({fmt_point(*ex['worst']['abs3'])} by |mean| + 3 sigma, "
                           f"{fmt_point(*ex['worst']['sigma'])} by sigma) disagree with the retained evidence {rel}")
+    # Compare complete numeric seed sets across temperatures within each process/supply,
+    # irrespective of sample index. A repeat within a point also prevents certifying independence.
+    seeds_by_group: dict[tuple, set[int]] = {}
+    shared_seed = False
+    for (proc, _, vdd), point_seeds in seeds_by_point.items():
+        previous = seeds_by_group.setdefault((proc, vdd), set())
+        if not previous.isdisjoint(point_seeds):
+            shared_seed = True
+            break
+        previous.update(point_seeds)
     if shared_seed:
         ex["seed_independence"] = "shared"
-    elif len(seeds) == len(seen):
+    elif sum(len(point_seeds) for point_seeds in seeds_by_point.values()) == len(seen):
         ex["seed_independence"] = "independent"
     return pin.identity(len(seen), len(stats))
 
