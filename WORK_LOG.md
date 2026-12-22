@@ -9,6 +9,19 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #571**: refactor(layout): run LVS negative controls from the positive request
+- **PR #570**: chore(loom): resync installed Loom to v0.20.165
+- **PR #567**: chore(loom): resync installed Loom to v0.20.164
+- **PR #566**: refactor(layout): share the LVS request builder across layout tools
+- **PR #563**: fix(sim): pass region check arguments in Stage A isolation tests
+- **PR #561**: refactor(layout): share the negative-control reference mutation
+- **Issue #569** (closed): Run layout LVS negative controls from a copy of the positive request
+- **Issue #565** (closed): Share the KLayout LVS request builder across layout regeneration tools
+- **Issue #562** (closed): main is red: Stage A test_stage_a.py calls classify() with the pre-#557 signature
+- **Issue #559** (closed): Share instance-scoped LVS negative-control reference mutation
+
 ### 2026-12-21
 
 - **PR #558**: test: bind routed stage GDS to its committed DRC/LVS evidence in CI
