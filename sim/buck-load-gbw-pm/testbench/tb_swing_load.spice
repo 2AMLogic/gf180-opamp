@@ -1,0 +1,39 @@
+* tb_swing_load.spice -- Stage B (issue #295), DR-0008 section 4 quantity 3:
+* the EA output operating-point range and swing INTO THE LOAD.
+*
+* The closure-independent region bench (tb_region.spice: VC forced by an ideal
+* source, FBN and VREF at the consumer common mode) with the consumer's type-III
+* network and the PWM-comparator gate ATTACHED. The driver sweeps the forced
+* level, `dc Vvc 0 <vdd> 0.01`. At DC C1, C2 and C3 block and the comparator
+* gate draws no DC current, so the network is inert here; it is attached so
+* that "into the load" is simulated, not assumed. The input pair and tail do
+* not depend on VC (their region verdict is the region check's); this sweep
+* reads the OUTPUT devices, XM6 (PMOS common source) and XM7 (NMOS current
+* sink): the swing is the forced-VC interval in which both are on and
+* saturated with the check_dc_op margin.
+*
+* Device accessors must be `.save`d at file scope to be kept per sweep point:
+* a control-block `write`/`print` of `@m...[...]` after a `dc` reports the
+* first point's value only. The DUT is the committed export via
+* `opamp_two_stage.dut.spice`; no transistor is declared here.
+*
+* The driver substitutes vref, appends `vdd` to the .param line and rewrites
+* the three includes (vcb is unused: Vvc is the sweep source).
+
+.include 'design.ngspice'
+.include 'opamp_two_stage.dut.spice'
+.include 'consumer_load.inc'
+
+.param vcb=1.40 vref=0.6 vbuck=1.8
+
+Vdd vdd 0 dc 3.3
+Ibias vdd ibias dc 10u
+Vref vinp 0 dc {vref}
+Vfbn fbn 0 dc {vref}
+Vvc vc 0 dc {vcb}
+Vbuck vbuck 0 dc {vbuck}
+Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+Xload vbuck fbn vc ea_load
+Xpwm vc pwm_in
+
+.save v(vc) @m.xdut.xm6.m0[vds] @m.xdut.xm6.m0[vdsat] @m.xdut.xm6.m0[vgs] @m.xdut.xm6.m0[vth] @m.xdut.xm6.m0[id] @m.xdut.xm7.m0[vds] @m.xdut.xm7.m0[vdsat] @m.xdut.xm7.m0[vgs] @m.xdut.xm7.m0[vth] @m.xdut.xm7.m0[id]
