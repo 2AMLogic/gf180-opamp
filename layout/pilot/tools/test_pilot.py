@@ -825,6 +825,42 @@ class TestNegControlReferenceMutation(unittest.TestCase):
                     mod.build_neg_control(CARDS, true_ref)
                 spy.assert_called_once_with(true_ref, *call)
 
+    def test_callbacks_ignore_commented_widths(self):
+        for mod, instance, key, original, wrong in (
+                (first_stage, "XM1", "W", "3.6u", "7.2u"),
+                (output_stage, "XCC", "c_width", "16.8u", "20u")):
+            for marker in (" $", ";", "//"):
+                with self.subTest(instance=instance, marker=marker):
+                    card = f"{instance} a b model"
+                    width = f"{key}={original}"
+                    comment = f"{marker} {width} {key}=unused"
+                    ref = card + comment + "\n"
+                    with self.assertRaisesRegex(ValueError, "not found"):
+                        mod.build_neg_control(CARDS, ref)
+                    self.assertEqual(pilot.schematic_cards(ref)[instance],
+                                     (["a", "b"], "model", {}))
+
+                    # A comment on the first line ends before the active width.
+                    ref += f"+ {width}{comment}\n"
+                    control, _ = mod.build_neg_control(pilot.schematic_cards(ref), ref)
+                    self.assertTrue(control.endswith(
+                        f"{card}{comment}\n+ {key}={wrong}{comment}\n"))
+
+    def test_callback_replaces_a_wrapped_quoted_value(self):
+        for newline in ("\n", "\r\n"):
+            with self.subTest(newline=newline):
+                start = "XCC a b cap $ ignore the following quote '"
+                prefix = start + newline + "+ C_WIDTH="
+                wrapped = "'16.8u" + newline + "+* 1'"
+                suffix = " expr='keep $ ; // inside quotes' $ keep this comment" + newline
+                ref = prefix + wrapped + suffix
+                cards = pilot.schematic_cards(ref)
+                self.assertEqual(cards["XCC"][2]["c_width"], "'16.8u * 1'")
+                self.assertEqual(cards["XCC"][2]["expr"], "'keep $ ; // inside quotes'")
+                control, fields = output_stage.build_neg_control(cards, ref)
+                self.assertEqual(fields["schematic_value"], "'16.8u * 1'")
+                self.assertTrue(control.endswith(prefix + "20u" + suffix))
+
     def test_callbacks_mutate_scratch_copies_of_the_committed_references(self):
         """On each scratch copy of a stage's true cut, the control is the
         committed control with the same edit applied: the intended parameter
