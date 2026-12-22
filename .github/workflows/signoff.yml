@@ -61,6 +61,16 @@ jobs:
         run: |
           python3 layout/pilot/tools/test_pilot.py
 
+      # Routed sub-block evidence vs its GDS (issue #553). Stdlib-only: hashes
+      # each committed routed GDS (first_stage, output_stage) and requires the
+      # digest recorded in results.json and in the DRC, extract, LVS and
+      # negative-control envelopes to equal it, so a swapped or edited GDS
+      # with intact reports fails before klt is installed.
+      - name: Check routed sub-block evidence describes its committed GDS
+        run: |
+          python3 layout/check_stage_evidence.py
+          python3 layout/test_check_stage_evidence.py
+
       - name: Install the pinned klt
         run: |
           pipx install "klayout-tools==0.8.0"

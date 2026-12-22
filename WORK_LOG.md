@@ -9,6 +9,25 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #558**: test: bind routed stage GDS to its committed DRC/LVS evidence in CI
+- **PR #557**: fix(sim): classify a missing Stage A operating point as bench fault
+- **PR #556**: fix(sim): report a missing or unusable buck-load isolation control
+- **PR #555**: fix: select the Stage A case as a unit and render C2 from its sweeps
+- **PR #550**: docs: refresh the roadmap to 2026-12-21
+- **Issue #554** (closed): Select the buck-load Stage A configuration and its provenance together
+- **Issue #553** (closed): Verify the routed sub-block GDS against its committed DRC and LVS evidence in CI
+- **Issue #552** (closed): Require a measured plateau rejection for the buck-load isolation control
+- **Issue #551** (closed): Classify a missing buck-probe operating point as a bench fault
+- **Issue #166** (closed): [title redacted]
+
+### 2026-12-18
+
+- **PR #547**: docs(sim): add offline 0.1-10 Hz noise table and DR-0007 finding note
+- **PR #525**: feat(sim): add non-ratifying Stage 0 offline offset evidence
+- **Issue #545** (closed): Reconcile offset and noise ratification findings for DR-0007
+
 ### 2026-12-17
 
 - **PR #543**: refactor(layout): share compose-request mechanics across stage tools
@@ -263,14 +282,4 @@ Merged pull requests and closed issues recorded by Guide.
 - **Issue #275** (closed): ci: selftest 'Prove the selftest can fail' step cancelled at ~30m on docs-only PR #273
 - **PR #272**: feat(sim): store new run evidence in the artifact store, commit manifests
 - **Issue #271** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
-
-### 2026-10-20
-
-- **PR #269**: refactor(sim): share the MC mismatch-switch guard in harness
-- **Issue #226** (closed): Consolidate duplicated sw_stat_mismatch switch guard across four MC runners into sim/harness.py
-- **PR #267**: docs(spec): add noise/offset consumer-derived requirement basis (DR-0007 draft)
-
-### 2026-10-19
-
-- **PR #264**: sim: staged-model f6eeac7 re-runs of gain-gbw-pm-mc and cmrr; stage client models inside run_klt_retrying
 

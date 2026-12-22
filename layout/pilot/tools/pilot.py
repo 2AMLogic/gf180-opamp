@@ -32,6 +32,7 @@ REPO = os.path.abspath(os.path.join(PILOT, "..", ".."))
 PDK = "gf180mcuD"
 NETLIST = "design/netlist/opamp_two_stage.spice"
 KLAYOUT_PIN = os.environ.get("PILOT_KLAYOUT_PIN")  # exported by regen.sh
+DECK_OPTIONS = {"poly_res": "1k"}
 
 MOS_LABELS = {"U0_S": "S", "U0_D": "D", "U0_G": "G", "TAP_*": "B"}
 MIM_LABELS = {"C0_BOT": "BOT", "C0_TOP": "TOP"}
@@ -79,27 +80,44 @@ def num_um(tok):
     return float(m.group(1))
 
 
+# Match on the original source so token spans can also be used to edit it.
+CARD = re.compile(r"^[ \t]*(?P<name>\S+)[^\r\n]*(?:\r?\n\+[^\r\n]*)*", re.MULTILINE)
+CARD_TOKEN = re.compile(r"""
+    \r?\n\+ | (?:[$;]|//)[^\r\n]*        # continuation prefix or end-of-line comment
+    | (?P<token>
+        (?:[^\s=;/]|/(?!/))+ = '[^']*'    # assignment with a quoted expression
+        | (?:[^\s;/]|/(?!/))+            # bare word or assignment, up to ; or //
+    )
+""", re.VERBOSE)
+
+
+def card_tokens(card):
+    """Yield tokens after the instance name with their original source spans.
+    A quoted value can cover several physical lines. Read each continuation
+    as one space, while keeping the span of the entire value for replacement."""
+    for match in CARD_TOKEN.finditer(card.string, card.end("name"), card.end()):
+        if match["token"] is not None:
+            yield re.sub(r"\r?\n\+", " ", match["token"]), match.start(), match.end()
+
+
 def schematic_cards(text=None):
-    """instance name -> (nodes, model, params) from the sizing netlist; `text`
-    is the netlist (the committed one when omitted), so an offline checker can
-    pass its own."""
+    """Instance name -> (nodes, model, params) from the sizing netlist.
+    `text` defaults to the committed netlist for offline checks."""
     if text is None:
         text = open(os.path.join(REPO, NETLIST)).read()
-    text = re.sub(r"\n\+", " ", text)
     cards = {}
-    for line in text.splitlines():
-        if not line.startswith("X"):
+    for card in CARD.finditer(text):
+        name = card["name"]
+        if not name.startswith("X"):
             continue
-        toks = re.findall(r"[^\s=]+=(?:'[^']*'|\S+)|\S+", line)
-        name = toks[0]
         params = {}
         pos = []
-        for t in toks[1:]:
-            if "=" in t:
-                k, v = t.split("=", 1)
+        for token, _, _ in card_tokens(card):
+            if "=" in token:
+                k, v = token.split("=", 1)
                 params[k.lower()] = v
             else:
-                pos.append(t)
+                pos.append(token)
         cards[name] = (pos[:-1], pos[-1], params)
     return cards
 
@@ -257,6 +275,33 @@ def cut_ref(instances, cell, ports, note_lines):
     return header + body
 
 
+def replace_card_param(ref_text, instance, param, original, wrong):
+    """Replace one active param=original value on the named reference card.
+
+    Match the key case-insensitively and the parsed value exactly, including
+    quoted expressions that span continuations. Preserve the source outside
+    that value. Missing or ambiguous cards and matches raise ValueError."""
+    cards = [card for card in CARD.finditer(ref_text) if card["name"] == instance]
+    if not cards:
+        raise ValueError("%s card not found in the reference" % instance)
+    if len(cards) > 1:
+        raise ValueError("ambiguous target: %d %s cards in the reference"
+                         % (len(cards), instance))
+    hits = []
+    for token, start, end in card_tokens(cards[0]):
+        key, eq, value = token.partition("=")
+        if eq and key.lower() == param.lower() and value == original:
+            hits.append((start + len(key) + 1, end))
+    if not hits:
+        raise ValueError("%s=%s not found on the %s card"
+                         % (param, original, instance))
+    if len(hits) > 1:
+        raise ValueError("ambiguous target: %s=%s appears %d times on the %s card"
+                         % (param, original, len(hits), instance))
+    start, end = hits[0]
+    return ref_text[:start] + wrong + ref_text[end:]
+
+
 def check_engine(rep):
     """Refuse the run unless klt's own klayout engine is the pinned one.
 
@@ -324,11 +369,21 @@ def extracted_pins(path):
     return toks
 
 
-def lvs_request(cell, gds, ref_path, opts):
-    """A klt lvs request comparing `gds` against the reference netlist `ref_path`."""
+def lvs_request(cell, gds, ref_path, opts, deck_options=None, declared_pins=None):
+    """A klt lvs request comparing `gds` against the reference netlist `ref_path`,
+    both relative to the evidence/ directory the request is written to. The
+    layout entry carries `deck_options` and `declared_pins` only when the
+    caller passes them, after the top and in that order: the pilot passes its
+    DECK_OPTIONS and no pins, a routed stage its declared pins and the deck
+    options it extracted with. `opts`, the comparison options, is the
+    caller's and is passed through as given."""
+    layout = {"file": "../" + gds, "deck": "gf180mcu", "top": cell}
+    if deck_options is not None:
+        layout["deck_options"] = dict(deck_options)
+    if declared_pins is not None:
+        layout["declared_pins"] = list(declared_pins)
     return {"schema": "klt.lvs.request/1", "engine": "klayout",
-            "layout": {"file": "../" + gds, "deck": "gf180mcu", "top": cell,
-                       "deck_options": {"poly_res": "1k"}},
+            "layout": layout,
             "reference": {"netlist": "../" + ref_path, "top": cell, "form": "subckt-call"},
             "options": opts}
 
@@ -426,7 +481,7 @@ def main():
         opts = {"combine_devices": True}
         if compare:
             opts["compare_parameters"] = compare
-        json.dump(lvs_request(cell, gds, ref_k, opts),
+        json.dump(lvs_request(cell, gds, ref_k, opts, deck_options=DECK_OPTIONS),
                   open(os.path.join(PILOT, "evidence/%s.lvs.klt.request.json" % cell), "w"), indent=2)
         d, rc = klt_json(["lvs", "evidence/%s.lvs.klt.request.json" % cell],
                          "evidence/%s.lvs.klt.json" % cell, ok_rc=(0, 3))
@@ -445,7 +500,7 @@ def main():
             open(os.path.join(PILOT, nc_ref), "w").write(negctl_ref_text(cell, kind, model, prm, param, wrong))
             nc_req = "evidence/%s.lvs.klt.request.json" % stem
             nc_out = "evidence/%s.lvs.klt.json" % stem
-            json.dump(lvs_request(cell, gds, nc_ref, opts),
+            json.dump(lvs_request(cell, gds, nc_ref, opts, deck_options=DECK_OPTIONS),
                       open(os.path.join(PILOT, nc_req), "w"), indent=2)
             d, rc = klt_json(["lvs", nc_req], nc_out, ok_rc=(0, 3))
             nc_env = d.get("environment") or {}

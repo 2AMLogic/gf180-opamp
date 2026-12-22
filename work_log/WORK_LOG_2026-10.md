@@ -2,6 +2,16 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-20
+
+- **PR #269**: refactor(sim): share the MC mismatch-switch guard in harness
+- **Issue #226** (closed): Consolidate duplicated sw_stat_mismatch switch guard across four MC runners into sim/harness.py
+- **PR #267**: docs(spec): add noise/offset consumer-derived requirement basis (DR-0007 draft)
+
+### 2026-10-19
+
+- **PR #264**: sim: staged-model f6eeac7 re-runs of gain-gbw-pm-mc and cmrr; stage client models inside run_klt_retrying
+
 ### 2026-10-18
 
 - **PR #261**: refactor: share retained-CSV loading and CMRR/PSRR figure compare across report crosschecks

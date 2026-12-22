@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tests for the layout-pilot negative-control gate predicate (issue #338),
 the shared 7-step composed-layout stage pipeline (issue #445), the shared
-compose-request mechanics (issue #542) and the shared schematic-to-generator
-parameter builders (issue #519).
+compose-request mechanics (issue #542), the shared schematic-to-generator
+parameter builders (issue #519), the shared negative-control reference
+mutation (issue #559) and the shared KLayout LVS request builder (issue #565).
 
 No simulator, no klt, no PDK, no network: the gate's tripped predicate is a
 pure function, exercised on inline dicts, plus one check that it reproduces
@@ -13,7 +14,13 @@ schematic netlist. The routing-mechanics tests replay both stage tools'
 routing callbacks on their tracked evidence and bind the requests they emit
 to the committed compose requests byte for byte. The parameter-builder tests
 bind the three pure builders and every producer (pilot main, both stage
-tools) to the committed results records byte for byte.
+tools) to the committed results records byte for byte. The reference-mutation
+tests exercise the shared card-parameter replacement on inline cards and
+both stage tools' negative-control callbacks on scratch copies of their
+committed references. The LVS-request tests replay every producer (pilot
+main, both stage tools' main) offline in a scratch directory on its
+committed evidence and bind the requests it writes to the committed LVS
+request files byte for byte.
 
     python3 layout/pilot/tools/test_pilot.py   # or: python3 -m unittest
 """
@@ -683,6 +690,194 @@ class TestStageReferenceBytes(unittest.TestCase):
                                     "penta", "a b", ("note",)))
 
 
+# --------------------------------- shared reference mutation (#559) ---
+
+TWO_CAPS = (
+    ".subckt t a b\n"
+    "XCC a b cap C_WIDTH=16.8u c_length=16.8u m=1\n"
+    "XCC2 a b cap c_width=16.8u c_length=16.8u m=1\n"
+    ".ends\n")
+STAGE_TOOLS = {"first_stage": first_stage, "output_stage": output_stage}
+
+
+def replace_once(text, old, new):
+    """`text` with its single `old` replaced by `new`: a scratch edit that
+    must land exactly once, in the true cut and in the control's copy alike,
+    or the copy is not the probe the test names."""
+    assert text.count(old) == 1, (old, text.count(old))
+    return text.replace(old, new)
+
+
+def committed_ref(name, suffix=""):
+    """A stage's committed reference under ref/: its true cut, or with
+    `suffix` '.negctl-w' / '.negctl-c_width' the negative control's copy."""
+    return (HERE.parent.parent / name / "ref" /
+            ("%s%s.klt.spice" % (name, suffix))).read_text()
+
+
+def scratch_edits():
+    """The issue's probes as (stage, control-copy suffix, probe, (old, new)):
+    a scratch edit of a stage's true cut that lands exactly once there and
+    once in the control's committed copy, so the control built from the
+    scratch cut compares with the committed control under the same edit."""
+    return (
+        ("first_stage", ".negctl-w", "XM1's W moved onto a continuation line",
+         ("XM1 n1 vinn tail vss nfet_03v3 L=1u W=",
+          "XM1 n1 vinn tail vss nfet_03v3 L=1u\n+ W=")),
+        ("first_stage", ".negctl-w", "XM1's key in lower case",
+         ("XM1 n1 vinn tail vss nfet_03v3 L=1u W=",
+          "XM1 n1 vinn tail vss nfet_03v3 L=1u w=")),
+        ("output_stage", ".negctl-c_width", "XCC's key in upper case",
+         ("cap_mim_2f0_m4m5_noshield c_width=",
+          "cap_mim_2f0_m4m5_noshield C_WIDTH=")),
+        ("output_stage", ".negctl-c_width", "XCC's c_width moved onto a continuation line",
+         ("cap_mim_2f0_m4m5_noshield c_width=",
+          "cap_mim_2f0_m4m5_noshield\n+ c_width=")),
+        ("output_stage", ".negctl-c_width", "a second capacitor of the same width",
+         ("XRZ vout nz vss ppolyf_u_1k",
+          "XCC2 n2 nz cap_mim_2f0_m4m5_noshield c_width=16.8u c_length=16.8u m=1\n"
+          "XRZ vout nz vss ppolyf_u_1k")),
+    )
+
+
+class TestReplaceCardParam(unittest.TestCase):
+    """pilot.replace_card_param (issue #559): one implementation of 'this
+    instance's parameter, and only that one, changes' for a reference cut by
+    cut_ref, which both stage callbacks carried as a private copy each -- a
+    first-line regex in first_stage, a global string replace in output_stage.
+    The card is found by its first token plus its '+' continuation lines, and
+    the parameter is a schematic_cards() token: whole key, any case, the
+    expected value. TWO_CAPS is two capacitor cards of the same plate width,
+    the first with its key in upper case: an instance's parameter is told
+    apart by the card it sits on and matched in any case, never by the value
+    alone."""
+
+    def test_replaces_only_the_named_instances_parameter(self):
+        self.assertEqual(
+            pilot.replace_card_param(TWO_CAPS, "XCC", "c_width", "16.8u", "20u"),
+            TWO_CAPS.replace("C_WIDTH=16.8u", "C_WIDTH=20u"))
+
+    def test_finds_the_parameter_on_a_continuation_line(self):
+        for cont in ("+ W=3.6u", "+W=3.6u"):
+            with self.subTest(continuation=cont):
+                card = ("XM1 n1 vinn tail vss nfet_03v3 L=1u nf=2\n"
+                        "%s ad='int((nf+1)/2) * W/nf * 0.18u'\n"
+                        "+ m=1\n" % cont)
+                self.assertEqual(
+                    pilot.replace_card_param(card, "XM1", "w", "3.6u", "7.2u"),
+                    card.replace("W=3.6u", "W=7.2u"))
+
+    def test_the_key_is_a_whole_token(self):
+        """'w' is not the tail of 'c_width'."""
+        with self.assertRaises(ValueError):
+            pilot.replace_card_param(TWO_CAPS, "XCC2", "w", "16.8u", "20u")
+
+    def test_finds_every_parameter_the_parser_reads(self):
+        """Parser parity on the committed cards: every parameter
+        schematic_cards() records for every instance of a stage's reference
+        is exactly one token for the helper, and changing it changes what
+        the parser reads for that instance and parameter, nothing else."""
+        for name, mod in STAGE_TOOLS.items():
+            parsed = pilot.schematic_cards(committed_ref(name))
+            for inst in mod.INSTANCES:
+                for param, value in sorted(parsed[inst][2].items()):
+                    with self.subTest(stage=name, instance=inst, param=param):
+                        after = pilot.schematic_cards(pilot.replace_card_param(
+                            committed_ref(name), inst, param, value, "X"))
+                        self.assertEqual(after[inst][2],
+                                         dict(parsed[inst][2], **{param: "X"}))
+                        self.assertEqual({k: v for k, v in after.items() if k != inst},
+                                         {k: v for k, v in parsed.items() if k != inst})
+
+    def test_absent_target_fails(self):
+        for probe, instance, param, original in (
+                ("no such card", "XRZ", "c_width", "16.8u"),
+                ("no such value", "XCC", "c_length", "17u"),
+                ("no such key", "XCC", "w", "16.8u")):
+            with self.subTest(probe=probe), \
+                    self.assertRaisesRegex(ValueError, "not found"):
+                pilot.replace_card_param(TWO_CAPS, instance, param, original, "20u")
+
+    def test_ambiguous_target_fails(self):
+        for probe, ref in (("the card twice",
+                            TWO_CAPS.replace(".ends", "XCC a b cap c_width=16.8u m=1\n.ends")),
+                           ("the key twice",
+                            TWO_CAPS.replace("C_WIDTH=16.8u",
+                                             "C_WIDTH=16.8u c_width=16.8u"))):
+            with self.subTest(probe=probe), \
+                    self.assertRaisesRegex(ValueError, "ambiguous"):
+                pilot.replace_card_param(ref, "XCC", "c_width", "16.8u", "20u")
+
+
+class TestNegControlReferenceMutation(unittest.TestCase):
+    """Both stage tools' build_neg_control hooks mutate the reference through
+    pilot.replace_card_param and keep their own choice of wrong value, header
+    wording and metadata (issue #559)."""
+
+    def test_stage_callbacks_mutate_through_the_shared_helper(self):
+        """Each production callback hands the true cut, its instance, its
+        parameter and both values to the shared helper exactly once."""
+        for name, mod, call in (
+                ("first_stage", first_stage, ("XM1", "w", "3.6u", "7.2u")),
+                ("output_stage", output_stage, ("XCC", "c_width", "16.8u", "20u"))):
+            with self.subTest(stage=name):
+                true_ref = pilot.cut_ref(mod.INSTANCES, mod.CELL,
+                                         mod.SUBNET_PORTS, mod.REF_NOTE)
+                with mock.patch.object(pilot, "replace_card_param",
+                                       wraps=pilot.replace_card_param) as spy:
+                    mod.build_neg_control(CARDS, true_ref)
+                spy.assert_called_once_with(true_ref, *call)
+
+    def test_callbacks_ignore_commented_widths(self):
+        for mod, instance, key, original, wrong in (
+                (first_stage, "XM1", "W", "3.6u", "7.2u"),
+                (output_stage, "XCC", "c_width", "16.8u", "20u")):
+            for marker in (" $", ";", "//"):
+                with self.subTest(instance=instance, marker=marker):
+                    card = f"{instance} a b model"
+                    width = f"{key}={original}"
+                    comment = f"{marker} {width} {key}=unused"
+                    ref = card + comment + "\n"
+                    with self.assertRaisesRegex(ValueError, "not found"):
+                        mod.build_neg_control(CARDS, ref)
+                    self.assertEqual(pilot.schematic_cards(ref)[instance],
+                                     (["a", "b"], "model", {}))
+
+                    # A comment on the first line ends before the active width.
+                    ref += f"+ {width}{comment}\n"
+                    control, _ = mod.build_neg_control(pilot.schematic_cards(ref), ref)
+                    self.assertTrue(control.endswith(
+                        f"{card}{comment}\n+ {key}={wrong}{comment}\n"))
+
+    def test_callback_replaces_a_wrapped_quoted_value(self):
+        for newline in ("\n", "\r\n"):
+            with self.subTest(newline=newline):
+                start = "XCC a b cap $ ignore the following quote '"
+                prefix = start + newline + "+ C_WIDTH="
+                wrapped = "'16.8u" + newline + "+* 1'"
+                suffix = " expr='keep $ ; // inside quotes' $ keep this comment" + newline
+                ref = prefix + wrapped + suffix
+                cards = pilot.schematic_cards(ref)
+                self.assertEqual(cards["XCC"][2]["c_width"], "'16.8u * 1'")
+                self.assertEqual(cards["XCC"][2]["expr"], "'keep $ ; // inside quotes'")
+                control, fields = output_stage.build_neg_control(cards, ref)
+                self.assertEqual(fields["schematic_value"], "'16.8u * 1'")
+                self.assertTrue(control.endswith(prefix + "20u" + suffix))
+
+    def test_callbacks_mutate_scratch_copies_of_the_committed_references(self):
+        """On each scratch copy of a stage's true cut, the control is the
+        committed control with the same edit applied: the intended parameter
+        changed in place -- on a continuation line, under a key in either
+        case -- the equal value on another instance untouched, and every
+        other byte the same."""
+        for name, suffix, probe, (old, new) in scratch_edits():
+            with self.subTest(stage=name, probe=probe):
+                ctl_text, _ = STAGE_TOOLS[name].build_neg_control(
+                    CARDS, replace_once(committed_ref(name), old, new))
+                self.assertEqual(ctl_text,
+                                 replace_once(committed_ref(name, suffix), old, new))
+
+
 # ------------------------------------------ shared routing mechanics (#542) ---
 
 def replay_routed_request(name, mod):
@@ -843,11 +1038,11 @@ def first_stage_min_pitch():
                              side_effect=lambda params: mins[params["flavor"]])
 
 
-def builder_spies(stack):
-    """Every shared builder wrapped, so a test can see which producer called
-    it with what."""
+def builder_spies(stack, names=BUILDER_NAMES):
+    """Every named shared helper of the pilot module wrapped, so a test can
+    see which producer called it with what."""
     return {n: stack.enter_context(mock.patch.object(pilot, n, wraps=getattr(pilot, n)))
-            for n in BUILDER_NAMES}
+            for n in names}
 
 
 class TestSharedGeneratorParams(unittest.TestCase):
@@ -928,46 +1123,10 @@ class TestSharedGeneratorParams(unittest.TestCase):
         self.assertEqual(spies["res_array_params"].call_args_list,
                          [mock.call(CARDS["XRZ"][2], "ppolyf_u_1k")])
 
-    def _run_pilot_main(self):
-        """pilot.main() offline in a scratch PILOT dir holding a copy of
-        cells.json (main() wipes gds/ ref/ extracted/ evidence/ before it
-        generates): klt_json and add_labels stubbed, every builder wrapped.
-        Returns (cell, generator, --params) per `klt gen` call in cells.json
-        order, and the builder spies. main() ends at its gate with SystemExit
-        -- the controls cannot trip on stub envelopes -- after every cell
-        generated."""
-        gens = []
-
-        def fake_klt_json(args, out_path, ok_rc=(0,)):
-            if args[0] == "gen":
-                gens.append((args[args.index("--cell-name") + 1], args[1],
-                             args[args.index("--params") + 1]))
-                with open(os.path.join(pilot.PILOT, args[args.index("-o") + 1]), "wb") as f:
-                    f.write(b"x")
-                return {"bbox_um": {"x0": 0.0, "y0": 0.0, "x1": 1.0, "y1": 1.0},
-                        "ports": [], "provenance": {}}, 0
-            return {"status": "mismatch", "error_count": 1,
-                    "category_error_counts": {"device.property": 1},
-                    "environment": {}}, 3
-
-        tmp = tempfile.mkdtemp(prefix="pilot-main-")
-        self.addCleanup(shutil.rmtree, tmp, True)
-        shutil.copy(HERE.parent / "cells.json", tmp)
-        with contextlib.ExitStack() as stack:
-            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
-            stack.enter_context(mock.patch.object(pilot, "PILOT", tmp))
-            stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
-            stack.enter_context(mock.patch.object(pilot, "klt_json", fake_klt_json))
-            stack.enter_context(mock.patch.object(pilot, "add_labels", lambda *a, **k: 0))
-            spies = builder_spies(stack)
-            with self.assertRaises(SystemExit):
-                pilot.main()
-        return gens, spies
-
     def test_pilot_generates_every_cell_through_the_shared_builders(self):
         """main() hands klt the builders' output verbatim: one gen per cell,
         its --params text equal to the committed gen_params."""
-        gens, spies = self._run_pilot_main()
+        _, gens, spies = run_pilot_main(self)
         cells = PILOT_RESULTS["cells"]
         self.assertEqual([(c, g) for c, g, _ in gens],
                          [(c["cell"], GENERATOR_OF[c["kind"]]) for c in cells])
@@ -981,6 +1140,232 @@ class TestSharedGeneratorParams(unittest.TestCase):
                          [mock.call(CARDS["XCC"][2])])
         self.assertEqual(spies["res_array_params"].call_args_list,
                          [mock.call(CARDS["XRZ"][2], "ppolyf_u_1k")])
+
+
+def run_pilot_main(case, names=BUILDER_NAMES):
+    """pilot.main() offline in a scratch PILOT dir holding a copy of
+    cells.json (main() wipes gds/ ref/ extracted/ evidence/ before it
+    generates): klt_json and add_labels stubbed, every helper named in
+    `names` wrapped. Returns (the scratch dir, (cell, generator, --params)
+    per `klt gen` call in cells.json order, the spies). main() ends at its
+    gate with SystemExit -- the controls cannot trip on stub envelopes --
+    after every cell generated and every LVS request written."""
+    gens = []
+
+    def fake_klt_json(args, out_path, ok_rc=(0,)):
+        if args[0] == "gen":
+            gens.append((args[args.index("--cell-name") + 1], args[1],
+                         args[args.index("--params") + 1]))
+            with open(os.path.join(pilot.PILOT, args[args.index("-o") + 1]), "wb") as f:
+                f.write(b"x")
+            return {"bbox_um": {"x0": 0.0, "y0": 0.0, "x1": 1.0, "y1": 1.0},
+                    "ports": [], "provenance": {}}, 0
+        return {"status": "mismatch", "error_count": 1,
+                "category_error_counts": {"device.property": 1},
+                "environment": {}}, 3
+
+    tmp = tempfile.mkdtemp(prefix="pilot-main-")
+    case.addCleanup(shutil.rmtree, tmp, True)
+    shutil.copy(HERE.parent / "cells.json", tmp)
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(mock.patch.object(pilot, "PILOT", tmp))
+        stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
+        stack.enter_context(mock.patch.object(pilot, "klt_json", fake_klt_json))
+        stack.enter_context(mock.patch.object(pilot, "add_labels", lambda *a, **k: 0))
+        spies = builder_spies(stack, names)
+        with case.assertRaises(SystemExit):
+            pilot.main()
+    return tmp, gens, spies
+
+
+# ------------------------------------------------- shared LVS request (#565) ---
+
+class TestLvsRequest(unittest.TestCase):
+    """pilot.lvs_request (issue #565): the one serialization of the KLayout
+    LVS request -- the schema and engine, the '../' relative layout and
+    reference paths, the subckt-call reference form -- that the pilot and
+    the shared stage runner both call, where each spelled the shape out
+    itself. Deck options and declared pins are written into the layout entry
+    only when the caller passes them, after the top and in that order; the
+    comparison options are the caller's, passed through as given."""
+
+    def test_without_deck_options_or_pins(self):
+        req = pilot.lvs_request("c", "gds/c.gds", "ref/c.klt.spice",
+                                {"combine_devices": True})
+        self.assertEqual(json.dumps(req), json.dumps({
+            "schema": "klt.lvs.request/1", "engine": "klayout",
+            "layout": {"file": "../gds/c.gds", "deck": "gf180mcu", "top": "c"},
+            "reference": {"netlist": "../ref/c.klt.spice", "top": "c",
+                          "form": "subckt-call"},
+            "options": {"combine_devices": True}}))
+
+    def test_deck_options_and_declared_pins_follow_the_top(self):
+        req = pilot.lvs_request("c", "gds/c.gds", "ref/c.klt.spice", {},
+                                deck_options={"poly_res": "1k"},
+                                declared_pins=["a", "b"])
+        self.assertEqual(json.dumps(req["layout"]),
+                         '{"file": "../gds/c.gds", "deck": "gf180mcu", "top": "c", '
+                         '"deck_options": {"poly_res": "1k"}, '
+                         '"declared_pins": ["a", "b"]}')
+
+    def test_copies_the_callers_containers(self):
+        deck_options, pins = {"poly_res": "1k"}, ["a"]
+        req = pilot.lvs_request("c", "gds/c.gds", "ref/c.klt.spice", {},
+                                deck_options=deck_options, declared_pins=pins)
+        deck_options["poly_res"] = "2k"
+        pins.append("b")
+        self.assertEqual(json.dumps(req["layout"]),
+                         '{"file": "../gds/c.gds", "deck": "gf180mcu", "top": "c", '
+                         '"deck_options": {"poly_res": "1k"}, "declared_pins": ["a"]}')
+
+
+#: the module attribute each stage tool's main() names its stage directory by
+STAGE_DIR_ATTR = {"first_stage": "FIRST", "output_stage": "STAGE"}
+
+
+class ReplayKlt:
+    """pilot.klt stand-in for a production stage main() run offline: each
+    verb answers with the envelope klt committed for that very call (the
+    pipeline names every evidence file it writes) and leaves the files the
+    pipeline reads back: the per-block GDS, the routed GDS (the committed
+    bytes, so the sha256 bindings hold against the committed DRC, extract
+    and LVS envelopes) and the extracted netlist. The LVS requests are the
+    one evidence the pipeline composes itself, so they are what the replay
+    reproduces rather than replays. A call that names no evidence file is
+    preflight_engine's scratch probe."""
+
+    def __init__(self, name, cell):
+        self.stage = HERE.parent.parent / name
+        self.cell = cell
+
+    def __call__(self, args, cwd, out_path=None, ok_rc=(0,)):
+        verb = args[0]
+        if out_path is None:
+            with open(args[args.index("-o") + 1], "wb") as f:
+                f.write(DUMMY_GDS)
+            return {"provenance": {}}, 0
+        envelope = json.loads((self.stage / out_path).read_text())
+        if verb == "gen":
+            with open(os.path.join(cwd, args[args.index("-o") + 1]), "wb") as f:
+                f.write(DUMMY_GDS)
+            return envelope, 0
+        if verb == "gen-compose":
+            if ".placed." in out_path:
+                return envelope, 3
+            with open(os.path.join(cwd, "gds/%s.gds" % self.cell), "wb") as f:
+                f.write((self.stage / "gds" / ("%s.gds" % self.cell)).read_bytes())
+            return envelope, 0
+        if verb == "extract":
+            with open(os.path.join(cwd, args[args.index("-o") + 1]), "wb") as f:
+                f.write((self.stage / args[args.index("-o") + 1]).read_bytes())
+            return envelope, 0
+        assert verb in ("deck", "drc", "lvs"), args
+        return envelope, 3 if verb == "lvs" and "negctl" in out_path else 0
+
+
+def replay_stage_main(case, name, mod, wrapped=()):
+    """A stage tool's main() -- the shared pipeline with its production
+    hooks and constants -- run offline in a scratch stage directory on
+    ReplayKlt's committed envelopes (first_stage's pitch probe answered
+    from its committed report). Returns (the scratch directory, the spies
+    on the wrapped pilot helpers)."""
+    d = Path(tempfile.mkdtemp(prefix="stage-main-"))
+    case.addCleanup(shutil.rmtree, d, True)
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(mock.patch.object(mod, STAGE_DIR_ATTR[name], str(d)))
+        stack.enter_context(mock.patch.object(pilot, "klt", ReplayKlt(name, mod.CELL)))
+        stack.enter_context(mock.patch.object(pilot, "measure_bbox_um",
+                                              return_value=dict(FAKE_BBOX)))
+        stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
+        if name == "first_stage":
+            stack.enter_context(first_stage_min_pitch())
+        spies = builder_spies(stack, wrapped)
+        mod.main()
+    return d, spies
+
+
+class TestLvsRequestBytes(unittest.TestCase):
+    """The LVS request builder shared through pilot.lvs_request (issue #565)
+    must keep every producer byte-faithful. Each production entry point run
+    offline in a scratch directory writes exactly its committed LVS request
+    files -- schema, layout path, deck options, declared pins, reference
+    path and comparison options, key order and indentation included: the
+    pilot's seven positives and three controls, and the positive and the
+    control request of each routed stage. Every control request is its
+    positive's with only the reference netlist changed: the same GDS,
+    compared against the perturbed reference."""
+
+    def _assert_reproduced(self, scratch, committed, count):
+        files = sorted(p.name
+                       for p in (committed / "evidence").glob("*.lvs.klt.request.json"))
+        self.assertEqual(len(files), count)
+        self.assertEqual(sorted(p.name
+                                for p in (scratch / "evidence").glob("*.lvs.klt.request.json")),
+                         files)
+        for name in files:
+            with self.subTest(request=name):
+                self.assertEqual((scratch / "evidence" / name).read_bytes(),
+                                 (committed / "evidence" / name).read_bytes())
+        for control in (scratch / "evidence").glob("*.negctl-*.lvs.klt.request.json"):
+            cell, _, rest = control.name.partition(".negctl-")
+            with self.subTest(control=control.name):
+                ctl_req = json.loads(control.read_text())
+                pos_req = json.loads(
+                    control.with_name("%s.lvs.klt.request.json" % cell).read_text())
+                self.assertEqual(ctl_req, dict(
+                    pos_req, reference=dict(
+                        pos_req["reference"],
+                        netlist="../ref/%s.negctl-%s.klt.spice" % (cell, rest.split(".", 1)[0]))))
+
+    def test_pilot_requests(self):
+        scratch, _, _ = run_pilot_main(self, names=())
+        self._assert_reproduced(Path(scratch), HERE.parent, 10)
+
+    def test_first_stage_requests(self):
+        scratch, _ = replay_stage_main(self, "first_stage", first_stage)
+        self._assert_reproduced(scratch, HERE.parent.parent / "first_stage", 2)
+
+    def test_output_stage_requests(self):
+        scratch, _ = replay_stage_main(self, "output_stage", output_stage)
+        self._assert_reproduced(scratch, HERE.parent.parent / "output_stage", 2)
+
+
+class TestLvsRequestProducers(unittest.TestCase):
+    """Every producer takes its requests from pilot.lvs_request, not from a
+    private copy of the request shape: the pilot's main() for each positive
+    and each control, with the poly resistor deck option and no declared
+    pins; the shared stage runner once per run (the control derives from the
+    positive request), with the stage's declared pins and the deck options
+    it extracted with, if any. The comparison options stay with the
+    caller."""
+
+    def test_pilot_main_builds_each_request_through_the_builder(self):
+        _, _, spies = run_pilot_main(self, names=("lvs_request",))
+        deck = {"poly_res": "1k"}
+        want = []
+        for cell in (c["cell"] for c in PILOT_RESULTS["cells"]):
+            gds = "gds/%s.gds" % cell
+            want.append(mock.call(cell, gds, "ref/%s.klt.spice" % cell, mock.ANY,
+                                  deck_options=deck))
+            nc = pilot.NEG_CONTROLS.get(cell)
+            if nc:
+                want.append(mock.call(
+                    cell, gds, "ref/%s.negctl-%s.klt.spice" % (cell, nc["param"]),
+                    mock.ANY, deck_options=deck))
+        self.assertEqual(spies["lvs_request"].call_args_list, want)
+
+    def test_stage_runner_builds_its_request_through_the_builder(self):
+        for name, mod, deck in (("first_stage", first_stage, None),
+                                ("output_stage", output_stage, {"poly_res": "1k"})):
+            with self.subTest(stage=name):
+                _, spies = replay_stage_main(self, name, mod, ("lvs_request",))
+                cell = mod.CELL
+                self.assertEqual(spies["lvs_request"].call_args_list, [mock.call(
+                    cell, "gds/%s.gds" % cell, "ref/%s.klt.spice" % cell,
+                    {"combine_devices": True, "compare_parameters": mod.COMPARE_PARAMETERS},
+                    deck_options=deck, declared_pins=mod.SUBNET_PORTS.split())])
 
 
 if __name__ == "__main__":
