@@ -161,7 +161,11 @@ corner axes and its bench collaborators (`materialise`, `with_servo`,
 its own axes instead of running CMRR's. It also holds the bench-agnostic
 ngspice ASCII real rawfile parser `parse_ascii_real_raw` (`.tran` / `.dc`;
 deferred `numpy` import) that `read_raw` calls, so `read_raw` loads no bench
-driver; `run_slew_swing_power.py` re-imports the name unchanged.
+driver; `run_slew_swing_power.py` re-imports the name unchanged. Its complex
+(`.ac`) counterpart `parse_ascii_complex_raw` sits next to it since issue #573
+(same deferred import): `run_gain_gbw_pm.py` re-imports the name unchanged for
+the CMRR and input-common-mode drivers, and the buck-load Stage A reader calls
+it directly instead of loading the gain driver to reach it.
 
 This **reverses the earlier copy-not-import convention** (each runner
 carrying its own copy of these helpers) per issue #30 and its operator

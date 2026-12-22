@@ -94,6 +94,7 @@ from harness import (  # noqa: E402
     klt_version,
     load_dut_text,
     ngspice_version,
+    parse_ascii_complex_raw,
     point_key,
     point_stem,
     run_klt,
@@ -383,36 +384,10 @@ def op_request_nominal(netlist: Path, pdk: Pdk, corners, temps, supplies, vcm_fi
 
 
 # --------------------------------------------------------------------------
-# Rawfile parsing (ngspice ASCII, Flags: complex)
+# Rawfile vectors (ngspice ASCII, Flags: complex). The parser itself,
+# `parse_ascii_complex_raw`, lives in `sim/harness.py` (issue #573) and is
+# imported above under its original name for the sibling drivers.
 # --------------------------------------------------------------------------
-
-
-def parse_ascii_complex_raw(text: str) -> dict[str, np.ndarray]:
-    """Parse an ngspice ASCII `.ac` rawfile into {vector name: complex array}.
-
-    Raises ValueError on anything malformed (no header, wrong value count,
-    non-finite numbers): bad data must fail loudly, never extrapolate.
-    """
-    if "Flags: complex" not in text:
-        raise ValueError("rawfile is not a complex (ac) rawfile")
-    m = re.search(r"No\. Variables:\s*(\d+)", text)
-    p = re.search(r"No\. Points:\s*(\d+)", text)
-    if not m or not p or "Variables:" not in text or "Values:" not in text:
-        raise ValueError("rawfile header incomplete")
-    nvar, npts = int(m.group(1)), int(p.group(1))
-    head, _, body = text.partition("Values:")
-    names = re.findall(r"^\t\d+\t(\S+)\t", head.split("Variables:", 1)[1], re.M)
-    if len(names) != nvar:
-        raise ValueError(f"rawfile declares {nvar} variables, found {len(names)}")
-    pairs = re.findall(r"([-+0-9.eE]+|nan|inf|-inf),([-+0-9.eE]+|nan|inf|-inf)", body)
-    if len(pairs) != nvar * npts:
-        raise ValueError(
-            f"rawfile has {len(pairs)} values, expected {nvar} x {npts} = {nvar * npts}"
-        )
-    arr = np.array([complex(float(a), float(b)) for a, b in pairs]).reshape(npts, nvar)
-    if not np.all(np.isfinite(arr)):
-        raise ValueError("rawfile contains non-finite values")
-    return {n.lower(): arr[:, i] for i, n in enumerate(names)}
 
 
 def differential_gain(vec: dict[str, np.ndarray]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
