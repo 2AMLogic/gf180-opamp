@@ -1306,8 +1306,8 @@ class TestLvsRequestBytes(unittest.TestCase):
                          files)
         for name in files:
             with self.subTest(request=name):
-                self.assertEqual((scratch / "evidence" / name).read_text(),
-                                 (committed / "evidence" / name).read_text())
+                self.assertEqual((scratch / "evidence" / name).read_bytes(),
+                                 (committed / "evidence" / name).read_bytes())
         for control in (scratch / "evidence").glob("*.negctl-*.lvs.klt.request.json"):
             cell, _, rest = control.name.partition(".negctl-")
             with self.subTest(control=control.name):
