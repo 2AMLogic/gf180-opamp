@@ -41,8 +41,10 @@ waypoint math and the rounding of intermediate pin coordinates.
 The KLayout LVS request of step 6 comes from the pilot's own builder,
 pilot.lvs_request (issue #565), given the stage's declared pins and the deck
 options it extracted with; the comparison options stay with the caller
-(lvs_compare_parameters), and the negative control is that request with
-only the reference netlist changed.
+(lvs_compare_parameters). The negative control is written and run from that
+request by the pilot's shared runner, pilot.run_neg_control (issue #569):
+a copy with only the reference netlist changed, so the layout, pins, deck
+and comparison options are the positive's own.
 
 Offline tests: layout/pilot/tools/test_pilot.py (stubbed klt, stubbed
 measure_bbox_um). Do not call directly -- a stage tool's regen.sh pins the
@@ -306,15 +308,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
 
     # --- 7. negative control: same GDS, one reference parameter wrong ----------
     nc_text, ctl_fields = build_neg_control(cards, true_ref)
-    stem = "%s.negctl-%s" % (cell, ctl_fields["altered_parameter"])
-    with open(os.path.join(stage_dir, "ref/%s.klt.spice" % stem), "w") as f:
-        f.write(nc_text)
-    nc_req = dict(lvs_req, reference=dict(lvs_req["reference"],
-                                          netlist="../ref/%s.klt.spice" % stem))
-    with open(os.path.join(stage_dir, "evidence/%s.lvs.klt.request.json" % stem), "w") as f:
-        json.dump(nc_req, f, indent=2)
-    ncenv, rc = pilot.klt(["lvs", "evidence/%s.lvs.klt.request.json" % stem],
-                          stage_dir, "evidence/%s.lvs.klt.json" % stem, ok_rc=(0, 3))
+    ncenv, rc, nc_ref, nc_req, nc_out = pilot.run_neg_control(
+        cell, ctl_fields["altered_parameter"], nc_text, lvs_req, stage_dir)
     cec = ncenv.get("category_error_counts") or {}
     ctl = dict(ctl_fields)
     ctl.update({
@@ -326,9 +321,7 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
         "layout_sha256_matches_positive":
             pilot.layout_sha256_matches(ncenv.get("environment") or {},
                                         lvs.get("environment") or {}),
-        "reference_netlist": "ref/%s.klt.spice" % stem,
-        "request": "evidence/%s.lvs.klt.request.json" % stem,
-        "evidence": "evidence/%s.lvs.klt.json" % stem})
+        "reference_netlist": nc_ref, "request": nc_req, "evidence": nc_out})
     ctl["tripped"] = pilot.control_tripped(ctl)
     results["negative_control"] = ctl
     if not ctl["tripped"]:

@@ -17,6 +17,8 @@ Per cell:
      deliberately wrong.  It must report a `device.property` error; if a
      control reports `match` the regeneration exits non-zero, because then a
      passing LVS would no longer prove the compared dimensions agree.
+     The control's request is the positive request with only the reference
+     netlist changed (run_neg_control), so it can differ in nothing else.
 Outputs are deterministic (no timestamps) and written under layout/pilot/.
 """
 import hashlib
@@ -388,6 +390,30 @@ def lvs_request(cell, gds, ref_path, opts, deck_options=None, declared_pins=None
             "options": opts}
 
 
+def run_neg_control(cell, param, nc_text, lvs_req, cwd):
+    """Write and run one LVS negative control (issue #569) from the positive
+    request `lvs_req`: the caller's reference `nc_text` goes to
+    ref/<cell>.negctl-<param>.klt.spice, the control's request is a copy of
+    `lvs_req` with only the reference netlist changed, and `klt lvs` runs on
+    that copy with the positive run's accepted exit codes. The layout, pins,
+    deck and comparison options are read from the positive request itself,
+    never assembled a second time, so a control cannot vary the comparison
+    setup along with the reference. Returns (the klt evidence envelope, rc,
+    the reference netlist path, the request path, the evidence path), the
+    paths relative to `cwd`."""
+    stem = "%s.negctl-%s" % (cell, param)
+    nc_ref = "ref/%s.klt.spice" % stem
+    nc_req = "evidence/%s.lvs.klt.request.json" % stem
+    nc_out = "evidence/%s.lvs.klt.json" % stem
+    with open(os.path.join(cwd, nc_ref), "w") as f:
+        f.write(nc_text)
+    with open(os.path.join(cwd, nc_req), "w") as f:
+        json.dump(dict(lvs_req, reference=dict(lvs_req["reference"], netlist="../" + nc_ref)),
+                  f, indent=2)
+    env, rc = klt(["lvs", nc_req], cwd, nc_out, ok_rc=(0, 3))
+    return env, rc, nc_ref, nc_req, nc_out
+
+
 def port_label(name, mapping):
     """The label `mapping` gives a generator port: an exact key match, or a
     prefix match for a key ending in '*'; None when no key applies. The last
@@ -481,8 +507,9 @@ def main():
         opts = {"combine_devices": True}
         if compare:
             opts["compare_parameters"] = compare
-        json.dump(lvs_request(cell, gds, ref_k, opts, deck_options=DECK_OPTIONS),
-                  open(os.path.join(PILOT, "evidence/%s.lvs.klt.request.json" % cell), "w"), indent=2)
+        lvs_req = lvs_request(cell, gds, ref_k, opts, deck_options=DECK_OPTIONS)
+        json.dump(lvs_req, open(os.path.join(PILOT, "evidence/%s.lvs.klt.request.json" % cell), "w"),
+                  indent=2)
         d, rc = klt_json(["lvs", "evidence/%s.lvs.klt.request.json" % cell],
                          "evidence/%s.lvs.klt.json" % cell, ok_rc=(0, 3))
         ev["lvs_klt"] = {"status": d.get("status"), "mismatch_count": d.get("mismatch_count"),
@@ -495,14 +522,8 @@ def main():
         if nc:
             param, wrong = nc["param"], nc["wrong"]
             true_value = prm[param]
-            stem = "%s.negctl-%s" % (cell, param)
-            nc_ref = "ref/%s.klt.spice" % stem
-            open(os.path.join(PILOT, nc_ref), "w").write(negctl_ref_text(cell, kind, model, prm, param, wrong))
-            nc_req = "evidence/%s.lvs.klt.request.json" % stem
-            nc_out = "evidence/%s.lvs.klt.json" % stem
-            json.dump(lvs_request(cell, gds, nc_ref, opts, deck_options=DECK_OPTIONS),
-                      open(os.path.join(PILOT, nc_req), "w"), indent=2)
-            d, rc = klt_json(["lvs", nc_req], nc_out, ok_rc=(0, 3))
+            d, rc, nc_ref, nc_req, nc_out = run_neg_control(
+                cell, param, negctl_ref_text(cell, kind, model, prm, param, wrong), lvs_req, PILOT)
             nc_env = d.get("environment") or {}
             cec = d.get("category_error_counts") or {}
             nc_sha = nc_env.get("layout_sha256")
@@ -534,10 +555,11 @@ def main():
               open(os.path.join(PILOT, "results.json"), "w"), indent=2)
 
     # The gate: a passing LVS only means something if a wrong dimension fails.
-    # klt_json tolerates rc 0, so a control that wrongly matched would otherwise
-    # pass unnoticed -- and "some mismatch appeared" is too weak, because the
-    # perturbation also raises device.unmatched / net.unmatched entries.  Require
-    # a device.property error specifically, against a byte-identical layout.
+    # The control's klt call tolerates rc 0 (ok_rc 0 or 3, as the positive's),
+    # so a control that wrongly matched would otherwise pass unnoticed -- and
+    # "some mismatch appeared" is too weak, because the perturbation also
+    # raises device.unmatched / net.unmatched entries.  Require a
+    # device.property error specifically, against a byte-identical layout.
     not_run = [c for c in sorted(NEG_CONTROLS) if c not in {x["cell"] for x in controls}]
     failed = [c for c in controls if not c["tripped"]]
     for c in failed:
