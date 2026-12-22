@@ -2,8 +2,8 @@
 """Tests for the layout-pilot negative-control gate predicate (issue #338),
 the shared 7-step composed-layout stage pipeline (issue #445), the shared
 compose-request mechanics (issue #542), the shared schematic-to-generator
-parameter builders (issue #519) and the shared negative-control reference
-mutation (issue #559).
+parameter builders (issue #519), the shared negative-control reference
+mutation (issue #559) and the shared KLayout LVS request builder (issue #565).
 
 No simulator, no klt, no PDK, no network: the gate's tripped predicate is a
 pure function, exercised on inline dicts, plus one check that it reproduces
@@ -17,7 +17,10 @@ bind the three pure builders and every producer (pilot main, both stage
 tools) to the committed results records byte for byte. The reference-mutation
 tests exercise the shared card-parameter replacement on inline cards and
 both stage tools' negative-control callbacks on scratch copies of their
-committed references.
+committed references. The LVS-request tests replay every producer (pilot
+main, both stage tools' main) offline in a scratch directory on its
+committed evidence and bind the requests it writes to the committed LVS
+request files byte for byte.
 
     python3 layout/pilot/tools/test_pilot.py   # or: python3 -m unittest
 """
@@ -1035,11 +1038,11 @@ def first_stage_min_pitch():
                              side_effect=lambda params: mins[params["flavor"]])
 
 
-def builder_spies(stack):
-    """Every shared builder wrapped, so a test can see which producer called
-    it with what."""
+def builder_spies(stack, names=BUILDER_NAMES):
+    """Every named shared helper of the pilot module wrapped, so a test can
+    see which producer called it with what."""
     return {n: stack.enter_context(mock.patch.object(pilot, n, wraps=getattr(pilot, n)))
-            for n in BUILDER_NAMES}
+            for n in names}
 
 
 class TestSharedGeneratorParams(unittest.TestCase):
@@ -1120,46 +1123,10 @@ class TestSharedGeneratorParams(unittest.TestCase):
         self.assertEqual(spies["res_array_params"].call_args_list,
                          [mock.call(CARDS["XRZ"][2], "ppolyf_u_1k")])
 
-    def _run_pilot_main(self):
-        """pilot.main() offline in a scratch PILOT dir holding a copy of
-        cells.json (main() wipes gds/ ref/ extracted/ evidence/ before it
-        generates): klt_json and add_labels stubbed, every builder wrapped.
-        Returns (cell, generator, --params) per `klt gen` call in cells.json
-        order, and the builder spies. main() ends at its gate with SystemExit
-        -- the controls cannot trip on stub envelopes -- after every cell
-        generated."""
-        gens = []
-
-        def fake_klt_json(args, out_path, ok_rc=(0,)):
-            if args[0] == "gen":
-                gens.append((args[args.index("--cell-name") + 1], args[1],
-                             args[args.index("--params") + 1]))
-                with open(os.path.join(pilot.PILOT, args[args.index("-o") + 1]), "wb") as f:
-                    f.write(b"x")
-                return {"bbox_um": {"x0": 0.0, "y0": 0.0, "x1": 1.0, "y1": 1.0},
-                        "ports": [], "provenance": {}}, 0
-            return {"status": "mismatch", "error_count": 1,
-                    "category_error_counts": {"device.property": 1},
-                    "environment": {}}, 3
-
-        tmp = tempfile.mkdtemp(prefix="pilot-main-")
-        self.addCleanup(shutil.rmtree, tmp, True)
-        shutil.copy(HERE.parent / "cells.json", tmp)
-        with contextlib.ExitStack() as stack:
-            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
-            stack.enter_context(mock.patch.object(pilot, "PILOT", tmp))
-            stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
-            stack.enter_context(mock.patch.object(pilot, "klt_json", fake_klt_json))
-            stack.enter_context(mock.patch.object(pilot, "add_labels", lambda *a, **k: 0))
-            spies = builder_spies(stack)
-            with self.assertRaises(SystemExit):
-                pilot.main()
-        return gens, spies
-
     def test_pilot_generates_every_cell_through_the_shared_builders(self):
         """main() hands klt the builders' output verbatim: one gen per cell,
         its --params text equal to the committed gen_params."""
-        gens, spies = self._run_pilot_main()
+        _, gens, spies = run_pilot_main(self)
         cells = PILOT_RESULTS["cells"]
         self.assertEqual([(c, g) for c, g, _ in gens],
                          [(c["cell"], GENERATOR_OF[c["kind"]]) for c in cells])
@@ -1173,6 +1140,232 @@ class TestSharedGeneratorParams(unittest.TestCase):
                          [mock.call(CARDS["XCC"][2])])
         self.assertEqual(spies["res_array_params"].call_args_list,
                          [mock.call(CARDS["XRZ"][2], "ppolyf_u_1k")])
+
+
+def run_pilot_main(case, names=BUILDER_NAMES):
+    """pilot.main() offline in a scratch PILOT dir holding a copy of
+    cells.json (main() wipes gds/ ref/ extracted/ evidence/ before it
+    generates): klt_json and add_labels stubbed, every helper named in
+    `names` wrapped. Returns (the scratch dir, (cell, generator, --params)
+    per `klt gen` call in cells.json order, the spies). main() ends at its
+    gate with SystemExit -- the controls cannot trip on stub envelopes --
+    after every cell generated and every LVS request written."""
+    gens = []
+
+    def fake_klt_json(args, out_path, ok_rc=(0,)):
+        if args[0] == "gen":
+            gens.append((args[args.index("--cell-name") + 1], args[1],
+                         args[args.index("--params") + 1]))
+            with open(os.path.join(pilot.PILOT, args[args.index("-o") + 1]), "wb") as f:
+                f.write(b"x")
+            return {"bbox_um": {"x0": 0.0, "y0": 0.0, "x1": 1.0, "y1": 1.0},
+                    "ports": [], "provenance": {}}, 0
+        return {"status": "mismatch", "error_count": 1,
+                "category_error_counts": {"device.property": 1},
+                "environment": {}}, 3
+
+    tmp = tempfile.mkdtemp(prefix="pilot-main-")
+    case.addCleanup(shutil.rmtree, tmp, True)
+    shutil.copy(HERE.parent / "cells.json", tmp)
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(mock.patch.object(pilot, "PILOT", tmp))
+        stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
+        stack.enter_context(mock.patch.object(pilot, "klt_json", fake_klt_json))
+        stack.enter_context(mock.patch.object(pilot, "add_labels", lambda *a, **k: 0))
+        spies = builder_spies(stack, names)
+        with case.assertRaises(SystemExit):
+            pilot.main()
+    return tmp, gens, spies
+
+
+# ------------------------------------------------- shared LVS request (#565) ---
+
+class TestLvsRequest(unittest.TestCase):
+    """pilot.lvs_request (issue #565): the one serialization of the KLayout
+    LVS request -- the schema and engine, the '../' relative layout and
+    reference paths, the subckt-call reference form -- that the pilot and
+    the shared stage runner both call, where each spelled the shape out
+    itself. Deck options and declared pins are written into the layout entry
+    only when the caller passes them, after the top and in that order; the
+    comparison options are the caller's, passed through as given."""
+
+    def test_without_deck_options_or_pins(self):
+        req = pilot.lvs_request("c", "gds/c.gds", "ref/c.klt.spice",
+                                {"combine_devices": True})
+        self.assertEqual(json.dumps(req), json.dumps({
+            "schema": "klt.lvs.request/1", "engine": "klayout",
+            "layout": {"file": "../gds/c.gds", "deck": "gf180mcu", "top": "c"},
+            "reference": {"netlist": "../ref/c.klt.spice", "top": "c",
+                          "form": "subckt-call"},
+            "options": {"combine_devices": True}}))
+
+    def test_deck_options_and_declared_pins_follow_the_top(self):
+        req = pilot.lvs_request("c", "gds/c.gds", "ref/c.klt.spice", {},
+                                deck_options={"poly_res": "1k"},
+                                declared_pins=["a", "b"])
+        self.assertEqual(json.dumps(req["layout"]),
+                         '{"file": "../gds/c.gds", "deck": "gf180mcu", "top": "c", '
+                         '"deck_options": {"poly_res": "1k"}, '
+                         '"declared_pins": ["a", "b"]}')
+
+    def test_copies_the_callers_containers(self):
+        deck_options, pins = {"poly_res": "1k"}, ["a"]
+        req = pilot.lvs_request("c", "gds/c.gds", "ref/c.klt.spice", {},
+                                deck_options=deck_options, declared_pins=pins)
+        deck_options["poly_res"] = "2k"
+        pins.append("b")
+        self.assertEqual(json.dumps(req["layout"]),
+                         '{"file": "../gds/c.gds", "deck": "gf180mcu", "top": "c", '
+                         '"deck_options": {"poly_res": "1k"}, "declared_pins": ["a"]}')
+
+
+#: the module attribute each stage tool's main() names its stage directory by
+STAGE_DIR_ATTR = {"first_stage": "FIRST", "output_stage": "STAGE"}
+
+
+class ReplayKlt:
+    """pilot.klt stand-in for a production stage main() run offline: each
+    verb answers with the envelope klt committed for that very call (the
+    pipeline names every evidence file it writes) and leaves the files the
+    pipeline reads back: the per-block GDS, the routed GDS (the committed
+    bytes, so the sha256 bindings hold against the committed DRC, extract
+    and LVS envelopes) and the extracted netlist. The LVS requests are the
+    one evidence the pipeline composes itself, so they are what the replay
+    reproduces rather than replays. A call that names no evidence file is
+    preflight_engine's scratch probe."""
+
+    def __init__(self, name, cell):
+        self.stage = HERE.parent.parent / name
+        self.cell = cell
+
+    def __call__(self, args, cwd, out_path=None, ok_rc=(0,)):
+        verb = args[0]
+        if out_path is None:
+            with open(args[args.index("-o") + 1], "wb") as f:
+                f.write(DUMMY_GDS)
+            return {"provenance": {}}, 0
+        envelope = json.loads((self.stage / out_path).read_text())
+        if verb == "gen":
+            with open(os.path.join(cwd, args[args.index("-o") + 1]), "wb") as f:
+                f.write(DUMMY_GDS)
+            return envelope, 0
+        if verb == "gen-compose":
+            if ".placed." in out_path:
+                return envelope, 3
+            with open(os.path.join(cwd, "gds/%s.gds" % self.cell), "wb") as f:
+                f.write((self.stage / "gds" / ("%s.gds" % self.cell)).read_bytes())
+            return envelope, 0
+        if verb == "extract":
+            with open(os.path.join(cwd, args[args.index("-o") + 1]), "wb") as f:
+                f.write((self.stage / args[args.index("-o") + 1]).read_bytes())
+            return envelope, 0
+        assert verb in ("deck", "drc", "lvs"), args
+        return envelope, 3 if verb == "lvs" and "negctl" in out_path else 0
+
+
+def replay_stage_main(case, name, mod, wrapped=()):
+    """A stage tool's main() -- the shared pipeline with its production
+    hooks and constants -- run offline in a scratch stage directory on
+    ReplayKlt's committed envelopes (first_stage's pitch probe answered
+    from its committed report). Returns (the scratch directory, the spies
+    on the wrapped pilot helpers)."""
+    d = Path(tempfile.mkdtemp(prefix="stage-main-"))
+    case.addCleanup(shutil.rmtree, d, True)
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(mock.patch.object(mod, STAGE_DIR_ATTR[name], str(d)))
+        stack.enter_context(mock.patch.object(pilot, "klt", ReplayKlt(name, mod.CELL)))
+        stack.enter_context(mock.patch.object(pilot, "measure_bbox_um",
+                                              return_value=dict(FAKE_BBOX)))
+        stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
+        if name == "first_stage":
+            stack.enter_context(first_stage_min_pitch())
+        spies = builder_spies(stack, wrapped)
+        mod.main()
+    return d, spies
+
+
+class TestLvsRequestBytes(unittest.TestCase):
+    """The LVS request builder shared through pilot.lvs_request (issue #565)
+    must keep every producer byte-faithful. Each production entry point run
+    offline in a scratch directory writes exactly its committed LVS request
+    files -- schema, layout path, deck options, declared pins, reference
+    path and comparison options, key order and indentation included: the
+    pilot's seven positives and three controls, and the positive and the
+    control request of each routed stage. Every control request is its
+    positive's with only the reference netlist changed: the same GDS,
+    compared against the perturbed reference."""
+
+    def _assert_reproduced(self, scratch, committed, count):
+        files = sorted(p.name
+                       for p in (committed / "evidence").glob("*.lvs.klt.request.json"))
+        self.assertEqual(len(files), count)
+        self.assertEqual(sorted(p.name
+                                for p in (scratch / "evidence").glob("*.lvs.klt.request.json")),
+                         files)
+        for name in files:
+            with self.subTest(request=name):
+                self.assertEqual((scratch / "evidence" / name).read_text(),
+                                 (committed / "evidence" / name).read_text())
+        for control in (scratch / "evidence").glob("*.negctl-*.lvs.klt.request.json"):
+            cell, _, rest = control.name.partition(".negctl-")
+            with self.subTest(control=control.name):
+                ctl_req = json.loads(control.read_text())
+                pos_req = json.loads(
+                    control.with_name("%s.lvs.klt.request.json" % cell).read_text())
+                self.assertEqual(ctl_req, dict(
+                    pos_req, reference=dict(
+                        pos_req["reference"],
+                        netlist="../ref/%s.negctl-%s.klt.spice" % (cell, rest.split(".", 1)[0]))))
+
+    def test_pilot_requests(self):
+        scratch, _, _ = run_pilot_main(self, names=())
+        self._assert_reproduced(Path(scratch), HERE.parent, 10)
+
+    def test_first_stage_requests(self):
+        scratch, _ = replay_stage_main(self, "first_stage", first_stage)
+        self._assert_reproduced(scratch, HERE.parent.parent / "first_stage", 2)
+
+    def test_output_stage_requests(self):
+        scratch, _ = replay_stage_main(self, "output_stage", output_stage)
+        self._assert_reproduced(scratch, HERE.parent.parent / "output_stage", 2)
+
+
+class TestLvsRequestProducers(unittest.TestCase):
+    """Every producer takes its requests from pilot.lvs_request, not from a
+    private copy of the request shape: the pilot's main() for each positive
+    and each control, with the poly resistor deck option and no declared
+    pins; the shared stage runner once per run (the control derives from the
+    positive request), with the stage's declared pins and the deck options
+    it extracted with, if any. The comparison options stay with the
+    caller."""
+
+    def test_pilot_main_builds_each_request_through_the_builder(self):
+        _, _, spies = run_pilot_main(self, names=("lvs_request",))
+        deck = {"poly_res": "1k"}
+        want = []
+        for cell in (c["cell"] for c in PILOT_RESULTS["cells"]):
+            gds = "gds/%s.gds" % cell
+            want.append(mock.call(cell, gds, "ref/%s.klt.spice" % cell, mock.ANY,
+                                  deck_options=deck))
+            nc = pilot.NEG_CONTROLS.get(cell)
+            if nc:
+                want.append(mock.call(
+                    cell, gds, "ref/%s.negctl-%s.klt.spice" % (cell, nc["param"]),
+                    mock.ANY, deck_options=deck))
+        self.assertEqual(spies["lvs_request"].call_args_list, want)
+
+    def test_stage_runner_builds_its_request_through_the_builder(self):
+        for name, mod, deck in (("first_stage", first_stage, None),
+                                ("output_stage", output_stage, {"poly_res": "1k"})):
+            with self.subTest(stage=name):
+                _, spies = replay_stage_main(self, name, mod, ("lvs_request",))
+                cell = mod.CELL
+                self.assertEqual(spies["lvs_request"].call_args_list, [mock.call(
+                    cell, "gds/%s.gds" % cell, "ref/%s.klt.spice" % cell,
+                    {"combine_devices": True, "compare_parameters": mod.COMPARE_PARAMETERS},
+                    deck_options=deck, declared_pins=mod.SUBNET_PORTS.split())])
 
 
 if __name__ == "__main__":

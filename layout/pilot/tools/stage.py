@@ -38,6 +38,12 @@ legs, in the order the stage names or the placed request's own). The
 routing plan itself stays in the stage hook: layer assignments, lanes,
 waypoint math and the rounding of intermediate pin coordinates.
 
+The KLayout LVS request of step 6 comes from the pilot's own builder,
+pilot.lvs_request (issue #565), given the stage's declared pins and the deck
+options it extracted with; the comparison options stay with the caller
+(lvs_compare_parameters), and the negative control is that request with
+only the reference netlist changed.
+
 Offline tests: layout/pilot/tools/test_pilot.py (stubbed klt, stubbed
 measure_bbox_um). Do not call directly -- a stage tool's regen.sh pins the
 tool environment and checks the tool/PDK identities before the tool is
@@ -274,18 +280,11 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
     results["extract"] = {"status": ext.get("status"), "device_counts": ext.get("device_counts"),
                           "pins": got_pins}
 
-    layout = {"file": "../gds/%s.gds" % cell, "deck": DECK, "top": cell}
-    if extract_deck_options:
-        layout["deck_options"] = dict(o.split("=", 1) for o in extract_deck_options)
-    layout["declared_pins"] = list(interface_pins)
-    lvs_req = {
-        "schema": "klt.lvs.request/1", "engine": "klayout",
-        "layout": layout,
-        "reference": {"netlist": "../ref/%s.klt.spice" % cell, "top": cell,
-                      "form": "subckt-call"},
-        "options": {"combine_devices": True,
-                    "compare_parameters": lvs_compare_parameters},
-    }
+    lvs_req = pilot.lvs_request(
+        cell, "gds/%s.gds" % cell, "ref/%s.klt.spice" % cell,
+        {"combine_devices": True, "compare_parameters": lvs_compare_parameters},
+        deck_options=dict(o.split("=", 1) for o in extract_deck_options) or None,
+        declared_pins=interface_pins)
     with open(os.path.join(stage_dir, "evidence/%s.lvs.klt.request.json" % cell), "w") as f:
         json.dump(lvs_req, f, indent=2)
     lvs, rc = pilot.klt(["lvs", "evidence/%s.lvs.klt.request.json" % cell],
