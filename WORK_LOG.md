@@ -264,13 +264,3 @@ Merged pull requests and closed issues recorded by Guide.
 - **PR #272**: feat(sim): store new run evidence in the artifact store, commit manifests
 - **Issue #271** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
 
-### 2026-10-20
-
-- **PR #269**: refactor(sim): share the MC mismatch-switch guard in harness
-- **Issue #226** (closed): Consolidate duplicated sw_stat_mismatch switch guard across four MC runners into sim/harness.py
-- **PR #267**: docs(spec): add noise/offset consumer-derived requirement basis (DR-0007 draft)
-
-### 2026-10-19
-
-- **PR #264**: sim: staged-model f6eeac7 re-runs of gain-gbw-pm-mc and cmrr; stage client models inside run_klt_retrying
-

@@ -3,7 +3,7 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T21:15:33Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T00:13:45Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -16,6 +16,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
 - **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence
+- **#562**: main is red: Stage A test_stage_a.py calls classify() with the pre-#557 signature
 
 ## Important
 
@@ -44,13 +45,14 @@ Human-approved issues (`loom:issue`) ready for implementation — excluding held
 Issues currently being built (`loom:building`).
 
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
-- **#552**: Require a measured plateau rejection for the buck-load isolation control
+- **#559**: Share instance-scoped LVS negative-control reference mutation
+- **#562**: main is red: Stage A test_stage_a.py calls classify() with the pre-#557 signature
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#556**: fix(sim): report a missing or unusable buck-load isolation control
+- **#563**: fix(sim): pass region check arguments in Stage A isolation tests
 
 ## Approved (Awaiting Merge)
 
@@ -66,10 +68,11 @@ Issues carrying `loom:curated`.
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(curated)*
 - **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence *(curated)*
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)*
+- **#562**: main is red: Stage A test_stage_a.py calls classify() with the pre-#557 signature *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#559**: Share instance-scoped LVS negative-control reference mutation *(hermit)*
+_None._
 
 ## Epics
 
@@ -80,14 +83,14 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 2 |
-| Very important | 1 |
+| Very important | 2 |
 | Important | 5 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 2 |
-| Curated | 3 |
-| Architect / Hermit proposals | 1 |
+| Curated | 4 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
