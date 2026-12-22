@@ -53,8 +53,16 @@ loop against the consumer's own published nominal point), wall time over twice t
 estimate, a refused runner gate. A job that returns no unit at all writes no record. The
 per-unit logs and rawfiles go to the artifact store (issue #271); the record, snapshot, plots
 and manifest are committed, append-only. The model library is the worker's own `$PDK_ROOT`
-tree, checked by its SOURCES stamp; `--smoke` runs the nominal point's units locally and must
-reproduce the Stage A record before anything is submitted.
+tree, checked by its SOURCES stamp (klt's `sources-sha256` scheme, the `open_pdks` token
+against the pin, and klt's own comparison); `--smoke` runs the nominal point's units locally and
+must reproduce the Stage A record before anything is submitted.
+
+`--collected DIR --collected-note TEXT` writes the record from a run this driver already
+collected (the `--keep-work` directory of an earlier invocation) instead of submitting again:
+for when further submits are refused and DR-0008's two-re-submit limit is spent. Nothing is
+re-simulated. The plan is re-rendered and the directory is checked against it first (the
+request it was submitted with, every collected deck byte for byte, the report's unit count);
+the record then states the job, the two file times of the kept directory, and the note.
 
 ## Files
 
@@ -87,6 +95,7 @@ python3 sim/buck-load-gbw-pm/run_stage_a.py       # needs ngspice + the pinned g
 python3 sim/buck-load-gbw-pm/run_stage_b.py --smoke     # nominal point, local: needs klt, ngspice, the PDK
 python3 sim/buck-load-gbw-pm/run_stage_b.py --dry-run   # renders + validates the 452-unit request; submits nothing
 python3 sim/buck-load-gbw-pm/run_stage_b.py       # the batch: klt with the fleet, the artifact broker; mints a record
+python3 sim/buck-load-gbw-pm/run_stage_b.py --collected DIR --collected-note "why"   # record a run already collected (see below)
 ```
 
 Exit 0 for a valid result or a finding; 1 for a bench fault (fix and re-run under

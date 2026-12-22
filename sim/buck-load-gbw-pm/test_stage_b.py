@@ -89,11 +89,30 @@ PIN = S.PINNED_PDK_REV
 
 def fake_pdk(tmp: Path) -> B.Pdk:
     (tmp / "SOURCES").write_text(f"open_pdks {PIN}\n")
+    (tmp / "libs.tech" / "ngspice").mkdir(parents=True, exist_ok=True)
+    (tmp / "libs.tech" / "ngspice" / "design.ngspice").write_text("* PDK globals\n")
     return B.Pdk(tmp, "gf180mcuD", "test")
 
 
+def kept_run(d: Path, **kw):
+    """A `--keep-work` directory as `main()` leaves it: the staged plan, the request, and
+    klt's collected `out/` with its `report.json`."""
+    units = B.plan_units("gf180mcuD")
+    pdk = fake_pdk(d)
+    work = d / "kw"
+    req = B.write_plan(work, units, pdk, fake_args())
+    (work / "out.request.json").write_text(json.dumps(req, indent=2))  # what `run_klt` stages
+    report = write_collection(work / "out", units, **kw)
+    report["environment"] = {"remote": fake_remote(pdk)}
+    for u in units:
+        (work / "out" / u.id).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(work / f"{u.id}.cir", work / "out" / u.id / f"{u.id}.cir")
+    (work / "out" / "report.json").write_text(json.dumps(report))  # what klt writes on completion
+    return work, units, req
+
+
 def fake_report(units, ran=None) -> dict:
-    return {"mode": "decks", "status": "pass", "units": [
+    return {"mode": "decks", "status": "pass", "unit_count": len(units), "units": [
         {"id": u.id, "status": "pass" if (ran is None or ran.get(u.id, True)) else "error", "exit_code": 0,
          "deck_sha256": hashlib.sha256(u.deck.encode()).hexdigest(), "outputs": list(u.outputs), "missing_outputs": []}
         for u in units]}
@@ -636,10 +655,7 @@ class EndToEnd(unittest.TestCase):
             retained = root / "corners" / B.STAGE_A_RECORD  # the Stage A trace the nominal check reads
             retained.mkdir(parents=True)
             shutil.copyfile(RETAINED / "ac_nominal.dat", retained / "ac_nominal.dat")
-            fake_pdk(d)
-            (d / "libs.tech" / "ngspice").mkdir(parents=True)
-            pdk = B.Pdk(d, "gf180mcuD", "test")
-            (d / "libs.tech" / "ngspice" / "design.ngspice").write_text("* PDK globals\n")
+            pdk = fake_pdk(d)
 
             def fake_submit(req, work, outdir, args, env=None):
                 self.assertEqual(args.backend, "batch")
@@ -671,15 +687,53 @@ class EndToEnd(unittest.TestCase):
             self.assertIn("points: 45 of 45 valid", out.getvalue())
             self.assertIn("klt-test", out.getvalue())
 
+    def test_collected_run_is_recorded_without_a_new_submission(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            root = d / "buck-load-gbw-pm"
+            for sub in ("records", "netlist-snapshots"):
+                (root / sub).mkdir(parents=True)
+            retained = root / "corners" / B.STAGE_A_RECORD
+            retained.mkdir(parents=True)
+            shutil.copyfile(RETAINED / "ac_nominal.dat", retained / "ac_nominal.dat")
+            pdk = fake_pdk(d)
+            units = B.plan_units("gf180mcuD")
+            kw = d / "kw"
+
+            def fake_submit(req, work, outdir, args, env=None):
+                (work / "out.request.json").write_text(json.dumps(req, indent=2))  # run_klt's staging
+                report = write_collection(outdir, units)
+                report["environment"] = {"remote": fake_remote(pdk)}
+                for u in units:
+                    shutil.copyfile(work / f"{u.id}.cir", outdir / u.id / f"{u.id}.cir")
+                (outdir / "report.json").write_text(json.dumps(report))
+                return report
+
+            with contextlib.redirect_stdout(io.StringIO()), \
+                    mock.patch.object(B, "HERE", root), mock.patch.object(B, "find_pdk", return_value=pdk), \
+                    mock.patch.object(B, "klt_version", return_value="klt-test"), \
+                    mock.patch.object(B, "ngspice_version", return_value="ngspice-test"), \
+                    mock.patch.object(B, "claim_run_paths", lambda base, record: S.claim_record_paths(base, record)), \
+                    mock.patch.object(B, "finalize_run_evidence", mock.Mock(return_value=None)):
+                with mock.patch.object(B, "submit", fake_submit):
+                    self.assertEqual(B.main(["--keep-work", str(kw)]), 0)
+                with mock.patch.object(B, "submit", mock.Mock(side_effect=AssertionError("must not submit"))):
+                    self.assertEqual(B.main(["--collected", str(kw), "--collected-note", "the fleet refused two launches"]), 0)
+            recs = sorted((root / "records").glob("*.md"))
+            self.assertEqual(len(recs), 2)
+            md = recs[-1].read_text()
+            self.assertIn("**Written from a collected run** (`--collected`)", md)
+            self.assertIn("Why: the fleet refused two launches", md)
+            self.assertIn("from request to collection (file times of the kept directory)", md)
+            self.assertIn("**45 of 45 points valid** (valid 45); no stop rule was hit.", md)
+
     def test_main_exits_two_when_no_unit_comes_back(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             root = d / "buck-load-gbw-pm"
             for sub in ("records", "netlist-snapshots"):
                 (root / sub).mkdir(parents=True)
-            (d / "libs.tech" / "ngspice").mkdir(parents=True)
-            (d / "libs.tech" / "ngspice" / "design.ngspice").write_text("* g\n")
-            pdk = B.Pdk(d, "gf180mcuD", "test")
+            pdk = fake_pdk(d)
             refused = {"status": "error", "units": [{"id": "u", "status": "error", "diagnostics": [
                 {"code": "batch_job_failed", "message": "batch_runner_version_mismatch"}]}], "environment": {}}
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err, \
@@ -699,9 +753,7 @@ class EndToEnd(unittest.TestCase):
             root = d / "buck-load-gbw-pm"
             for sub in ("records", "netlist-snapshots"):
                 (root / sub).mkdir(parents=True)
-            (d / "libs.tech" / "ngspice").mkdir(parents=True)
-            (d / "libs.tech" / "ngspice" / "design.ngspice").write_text("* PDK globals\n")
-            pdk = B.Pdk(d, "gf180mcuD", "test")
+            pdk = fake_pdk(d)
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err, \
                     mock.patch.object(B, "HERE", root), mock.patch.object(B, "find_pdk", return_value=pdk), \
                     mock.patch.object(B, "klt_version", return_value="klt-test"), \
@@ -710,6 +762,44 @@ class EndToEnd(unittest.TestCase):
                 self.assertEqual(B.main([]), 2)
             self.assertIn("NO RECORD WRITTEN", err.getvalue())
             self.assertEqual(list((root / "records").iterdir()), [])
+
+
+class Collected(unittest.TestCase):
+    """`--collected`: a record from a run this driver already collected, checked against the plan."""
+
+    def test_accepted_when_it_is_this_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            work, units, req = kept_run(d)
+            fresh = d / "fresh"
+            report, prov = B.reuse_collected(work, fresh, B.write_plan(fresh, units, fake_pdk(d), fake_args()), units)
+            self.assertEqual((report["unit_count"], report["_exit_code"]), (452, 0))
+            self.assertLess(abs(prov["wall_s"]), 1.0)
+            self.assertIsNotNone(prov["requested_at"].tzinfo)
+
+    def test_refused_when_anything_differs(self):
+        for what in ("deck", "request", "report", "directory"):
+                with self.subTest(what), tempfile.TemporaryDirectory() as sub:
+                    d = Path(sub)
+                    work, units, req = kept_run(d)
+                    fresh = d / "fresh"
+                    B.write_plan(fresh, units, fake_pdk(d), fake_args())
+                    deck = work / "out" / units[5].id / f"{units[5].id}.cir"
+                    if what == "deck":
+                        deck.write_text(deck.read_text() + "* changed\n")
+                        why = "differ"
+                    elif what == "request":
+                        (work / "out.request.json").write_text(json.dumps({**req, "batch": {"capacity_wait_s": 5}}))
+                        why = "requested differently"
+                    elif what == "report":
+                        (work / "out" / "report.json").write_text(json.dumps({"mode": "decks", "unit_count": 451}))
+                        why = "not the deck-list report"
+                    else:
+                        shutil.rmtree(work / "out")
+                        why = "not a kept work directory"
+                    with self.assertRaises(B.KltError) as ctx:
+                        B.reuse_collected(work, fresh, B.write_plan(fresh, units, fake_pdk(d), fake_args()), units)
+                    self.assertIn(why, str(ctx.exception))
 
 
 class StageASplit(unittest.TestCase):

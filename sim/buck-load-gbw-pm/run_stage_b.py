@@ -43,7 +43,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -761,6 +761,30 @@ def submit(req: dict, work: Path, outdir: Path, args, env: dict | None = None) -
     raise AssertionError("unreachable")
 
 
+def reuse_collected(collected: Path, work: Path, req: dict, units: list[Unit]) -> tuple[dict, dict]:
+    """`--collected`: the report of a run this driver already collected, after checking it
+    against the plan re-rendered into `work`: the request it was submitted with is this
+    one, and every collected deck is the rendered deck byte for byte. Returns the report
+    and what the directory's own file times say about the run."""
+    out = collected / "out"
+    req_path, report_path = collected / "out.request.json", out / "report.json"
+    if not req_path.exists() or not report_path.exists() or not out.is_dir():
+        raise KltError(f"{collected} is not a kept work directory of this driver (no out.request.json, out/report.json)")
+    if json.loads(req_path.read_text()) != req:
+        raise KltError("the collected run was requested differently from the plan this driver renders now")
+    report = json.loads(report_path.read_text())
+    if report.get("mode") != "decks" or report.get("unit_count") != len(units):
+        raise KltError("the collected report is not the deck-list report of this plan")
+    bad = [u.id for u in units
+           if not (out / u.id / f"{u.id}.cir").exists() or (out / u.id / f"{u.id}.cir").read_text() != u.deck]
+    if bad:
+        raise KltError(f"{len(bad)} collected decks differ from the rendered ones, e.g. {bad[:3]}")
+    report.setdefault("_exit_code", 0)
+    t_req = datetime.fromtimestamp(req_path.stat().st_mtime, tz=timezone.utc)
+    t_rep = datetime.fromtimestamp(report_path.stat().st_mtime, tz=timezone.utc)
+    return report, {"requested_at": t_req, "collected_at": t_rep, "wall_s": (t_rep - t_req).total_seconds()}
+
+
 def collect_evidence(outdir: Path, units: list[Unit], ev: Path) -> int:
     """Copy what each unit produced (its log and declared outputs) into the run's
     evidence tree; nothing else from the unit directory is kept. Returns the unit count."""
@@ -785,11 +809,11 @@ def unit_ran(report: dict) -> dict[str, bool]:
     return {u["id"]: u.get("status") == "pass" and not u.get("missing_outputs") for u in report.get("units", [])}
 
 
-def sanitise_report(report: dict, work: Path) -> dict:
+def sanitise_report(report: dict, *dirs: Path) -> dict:
     """The klt report without the client's `_` keys, any host path of this run, or the
     engine binaries' absolute paths (their basenames stay)."""
     text = json.dumps({k: v for k, v in report.items() if not k.startswith("_")})
-    for p in {str(work), str(work.resolve())}:
+    for p in {str(d) for w in dirs for d in (w, w.resolve())}:
         text = text.replace(json.dumps(p)[1:-1], "<work>")
     rep = json.loads(text)
 
@@ -993,7 +1017,7 @@ def at(f, arr, fq: float) -> float:
 
 def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: list[Unit], report: dict, backend: str,
                  run: Run, est: dict, wall: float | None, checks: list[tuple[str, bool, str]], hits: list[str],
-                 argv: list[str], n_collected: int) -> str:
+                 argv: list[str], n_collected: int, provenance: dict | None = None) -> str:
     L: list[str] = []
     a = L.append
     rem = harness.remote_of(report)
@@ -1038,6 +1062,12 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
       f"`testbench/consumer_buck_avg.spice`; its P-T nominal point (Vin {p.get('vin'):g} V, L {p.get('l0') * 1e6:g} µH, "
       f"Ceff {p.get('ceff') * 1e6:g} µF, ESR {p.get('esr') * 1e3:g} mΩ, {p.get('iload'):g} A), Vramp = {p.get('vramp'):g} V p-p (design-to)")
     a(f"- **Command**: `python3 sim/buck-load-gbw-pm/run_stage_b.py {' '.join(argv)}`".rstrip())
+    if provenance:
+        a(f"- **Written from a collected run** (`--collected`): the job above was requested at "
+          f"{provenance['requested_at']:%Y-%m-%d %H:%M:%S} UTC and its report collected at "
+          f"{provenance['collected_at']:%Y-%m-%d %H:%M:%S} UTC (the two file times of the kept directory). This record "
+          "re-reads that report and those unit trees after re-rendering the plan and checking every collected deck "
+          f"against it; nothing was re-simulated. Why: {provenance['note']}")
     a("")
     a("> Every number below is a **simulated output, pre-layout, ideal consumer passives**. It sets **no GBW/PM row**, "
       "relaxes nothing, and the ratified 10 MHz / 2 pF row is untouched. Nothing here is measured hardware.")
@@ -1080,7 +1110,9 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
       f"{est['units']} units × {est['unit_s']:.2f} s (the precedent's mean × 1.5: a Stage B unit runs an operating point "
       f"and two AC sweeps) ÷ {est['workers']} workers (a deck list runs on the worker's own pool, assumed a quarter of the "
       f"cores) + collection {est['collect_s']:.0f} s = **{est['estimate_s']:.0f} s**. "
-      f"Observed: " + (f"{wall:.0f} s, measured by the driver from submit to collection" if wall is not None else "n/a")
+      f"Observed: " + (f"{wall:.0f} s from request to collection" + (" (file times of the kept directory)"
+                                                                   if provenance else ", measured by the driver")
+                       if wall is not None else "n/a")
       + (f", job elapsed {rem.get('elapsed_seconds')} s" if rem else "") + ". The Spot price is not recorded in this "
       f"repo; the {'Spot ' if est['spot'] else ''}{est['instance_type']} time above is the cost in instance-seconds.")
     a("")
@@ -1390,6 +1422,13 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--keep-work", type=Path, default=None,
                     help="use this (new) directory as the work dir and keep it: decks, request, collected units "
                          "(never committed)")
+    ap.add_argument("--collected", type=Path, metavar="DIR", default=None,
+                    help="write the record from a run this driver already collected, the `--keep-work` directory of an "
+                         "earlier invocation (its request, the klt report and the unit trees), instead of submitting. "
+                         "The plan is re-rendered and every collected deck is checked against it first; nothing is "
+                         "re-simulated")
+    ap.add_argument("--collected-note", metavar="TEXT", default="",
+                    help="with --collected: why no new job was submitted (recorded verbatim in the record)")
     ap.add_argument("--backend", default="batch",
                     help="klt execution backend for the request (default: batch, the fleet; never a local grid)")
     ap.add_argument("--batch-runner-version-check", choices=["enforce", "warn"], default=None,
@@ -1404,6 +1443,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     args = ap.parse_args(argv)
     if args.smoke and args.dry_run:
         ap.error("--smoke and --dry-run are exclusive")
+    if bool(args.collected) != bool(args.collected_note):
+        ap.error("--collected and --collected-note go together")
+    if args.collected and (args.smoke or args.dry_run):
+        ap.error("--collected cannot be combined with --smoke or --dry-run")
     return args
 
 
@@ -1429,16 +1472,30 @@ def main(argv: list[str] | None = None) -> int:
     with harness.work_dir(args, "buck-stage-b-") as scratch:
         work = Path(scratch)
         req = write_plan(work, units, pdk, args)
-        print(f"  submitting the {len(units)}-unit deck-list request ({args.backend})...", flush=True)
-        t0 = time.time()
-        try:
-            report = submit(req, work, work / "out", args)
-        except KltError as exc:
-            print(f"ERROR: the Stage B request could not be run; NO RECORD WRITTEN.\n{str(exc)[-800:]}", file=sys.stderr)
-            return 2
+        outdir, provenance = work / "out", None
+        if args.collected is not None:
+            try:
+                report, provenance = reuse_collected(args.collected.resolve(), work, req, units)
+                provenance["note"] = args.collected_note
+                outdir, wall = args.collected.resolve() / "out", provenance["wall_s"]
+            except KltError as exc:
+                print(f"ERROR: the collected run cannot be recorded; NO RECORD WRITTEN.\n{exc}", file=sys.stderr)
+                return 2
+            print(f"  re-reading the collected run in {args.collected} (job {harness.remote_of(report).get('job_id')})",
+                  flush=True)
+        else:
+            print(f"  submitting the {len(units)}-unit deck-list request ({args.backend})...", flush=True)
+            t0 = time.time()
+            try:
+                report = submit(req, work, work / "out", args)
+            except KltError as exc:
+                print(f"ERROR: the Stage B request could not be run; NO RECORD WRITTEN.\n{str(exc)[-800:]}",
+                      file=sys.stderr)
+                return 2
+            wall = time.time() - t0
         ev = paths["corners"]
         ev.mkdir(parents=True, exist_ok=False)
-        n_collected = collect_evidence(work / "out", units, ev)
+        n_collected = collect_evidence(outdir, units, ev)
         if n_collected == 0:  # nothing ran: a refused or failed job, reported, never a record
             shutil.rmtree(ev)
             diag = "; ".join(f"{u['id']}: {u.get('status')} " + "; ".join(
@@ -1447,17 +1504,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: no unit came back from the job; NO RECORD WRITTEN. {diag or json.dumps(report)[:800]}",
                   file=sys.stderr)
             return 2
-        (ev / "klt-report.json").write_text(json.dumps(sanitise_report(report, work), indent=1))
+        (ev / "klt-report.json").write_text(json.dumps(sanitise_report(report, work, args.collected or work), indent=1))
         run = analyse(ev, report)
         checks = integrity(run, report, units, pdk)
-        wall = time.time() - t0
         hits = stop_rules(run, report, est, wall, checks)
         paths["snapshot"].write_text(build_snapshot(record, req, units))
         plots(paths["plots"], run)
         paths["record"].write_text(build_record(
             record=record, stamp=stamp, sha=git_short_sha(REPO_ROOT), pdk=pdk, units=units, report=report, run=run,
             est=est, wall=wall, checks=checks, hits=hits, argv=list(sys.argv[1:]), n_collected=n_collected,
-            backend=args.backend))
+            backend=args.backend, provenance=provenance))
         finalize_run_evidence(paths)
     print(f"record: {paths['record'].relative_to(REPO_ROOT) if paths['record'].is_relative_to(REPO_ROOT) else paths['record']}")
     valid = sum(pt.valid for pt in run.points)
