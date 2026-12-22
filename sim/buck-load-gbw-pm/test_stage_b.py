@@ -635,6 +635,12 @@ class StopRules(unittest.TestCase):
         self.assertIn("* | .lib \"$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice\" typical", snap)
         self.assertIn("*==== DUT (committed export through subckt_from_export) ====", snap)
 
+    def test_shown_argv(self):
+        self.assertEqual(B.shown_argv(["--smoke"], None, ""), ["--smoke"])
+        self.assertEqual(B.shown_argv(["--collected", "/tmp/x/kw", "--collected-note", "long story"],
+                                      Path("/tmp/x/kw"), "long story"),
+                         ["--collected", "kw", "--collected-note", "<text: see Written from a collected run>"])
+
     def test_cli(self):
         a = B.parse_args([])
         self.assertEqual((a.backend, a.batch_capacity_wait_s, a.batch_submit_retries, a.batch_runner_version_check), ("batch", 600.0, 2, None))

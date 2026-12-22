@@ -1415,6 +1415,15 @@ def smoke(pdk: Pdk, args) -> int:
     return 0
 
 
+def shown_argv(argv: list[str], collected: Path | None, note: str) -> list[str]:
+    """The command line as a record prints it: a kept work directory is named, not
+    pathed, and a `--collected-note` is not repeated (the record carries its text)."""
+    shown = [a.replace(str(collected), collected.name) for a in argv] if collected is not None else list(argv)
+    if note and "--collected-note" in shown:
+        shown[shown.index("--collected-note") + 1] = "<text: see Written from a collected run>"
+    return shown
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="render the request and validate it with `klt sim --dry-run`; nothing runs")
@@ -1512,7 +1521,8 @@ def main(argv: list[str] | None = None) -> int:
         plots(paths["plots"], run)
         paths["record"].write_text(build_record(
             record=record, stamp=stamp, sha=git_short_sha(REPO_ROOT), pdk=pdk, units=units, report=report, run=run,
-            est=est, wall=wall, checks=checks, hits=hits, argv=list(sys.argv[1:]), n_collected=n_collected,
+            est=est, wall=wall, checks=checks, hits=hits,
+            argv=shown_argv(sys.argv[1:], args.collected, args.collected_note), n_collected=n_collected,
             backend=args.backend, provenance=provenance))
         finalize_run_evidence(paths)
     print(f"record: {paths['record'].relative_to(REPO_ROOT) if paths['record'].is_relative_to(REPO_ROOT) else paths['record']}")
