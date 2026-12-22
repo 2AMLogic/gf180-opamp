@@ -138,8 +138,6 @@ ERROR_RE = re.compile(
 )
 VALUE_RE = re.compile(r"^\s*(\S+)\s*=\s*([-+0-9.eE]+)\s*$")
 
-TB_PARAM_RE = re.compile(r"^\.param\s+lfb=\S+\s+vcb=\S+\s+vref=\S+\s+vbuck=\S+\s*$", re.M)
-
 # C1-C4 (DR-0008 section 3). None answered by the consumer when this runs.
 CONSUMER_ITEMS = (
     ("C1", "EA supply is the 3.3 V control rail with the +-10 % band",

@@ -39,7 +39,6 @@ DECK_OPTIONS = {"poly_res": "1k"}
 MOS_LABELS = {"U0_S": "S", "U0_D": "D", "U0_G": "G", "TAP_*": "B"}
 MIM_LABELS = {"C0_BOT": "BOT", "C0_TOP": "TOP"}
 RES_LABELS = {"R0_A": "A", "R0_B": "B"}
-KIND_LABELS = {"mos": MOS_LABELS, "mim": MIM_LABELS, "res": RES_LABELS}
 REF_PINS = {"mos": "D G S B", "mim": "BOT TOP", "res": "A B VSUB"}
 MIM_COMPARE_MODEL = "cap_mim_2f0_m4m5_noshield"
 
