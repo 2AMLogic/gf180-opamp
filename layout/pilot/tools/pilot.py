@@ -32,6 +32,7 @@ REPO = os.path.abspath(os.path.join(PILOT, "..", ".."))
 PDK = "gf180mcuD"
 NETLIST = "design/netlist/opamp_two_stage.spice"
 KLAYOUT_PIN = os.environ.get("PILOT_KLAYOUT_PIN")  # exported by regen.sh
+DECK_OPTIONS = {"poly_res": "1k"}
 
 MOS_LABELS = {"U0_S": "S", "U0_D": "D", "U0_G": "G", "TAP_*": "B"}
 MIM_LABELS = {"C0_BOT": "BOT", "C0_TOP": "TOP"}
@@ -368,11 +369,21 @@ def extracted_pins(path):
     return toks
 
 
-def lvs_request(cell, gds, ref_path, opts):
-    """A klt lvs request comparing `gds` against the reference netlist `ref_path`."""
+def lvs_request(cell, gds, ref_path, opts, deck_options=None, declared_pins=None):
+    """A klt lvs request comparing `gds` against the reference netlist `ref_path`,
+    both relative to the evidence/ directory the request is written to. The
+    layout entry carries `deck_options` and `declared_pins` only when the
+    caller passes them, after the top and in that order: the pilot passes its
+    DECK_OPTIONS and no pins, a routed stage its declared pins and the deck
+    options it extracted with. `opts`, the comparison options, is the
+    caller's and is passed through as given."""
+    layout = {"file": "../" + gds, "deck": "gf180mcu", "top": cell}
+    if deck_options is not None:
+        layout["deck_options"] = dict(deck_options)
+    if declared_pins is not None:
+        layout["declared_pins"] = list(declared_pins)
     return {"schema": "klt.lvs.request/1", "engine": "klayout",
-            "layout": {"file": "../" + gds, "deck": "gf180mcu", "top": cell,
-                       "deck_options": {"poly_res": "1k"}},
+            "layout": layout,
             "reference": {"netlist": "../" + ref_path, "top": cell, "form": "subckt-call"},
             "options": opts}
 
@@ -470,7 +481,7 @@ def main():
         opts = {"combine_devices": True}
         if compare:
             opts["compare_parameters"] = compare
-        json.dump(lvs_request(cell, gds, ref_k, opts),
+        json.dump(lvs_request(cell, gds, ref_k, opts, deck_options=DECK_OPTIONS),
                   open(os.path.join(PILOT, "evidence/%s.lvs.klt.request.json" % cell), "w"), indent=2)
         d, rc = klt_json(["lvs", "evidence/%s.lvs.klt.request.json" % cell],
                          "evidence/%s.lvs.klt.json" % cell, ok_rc=(0, 3))
@@ -489,7 +500,7 @@ def main():
             open(os.path.join(PILOT, nc_ref), "w").write(negctl_ref_text(cell, kind, model, prm, param, wrong))
             nc_req = "evidence/%s.lvs.klt.request.json" % stem
             nc_out = "evidence/%s.lvs.klt.json" % stem
-            json.dump(lvs_request(cell, gds, nc_ref, opts),
+            json.dump(lvs_request(cell, gds, nc_ref, opts, deck_options=DECK_OPTIONS),
                       open(os.path.join(PILOT, nc_req), "w"), indent=2)
             d, rc = klt_json(["lvs", nc_req], nc_out, ok_rc=(0, 3))
             nc_env = d.get("environment") or {}
