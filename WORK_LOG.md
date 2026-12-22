@@ -11,12 +11,16 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-22
 
+- **PR #576**: refactor(sim): hoist the complex rawfile parser into sim/harness
+- **PR #575**: refactor: remove four unreferenced constants shadowing live values
 - **PR #571**: refactor(layout): run LVS negative controls from the positive request
 - **PR #570**: chore(loom): resync installed Loom to v0.20.165
 - **PR #567**: chore(loom): resync installed Loom to v0.20.164
 - **PR #566**: refactor(layout): share the LVS request builder across layout tools
 - **PR #563**: fix(sim): pass region check arguments in Stage A isolation tests
 - **PR #561**: refactor(layout): share the negative-control reference mutation
+- **Issue #573** (closed): Read buck-load AC traces without loading the gain experiment
+- **Issue #572** (closed): Remove four unreferenced constants that shadow live values in the sim drivers and the layout pilot
 - **Issue #569** (closed): Run layout LVS negative controls from a copy of the positive request
 - **Issue #565** (closed): Share the KLayout LVS request builder across layout regeneration tools
 - **Issue #562** (closed): main is red: Stage A test_stage_a.py calls classify() with the pre-#557 signature
