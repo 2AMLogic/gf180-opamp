@@ -257,8 +257,8 @@ class Isolation(unittest.TestCase):
         runs[S.LFB_INADEQUATE] = control.result
         problem = self.control_problem(runs)
         self.assertIn("no usable AC trace", problem)
-        verdict = S.classify(region_valid=True, servo_ok=True, iso_problems=[problem],
-                             plateau_ok=True, ac_region_reproduces=True)
+        verdict = S.classify(region_measured=True, region_reasons=[], region_valid=True, servo_ok=True,
+                             iso_problems=[problem], plateau_ok=True, ac_region_reproduces=True)
         self.assertEqual((verdict["kind"], verdict["stop"]), ("bench-fault", False))
 
     def test_run_ac_short_control_trace(self):
@@ -289,8 +289,8 @@ class Isolation(unittest.TestCase):
         for label, control in controls.items():
             with self.subTest(label):
                 p = S.isolation_verdict(self.runs({S.LFB_INADEQUATE: control}))
-                c = S.classify(region_valid=True, servo_ok=True, iso_problems=p, plateau_ok=True,
-                               ac_region_reproduces=True)
+                c = S.classify(region_measured=True, region_reasons=[], region_valid=True,
+                               servo_ok=True, iso_problems=p, plateau_ok=True, ac_region_reproduces=True)
                 self.assertEqual((c["kind"], c["stop"]), ("bench-fault", False))
 
     def test_disagreement_reported(self):
