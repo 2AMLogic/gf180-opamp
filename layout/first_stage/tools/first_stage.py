@@ -36,7 +36,6 @@ block moves between runs. Everything is written under layout/first_stage/.
 """
 import json
 import os
-import re
 import sys
 import tempfile
 
@@ -351,17 +350,13 @@ def build_neg_control(cards, true_ref):
     true_value = cards[nc["instance"]][2][nc["param"]]
     assert nc["double"], nc
     wrong = "%gu" % (pilot.num_um(true_value) * 2)  # '3.6u' -> '7.2u'
-    # the cards' keys are upper case in the netlist (W=), lower in schematic_cards();
-    # scope to the instance's own card line (XM2 shares XM1's W)
-    tok = re.compile(r"(?im)^(%s\s[^\n]*?\b%s=)%s(?=\s)"
-                     % (re.escape(nc["instance"]), re.escape(nc["param"]), re.escape(true_value)))
-    assert len(tok.findall(true_ref)) == 1, tok.pattern
     text = ("* NEGATIVE CONTROL for %s -- %s %s deliberately %s (schematic %s).\n"
             "* klt lvs must report a mismatch with a device.property error against\n"
             "* the unchanged gds/%s.gds; a match would mean the (W, L) compare is\n"
             "* insensitive to the diff_pair's splits-folded width.\n%s"
             % (CELL, nc["instance"], nc["param"].upper(), wrong, true_value, CELL,
-               tok.sub(r"\g<1>%s" % wrong, true_ref)))
+               pilot.replace_card_param(true_ref, nc["instance"], nc["param"],
+                                        true_value, wrong)))
     return text, {"altered_instance": nc["instance"], "altered_parameter": nc["param"],
                   "schematic_value": true_value, "control_value": wrong,
                   "parameters_compared": COMPARE_PARAMETERS}

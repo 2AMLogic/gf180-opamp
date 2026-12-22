@@ -79,27 +79,44 @@ def num_um(tok):
     return float(m.group(1))
 
 
+# Match on the original source so token spans can also be used to edit it.
+CARD = re.compile(r"^[ \t]*(?P<name>\S+)[^\r\n]*(?:\r?\n\+[^\r\n]*)*", re.MULTILINE)
+CARD_TOKEN = re.compile(r"""
+    \r?\n\+ | (?:[$;]|//)[^\r\n]*        # continuation prefix or end-of-line comment
+    | (?P<token>
+        (?:[^\s=;/]|/(?!/))+ = '[^']*'    # assignment with a quoted expression
+        | (?:[^\s;/]|/(?!/))+            # bare word or assignment, up to ; or //
+    )
+""", re.VERBOSE)
+
+
+def card_tokens(card):
+    """Yield tokens after the instance name with their original source spans.
+    A quoted value can cover several physical lines. Read each continuation
+    as one space, while keeping the span of the entire value for replacement."""
+    for match in CARD_TOKEN.finditer(card.string, card.end("name"), card.end()):
+        if match["token"] is not None:
+            yield re.sub(r"\r?\n\+", " ", match["token"]), match.start(), match.end()
+
+
 def schematic_cards(text=None):
-    """instance name -> (nodes, model, params) from the sizing netlist; `text`
-    is the netlist (the committed one when omitted), so an offline checker can
-    pass its own."""
+    """Instance name -> (nodes, model, params) from the sizing netlist.
+    `text` defaults to the committed netlist for offline checks."""
     if text is None:
         text = open(os.path.join(REPO, NETLIST)).read()
-    text = re.sub(r"\n\+", " ", text)
     cards = {}
-    for line in text.splitlines():
-        if not line.startswith("X"):
+    for card in CARD.finditer(text):
+        name = card["name"]
+        if not name.startswith("X"):
             continue
-        toks = re.findall(r"[^\s=]+=(?:'[^']*'|\S+)|\S+", line)
-        name = toks[0]
         params = {}
         pos = []
-        for t in toks[1:]:
-            if "=" in t:
-                k, v = t.split("=", 1)
+        for token, _, _ in card_tokens(card):
+            if "=" in token:
+                k, v = token.split("=", 1)
                 params[k.lower()] = v
             else:
-                pos.append(t)
+                pos.append(token)
         cards[name] = (pos[:-1], pos[-1], params)
     return cards
 
@@ -255,6 +272,33 @@ def cut_ref(instances, cell, ports, note_lines):
                  "\n* ".join(note_lines)))
     body = "\n".join([".subckt %s %s" % (cell, ports)] + out + [".ends"]) + "\n"
     return header + body
+
+
+def replace_card_param(ref_text, instance, param, original, wrong):
+    """Replace one active param=original value on the named reference card.
+
+    Match the key case-insensitively and the parsed value exactly, including
+    quoted expressions that span continuations. Preserve the source outside
+    that value. Missing or ambiguous cards and matches raise ValueError."""
+    cards = [card for card in CARD.finditer(ref_text) if card["name"] == instance]
+    if not cards:
+        raise ValueError("%s card not found in the reference" % instance)
+    if len(cards) > 1:
+        raise ValueError("ambiguous target: %d %s cards in the reference"
+                         % (len(cards), instance))
+    hits = []
+    for token, start, end in card_tokens(cards[0]):
+        key, eq, value = token.partition("=")
+        if eq and key.lower() == param.lower() and value == original:
+            hits.append((start + len(key) + 1, end))
+    if not hits:
+        raise ValueError("%s=%s not found on the %s card"
+                         % (param, original, instance))
+    if len(hits) > 1:
+        raise ValueError("ambiguous target: %s=%s appears %d times on the %s card"
+                         % (param, original, len(hits), instance))
+    start, end = hits[0]
+    return ref_text[:start] + wrong + ref_text[end:]
 
 
 def check_engine(rep):
