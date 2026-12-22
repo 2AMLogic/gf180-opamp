@@ -840,14 +840,6 @@ def estimate(n_units: int, precedent: dict | None = None) -> dict:
             "instance_type": rem["instance_type"], "spot": rem["spot"]}
 
 
-def observed_wall(report: dict) -> float | None:
-    rem = harness.remote_of(report)
-    try:
-        return (_iso(rem["client_collected_at"]) - _iso(rem["client_submitted_at"])).total_seconds()
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return None
-
-
 def stop_rules(run: Run, report: dict, est: dict, wall: float | None, checks: list[tuple[str, bool, str]]) -> list[str]:
     """DR-0008 section 4 "Stop rules", evaluated after collection: an invalid point, a
     failed integrity check, wall time over twice the estimate, a refused runner gate."""
@@ -900,6 +892,14 @@ def route(hits: list[str], run: Run) -> list[str]:
 # Integrity checks (the section 4 "integrity check" stop rule)
 # --------------------------------------------------------------------------
 
+def sources_stamp(path: Path) -> str:
+    """The `sources-sha256` digest of a PDK `SOURCES` file by klt's own scheme (CRLF to
+    LF, stripped, each line right-stripped before hashing), so a trailing-newline
+    difference between two installs is not read as a revision difference."""
+    text = path.read_bytes().decode("utf-8", "replace")
+    return hashlib.sha256("\n".join(ln.rstrip() for ln in text.replace("\r\n", "\n").strip().split("\n")).encode()).hexdigest()
+
+
 TOL_STAGE_A_TRACE = 1e-4  # |dAol/Aol| over the whole sweep, fleet nominal vs the retained Stage A trace
 TOL_PASSIVE_IDEAL = 1e-6  # |(-gamma/beta) / Gc_ideal - 1|
 TOL_PLANT = 1e-4  # |Gvd_simulated / Gvd_analytic - 1|
@@ -919,11 +919,17 @@ def integrity(run: Run, report: dict, units: list[Unit], pdk: Pdk) -> list[tuple
     if not rem:
         checks.append(("worker PDK stamp", True, "n/a: no remote block (a local run)"))
     else:
-        stamp = ((rem.get("worker_environment") or {}).get("pdk") or {}).get("stamp_sha256")
-        want_stamp = hashlib.sha256((pdk.path / "SOURCES").read_bytes()).hexdigest()
-        checks.append(("worker PDK stamp", stamp == want_stamp,
-                       f"worker SOURCES sha256 {stamp} equals the pinned tree's ({harness.PINNED_PDK_REV[:9]})"
-                       if stamp == want_stamp else f"worker SOURCES sha256 {stamp} is not the pinned tree's {want_stamp}"))
+        wk = rem.get("worker_environment") or {}
+        wp = wk.get("pdk") or {}
+        stamp, token = wp.get("stamp_sha256"), re.search(r"open_pdks\s+(\S+)", wp.get("stamp_text") or "")
+        want_stamp, compared = sources_stamp(pdk.path / "SOURCES"), (wk.get("pdk_stamp_comparison") or {}).get("status")
+        ok = (stamp == want_stamp and token is not None and token.group(1) == harness.PINNED_PDK_REV
+              and compared in (None, "match"))
+        checks.append(("worker PDK stamp", ok,
+                       f"the worker's SOURCES stamp `{str(stamp)[:12]}` equals the client's pinned tree's, token "
+                       f"`{harness.PINNED_PDK_REV[:9]}` (klt's comparison: {compared})"
+                       if ok else f"worker SOURCES stamp {stamp} / token {token and token.group(1)} vs the pinned tree's "
+                       f"{want_stamp} / {harness.PINNED_PDK_REV} (klt's comparison: {compared})"))
         checks.append(("runner gate", rem.get("runner_compatibility") in (None, "match"),
                        f"runner {rem.get('runner_klt_version')} vs client {rem.get('client_klt_version')}: "
                        f"{rem.get('runner_compatibility')}"))
@@ -1074,7 +1080,7 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
       f"{est['units']} units × {est['unit_s']:.2f} s (the precedent's mean × 1.5: a Stage B unit runs an operating point "
       f"and two AC sweeps) ÷ {est['workers']} workers (a deck list runs on the worker's own pool, assumed a quarter of the "
       f"cores) + collection {est['collect_s']:.0f} s = **{est['estimate_s']:.0f} s**. "
-      f"Observed: " + (f"{wall:.0f} s from submit to collection" if wall is not None else "n/a (no remote block)")
+      f"Observed: " + (f"{wall:.0f} s, measured by the driver from submit to collection" if wall is not None else "n/a")
       + (f", job elapsed {rem.get('elapsed_seconds')} s" if rem else "") + ". The Spot price is not recorded in this "
       f"repo; the {'Spot ' if est['spot'] else ''}{est['instance_type']} time above is the cost in instance-seconds.")
     a("")
@@ -1424,6 +1430,7 @@ def main(argv: list[str] | None = None) -> int:
         work = Path(scratch)
         req = write_plan(work, units, pdk, args)
         print(f"  submitting the {len(units)}-unit deck-list request ({args.backend})...", flush=True)
+        t0 = time.time()
         try:
             report = submit(req, work, work / "out", args)
         except KltError as exc:
@@ -1443,7 +1450,7 @@ def main(argv: list[str] | None = None) -> int:
         (ev / "klt-report.json").write_text(json.dumps(sanitise_report(report, work), indent=1))
         run = analyse(ev, report)
         checks = integrity(run, report, units, pdk)
-        wall = observed_wall(report)
+        wall = time.time() - t0
         hits = stop_rules(run, report, est, wall, checks)
         paths["snapshot"].write_text(build_snapshot(record, req, units))
         plots(paths["plots"], run)

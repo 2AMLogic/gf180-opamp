@@ -14,7 +14,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -84,8 +84,11 @@ def fake_args(**kw):
                               "batch_submit_retries": 2, "batch_retry_wait_s": 0.0, "keep_work": None, **kw})
 
 
+PIN = S.PINNED_PDK_REV
+
+
 def fake_pdk(tmp: Path) -> B.Pdk:
-    (tmp / "SOURCES").write_text("open_pdks test\n")
+    (tmp / "SOURCES").write_text(f"open_pdks {PIN}\n")
     return B.Pdk(tmp, "gf180mcuD", "test")
 
 
@@ -96,14 +99,14 @@ def fake_report(units, ran=None) -> dict:
         for u in units]}
 
 
-def fake_remote(pdk, wall_s=200.0, stamp=None, compat="match") -> dict:
-    t0 = datetime(2026, 12, 22, 12, 0, 0, tzinfo=timezone.utc)
-    from datetime import timedelta
-    iso = lambda dt: dt.isoformat().replace("+00:00", "Z")  # noqa: E731
+def fake_remote(pdk, stamp=None, token=PIN, compat="match", compared="match") -> dict:
+    """A collected batch job's `environment.remote`: the runner gate, the pool and the
+    worker's PDK stamp, all agreeing with the client's pinned tree unless told otherwise."""
     return {"provider": "aws-batch-fleet", "job_id": "klt-sim-test", "instance_type": "m7i.4xlarge", "spot": True,
             "runner_klt_version": "0.10.0", "client_klt_version": "0.10.11.dev1", "runner_compatibility": compat,
-            "elapsed_seconds": 100, "client_submitted_at": iso(t0), "client_collected_at": iso(t0 + timedelta(seconds=wall_s)),
-            "worker_environment": {"pdk": {"stamp_sha256": stamp or hashlib.sha256((pdk.path / "SOURCES").read_bytes()).hexdigest()}}}
+            "elapsed_seconds": 100, "physical_cores": "8",
+            "worker_environment": {"pdk": {"stamp_sha256": stamp or B.sources_stamp(pdk.path / "SOURCES"), "stamp_text": f"open_pdks {token}"},
+                                   "pdk_stamp_comparison": {"status": compared}}}
 
 
 class Plan(unittest.TestCase):
@@ -433,6 +436,12 @@ class Analysis(unittest.TestCase):
         B.collect_evidence(tmp / "out", units, ev)
         return units, ev, report
 
+    def fixtures(self, tmp: Path, **kw):
+        return self.build(tmp, **kw)
+
+    def run_of(self, ev, report):
+        return B.analyse(ev, report)
+
     def test_every_point_valid_and_every_check_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             pdk, units, ev, report = fake_pdk(Path(tmp)), *self.build(Path(tmp))
@@ -443,7 +452,7 @@ class Analysis(unittest.TestCase):
             self.assertTrue(all(not p.failed_units for p in run.points))
             checks = B.integrity(run, report, units, pdk)
             self.assertEqual([c for c in checks if not c[1]], [])
-            hits = B.stop_rules(run, report, B.estimate(len(units)), B.observed_wall(report), checks)
+            hits = B.stop_rules(run, report, B.estimate(len(units)), 100.0, checks)
             self.assertEqual(hits, [])
             md = B.build_record(record="r", stamp=datetime(2026, 12, 22), sha="0000000", pdk=pdk, units=units, report=report,
                                 backend="batch", run=run, est=B.estimate(len(units)), wall=200.0, checks=checks, hits=hits,
@@ -559,11 +568,26 @@ class StopRules(unittest.TestCase):
         bad = SimpleNamespace(points=[SimpleNamespace(key=B.NOMINAL, cls={"kind": "bench-fault", "faults": ["x"]}, valid=False)])
         self.assertIn("1 of 1 points invalid (1 bench-fault)", B.stop_rules(bad, {}, {"estimate_s": 1e9}, None, [])[0])
 
-    def test_observed_wall(self):
-        self.assertIsNone(B.observed_wall({}))
-        self.assertIsNone(B.observed_wall({"environment": {"remote": {}}}))
+    def test_sources_stamp_is_klt_s_scheme(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(B.observed_wall({"environment": {"remote": fake_remote(fake_pdk(Path(tmp)), wall_s=42.0)}}), 42.0)
+            p = fake_pdk(Path(tmp)).path / "SOURCES"
+            crlf, bare = p.with_name("a"), p.with_name("b")
+            crlf.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))
+            bare.write_bytes(p.read_bytes().rstrip(b"\n"))
+            self.assertEqual({B.sources_stamp(x) for x in (p, crlf, bare)}, {"4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67"})
+            (Path(tmp) / "other").write_text("open_pdks c6d73a35f524070e85faff4a6a9eef49553ebc2\n")
+            self.assertNotEqual(B.sources_stamp(Path(tmp) / "other"), B.sources_stamp(p))
+
+    def test_the_worker_stamp_check_reads_the_token_and_klt_s_comparison(self):
+        analysis = Analysis()
+        with tempfile.TemporaryDirectory() as tmp:
+            pdk, units, ev, report = fake_pdk(Path(tmp)), *analysis.fixtures(Path(tmp))
+            for rem, ok in ((fake_remote(pdk), True), (fake_remote(pdk, token="c6d73a35f524070e85faff4a6a9eef49553ebc2"), False),
+                            (fake_remote(pdk, stamp="0" * 64), False), (fake_remote(pdk, compared="mismatch"), False),
+                            (fake_remote(pdk, compared="not_comparable", token=PIN), False)):
+                report["environment"] = {"remote": rem}
+                got = dict((name, good) for name, good, _ in B.integrity(analysis.run_of(ev, report), report, units, pdk))["worker PDK stamp"]
+                self.assertEqual(got, ok, rem["worker_environment"])
 
     def test_unit_ran(self):
         self.assertEqual(B.unit_ran({"units": [{"id": "a", "status": "pass", "missing_outputs": []},
@@ -634,8 +658,7 @@ class EndToEnd(unittest.TestCase):
                     mock.patch.object(B, "ngspice_version", return_value="ngspice-test"), \
                     mock.patch.object(B, "submit", fake_submit), \
                     mock.patch.object(B, "claim_run_paths", lambda base, record: S.claim_record_paths(base, record)), \
-                    mock.patch.object(B, "finalize_run_evidence", mock.Mock(return_value=None)) as finalize, \
-                    mock.patch.object(B.time, "time"):
+                    mock.patch.object(B, "finalize_run_evidence", mock.Mock(return_value=None)) as finalize:
                 self.assertEqual(B.main([]), 0)
             rec = next((root / "records").glob("*.md"))
             md = rec.read_text()
