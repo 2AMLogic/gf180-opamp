@@ -9,6 +9,25 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #558**: test: bind routed stage GDS to its committed DRC/LVS evidence in CI
+- **PR #557**: fix(sim): classify a missing Stage A operating point as bench fault
+- **PR #556**: fix(sim): report a missing or unusable buck-load isolation control
+- **PR #555**: fix: select the Stage A case as a unit and render C2 from its sweeps
+- **PR #550**: docs: refresh the roadmap to 2026-12-21
+- **Issue #554** (closed): Select the buck-load Stage A configuration and its provenance together
+- **Issue #553** (closed): Verify the routed sub-block GDS against its committed DRC and LVS evidence in CI
+- **Issue #552** (closed): Require a measured plateau rejection for the buck-load isolation control
+- **Issue #551** (closed): Classify a missing buck-probe operating point as a bench fault
+- **Issue #166** (closed): [title redacted]
+
+### 2026-12-18
+
+- **PR #547**: docs(sim): add offline 0.1-10 Hz noise table and DR-0007 finding note
+- **PR #525**: feat(sim): add non-ratifying Stage 0 offline offset evidence
+- **Issue #545** (closed): Reconcile offset and noise ratification findings for DR-0007
+
 ### 2026-12-17
 
 - **PR #543**: refactor(layout): share compose-request mechanics across stage tools
