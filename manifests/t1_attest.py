@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Artifact-anchored attestations for signoff T1 items 1, 9 and 10 (issue #160).
+"""Artifact-anchored attestations for signoff T1 items 1, 2, 9 and 10 (issues
+#160, #241), and the manifest pins of the layout evidence (items 3, 4 and 11).
 
 klt 0.8.0 accepts, for items 1, 2, 9 and 10, a `generic` envelope that declares
 `t1_item`, names the audited artifact in `provenance.input.path` with its
 content hash, and is pinned by the same hash in the block manifest.  This
-script owns the three audited artifacts (inventories under manifests/attest/)
-and the three envelopes beside them.
+script owns the four audited artifacts (inventories under manifests/attest/)
+and the four envelopes beside them.
+
+Items 3, 4 and 11 cite klt's own reports under layout/opamp_two_stage/, which
+layout/opamp_two_stage/regen.sh writes.  This script only pins them: each
+cited report must carry a passing verdict on the committed GDS.
 
 The envelope `status` is an assertion, so this script derives it: every check
 below is evaluated mechanically against the working tree, and if any check
 fails nothing is written (write mode) or the run fails (--check).  A pass here
 means "the inventory is complete and consistent", not "every result passes".
 
-    python3 manifests/t1_attest.py            # (re)write the six files and re-pin the manifest
+    python3 manifests/t1_attest.py            # (re)write the eight files and re-pin the manifest
     python3 manifests/t1_attest.py --check    # verify, write nothing (CI)
 
 Stdlib only; no simulator, PDK or network.  Exit: 0 ok, 1 --check drift,
@@ -37,6 +42,9 @@ DESIGN_FILES = [
     "design/xschemrc",
 ]
 NETLIST = "design/netlist/opamp_two_stage.spice"
+CORE = "layout/opamp_two_stage"
+CORE_SCHEMA = "gf180-opamp.layout-core.results/1"
+INTEGRATOR = "manifests/integrator.json"
 WORKFLOWS = [".github/workflows/selftest.yml", ".github/workflows/signoff.yml"]
 
 
@@ -106,6 +114,100 @@ def design_sources(root: Path) -> dict:
             "selftest.sh runs the netlist freshness gate and selftest.yml runs selftest.sh",
         ],
     }
+
+
+# --------------------------------------------------------------- item 2 ----
+def core_results(root: Path) -> tuple[dict, str, str]:
+    """(results.json, the core GDS's path, its content hash)."""
+    res = json.loads(read(root, f"{CORE}/results.json"))
+    if res.get("schema") != CORE_SCHEMA:
+        raise AttestError(f"{CORE}/results.json: schema {res.get('schema')!r} is not {CORE_SCHEMA!r}")
+    gds = f"{CORE}/gds/{res['routed']['cell']}.gds"
+    return res, gds, sha(read(root, gds))
+
+
+def layout_inventory(root: Path) -> dict:
+    res, gds, gds_hash = core_results(root)
+    routed = res["routed"]
+    if gds_hash != "sha256:" + str(routed.get("layout_sha256")):
+        raise AttestError(f"{gds} is not the GDS {CORE}/results.json records")
+    if routed.get("unrouted_nets") != []:
+        raise AttestError(f"{CORE}/results.json: unrouted nets {routed.get('unrouted_nets')}")
+    net = netlist_bytes_normalised(read(root, NETLIST))
+    text = net.decode()
+    cards = re.findall(r"(?m)^(X\S+)", text)
+    if sorted(res.get("instances", [])) != sorted(cards):
+        raise AttestError(f"{CORE} lays out {res.get('instances')}, {NETLIST} has {cards}")
+    decl = re.search(r"(?m)^(?:\*\*)?\.subckt\s+opamp_two_stage\s+(.*)$", text)
+    ports = decl.group(1).split() if decl else []
+    if sorted(routed.get("pins_labelled", [])) != sorted(ports):
+        raise AttestError(f"{gds} labels {routed.get('pins_labelled')}, {NETLIST} declares {ports}")
+    command = f"{CORE}/regen.sh"
+    if "opamp_two_stage.py" not in read(root, command).decode():
+        raise AttestError(f"{command} does not run the core's stage tool")
+    if command not in read(root, f"{CORE}/README.md").decode():
+        raise AttestError(f"{CORE}/README.md does not document {command}")
+    runner = read(root, "layout/_regen.sh").decode()
+    pins = {}
+    for key, var in (("klt", "KLT_PIN"), ("klayout", "KLAYOUT_PIN"), ("pdk", "PDK_NAME"),
+                     ("open_pdks", "PDK_PIN")):
+        m = re.search(rf'^{var}="([^"]+)"', runner, re.M)
+        if not m:
+            raise AttestError(f"layout/_regen.sh: {var} not found")
+        pins[key] = m.group(1)
+    view = json.loads(read(root, INTEGRATOR))
+    if view.get("gds") != gds or view.get("area") != routed.get("area_mm2"):
+        raise AttestError(f"{INTEGRATOR}: gds/area {view.get('gds')!r}, {view.get('area')!r} are not "
+                          f"{gds!r}, {routed.get('area_mm2')!r}")
+    return {
+        "schema_version": 1,
+        "t1_item": 2,
+        "subject": "layout inventory",
+        "layout": {"path": gds, "content_hash": gds_hash, "top_cell": routed["cell"],
+                   "area_mm2": routed["area_mm2"], "pins": ports},
+        "schematic_netlist": {
+            "path": NETLIST, "content_hash": sha(net), "instances": cards,
+            "hash_note": "sha256 of the file with the checkout-specific '** sch_path:' comment removed",
+        },
+        "generator": {"command": command, "tool": f"{CORE}/tools/opamp_two_stage.py",
+                      "runner": "layout/_regen.sh", "pinned": pins,
+                      "documented_in": f"{CORE}/README.md"},
+        "checks": [
+            "the committed GDS is the one results.json records, with no unrouted net",
+            "the layout's instances are exactly the netlist's device cards and its pin labels "
+            "exactly the netlist's ports",
+            "the regeneration command is documented, runs the core's stage tool, and the shared "
+            "runner pins klt, KLayout and the PDK revision",
+            "manifests/integrator.json names this GDS and its measured area",
+        ],
+    }
+
+
+#: T1 item -> the core's klt reports it cites, with the field and value that
+#: make each one a pass. Item 11 rests on the supply run and item 4's report.
+LAYOUT_CITATIONS = {
+    3: (("drc.klt", "status", "clean"),),
+    4: (("lvs.klt", "status", "match"),),
+    11: (("erc-supply.klt", "erc_status", "clean"), ("lvs.klt", "status", "match")),
+}
+
+
+def layout_pins(root: Path) -> dict[str, object]:
+    """The manifest's evidence entries for items 3, 4 and 11."""
+    res, _gds, gds_hash = core_results(root)
+    out: dict[str, object] = {}
+    for item, reports in LAYOUT_CITATIONS.items():
+        entries = []
+        for stem, field, want in reports:
+            rel = f"{CORE}/evidence/{res['routed']['cell']}.{stem}.json"
+            env = json.loads(read(root, rel))
+            if env.get(field) != want:
+                raise AttestError(f"{rel}: {field} is {env.get(field)!r}, not {want!r}")
+            if ((env.get("provenance") or {}).get("input") or {}).get("content_hash") != gds_hash:
+                raise AttestError(f"{rel} does not describe the committed GDS")
+            entries.append({"file": rel, "content_hash": gds_hash})
+        out[str(item)] = entries[0] if len(entries) == 1 else entries
+    return out
 
 
 # --------------------------------------------------------------- item 9 ----
@@ -260,6 +362,8 @@ def repo_hygiene(root: Path) -> dict:
 BUILDERS = {
     1: ("design-sources", design_sources, "every design source and the derived netlist are inventoried; "
         "the netlist is regenerated from the schematic and checked in CI"),
+    2: ("layout-inventory", layout_inventory, "the core GDS is committed with its one-command generator, "
+        "pinned tools and PDK; its instances and pins are the schematic netlist's"),
     9: ("testbench-inventory", testbench_inventory, "every claimed measurement's testbench is committed with a "
         "documented invocation; PDK revision pinned and CI-enforced"),
     10: ("repo-hygiene", repo_hygiene, "README (block, spec table link, reproduction), license and CI audited"),
@@ -300,6 +404,9 @@ def manifest_pins_ok(root: Path, outs: dict[str, str]) -> list[str]:
         want_hash = sha(outs[f"{ATTEST}/{name}.json"].encode())
         if not ent or ent.get("file") != want_file or ent.get("content_hash") != want_hash:
             bad.append(f"{MANIFEST} evidence[{item}] must be {{file: {want_file}, content_hash: {want_hash}}}")
+    for item, want in layout_pins(root).items():
+        if man.get("evidence", {}).get(item) != want:
+            bad.append(f"{MANIFEST} evidence[{item}] must be {json.dumps(want)}")
     return bad
 
 
@@ -320,15 +427,24 @@ def main(argv=None) -> int:
             p = root / rel
             if not p.is_file() or p.read_text() != text:
                 drift.append(rel)
-        drift += manifest_pins_ok(root, outs)
+        try:
+            drift += manifest_pins_ok(root, outs)
+        except AttestError as exc:
+            print(f"t1_attest: check failed: {exc}", file=sys.stderr)
+            return 2
         if drift:
             print("t1_attest: stale (run `python3 manifests/t1_attest.py`, repin " + MANIFEST + "):",
                   file=sys.stderr)
             for d in drift:
                 print(f"  {d}", file=sys.stderr)
             return 1
-        print("t1_attest: attestations for items 1, 9, 10 are current")
+        print("t1_attest: attestations for items 1, 2, 9, 10 and layout pins for items 3, 4, 11 are current")
         return 0
+    try:
+        pins = layout_pins(root)
+    except AttestError as exc:
+        print(f"t1_attest: check failed: {exc}", file=sys.stderr)
+        return 2
     (root / ATTEST).mkdir(parents=True, exist_ok=True)
     for rel, text in outs.items():
         (root / rel).write_text(text)
@@ -338,6 +454,7 @@ def main(argv=None) -> int:
             "file": f"{ATTEST}/item-{item}.evidence.json",
             "content_hash": sha(outs[f"{ATTEST}/{name}.json"].encode()),
         }
+    man.setdefault("evidence", {}).update(pins)
     man["evidence"] = dict(sorted(man["evidence"].items(), key=lambda kv: int(kv[0])))
     (root / MANIFEST).write_text(dump(man))
     print("t1_attest: wrote attestations and re-pinned " + MANIFEST)

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Offline tests for manifests/t1_attest.py (issue #160). Runs on a scratch copy."""
+"""Offline tests for manifests/t1_attest.py (issues #160, #241). Runs on a scratch copy."""
+import contextlib
+import io
+import json
 import shutil
 import subprocess
 import sys
@@ -80,6 +83,70 @@ class T1Attest(unittest.TestCase):
         m = self.root / "manifests/gf180-opamp.json"
         m.write_text(m.read_text().replace("sha256:", "sha256:0", 1))
         self.assertEqual(t1_attest.main(["--root", str(self.root), "--check"]), 1)
+
+    # --------------------------- items 2, 3, 4 and 11: the full core (#241) ---
+    def _edit_json(self, rel, fn):
+        p = self.root / rel
+        d = json.loads(p.read_text())
+        fn(d)
+        p.write_text(json.dumps(d))
+
+    def _refuses(self, message):
+        """Neither mode accepts the tree, and write mode leaves the manifest alone."""
+        manifest = (self.root / "manifests/gf180-opamp.json").read_bytes()
+        for argv in ([], ["--check"]):
+            with self.subTest(argv=argv):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    self.assertEqual(t1_attest.main(["--root", str(self.root)] + argv), 2)
+                self.assertIn(message, err.getvalue())
+        self.assertEqual((self.root / "manifests/gf180-opamp.json").read_bytes(), manifest)
+
+    def test_edited_core_gds_refuses_to_attest(self):
+        gds = self.root / "layout/opamp_two_stage/gds/opamp_two_stage.gds"
+        gds.write_bytes(gds.read_bytes() + b"\0")
+        self._refuses("is not the GDS")
+
+    def test_core_missing_a_device_refuses_to_attest(self):
+        self._edit_json("layout/opamp_two_stage/results.json", lambda d: d["instances"].remove("XCC"))
+        self._refuses("lays out")
+
+    def test_core_missing_a_pin_refuses_to_attest(self):
+        self._edit_json("layout/opamp_two_stage/results.json",
+                        lambda d: d["routed"]["pins_labelled"].remove("ibias"))
+        self._refuses("labels")
+
+    def test_undocumented_core_regeneration_refuses_to_attest(self):
+        r = self.root / "layout/opamp_two_stage/README.md"
+        r.write_text(r.read_text().replace("layout/opamp_two_stage/regen.sh", "some/other.sh"))
+        self._refuses("does not document")
+
+    def test_integrator_area_must_be_the_measured_one(self):
+        self._edit_json("manifests/integrator.json", lambda d: d.update(area=0.5))
+        self._refuses("gds/area")
+
+    def test_failing_layout_report_is_not_pinned(self):
+        for stem, field in (("drc.klt", "status"), ("lvs.klt", "status"),
+                            ("erc-supply.klt", "erc_status")):
+            rel = f"layout/opamp_two_stage/evidence/opamp_two_stage.{stem}.json"
+            before = (self.root / rel).read_text()
+            with self.subTest(report=stem):
+                self._edit_json(rel, lambda d: d.update({field: "violations"}))
+                self._refuses(f"{field} is 'violations'")
+            (self.root / rel).write_text(before)
+
+    def test_layout_report_of_another_gds_is_not_pinned(self):
+        self._edit_json("layout/opamp_two_stage/evidence/opamp_two_stage.drc.klt.json",
+                        lambda d: d["provenance"]["input"].update(content_hash="sha256:0"))
+        self._refuses("does not describe the committed GDS")
+
+    def test_dropped_layout_citation_is_caught(self):
+        for item in ("3", "4", "11"):
+            with self.subTest(item=item):
+                before = (self.root / "manifests/gf180-opamp.json").read_text()
+                self._edit_json("manifests/gf180-opamp.json", lambda d: d["evidence"].pop(item))
+                self.assertEqual(t1_attest.main(["--root", str(self.root), "--check"]), 1)
+                (self.root / "manifests/gf180-opamp.json").write_text(before)
 
 
 if __name__ == "__main__":

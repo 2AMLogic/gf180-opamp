@@ -1,0 +1,21 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout-runset",
+  "layout": {
+    "file": "../gds/opamp_two_stage.gds",
+    "top": "opamp_two_stage"
+  },
+  "reference": {
+    "netlist": "../ref/opamp_two_stage.pdk.spice",
+    "top": "opamp_two_stage"
+  },
+  "deck_file": "~/.ciel/gf180mcuD/libs.tech/klayout/tech/lvs/gf180mcu.lvs",
+  "deck_vars": {
+    "metal_top": "11K",
+    "mim_option": "B",
+    "metal_level": "5LM",
+    "poly_res": "1k",
+    "combine": "true",
+    "schematic_translate": "true"
+  }
+}

@@ -637,7 +637,7 @@ this file), so the selected CMRR-versus-temperature/supply evidence is
 still systematic-only (matched devices); PSRR likewise keeps its nominal
 mismatch record selected (its committed grid record is documented above). Noise, offset, CMRR and
 PSRR are measured without a verdict because their numeric bounds are not
-ratified. There is no layout or post-layout evidence. The 5 V stretch row is
+ratified. There is no post-layout evidence. The 5 V stretch row is
 not opened. These records are schematic-level evidence below the T1 tier.
 
 ## PDK re-pin re-runs (issue #240)

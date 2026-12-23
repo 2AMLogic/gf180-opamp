@@ -18,7 +18,8 @@ import check_integrator as ci  # noqa: E402
 
 REPO = HERE.parent
 FILES = ["manifests/integrator.json", "manifests/gf180-opamp.signoff.json",
-         "design/netlist/opamp_two_stage.spice", "design/opamp_two_stage.sym"]
+         "design/netlist/opamp_two_stage.spice", "design/opamp_two_stage.sym",
+         "layout/opamp_two_stage/gds/opamp_two_stage.gds"]
 
 
 class T(unittest.TestCase):
@@ -115,22 +116,24 @@ class T(unittest.TestCase):
         self.assertEqual(ci.check(self.root), [])
 
     def test_invalid_area(self):
-        (self.root / "layout").mkdir()
         (self.root / "layout/x.gds").write_bytes(b"")
         for bad in (0, -1.0, "1", float("nan"), True):
             self.view(gds="layout/x.gds", area=bad)
             self.fails("area")
 
     def test_area_without_gds(self):
-        self.view(area=0.01)
+        self.view(gds=None, area=0.01)
         self.fails("area")
+
+    def test_no_layout_is_valid(self):
+        self.view(gds=None, area=None)
+        self.assertEqual(ci.check(self.root), [])
 
     def test_missing_populated_gds(self):
         self.view(gds="layout/missing.gds", area=0.01)
         self.fails("gds")
 
     def test_populated_valid(self):
-        (self.root / "layout").mkdir()
         (self.root / "layout/x.gds").write_bytes(b"")
         self.view(gds="layout/x.gds", area=0.0123)
         self.assertEqual(ci.check(self.root), [])

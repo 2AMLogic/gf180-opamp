@@ -11,8 +11,8 @@
     { "name": "ibias", "direction": "in" }
   ],
   "netlist": "design/netlist/opamp_two_stage.spice",
-  "gds": null,
-  "area": null,
+  "gds": "layout/opamp_two_stage/gds/opamp_two_stage.gds",
+  "area": 0.002267,
   "rung": "below-T1",
   "rung_source": "manifests/gf180-opamp.signoff.json"
 }

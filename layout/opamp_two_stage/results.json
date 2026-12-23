@@ -1,0 +1,507 @@
+{
+  "schema": "gf180-opamp.layout-core.results/1",
+  "netlist": "design/netlist/opamp_two_stage.spice",
+  "pdk": "gf180mcuD",
+  "deck": "gf180mcu",
+  "instances": [
+    "XMB1",
+    "XM5",
+    "XM1",
+    "XM2",
+    "XM3",
+    "XM4",
+    "XM6",
+    "XM7",
+    "XCC",
+    "XRZ"
+  ],
+  "blocks": [
+    {
+      "id": "in",
+      "generator": "diff_pair",
+      "instances": [
+        "XM1",
+        "XM2"
+      ],
+      "params": {
+        "w_um": 1.8,
+        "l_um": 1.0,
+        "splits": 2,
+        "flavor": "nfet",
+        "gate_contact": true,
+        "add_guard_ring": true,
+        "pitch_x_um": 2.9
+      },
+      "bbox_um": {
+        "x0": -1.08,
+        "y0": -1.08,
+        "x1": 5.98,
+        "y1": 7.92
+      },
+      "ports": 16,
+      "pitch": {
+        "col_pitch_um": 2.9,
+        "min_col_pitch_um": 2.4,
+        "pitch_x_clamped": false
+      }
+    },
+    {
+      "id": "m5",
+      "generator": "mos_array",
+      "instances": [
+        "XM5"
+      ],
+      "params": {
+        "w_um": 3.0,
+        "l_um": 2.0,
+        "fingers": 2,
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "nfet",
+        "gate_contact": true,
+        "add_guard_ring": true
+      },
+      "bbox_um": {
+        "x0": -1.23,
+        "y0": -1.23,
+        "x1": 6.8100000000000005,
+        "y1": 6.69
+      },
+      "ports": 7
+    },
+    {
+      "id": "mb1",
+      "generator": "mos_array",
+      "instances": [
+        "XMB1"
+      ],
+      "params": {
+        "w_um": 3.0,
+        "l_um": 2.0,
+        "fingers": 2,
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "nfet",
+        "gate_contact": true,
+        "add_guard_ring": true
+      },
+      "bbox_um": {
+        "x0": -1.23,
+        "y0": -1.23,
+        "x1": 6.8100000000000005,
+        "y1": 6.69
+      },
+      "ports": 7
+    },
+    {
+      "id": "m7",
+      "generator": "mos_array",
+      "instances": [
+        "XM7"
+      ],
+      "params": {
+        "w_um": 3.0,
+        "l_um": 2.0,
+        "fingers": 12,
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "nfet",
+        "gate_contact": true,
+        "add_guard_ring": true
+      },
+      "bbox_um": {
+        "x0": -1.23,
+        "y0": -1.23,
+        "x1": 32.61,
+        "y1": 6.69
+      },
+      "ports": 7
+    },
+    {
+      "id": "load",
+      "generator": "diff_pair",
+      "instances": [
+        "XM3",
+        "XM4"
+      ],
+      "params": {
+        "w_um": 3.0,
+        "l_um": 1.0,
+        "splits": 2,
+        "flavor": "pfet",
+        "gate_contact": true,
+        "add_guard_ring": true,
+        "mirror": true,
+        "pitch_x_um": 2.9
+      },
+      "bbox_um": {
+        "x0": -1.08,
+        "y0": -1.08,
+        "x1": 5.98,
+        "y1": 10.32
+      },
+      "ports": 16,
+      "orientation": "mirror_y",
+      "pitch": {
+        "col_pitch_um": 2.9,
+        "min_col_pitch_um": 2.4,
+        "pitch_x_clamped": false
+      }
+    },
+    {
+      "id": "m6",
+      "generator": "mos_array",
+      "instances": [
+        "XM6"
+      ],
+      "params": {
+        "w_um": 3.0,
+        "l_um": 1.0,
+        "fingers": 24,
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "pfet",
+        "gate_contact": true,
+        "add_guard_ring": true
+      },
+      "bbox_um": {
+        "x0": -1.23,
+        "y0": -1.23,
+        "x1": 39.57,
+        "y1": 6.69
+      },
+      "ports": 7,
+      "orientation": "mirror_y"
+    },
+    {
+      "id": "cc",
+      "generator": "cap_array",
+      "instances": [
+        "XCC"
+      ],
+      "params": {
+        "plate_w_um": 16.8,
+        "plate_h_um": 16.8,
+        "num": 1
+      },
+      "bbox_um": {
+        "x0": 0.0,
+        "y0": 0.0,
+        "x1": 18.92,
+        "y1": 19.88
+      },
+      "ports": 2,
+      "orientation": "rotate_180"
+    },
+    {
+      "id": "rz",
+      "generator": "res_array",
+      "instances": [
+        "XRZ"
+      ],
+      "params": {
+        "length_um": 22.0,
+        "width_um": 2.0,
+        "num": 1,
+        "dummy": 0,
+        "flavor": "1k"
+      },
+      "bbox_um": {
+        "x0": 0.0,
+        "y0": -0.22,
+        "x1": 23.04,
+        "y1": 2.22
+      },
+      "ports": 2
+    }
+  ],
+  "routed": {
+    "cell": "opamp_two_stage",
+    "placement_bbox_um": {
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 87.44,
+      "y1": 24.28
+    },
+    "unrouted_nets": [],
+    "pins_labelled": [
+      "vdd",
+      "vss",
+      "vinp",
+      "vinn",
+      "vout",
+      "ibias"
+    ],
+    "nets": {
+      "ibias": {
+        "status": "routed",
+        "plane": "metal2",
+        "route_length_um": 40.56,
+        "legs": 3
+      },
+      "n1": {
+        "status": "routed",
+        "plane": "metal3",
+        "route_length_um": 63.79,
+        "legs": 7
+      },
+      "n2": {
+        "status": "routed",
+        "plane": "metal3",
+        "route_length_um": 178.55,
+        "legs": 5
+      },
+      "nz": {
+        "status": "routed",
+        "plane": "metal4",
+        "route_length_um": 16.66,
+        "legs": 1
+      },
+      "tail": {
+        "status": "routed",
+        "plane": "metal2",
+        "route_length_um": 32.71,
+        "legs": 4
+      },
+      "vdd": {
+        "status": "routed",
+        "plane": "metal2",
+        "route_length_um": 86.28,
+        "legs": 6
+      },
+      "vinn": {
+        "status": "routed",
+        "plane": "metal3",
+        "route_length_um": 6.52,
+        "legs": 1
+      },
+      "vinp": {
+        "status": "routed",
+        "plane": "metal4",
+        "route_length_um": 6.52,
+        "legs": 1
+      },
+      "vout": {
+        "status": "routed",
+        "plane": "metal3",
+        "route_length_um": 24.46,
+        "legs": 2
+      },
+      "vss": {
+        "status": "routed",
+        "plane": "metal2",
+        "route_length_um": 80.8,
+        "legs": 6
+      }
+    },
+    "bbox_um": {
+      "x0": 0.0,
+      "y0": -1.2,
+      "x1": 88.98,
+      "y1": 24.28,
+      "width": 88.98,
+      "height": 25.48
+    },
+    "drc": {
+      "status": "clean",
+      "violations": 0,
+      "rules_checked": 80,
+      "rules_skipped": 47,
+      "layers_in_stream_without_rules": [
+        "36/10",
+        "42/10",
+        "46/10"
+      ],
+      "deck_content_hash": "sha256:778e9a4eba34b67a0427367917b4c9c2602d44ff085d663affd302a8d0f197cd"
+    },
+    "layout_sha256": "723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+    "area_mm2": 0.002267
+  },
+  "extract": {
+    "status": "extracted",
+    "device_counts": {
+      "cap_mim_2f0_m4m5_noshield": 1,
+      "nfet": 20,
+      "pfet": 28,
+      "ppolyf_u_1k": 1
+    },
+    "pins": [
+      "vdd",
+      "vss",
+      "vinp",
+      "vinn",
+      "vout",
+      "ibias"
+    ]
+  },
+  "lvs": {
+    "status": "match",
+    "error_count": 0,
+    "mismatch_count": 6,
+    "counts": {
+      "nets": {
+        "layout": 10,
+        "reference": 10,
+        "matched": 10
+      },
+      "devices": {
+        "layout": 50,
+        "reference": 50,
+        "matched": 50
+      },
+      "pins": {
+        "layout": 6,
+        "reference": 6,
+        "matched": 6
+      }
+    },
+    "category_error_counts": {},
+    "layout_sha256": "723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c"
+  },
+  "negative_control": {
+    "altered_instance": "XM5",
+    "altered_parameter": "w",
+    "schematic_value": "6u",
+    "control_value": "12u",
+    "parameters_compared": {
+      "nfet": [
+        "W",
+        "L"
+      ],
+      "pfet": [
+        "W",
+        "L"
+      ],
+      "cap_mim_2f0_m4m5_noshield": [
+        "C",
+        "A"
+      ],
+      "ppolyf_u_1k": [
+        "L",
+        "W"
+      ]
+    },
+    "status": "mismatch",
+    "error_count": 5,
+    "category_error_counts": {
+      "device.property": 2,
+      "topology": 3
+    },
+    "device_property_errors": 2,
+    "klt_exit_code": 3,
+    "layout_sha256": "723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+    "layout_sha256_matches_positive": true,
+    "reference_netlist": "ref/opamp_two_stage.negctl-w.klt.spice",
+    "request": "evidence/opamp_two_stage.negctl-w.lvs.klt.request.json",
+    "evidence": "evidence/opamp_two_stage.negctl-w.lvs.klt.json",
+    "tripped": true
+  },
+  "mim_plates": {
+    "bottom": "nz",
+    "top": "n2",
+    "model": "cap_mim_2f0_m4m5_noshield",
+    "source": "extracted/opamp_two_stage.klt.spice, terminals in (BOT, TOP) order"
+  },
+  "erc": {
+    "spec": "evidence/opamp_two_stage.erc-supply.spec.json",
+    "evidence": "evidence/opamp_two_stage.erc-supply.klt.json",
+    "erc_status": "clean",
+    "findings": [],
+    "klt_exit_code": 4,
+    "islands": {
+      "vdd": 1,
+      "vss": 1
+    },
+    "unlabelled_islands": {
+      "vdd": 0,
+      "vss": 0
+    },
+    "ties_checked": [
+      "erc.missing_tie:[\"nwell\"]",
+      "erc.missing_tie:[\"substrate\"]"
+    ],
+    "skipped": [],
+    "layers_in_stream_without_declaration": [],
+    "negative_control": {
+      "spec": "evidence/opamp_two_stage.erc-supply.negctl-nwell-net.spec.json",
+      "evidence": "evidence/opamp_two_stage.erc-supply.negctl-nwell-net.klt.json",
+      "erc_status": "violations",
+      "findings": [
+        "erc.missing_tie",
+        "erc.missing_tie"
+      ],
+      "klt_exit_code": 3,
+      "altered": "ties[nwell].net: vdd -> vss"
+    },
+    "severed_rail_control": {
+      "altered": "the vss rail cut on metal2, in a scratch copy of the GDS",
+      "cut_window_um": [
+        17.57,
+        -1.3,
+        18.07,
+        0.0
+      ],
+      "erc_status": "violations",
+      "findings": [
+        "erc.unlabelled_conductor",
+        "erc.unlabelled_conductor"
+      ],
+      "klt_exit_code": 3
+    }
+  },
+  "pdk_drc": {
+    "evidence": "evidence/opamp_two_stage.drc.pdk.json",
+    "status": "violations",
+    "rule_counts": {
+      "DCF.1b": 1,
+      "M1.4": 1,
+      "M2.4": 1,
+      "M3.4": 1,
+      "M4.4": 1,
+      "M5.4": 1,
+      "MT.3": 1
+    },
+    "rule_categories": 770,
+    "deck_content_hash": "sha256:e7c7d2597890cfcb4cf0e5312f5652051a119fb3e1cc1772a6e5c04594bc65d8",
+    "deck_vars": {
+      "variant": "D",
+      "thr": "2"
+    }
+  },
+  "pdk_lvs": {
+    "evidence": "evidence/opamp_two_stage.lvs.pdk.json",
+    "status": "match",
+    "error_count": 0,
+    "counts": {
+      "nets": {
+        "layout": 10,
+        "reference": 10,
+        "matched": 10
+      },
+      "devices": {
+        "layout": 10,
+        "reference": 10,
+        "matched": 10
+      },
+      "pins": {
+        "layout": 0,
+        "reference": 6,
+        "matched": 0
+      }
+    },
+    "layout_sha256": "723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+    "deck_content_hash": "sha256:09a4f1f1a6fe1fc1e4e193ae5ae1c2b1c49ba190f9e135ffd72d45c14637fde9",
+    "deck_vars": {
+      "metal_top": "11K",
+      "mim_option": "B",
+      "metal_level": "5LM",
+      "poly_res": "1k",
+      "combine": "true",
+      "schematic_translate": "true"
+    }
+  }
+}

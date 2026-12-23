@@ -605,6 +605,56 @@ class TestStagePipeline(unittest.TestCase):
         self.assertEqual(lvs_req["layout"]["declared_pins"],
                          ["n2", "vout", "vss"])
 
+    # --------------------------------- the full core's optional inputs (#241) ---
+    def _placed_request(self, d):
+        return json.loads((d / "evidence" / "tstage.placed.request.json").read_text())
+
+    def test_block_orientation_reaches_the_request_and_the_results(self):
+        def build_blocks(cards):
+            blocks = fs_build_blocks(cards)
+            blocks[1]["orientation"] = "mirror_y"
+            return blocks
+
+        d = self._stage_dir()
+        results = self._run(dict(self._fs_kwargs(), build_blocks=build_blocks),
+                            self._fs_fake(), d)
+        self.assertEqual(self._placed_request(d)["blocks"],
+                         [{"id": "ing", "generator_report": "ing.gen.json"},
+                          {"id": "tailb", "generator_report": "tailb.gen.json",
+                           "orientation": "mirror_y"}])
+        self.assertNotIn("orientation", results["groups"][0])
+        self.assertEqual(results["groups"][1]["orientation"], "mirror_y")
+
+    def test_finger_folding_is_on_unless_the_stage_turns_it_off(self):
+        for kwargs, want in (({}, True), ({"lvs_combine_devices": False}, False)):
+            with self.subTest(**kwargs):
+                d = self._stage_dir()
+                self._run(dict(self._fs_kwargs(), **kwargs), self._fs_fake(), d)
+                for stem in ("tstage.lvs.klt", "tstage.negctl-w.lvs.klt"):
+                    req = json.loads((d / "evidence" / (stem + ".request.json")).read_text())
+                    self.assertIs(req["options"]["combine_devices"], want)
+
+    def test_on_verified_runs_last_and_adds_to_the_results(self):
+        d, seen = self._stage_dir(), []
+
+        def on_verified(results):
+            seen.append((results["negative_control"]["tripped"],
+                         (d / "results.json").exists()))
+            results["extra"] = {"status": "clean"}
+
+        self._run(dict(self._fs_kwargs(), on_verified=on_verified), self._fs_fake(), d)
+        self.assertEqual(seen, [(True, False)])
+        self.assertEqual(json.loads((d / "results.json").read_text())["extra"],
+                         {"status": "clean"})
+
+    def test_a_failing_on_verified_leaves_no_results(self):
+        d = self._stage_dir()
+        with self.assertRaises(SystemExit):
+            self._run(dict(self._fs_kwargs(),
+                           on_verified=mock.Mock(side_effect=SystemExit("gate"))),
+                      self._fs_fake(), d)
+        self.assertFalse((d / "results.json").exists())
+
     # ---------------------------------------------------- failure paths ---
     def test_drc_violation_fails_the_pipeline(self):
         d = self._stage_dir()
@@ -944,6 +994,15 @@ class TestSharedRoutingMechanics(unittest.TestCase):
                          {("a", "U0_D"): (11.5, 5.25),
                           ("b", "U0_G"): (-2.0, 1.25),
                           ("b", "U0_D"): (-1.5, 1.25)})
+
+    def test_placed_ports_orient_about_the_origin_before_translating(self):
+        reports = {"a": {"ports": [{"name": "P", "x_um": 1.0, "y_um": 2.0}]}}
+        for orientation, want in (("none", (11.0, 22.0)), ("mirror_x", (9.0, 22.0)),
+                                  ("mirror_y", (11.0, 18.0)), ("rotate_180", (9.0, 18.0))):
+            with self.subTest(orientation=orientation):
+                placed = {"blocks": [{"id": "a", "offset_um": {"x": 10.0, "y": 20.0},
+                                      "orientation": orientation}]}
+                self.assertEqual(stage.placed_ports(placed, reports), {("a", "P"): want})
 
     def test_format_leg_rounds_each_waypoint_to_the_given_precision(self):
         wps = [[1.12345649, 2.0], [3.0, 4.5678949]]

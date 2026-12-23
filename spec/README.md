@@ -46,8 +46,11 @@ Target specification and decision records. Spec changes require a decision recor
   [`0009-per-figure-passive-scope.md`](decision-records/0009-per-figure-passive-scope.md)
   (**decided**, issue #322, operator ruling 2026-11-23: scopes the
   `slew-swing-power` passive RZ x CC matrix per figure — slew 3 x 3, swing RZ
-  only, power neither; changes no spec row), and
+  only, power neither; changes no spec row),
   [`0010-f6eeac7-evidence-rebase.md`](decision-records/0010-f6eeac7-evidence-rebase.md)
   (**proposed**, PR #526: records the move of 11 rows' cited evidence to the
   `f6eeac7` records and the measured basis for the 350 µW power bound; moves
-  no bound).
+  no bound), and
+  [`0011-metal-stack-and-mim-orientation.md`](decision-records/0011-metal-stack-and-mim-orientation.md)
+  (**proposed**, issue #241: the layout's metal stack, `gf180mcuD`, and the
+  Miller capacitor's bottom plate on `nz`; changes no spec row).

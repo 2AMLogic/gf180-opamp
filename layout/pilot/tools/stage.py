@@ -19,6 +19,13 @@ copy:
      errors, envelope GDS sha equal)
   7. negative-control `klt lvs` (must trip) + results.json
 
+The full core (opamp_two_stage #241) is the third caller. It uses three
+optional inputs the sub-blocks do not: a block may carry an `orientation`
+(passed to gen-compose and recorded in results.json), `lvs_combine_devices`
+(default True) can turn finger folding off, and `on_verified(results)` runs
+after step 7, before results.json is written, for checks only that stage
+makes (ERC, the PDK's own decks).
+
 A stage tool supplies its declarative topology constants, three hooks
 (build_blocks, build_routed_request, build_neg_control) and the optional
 on_block_gen per-block generation check, plus the small per-stage knobs
@@ -60,15 +67,24 @@ import pilot
 DECK = "gf180mcu"
 
 
+#: gen-compose block orientation -> the (x, y) signs it applies about the
+#: block's own origin, before the placement offset translates it
+ORIENTATION_SIGNS = {"none": (1, 1), "mirror_x": (-1, 1), "mirror_y": (1, -1),
+                     "rotate_180": (-1, -1)}
+
+
 def placed_ports(placed, gen_reports):
     """(block id, port name) -> the port's (x, y) in composed coordinates:
-    each generator report's port translated by its block's placed offset."""
-    offsets = {b["id"]: b["offset_um"] for b in placed["blocks"]}
+    each generator report's port, oriented as its block was placed and then
+    translated by the block's placed offset."""
+    blocks = {b["id"]: b for b in placed["blocks"]}
     ports = {}
     for bid, rep in gen_reports.items():
+        offset = blocks[bid]["offset_um"]
+        sx, sy = ORIENTATION_SIGNS[blocks[bid].get("orientation", "none")]
         for p in rep["ports"]:
-            ports[(bid, p["name"])] = (p["x_um"] + offsets[bid]["x"],
-                                       p["y_um"] + offsets[bid]["y"])
+            ports[(bid, p["name"])] = (sx * p["x_um"] + offset["x"],
+                                       sy * p["y_um"] + offset["y"])
     return ports
 
 
@@ -107,7 +123,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
                        preflight_first_block=False, on_block_gen=None,
                        record_placed=False, net_plane=None,
                        extract_deck_options=(), extra_device_counts=None,
-                       lvs_compare_parameters=None):
+                       lvs_compare_parameters=None, lvs_combine_devices=True,
+                       on_verified=None):
     """Regenerate one composed-layout stage under `stage_dir` and return the
     results dict written to its results.json (see the module docstring for
     the seven steps and the hook contracts)."""
@@ -149,6 +166,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
         gen_reports[g["id"]] = rep
         entry = {"id": g["id"], "generator": g["generator"], "instances": g["instances"],
                  "params": g["params"], "bbox_um": rep["bbox_um"], "ports": len(rep["ports"])}
+        if "orientation" in g:
+            entry["orientation"] = g["orientation"]
         suffix = on_block_gen(g, rep, entry) if on_block_gen else ""
         results[blocks_key].append(entry)
         print("gen %-5s %-10s bbox %s%s" % (g["id"], g["generator"],
@@ -166,7 +185,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
     placed_req = {
         "schema": "klt.gen_compose.request/1",
         "pdk": {"variant": pilot.PDK},
-        "blocks": [{"id": g["id"], "generator_report": "%s.gen.json" % g["id"]}
+        "blocks": [dict({"id": g["id"], "generator_report": "%s.gen.json" % g["id"]},
+                        **{k: g[k] for k in ("orientation",) if k in g})
                    for g in blocks],
         "placement": placement,
         "connectivity": connectivity,
@@ -284,7 +304,7 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
 
     lvs_req = pilot.lvs_request(
         cell, "gds/%s.gds" % cell, "ref/%s.klt.spice" % cell,
-        {"combine_devices": True, "compare_parameters": lvs_compare_parameters},
+        {"combine_devices": lvs_combine_devices, "compare_parameters": lvs_compare_parameters},
         deck_options=dict(o.split("=", 1) for o in extract_deck_options) or None,
         declared_pins=interface_pins)
     with open(os.path.join(stage_dir, "evidence/%s.lvs.klt.request.json" % cell), "w") as f:
@@ -333,6 +353,10 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
     print("negctl %s=%s: %s, device.property=%d, layout unchanged=%s"
           % (ctl["altered_parameter"], ctl["control_value"], ctl["status"],
              ctl["device_property_errors"], ctl["layout_sha256_matches_positive"]), flush=True)
+
+    # --- 8. the stage's own further checks on the same, now verified, GDS -----
+    if on_verified is not None:
+        on_verified(results)
 
     with open(os.path.join(stage_dir, "results.json"), "w") as f:
         json.dump(results, f, indent=2)
