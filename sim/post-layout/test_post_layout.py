@@ -7,6 +7,7 @@ numpy and the pinned PDK file layout are not needed except where a test says so.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import sys
@@ -274,6 +275,30 @@ class Stdout(unittest.TestCase):
             self.assertEqual(M.main(argv), 2)
         self.assertEqual(out.getvalue(), "")
         self.assertIn("INCOMPLETE", err.getvalue())
+
+
+class SimClientEnv(unittest.TestCase):
+    """The sim client goes on PATH without its venv's `python3` going with it."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.venv = self.tmp / "venv" / "bin"
+        self.venv.mkdir(parents=True)
+        for name in ("klt", "python3"):
+            (self.venv / name).write_text("#!/bin/sh\nexit 1\n")
+            (self.venv / name).chmod(0o755)
+
+    def test_the_default_client_leaves_path_alone(self):
+        link = self.tmp / "klt"
+        link.symlink_to(self.venv / "klt")  # how pipx and `uv tool` expose it
+        env = R.sim_client_env(str(self.venv), str(link))
+        self.assertEqual(env.get("PATH"), os.environ.get("PATH"))
+
+    def test_another_client_shadows_klt_only(self):
+        env = R.sim_client_env(str(self.venv), str(self.tmp / "other-klt"))
+        self.assertEqual(Path(shutil.which("klt", path=env["PATH"])).resolve(), (self.venv / "klt").resolve())
+        self.assertEqual(shutil.which("python3", path=env["PATH"]), shutil.which("python3"))
 
 
 class Driver(unittest.TestCase):

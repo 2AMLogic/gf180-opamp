@@ -54,6 +54,7 @@ envelope or a control is not what this record claims.
 from __future__ import annotations
 
 import argparse
+import atexit
 import hashlib
 import json
 import math
@@ -62,6 +63,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -130,6 +132,24 @@ def klt_json(args: list[str], out: Path, stderr: Path, env: dict[str, str]) -> t
         return p.returncode, None
 
 
+def sim_client_env(sim_dir: str, pex_klt: str) -> dict[str, str]:
+    """The children's environment, with `klt` on PATH naming the sim client.
+
+    Only `klt` may be shadowed: `sim_dir` is normally a virtualenv `bin/`, whose
+    own `python3` (without numpy) would otherwise win over the interpreter that
+    `MEASURE_COMMAND` needs. So a directory holding just a `klt` link goes on
+    PATH, and nothing does when the client already is the `klt` found there."""
+    env = dict(os.environ)
+    client = Path(sim_dir).absolute() / "klt"
+    if client.resolve() == Path(pex_klt).resolve():
+        return env
+    shim = Path(tempfile.mkdtemp(prefix="post-layout-klt-"))
+    atexit.register(shutil.rmtree, shim, ignore_errors=True)
+    (shim / "klt").symlink_to(client)
+    env["PATH"] = f"{shim}{os.pathsep}{env.get('PATH', '')}"
+    return env
+
+
 def preflight() -> tuple[dict, str, dict[str, str]]:
     """Refuse to run on anything but the pinned tool chain and the committed core;
     return (tools, the core GDS's hash, the environment every child runs with)."""
@@ -139,7 +159,7 @@ def preflight() -> tuple[dict, str, dict[str, str]]:
     if klt != KLT_PIN:
         raise SystemExit(f"klt identity mismatch: got '{klt}', want '{KLT_PIN}' (the signoff pin produces the envelope)")
     sim_dir = os.environ.get("POST_LAYOUT_SIM_KLT_DIR") or str(Path(shutil.which("klt")).resolve().parent)
-    env = dict(os.environ, PATH=f"{sim_dir}{os.pathsep}{os.environ.get('PATH', '')}")
+    env = sim_client_env(sim_dir, PEX_KLT)
     sim_klt = subprocess.run([os.path.join(sim_dir, "klt"), "--version"], capture_output=True, text=True, env=env)
     sim_version = sim_klt.stdout.strip() or f"not runnable (exit {sim_klt.returncode})"
     if sim_klt.returncode != 0:
