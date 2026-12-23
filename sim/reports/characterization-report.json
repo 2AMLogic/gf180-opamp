@@ -5028,7 +5028,7 @@
       "row": "Area",
       "source": null,
       "spec_bound": "open",
-      "spec_status": "Open [DR-3] — no layout",
+      "spec_status": "Open [DR-3] — no ratified area bound: the full core layout is committed (layout/opamp_two_stage/), 88.98 x 25.48 µm bounding box, 0.002267 mm², without density fill; a measurement, not a ratified area",
       "status": "not-measured",
       "verdict": null,
       "worst": null,
@@ -5268,7 +5268,7 @@
   },
   "spec": {
     "path": "spec/target-spec.md",
-    "sha256": "00989cc60d5e99918df6d4f5a18ee7026562a4420e38340bad6fdfd815712082"
+    "sha256": "91102fb7c65578c39c263f0c5fb9d5af5c66c9e1148f67cc939eae3032a50eae"
   },
   "summary": {
     "fail": 0,

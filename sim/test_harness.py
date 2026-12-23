@@ -391,6 +391,31 @@ class SubmitRequestTests(unittest.TestCase):
         self.assertGreaterEqual(wall, 0.0)
 
 
+class SanitiseReportTests(unittest.TestCase):
+    """`harness.sanitise_report` treats only a string artifact value as a path
+    (issue #581): a klt report also carries non-path entries, the integer
+    `raw_bytes` among them, and those pass through unchanged."""
+
+    def test_string_paths_become_basenames_beside_kept_raw_bytes(self):
+        rep = {"_exit_code": 0, "corners": [{"artifacts": {
+            "deck": "/abs/host/p/deck/corner.cir", "log": "/abs/host/p/ngspice.log",
+            "raw": "/abs/host/p/rawfile", "raw_bytes": 4096, "waveform": None}}]}
+        clean = harness.sanitise_report(rep)
+        self.assertNotIn("_exit_code", clean)
+        self.assertEqual(clean["corners"][0]["artifacts"],
+                         {"deck": "corner.cir", "log": "ngspice.log", "raw": "rawfile",
+                          "raw_bytes": 4096, "waveform": None})
+        self.assertNotIn("/abs/host", str(clean))
+        self.assertEqual(rep["corners"][0]["artifacts"]["raw"], "/abs/host/p/rawfile")
+
+    def test_every_non_string_value_passes_through(self):
+        for name, value in {"raw_bytes": 4096, "zero": 0, "ratio": 0.5, "flag": False, "none": None}.items():
+            with self.subTest(name):
+                rep = {"corners": [{"artifacts": {"log": "/h/l.log", name: value}}]}
+                self.assertEqual(harness.sanitise_report(rep)["corners"][0]["artifacts"],
+                                 {"log": "l.log", name: value})
+
+
 class ProcessAxisTests(unittest.TestCase):
     """The hoisted `corners.process` axis builder (issue #459)."""
 

@@ -11,6 +11,21 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-23
 
+- **PR #593**: fix(spec): correct the [TBD] legend's tracker item-5 routing and title
+- **PR #584**: feat: grade T1 item 5 per spec row from klt sim envelopes with limits
+- **Issue #592** (closed): docs(spec): stop routing the Area row under tracker item 5 and fix the stale item-5 title in the [TBD] legend
+- **Issue #242** (closed): T1 item 5: cite the retained klt sim reports per spec row, with declared gaps for rows not yet covered
+- **PR #590**: fix(spec): describe the slew, swing and power benches as committed
+- **Issue #591** (closed): ci flake: hosted runner lost communication during 'Cache the gf180mcu PDK' on selftest (45 min hang, no log)
+- **Issue #588** (closed): docs(spec): stop calling the slew, swing and power benches remaining
+- **PR #587**: fix(spec): describe the committed core layout in the Area row
+- **PR #586**: fix(design): run check_dc_op.py at ngspice defaults on any host
+- **PR #585**: fix(sim): basename only string artifact values in sanitise_report
+- **PR #583**: feat(layout): compose the full op-amp core with DRC, LVS and ERC evidence
+- **Issue #582** (closed): spec/target-spec.md still says no layout exists
+- **Issue #579** (closed): design: refresh opamp_sizing.md §7 at ngspice defaults and record the wnflag binning behind the output-sink mirror excess
+- **Issue #581** (closed): sim/harness: sanitise_report crashes on klt reports with a non-string artifact value (raw_bytes)
+- **Issue #241** (closed): T1 items 2, 3, 4, 11: compose the full op-amp core layout from the pilot cells and mint klt DRC, LVS and ERC evidence
 - **PR #526**: sim(report): verify store-only evidence by manifest sha256 and select the f6eeac7 re-pin set
 - **Issue #274** (closed): Live-verify klt artifact verify on a fleet worker for stored sim evidence (follow-up to #271 / PR #272)
 - **Issue #240** (closed): Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence
