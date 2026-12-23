@@ -44,10 +44,11 @@ Done and evidenced:
   offset basis) and DR-0008 (load-specific GBW/PM row) are preparation drafts
   with no numbers. The 5 V stretch row is unopened.
 - **Ratified rows measured.** All six pass at 45/45 PVT points on the
-  gm/ID-sized schematic, passives at typical (records
-  `20261010-161514-0127eb7`, `20261010-161852-0127eb7`). Full-envelope passive
-  studies exist for gain/GBW/PM, slew/swing/power and PSRR as supplementary
-  evidence; DR-0009 scopes the slew/swing/power matrix per figure.
+  gm/ID-sized schematic with typical passives. The selected `f6eeac7` records
+  (`20261018-215225-119ceb4`, `20261018-215237-119ceb4`) reproduce the graded
+  values from `20261010-161514-0127eb7` and `20261010-161852-0127eb7`. The
+  supplementary full-envelope studies cover 405 cells each for gain/GBW/PM
+  and PSRR and 585 cells for the DR-0009 per-figure slew/swing/power study.
 - **Open rows measured, no verdict.** Noise, offset, CMRR, PSRR and their
   mismatch Monte Carlos, input common-mode range and step response. The
   full-grid CMRR and PSRR mismatch records (#98, #190) are committed; the
@@ -57,8 +58,9 @@ Done and evidenced:
   grid is 14.839 mV
   ([stage 0 record](sim/offset-mc/records/20261010-185141-e4be1ac-stage0/stage0.md)).
 - **PDK re-pin.** `sim/harness.py` pins open_pdks `f6eeac7` and the cited
-  experiments were re-run under it. `sim/report/selection.json` on `main`
-  still selects the October records; the switch is PR #526.
+  experiments were re-run under it (PRs #243 to #294). PR #526 updates
+  `sim/report/selection.json`, the characterization report and the signoff
+  record to use the re-pin set.
 - **Layout.** [`layout/pilot/`](layout/pilot/README.md) holds seven device
   cells with LVS negative controls in `regen.sh`.
   [`layout/first_stage/`](layout/first_stage/README.md) (XM1 to XM5, #328) and
