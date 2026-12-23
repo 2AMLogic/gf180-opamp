@@ -11,6 +11,12 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-23
 
+- **PR #598**: docs: note that schematic nf-card figures differ from drawn fingers
+- **PR #548**: docs(spec): add offset working proposal and DR-0007 readiness table
+- **PR #568**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #595**: feat: add klt pex post-layout verification on the ratified rows
+- **Issue #597** (closed): docs: state in the sizing notes and sim README that schematic nf-card figures differ from the drawn fingers
+- **Issue #279** (closed): T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows
 - **PR #593**: fix(spec): correct the [TBD] legend's tracker item-5 routing and title
 - **PR #584**: feat: grade T1 item 5 per spec row from klt sim envelopes with limits
 - **Issue #592** (closed): docs(spec): stop routing the Area row under tracker item 5 and fix the stale item-5 title in the [TBD] legend

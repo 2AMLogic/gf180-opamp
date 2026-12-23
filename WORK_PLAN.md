@@ -3,13 +3,12 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-23T16:18:57Z (snapshot; compare against live labels)_
+_Generated: 2026-12-23T18:35:09Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#548**: docs(spec): add offset working proposal and DR-0007 readiness table *(held: champion ratification hold)*
-- **#568**: Bump Repo Skills 0.29.20 -> 0.29.29 *(held: champion merge-risk hold)*
+_None._
 
 ## Very Important
 
@@ -22,7 +21,6 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
-- **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 
 ## Ready
@@ -41,29 +39,24 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
-- **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#595**: feat: add klt pex post-layout verification on the ratified rows
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#548**: docs(spec): add offset working proposal and DR-0007 readiness table *(held: champion ratification hold)*
-- **#568**: Bump Repo Skills 0.29.20 -> 0.29.29 *(held: champion merge-risk hold)*
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(curated)*
-- **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows *(curated)*
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)*
 
 ## Proposed (Architect / Hermit)
@@ -78,15 +71,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 1 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 2 |
-| Curated | 3 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 1 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
