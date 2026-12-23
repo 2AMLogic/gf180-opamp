@@ -203,6 +203,14 @@ def envelope_problems(bench: str, rep: dict, want: list) -> list[str]:
         bad.append("the current design/netlist export is not in the simulated netlist closure (stale DUT)")
     if h.PINNED_PDK_REV not in str((prov.get("pdk") or {}).get("version")):
         bad.append(f"PDK {(prov.get('pdk') or {}).get('version')!r} is not the pinned {h.PINNED_PDK_REV}")
+    if h.remote_of(rep):
+        # `provenance.pdk` describes the client. klt rewrites include names in the staged copy,
+        # so follow client library -> staged copy -> what the runner reports it received.
+        staged = env.get("staged_model_inputs") or []
+        ran = {x.get("name"): x.get("sha256") for x in h.remote_of(rep).get("runner_model_inputs") or []}
+        if (env.get("models_lib_sha256") not in {x.get("source_sha256") for x in staged}
+                or any(ran.get(x["name"]) != x["sha256"] for x in staged)):
+            bad.append("the runner did not simulate the client's model library")
     return bad
 
 

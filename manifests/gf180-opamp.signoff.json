@@ -95,9 +95,84 @@
         "Both require the spec table itself to be ratified \u2014 verdicts against a draft spec are provisional by construction."
       ],
       "status": "unmet",
-      "reason": "no_evidence",
+      "reason": "partial_coverage",
       "graded_by_build": true,
-      "citation": null
+      "citation": null,
+      "citations_graded": [
+        {
+          "citation": "sim/signoff-item5/corners/20261223-124650-6997794/gain/klt-report.json",
+          "rows": [
+            "dc-gain",
+            "gbw",
+            "phase-margin"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/signoff-item5/corners/20261223-124650-6997794/slew/klt-report.json",
+          "rows": [
+            "slew-rate"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/signoff-item5/corners/20261223-124650-6997794/swing/klt-report.json",
+          "rows": [
+            "output-swing"
+          ],
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/signoff-item5/corners/20261223-124650-6997794/power/klt-report.json",
+          "rows": [
+            "quiescent-power"
+          ],
+          "status": "met",
+          "reason": null
+        }
+      ],
+      "detail": {
+        "failed_rows": [],
+        "uncovered_rows": [],
+        "declared_gaps": [
+          {
+            "id": "input-referred-noise",
+            "gap": "no ratified integration band or bound (DR-0003 residual e1, #62)"
+          },
+          {
+            "id": "input-referred-offset",
+            "gap": "no ratified 3-sigma bound (DR-0003 residual e2, #62)"
+          },
+          {
+            "id": "cmrr",
+            "gap": "bounds proposed in DR-0006, not ratified"
+          },
+          {
+            "id": "psrr",
+            "gap": "bounds proposed in DR-0006, not ratified"
+          },
+          {
+            "id": "input-common-mode-range",
+            "gap": "bound proposed in DR-0005, not ratified"
+          },
+          {
+            "id": "area",
+            "gap": "no layout of the full op-amp (DR-0003 residual e5, #241)"
+          }
+        ],
+        "unratified_rows": [],
+        "row_sources": {
+          "dc-gain": "derived",
+          "gbw": "derived",
+          "output-swing": "derived",
+          "phase-margin": "derived",
+          "quiescent-power": "derived",
+          "slew-rate": "derived"
+        }
+      }
     },
     {
       "tier": "T1",

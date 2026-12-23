@@ -595,6 +595,12 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   censored ("not acquired") and re-run over a 10x longer window. Evidence of
   schematic behaviour only: no startup spec row exists and none is proposed,
   and the ramp conditions are not consumer guarantees (issue #191).
+- [`signoff-item5/`](signoff-item5/README.md) — **ratified spec rows graded by
+  `klt sim` itself**, for T1 item 5: the committed gain, slew, swing and power
+  benches on the same 45-point grid, with each ratified bound attached as
+  `limits` + `spec_row`. Its four envelopes are committed and cited by
+  `manifests/gf180-opamp.json`. No new bench or bound, and not a source for
+  margins; the selected records of the two drivers stay that (issue #242).
 
 ## Coverage and gaps
 

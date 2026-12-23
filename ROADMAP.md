@@ -27,7 +27,7 @@ no composed core; the block is below T1 (4 of 11 items met).**
 | 2 Layout | unmet, `no_evidence` | core layout, #241 |
 | 3 DRC clean | unmet, `no_evidence` | #241 |
 | 4 LVS clean | unmet, `no_evidence` | #241 |
-| 5 Full corner verification vs a ratified spec | unmet, `no_evidence` | per-row citation, #242 (parked on #240) |
+| 5 Full corner verification vs a ratified spec | unmet, `partial_coverage` (6 of 12 rows graded, all pass) | ratified noise and offset bounds (#62), CMRR/PSRR (DR-0006) and input common-mode (DR-0005) bounds; area (#241) |
 | 6 Statistical claims carry Monte Carlo evidence | unmet, `no_evidence` | a ratified statistical row (#62, DR-0006); no issue of its own yet |
 | 7 Post-layout verification | unmet, `no_evidence` | `klt pex` on the core, #279 (after #241) |
 | 8 Characterization report | met | — |
@@ -102,9 +102,6 @@ Done and evidenced:
   orientation (inherited, not decided, per
   [`layout/output_stage/README.md`](layout/output_stage/README.md)) and a
   metal-stack record for `gf180mcuD` in `spec/`.
-- **Per-row citation for T1 item 5** (#242). Unblocked when #240 closes. Done
-  when the manifest declares the full row set, cites one `klt sim` envelope
-  per covered row, and lists the unratified rows as declared gaps.
 - **Post-layout delta report** (#279; T1 item 7). Unblocked by #241. Done
   when a `klt pex` report with a delta row per ratified row is cited and its
   `body_bias` status is stated in `manifests/README.md`.

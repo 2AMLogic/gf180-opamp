@@ -1,0 +1,3563 @@
+{
+ "schema_version": 4,
+ "netlist": {
+  "path": null,
+  "scope": "external"
+ },
+ "status": "pass",
+ "corner_count": 45,
+ "passed": 45,
+ "failed": 0,
+ "errored": 0,
+ "inconclusive": 0,
+ "diagnostic_counts": {
+  "by_code": {
+   "dc_homotopy_recovery": 27
+  },
+  "by_severity": {
+   "info": 27
+  },
+  "corners_with_diagnostics": 27
+ },
+ "metrics": {
+  "sim__corner__count": 45,
+  "sim__corner__passed_count": 45,
+  "sim__corner__failed_count": 0,
+  "sim__corner__errored_count": 0,
+  "sim__corner__inconclusive_count": 0
+ },
+ "environment": {
+  "engine": "ngspice",
+  "engine_version": "47",
+  "ngspice_binary": "/usr/local/bin/ngspice",
+  "engine_build": {
+   "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+   "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+   "probe": "ok",
+   "reason": null
+  },
+  "ngspice_init": {
+   "source": "runner",
+   "lines": null,
+   "sha256": null
+  },
+  "models_lib": {
+   "path": null,
+   "scope": "external"
+  },
+  "models_lib_sha256": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+  "models_lib_sha256_scope": "client",
+  "netlist_sha256": "a37a6ceca098d6926b3c37c86960b825c3f64e2a7aa3aa31ddea6eb6a26ab813",
+  "netlist_sha256_scope": "staged",
+  "netlist_closure": [
+   {
+    "path": null,
+    "scope": "external",
+    "sha256": "a37a6ceca098d6926b3c37c86960b825c3f64e2a7aa3aa31ddea6eb6a26ab813"
+   },
+   {
+    "path": null,
+    "scope": "external",
+    "sha256": "7e222f050318388f37543a64fbd0be55cc15e4b93f57501a09f7c159c4c9e561"
+   },
+   {
+    "path": null,
+    "scope": "external",
+    "sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b"
+   }
+  ],
+  "netlist_closure_scope": "staged",
+  "netlist_identity": "sha256:baf2212b6c6150ba18cda3837c275bdf2f95f67c68ae420d9c502aba21b5dff4",
+  "staged_model_inputs": [
+   {
+    "name": "sm141064.ngspice",
+    "field": "models.lib",
+    "kind": "library",
+    "sha256": "f905b0737ed31b4916359455becc3ba22c1c3228d9e1e83e265e9e32d0b9403e",
+    "rewritten": true,
+    "source_sha256": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+    "transform": "include-path-rewrite"
+   },
+   {
+    "name": "sm141064.spice",
+    "field": "models.lib",
+    "kind": "dependency",
+    "sha256": "f905b0737ed31b4916359455becc3ba22c1c3228d9e1e83e265e9e32d0b9403e",
+    "rewritten": true,
+    "source_sha256": "f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+    "transform": "include-path-rewrite"
+   },
+   {
+    "name": "sm141064_mim.spice",
+    "field": "models.lib",
+    "kind": "dependency",
+    "sha256": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f",
+    "rewritten": false,
+    "source_sha256": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f"
+   }
+  ],
+  "remote": {
+   "provider": "aws-batch-fleet",
+   "job_id": "klt-sim-ed893bbf3cf1",
+   "capacity": "spot",
+   "image_profile": "sim",
+   "region": "us-east-1",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "spot": true,
+   "state": "done",
+   "exit_code": "0",
+   "concurrency": "1",
+   "physical_cores": "8",
+   "elapsed_seconds": 49,
+   "client_submitted_at": "2026-12-23T12:46:56.901049Z",
+   "client_launched_at": "2026-12-23T12:49:25.618687Z",
+   "client_status_terminal_at": "2026-12-23T12:50:30.030377Z",
+   "client_collected_at": "2026-12-23T12:50:31.602731Z",
+   "capacity_wait": {
+    "requested_s": 600.0,
+    "source": "request",
+    "waited_s": 51.227,
+    "attempts": 2
+   },
+   "requested_max_workers": null,
+   "worker_max_workers": 8,
+   "runner_netlist_closure": [
+    {
+     "sha256": "59655b183491eb93293a74b2b51d9910a7d9e35ccc4d37aed3467ccc201521cd"
+    },
+    {
+     "sha256": "7e222f050318388f37543a64fbd0be55cc15e4b93f57501a09f7c159c4c9e561"
+    },
+    {
+     "sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b"
+    }
+   ],
+   "netlist_closure_verified_by": "worker",
+   "runner_klt_version": "0.10.0",
+   "client_klt_version": "0.10.11.dev670+ge2af956e0845",
+   "runner_compatibility": "match",
+   "runner_request_features": {
+    "required": [
+     "options.stage_model_inputs"
+    ],
+    "missing": [],
+    "status": "supported"
+   },
+   "worker_environment": {
+    "capture": "ok",
+    "simulator": {
+     "requested_binary": "ngspice",
+     "binary_source": "PATH",
+     "selected_path": "/usr/local/bin/ngspice",
+     "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+     "version_probe": "ok",
+     "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+    },
+    "pdk": {
+     "variant": "gf180mcuD",
+     "root": "/opt/pdk",
+     "stamp_scheme": "sources-sha256",
+     "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+     "stamp_text": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+     "models_staged": true,
+     "stamp_scope": "image",
+     "install": null,
+     "store_layout": "flat"
+    },
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "omp_num_threads": null,
+    "image_manifest": null,
+    "model_inputs": [
+     {
+      "name": "sm141064.ngspice",
+      "sha256": "f905b0737ed31b4916359455becc3ba22c1c3228d9e1e83e265e9e32d0b9403e"
+     },
+     {
+      "name": "sm141064.spice",
+      "sha256": "f905b0737ed31b4916359455becc3ba22c1c3228d9e1e83e265e9e32d0b9403e"
+     },
+     {
+      "name": "sm141064_mim.spice",
+      "sha256": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f"
+     }
+    ],
+    "model_inputs_closure": {
+     "count": 3,
+     "sha256": "768b559a58e968a1b9f358408eff8b1c30efc78ad59c9d7726227333c8397494"
+    },
+    "diagnostics": [],
+    "pdk_stamp_comparison": {
+     "basis": "staged_model_inputs",
+     "client_stamp": {
+      "variant": "gf180mcuD",
+      "stamp_scheme": "sources-sha256",
+      "stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67"
+     },
+     "status": "match"
+    },
+    "ngspice_init": {
+     "source": "thread_pin",
+     "lines": [
+      "set num_threads=1"
+     ],
+     "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+    },
+    "threads_per_worker": 1,
+    "engine_build_comparison": {
+     "status": "mismatch",
+     "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+     "digest": "mismatch"
+    }
+   },
+   "runner_model_inputs": [
+    {
+     "name": "sm141064.ngspice",
+     "sha256": "f905b0737ed31b4916359455becc3ba22c1c3228d9e1e83e265e9e32d0b9403e"
+    },
+    {
+     "name": "sm141064.spice",
+     "sha256": "f905b0737ed31b4916359455becc3ba22c1c3228d9e1e83e265e9e32d0b9403e"
+    },
+    {
+     "name": "sm141064_mim.spice",
+     "sha256": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f"
+    }
+   ],
+   "runner_models_lib_sha256": "f905b0737ed31b4916359455becc3ba22c1c3228d9e1e83e265e9e32d0b9403e",
+   "runner_corner_section_libs": null,
+   "runner_osdi_preload": null,
+   "job_ceiling": {
+    "basis": "conservative_serial_bound",
+    "unit_count": 45,
+    "job_unit_count": 45,
+    "per_unit_timeout_s": 600,
+    "overhead_s": 120.0,
+    "job_bound_s": 27120.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": true,
+    "check": "warn",
+    "max_units_per_job": 5,
+    "recommended_hosts": 9,
+    "warning": "batch job bound 27120s (options.timeout_s 600s x 45 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and units without completion records are reported batch_job_timeout. Set request.remote.hosts to at least 9 to run one job per shard of at most 5 units, each within the ceiling",
+    "image_profile": "sim"
+   },
+   "models_lib_comparison": {
+    "status": "not_comparable",
+    "reason": "models_staged"
+   }
+  },
+  "engine_host": "worker",
+  "client_engine_build": {
+   "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+   "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+   "probe": "ok",
+   "reason": null
+  },
+  "backend": {
+   "resolved": "batch",
+   "source": "env",
+   "requested": "batch"
+  }
+ },
+ "coverage": {
+  "corners_simulated": 45,
+  "measurements_declared": 4,
+  "measurements_with_limits": 2,
+  "unrecognized_limit_keys": [],
+  "schema_version": 1,
+  "known": true,
+  "checked": [
+   "limit:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"max\"]",
+   "limit:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"min\"]",
+   "limit:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"max\"]",
+   "limit:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"min\"]",
+   "limit:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"max\"]",
+   "limit:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"min\"]",
+   "limit:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"max\"]",
+   "limit:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"min\"]",
+   "limit:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"max\"]",
+   "limit:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"min\"]",
+   "limit:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"max\"]",
+   "limit:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"min\"]",
+   "limit:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"max\"]",
+   "limit:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"min\"]",
+   "limit:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"max\"]",
+   "limit:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"min\"]",
+   "limit:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"max\"]",
+   "limit:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"min\"]",
+   "limit:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"max\"]",
+   "limit:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"min\"]",
+   "limit:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"max\"]",
+   "limit:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"min\"]",
+   "limit:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"max\"]",
+   "limit:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"min\"]",
+   "limit:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"max\"]",
+   "limit:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"min\"]",
+   "limit:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"max\"]",
+   "limit:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"min\"]",
+   "limit:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"max\"]",
+   "limit:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"min\"]",
+   "limit:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"max\"]",
+   "limit:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"min\"]",
+   "limit:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"max\"]",
+   "limit:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"min\"]",
+   "limit:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"max\"]",
+   "limit:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"min\"]",
+   "limit:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"max\"]",
+   "limit:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"min\"]",
+   "limit:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"max\"]",
+   "limit:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"min\"]",
+   "limit:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"max\"]",
+   "limit:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"trise_s\",\"min\"]",
+   "limit:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"max\"]",
+   "limit:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"trise_s\",\"min\"]",
+   "limit:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"max\"]",
+   "limit:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"min\"]",
+   "limit:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"max\"]",
+   "limit:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"trise_s\",\"min\"]",
+   "limit:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"max\"]",
+   "limit:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"min\"]",
+   "limit:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"max\"]",
+   "limit:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"min\"]",
+   "limit:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"max\"]",
+   "limit:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"min\"]",
+   "limit:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"max\"]",
+   "limit:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"trise_s\",\"min\"]",
+   "limit:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"trise_s\",\"min\"]",
+   "limit:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"max\"]",
+   "limit:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"tfall_s\",\"min\"]",
+   "limit:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"max\"]",
+   "limit:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"trise_s\",\"min\"]",
+   "limit:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"max\"]",
+   "limit:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"tfall_s\",\"min\"]",
+   "limit:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"max\"]",
+   "limit:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"trise_s\",\"min\"]",
+   "limit:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"max\"]",
+   "limit:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"tfall_s\",\"min\"]",
+   "limit:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"max\"]",
+   "limit:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"trise_s\",\"min\"]",
+   "measurement:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/observation",
+   "measurement:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/observation",
+   "measurement:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/observation",
+   "measurement:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/observation",
+   "measurement:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/observation",
+   "measurement:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/observation",
+   "measurement:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/observation",
+   "measurement:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/observation",
+   "measurement:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/observation",
+   "measurement:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/observation",
+   "measurement:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/observation",
+   "measurement:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/observation",
+   "measurement:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/observation",
+   "measurement:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/observation",
+   "measurement:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/observation",
+   "measurement:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/observation",
+   "measurement:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/observation",
+   "measurement:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/observation",
+   "measurement:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/observation",
+   "measurement:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/observation",
+   "measurement:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/observation",
+   "measurement:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/observation",
+   "measurement:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/observation",
+   "measurement:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/observation",
+   "measurement:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/observation",
+   "measurement:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/observation",
+   "measurement:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/observation",
+   "measurement:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/observation",
+   "measurement:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/observation",
+   "measurement:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/observation",
+   "measurement:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/observation",
+   "measurement:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/observation",
+   "measurement:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/observation",
+   "measurement:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/observation",
+   "measurement:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/observation",
+   "measurement:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/observation",
+   "measurement:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/observation",
+   "measurement:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/observation",
+   "measurement:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/observation",
+   "measurement:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/observation",
+   "measurement:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/observation",
+   "measurement:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/observation",
+   "measurement:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/observation",
+   "measurement:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/observation",
+   "measurement:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/observation",
+   "measurement:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/observation",
+   "measurement:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/observation",
+   "measurement:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/observation",
+   "measurement:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/observation",
+   "measurement:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/observation",
+   "measurement:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/observation",
+   "measurement:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/observation",
+   "measurement:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/observation",
+   "measurement:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/observation",
+   "measurement:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/observation",
+   "measurement:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/observation",
+   "measurement:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/observation",
+   "measurement:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/observation",
+   "measurement:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/observation",
+   "measurement:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/observation",
+   "measurement:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/observation",
+   "measurement:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/observation",
+   "measurement:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/observation"
+  ],
+  "skipped": [],
+  "inapplicable": [
+   {
+    "id": "measurement:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[0,\"typical/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[1,\"typical/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[10,\"ff/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[11,\"ff/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[12,\"ff/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[13,\"ff/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[14,\"ff/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[15,\"ff/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[16,\"ff/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[17,\"ff/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[18,\"ss/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[19,\"ss/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[2,\"typical/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[20,\"ss/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[21,\"ss/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[22,\"ss/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[23,\"ss/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[24,\"ss/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[25,\"ss/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[26,\"ss/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[27,\"fs/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[28,\"fs/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[29,\"fs/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[3,\"typical/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[30,\"fs/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[31,\"fs/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[32,\"fs/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[33,\"fs/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[34,\"fs/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[35,\"fs/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[36,\"sf/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[37,\"sf/vcm=1.485_vdd=2.970V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[38,\"sf/vcm=1.485_vdd=2.970V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[39,\"sf/vcm=1.650_vdd=3.300V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[4,\"typical/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[40,\"sf/vcm=1.650_vdd=3.300V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[41,\"sf/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[42,\"sf/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[43,\"sf/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[44,\"sf/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[5,\"typical/vcm=1.650_vdd=3.300V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[6,\"typical/vcm=1.815_vdd=3.630V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[7,\"typical/vcm=1.815_vdd=3.630V/27C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[8,\"typical/vcm=1.815_vdd=3.630V/125C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"vhi_v\"]/limits",
+    "reason": "characterization_without_limits"
+   },
+   {
+    "id": "measurement:[9,\"ff/vcm=1.485_vdd=2.970V/-40C\",\"vlo_v\"]/limits",
+    "reason": "characterization_without_limits"
+   }
+  ],
+  "unknown": [],
+  "nothing_checked": false,
+  "nothing_checked_reasons": []
+ },
+ "provenance": {
+  "klt_version": "0.10.11.dev670+ge2af956e0845",
+  "klt_git_commit": "e2af956e08450dcdc15b0d52f34a4d54c6999fd8",
+  "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@e2af956e08450dcdc15b0d52f34a4d54c6999fd8",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "gf180mcuD",
+   "source": "search root: ~/.ciel",
+   "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+   "install": {
+    "sha256": "307fa030469edc6d1f7b3b8fa42d10dc41d19525bad49cb26a8572bf45fa4918",
+    "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "via": "artifact-broker",
+    "synced": "2026-11-23T06:48:48Z"
+   },
+   "store_layout": "manager_family"
+  },
+  "deck": {
+   "name": "sm141064.ngspice",
+   "content_hash": "sha256:f6f4a96e18fc5ad11270ad3451aaecc7ac37fc81eb61e15b0d7d94c7bc594a24",
+   "released": false
+  },
+  "input": {
+   "content_hash": "sha256:a37a6ceca098d6926b3c37c86960b825c3f64e2a7aa3aa31ddea6eb6a26ab813",
+   "role": "netlist"
+  }
+ },
+ "measurements": [
+  {
+   "name": "vlo_v",
+   "unit": "V",
+   "limits": null,
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "typical/vcm=1.485_vdd=2.970V/-40C",
+    "value": 0.984903,
+    "margin": null
+   },
+   "min": {
+    "corner_id": "ss/vcm=1.485_vdd=2.970V/-40C",
+    "value": 0.9847
+   },
+   "max": {
+    "corner_id": "typical/vcm=1.815_vdd=3.630V/125C",
+    "value": 1.31502
+   }
+  },
+  {
+   "name": "vhi_v",
+   "unit": "V",
+   "limits": null,
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "typical/vcm=1.485_vdd=2.970V/-40C",
+    "value": 1.98496,
+    "margin": null
+   },
+   "min": {
+    "corner_id": "typical/vcm=1.485_vdd=2.970V/-40C",
+    "value": 1.98496
+   },
+   "max": {
+    "corner_id": "typical/vcm=1.815_vdd=3.630V/125C",
+    "value": 2.31501
+   }
+  },
+  {
+   "name": "trise_s",
+   "unit": "s",
+   "limits": {
+    "min": 0.0,
+    "max": 6e-08
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/vcm=1.485_vdd=2.970V/125C",
+    "value": 3.60115e-08,
+    "margin": 2.3988499999999997e-08
+   },
+   "min": {
+    "corner_id": "ff/vcm=1.815_vdd=3.630V/-40C",
+    "value": 3.48775e-08
+   },
+   "max": {
+    "corner_id": "ss/vcm=1.485_vdd=2.970V/125C",
+    "value": 3.60115e-08
+   },
+   "spec_row": "slew-rate"
+  },
+  {
+   "name": "tfall_s",
+   "unit": "s",
+   "limits": {
+    "min": 0.0,
+    "max": 6e-08
+   },
+   "status": "pass",
+   "worst_case": {
+    "corner_id": "ss/vcm=1.485_vdd=2.970V/125C",
+    "value": 3.87072e-08,
+    "margin": 2.1292799999999993e-08
+   },
+   "min": {
+    "corner_id": "ff/vcm=1.815_vdd=3.630V/-40C",
+    "value": 3.59605e-08
+   },
+   "max": {
+    "corner_id": "ss/vcm=1.485_vdd=2.970V/125C",
+    "value": 3.87072e-08
+   },
+   "spec_row": "slew-rate"
+  }
+ ],
+ "corners": [
+  {
+   "corner_id": "typical/vcm=1.485_vdd=2.970V/-40C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.218,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984903,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98496,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.526e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4739999999999995e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.67198e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.328019999999999e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 554110
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.485_vdd=2.970V/27C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.217,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984931,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.54438e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4556199999999996e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.72964e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2703599999999994e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 554122
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.485_vdd=2.970V/125C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.219,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984966,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.985,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.58064e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4193599999999996e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.82412e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1758799999999992e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553572
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.650_vdd=3.300V/-40C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.219,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14997,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14997,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.51499e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4850099999999993e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.65308e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3469199999999994e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553574
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.650_vdd=3.300V/27C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.218,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14999,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14998,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.53474e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4652599999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.71524e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2847599999999992e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553584
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.650_vdd=3.300V/125C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.218,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.15001,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.15001,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.57151e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4284899999999997e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.80948e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1905199999999994e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553570
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.815_vdd=3.630V/-40C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.166,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.50482e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4951799999999993e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.6383e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3616999999999992e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553576
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.815_vdd=3.630V/27C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.216,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31499,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.52615e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4738499999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.70263e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2973699999999995e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553588
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "typical/vcm=1.815_vdd=3.630V/125C",
+   "process": "typical",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.121,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31502,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31501,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.56327e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4367299999999992e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.79758e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2024199999999997e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553580
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.485_vdd=2.970V/-40C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.123,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984967,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.50811e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4918899999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.62757e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3724299999999998e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553566
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.485_vdd=2.970V/27C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.12,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984984,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.5266e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4733999999999995e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.68913e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3108699999999996e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553582
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.485_vdd=2.970V/125C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.12,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.985011,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98501,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.55901e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4409899999999993e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.78023e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2197699999999995e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553562
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.650_vdd=3.300V/-40C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.119,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14997,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14997,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.49761e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.5023899999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.61082e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3891799999999996e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553564
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.650_vdd=3.300V/27C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14999,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14998,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.51775e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4822499999999996e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.67523e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3247699999999994e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553594
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.650_vdd=3.300V/125C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.15002,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.15001,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.55019e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4498099999999998e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.76702e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2329799999999998e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553584
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.815_vdd=3.630V/-40C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.48775e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.5122499999999992e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.59605e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4039499999999995e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553582
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.815_vdd=3.630V/27C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.119,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31499,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31499,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.50888e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4911199999999995e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.66328e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3367199999999998e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553604
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ff/vcm=1.815_vdd=3.630V/125C",
+   "process": "ff",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.119,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31502,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31501,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.54174e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4582599999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.75559e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2444099999999998e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553560
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.485_vdd=2.970V/-40C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.9847,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98496,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.54324e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4567599999999997e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.72951e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2704899999999992e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553594
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.485_vdd=2.970V/27C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984759,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.56133e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4386699999999996e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.78127e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2187299999999995e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553584
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.485_vdd=2.970V/125C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984817,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.985,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.60115e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3988499999999997e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.87072e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1292799999999993e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 554128
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.650_vdd=3.300V/-40C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.119,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14994,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14996,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.53212e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4678799999999995e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.69457e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3054299999999992e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 554118
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.650_vdd=3.300V/27C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.119,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14996,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14998,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.55238e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4476199999999998e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.75578e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2442199999999994e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553582
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.650_vdd=3.300V/125C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.117,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14999,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.15,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.59347e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4065299999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.85293e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1470699999999998e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553564
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.815_vdd=3.630V/-40C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.52195e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4780499999999995e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.67982e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3201799999999994e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553578
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.815_vdd=3.630V/27C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.166,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31499,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.54325e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.456749999999999e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.74203e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.257969999999999e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553578
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "ss/vcm=1.815_vdd=3.630V/125C",
+   "process": "ss",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.134,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31501,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.315,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.58476e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4152399999999992e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.83987e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1601299999999992e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553568
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.485_vdd=2.970V/-40C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.132,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984958,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98496,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.52123e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4787699999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.66002e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3399799999999994e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553586
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.485_vdd=2.970V/27C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.126,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984976,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.5414e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4585999999999993e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.72081e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2791899999999998e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553574
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.485_vdd=2.970V/125C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.121,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.985002,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.985,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.57797e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4220299999999998e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.81396e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1860399999999994e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 554114
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.650_vdd=3.300V/-40C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14997,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14996,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.50982e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4901799999999996e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.64377e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3562299999999993e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553576
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.650_vdd=3.300V/27C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14999,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14998,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.53105e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4689499999999998e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.70687e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2931299999999992e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553586
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.650_vdd=3.300V/125C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.15001,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.15,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.56812e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4318799999999997e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.80252e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1974799999999992e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553572
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.815_vdd=3.630V/-40C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.152,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.49901e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.500989999999999e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.62855e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3714499999999997e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553574
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.815_vdd=3.630V/27C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31499,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.52197e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4780299999999997e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.6946e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3053999999999996e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553584
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "fs/vcm=1.815_vdd=3.630V/125C",
+   "process": "fs",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31501,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31501,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.55955e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4404499999999992e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.79104e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2089599999999993e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553578
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.485_vdd=2.970V/-40C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984776,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98496,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.53171e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.468289999999999e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.69e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3099999999999995e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553584
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.485_vdd=2.970V/27C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984823,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.98498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.5472e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4527999999999993e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.7451e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2548999999999992e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553590
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.485_vdd=2.970V/125C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 2.97,
+    "vcm": 1.485
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 0.984874,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 1.985,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.58264e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4173599999999994e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.83559e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1644099999999997e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553572
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.650_vdd=3.300V/-40C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.117,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14996,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14997,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.52016e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4798399999999997e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.66414e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3358599999999996e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553570
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.650_vdd=3.300V/27C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.14998,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.14998,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.53861e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4613899999999993e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.72463e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2753699999999997e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553586
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.650_vdd=3.300V/125C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 3.3,
+    "vcm": 1.65
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.127,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.15,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.15001,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.57508e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4249199999999992e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.8178e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1821999999999995e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553566
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.815_vdd=3.630V/-40C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": -40.0,
+   "status": "pass",
+   "runtime_s": 0.118,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31497,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.51071e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4892899999999998e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.64818e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.3518199999999997e-08
+    }
+   ],
+   "diagnostics": [],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553596
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.815_vdd=3.630V/27C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 27.0,
+   "status": "pass",
+   "runtime_s": 0.127,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31499,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.53052e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4694799999999993e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.71115e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.2888499999999993e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553590
+   },
+   "monte_carlo": null
+  },
+  {
+   "corner_id": "sf/vcm=1.815_vdd=3.630V/125C",
+   "process": "sf",
+   "supply_v": {
+    "vdd": 3.63,
+    "vcm": 1.815
+   },
+   "temperature_c": 125.0,
+   "status": "pass",
+   "runtime_s": 0.128,
+   "engine_exit_code": 0,
+   "engine_killed_by_signal": null,
+   "measurements": [
+    {
+     "name": "vlo_v",
+     "value": 1.31502,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vhi_v",
+     "value": 2.31501,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "trise_s",
+     "value": 3.56715e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.4328499999999992e-08
+    },
+    {
+     "name": "tfall_s",
+     "value": 3.80513e-08,
+     "unit": "s",
+     "status": "pass",
+     "margin": 2.1948699999999997e-08
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ],
+   "artifacts": {
+    "log": "ngspice.log",
+    "raw": "waveform.raw",
+    "waveform": "waveform.raw.json",
+    "deck": "corner.cir",
+    "raw_bytes": 553582
+   },
+   "monte_carlo": null
+  }
+ ],
+ "diagnostics": [
+  {
+   "severity": "warning",
+   "code": "save_all_supersedes",
+   "message": "the netlist body restricts the saved signal set (.save v(vinp) v(vout)) but the request widens it: the generated 'save all' supersedes the body's .save card(s) (options.save_mode defaults to \"all\"), so with options.waveforms on the waveform.raw artifact holds every node of the flattened design and can be orders of magnitude larger than the body's own .save implies. Set options.save_mode to \"netlist\" to honor the body's .save, or options.save_vectors to name the signals to keep; leave both unset to keep 'save all' deliberately",
+   "save_cards": 1,
+   "source": "netlist_save_cards"
+  }
+ ]
+}
