@@ -1168,5 +1168,33 @@ class ReadRawTests(unittest.TestCase):
             self.assertIn("malformed data", p[0])
 
 
+RAW_AC_OK = (
+    "Title: t\nPlotname: AC Analysis\nFlags: complex\nNo. Variables: 2\nNo. Points: 2\nVariables:\n"
+    "\t0\tfrequency\tfrequency grid=3\n\t1\tV(VOUT)\tvoltage\nValues:\n"
+    " 0\t1.0e0,0.0e0\n\t2.0e0,1.0e0\n\n 1\t1.0e1,0.0e0\n\t1.0e0,-1.0e0\n"
+)
+
+
+class ComplexRawTests(unittest.TestCase):
+    """`parse_ascii_complex_raw`, hoisted out of the gain driver (issue #573)."""
+
+    def test_parse_valid_lowercases_names(self):
+        d = harness.parse_ascii_complex_raw(RAW_AC_OK)
+        self.assertEqual(sorted(d), ["frequency", "v(vout)"])
+        self.assertEqual(d["frequency"].tolist(), [1 + 0j, 10 + 0j])
+        self.assertEqual(d["v(vout)"].tolist(), [2 + 1j, 1 - 1j])
+
+    def test_parse_rejects_malformed(self):
+        for why, bad in (
+            ("not a complex", RAW_AC_OK.replace("Flags: complex", "Flags: real")),
+            ("header incomplete", "Flags: complex\n"),
+            ("declares 3 variables, found 2", RAW_AC_OK.replace("No. Variables: 2", "No. Variables: 3")),
+            ("has 4 values, expected 2 x 3 = 6", RAW_AC_OK.replace("No. Points: 2", "No. Points: 3")),
+            ("non-finite values", RAW_AC_OK.replace("2.0e0,1.0e0", "nan,1.0e0")),
+        ):
+            with self.subTest(why), self.assertRaisesRegex(ValueError, why):
+                harness.parse_ascii_complex_raw(bad)
+
+
 if __name__ == "__main__":
     unittest.main()

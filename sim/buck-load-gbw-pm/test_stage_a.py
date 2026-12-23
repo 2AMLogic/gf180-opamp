@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -407,6 +408,71 @@ class Sweep(unittest.TestCase):
     def test_rail_flags(self):
         got = S.rail_flags(np.array([0.0, 0.5, 3.25, float("nan")]))
         self.assertEqual(got, ["low", "ok", "high", "undefined"])
+
+
+#: A two-point complex (`.ac`) rawfile carrying the vectors `run_ac` has ngspice write.
+RAW_AC = (
+    "Title: t\nPlotname: AC Analysis\nFlags: complex\nNo. Variables: 4\nNo. Points: 2\n"
+    "Variables:\n\t0\tfrequency\tfrequency grid=3\n\t1\tv(vc)\tvoltage\n"
+    "\t2\tv(vinp)\tvoltage\n\t3\tv(fbn)\tvoltage\nValues:\n"
+    " 0\t1.0e0,0.0e0\n\t2.0e0,1.0e0\n\t1.0e0,0.0e0\n\t1.0e-6,0.0e0\n\n"
+    " 1\t1.0e1,0.0e0\n\t1.0e0,-1.0e0\n\t1.0e0,0.0e0\n\t0.0e0,0.0e0\n"
+)
+AC_NAMES = ("v(vc)", "v(vinp)", "v(fbn)")
+
+#: Run by a fresh interpreter (argv: this directory, rawfile text, vector names): reads the
+#: rawfile through the Stage A reader, then prints every loaded gain-experiment module.
+GAIN_LOAD_PROBE = """
+import sys, tempfile
+from pathlib import Path
+here = Path(sys.argv[1])
+sys.path.insert(0, str(here))
+import run_stage_a as S
+with tempfile.TemporaryDirectory() as scratch:
+    raw = Path(scratch) / "ac.raw"
+    raw.write_text(sys.argv[2])
+    vec = S.read_raw(raw, tuple(sys.argv[3:]))
+assert len(vec["frequency"]) == 2, vec
+gain_dir = (here.parent / "gain-gbw-pm").resolve()
+for name, module in sorted(sys.modules.items()):
+    origin = getattr(module, "__file__", None)
+    if name == "gain_gbw_pm_driver" or (origin and gain_dir in Path(origin).resolve().parents):
+        print(name)
+"""
+
+
+class RawReader(unittest.TestCase):
+    """`read_raw` on a complex rawfile, without the gain experiment (issue #573)."""
+
+    def read(self, text, names=AC_NAMES):
+        with tempfile.TemporaryDirectory() as scratch:
+            raw = Path(scratch) / "ac.raw"
+            raw.write_text(text)
+            return S.read_raw(raw, names)
+
+    def test_reads_every_vector(self):
+        vec = self.read(RAW_AC)
+        self.assertEqual(sorted(vec), ["frequency", "v(fbn)", "v(vc)", "v(vinp)"])
+        np.testing.assert_array_equal(vec["frequency"], [1, 10])
+        np.testing.assert_array_equal(vec["v(vc)"], [2 + 1j, 1 - 1j])
+        np.testing.assert_array_equal(vec["v(vinp)"], [1, 1])
+        np.testing.assert_array_equal(vec["v(fbn)"], [1e-6, 0])
+
+    def test_malformed_rawfile_rejected(self):
+        for why, text in (("has 8 values, expected 4 x 3 = 12", RAW_AC.replace("No. Points: 2", "No. Points: 3")),
+                          ("non-finite values", RAW_AC.replace("2.0e0,1.0e0", "nan,1.0e0"))):
+            with self.subTest(why), self.assertRaisesRegex(ValueError, why):
+                self.read(text)
+
+    def test_missing_required_vector_rejected(self):
+        with self.assertRaisesRegex(ValueError, r"rawfile has no v\(vout\) vector"):
+            self.read(RAW_AC, ("v(vc)", "v(vout)"))
+
+    def test_reading_loads_no_gain_experiment_module(self):
+        done = subprocess.run([sys.executable, "-c", GAIN_LOAD_PROBE, str(HERE), RAW_AC, *AC_NAMES],
+                              capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout.split(), [])
 
 
 CORNERS = HERE / "corners"

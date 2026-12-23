@@ -49,6 +49,7 @@ from harness import (  # noqa: E402
     load_dut_text,
     logical_lines,
     ngspice_version,
+    parse_ascii_complex_raw,
     DEVICE_MODEL_RE,
 )
 from check_dc_op import DEVICES, PARAMS, VDS_MARGIN_V  # noqa: E402
@@ -137,8 +138,6 @@ ERROR_RE = re.compile(
     re.IGNORECASE,
 )
 VALUE_RE = re.compile(r"^\s*(\S+)\s*=\s*([-+0-9.eE]+)\s*$")
-
-TB_PARAM_RE = re.compile(r"^\.param\s+lfb=\S+\s+vcb=\S+\s+vref=\S+\s+vbuck=\S+\s*$", re.M)
 
 # C1-C4 (DR-0008 section 3). None answered by the consumer when this runs.
 CONSUMER_ITEMS = (
@@ -613,17 +612,11 @@ def ac_control(raw: Path, vectors: str) -> list[str]:
 
 
 def read_raw(path: Path, names: tuple[str, ...]) -> dict[str, np.ndarray]:
-    gg = _gain_driver()
-    vec = gg.parse_ascii_complex_raw(path.read_text())
+    vec = parse_ascii_complex_raw(path.read_text())
     for n in ("frequency", *names):
         if n not in vec:
             raise ValueError(f"rawfile has no {n} vector")
     return vec
-
-
-def _gain_driver():
-    from harness import load_sibling
-    return load_sibling("gain_gbw_pm_driver", "sim/gain-gbw-pm/run_gain_gbw_pm.py")
 
 
 @dataclass

@@ -3,7 +3,8 @@
 the shared 7-step composed-layout stage pipeline (issue #445), the shared
 compose-request mechanics (issue #542), the shared schematic-to-generator
 parameter builders (issue #519), the shared negative-control reference
-mutation (issue #559) and the shared KLayout LVS request builder (issue #565).
+mutation (issue #559), the shared KLayout LVS request builder (issue #565)
+and the shared negative-control runner (issue #569).
 
 No simulator, no klt, no PDK, no network: the gate's tripped predicate is a
 pure function, exercised on inline dicts, plus one check that it reproduces
@@ -20,7 +21,8 @@ both stage tools' negative-control callbacks on scratch copies of their
 committed references. The LVS-request tests replay every producer (pilot
 main, both stage tools' main) offline in a scratch directory on its
 committed evidence and bind the requests it writes to the committed LVS
-request files byte for byte.
+request files byte for byte, and bind each negative control to the shared
+runner, fed with its producer's own positive request.
 
     python3 layout/pilot/tools/test_pilot.py   # or: python3 -m unittest
 """
@@ -1145,18 +1147,20 @@ class TestSharedGeneratorParams(unittest.TestCase):
 def run_pilot_main(case, names=BUILDER_NAMES):
     """pilot.main() offline in a scratch PILOT dir holding a copy of
     cells.json (main() wipes gds/ ref/ extracted/ evidence/ before it
-    generates): klt_json and add_labels stubbed, every helper named in
-    `names` wrapped. Returns (the scratch dir, (cell, generator, --params)
-    per `klt gen` call in cells.json order, the spies). main() ends at its
-    gate with SystemExit -- the controls cannot trip on stub envelopes --
-    after every cell generated and every LVS request written."""
+    generates): klt and add_labels stubbed, every helper named in
+    `names` wrapped. klt is stubbed rather than klt_json so the shared control
+    runner's own lvs call is covered as well. Returns (the scratch dir,
+    (cell, generator, --params) per `klt gen` call in cells.json order, the
+    spies). main() ends at its gate with SystemExit -- the controls cannot
+    trip on stub envelopes -- after every cell generated and every LVS
+    request written."""
     gens = []
 
-    def fake_klt_json(args, out_path, ok_rc=(0,)):
+    def fake_klt(args, cwd, out_path=None, ok_rc=(0,)):
         if args[0] == "gen":
             gens.append((args[args.index("--cell-name") + 1], args[1],
                          args[args.index("--params") + 1]))
-            with open(os.path.join(pilot.PILOT, args[args.index("-o") + 1]), "wb") as f:
+            with open(os.path.join(cwd, args[args.index("-o") + 1]), "wb") as f:
                 f.write(b"x")
             return {"bbox_um": {"x0": 0.0, "y0": 0.0, "x1": 1.0, "y1": 1.0},
                     "ports": [], "provenance": {}}, 0
@@ -1171,7 +1175,7 @@ def run_pilot_main(case, names=BUILDER_NAMES):
         stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
         stack.enter_context(mock.patch.object(pilot, "PILOT", tmp))
         stack.enter_context(mock.patch.object(pilot, "KLAYOUT_PIN", None))
-        stack.enter_context(mock.patch.object(pilot, "klt_json", fake_klt_json))
+        stack.enter_context(mock.patch.object(pilot, "klt", fake_klt))
         stack.enter_context(mock.patch.object(pilot, "add_labels", lambda *a, **k: 0))
         spies = builder_spies(stack, names)
         with case.assertRaises(SystemExit):
@@ -1218,6 +1222,49 @@ class TestLvsRequest(unittest.TestCase):
         self.assertEqual(json.dumps(req["layout"]),
                          '{"file": "../gds/c.gds", "deck": "gf180mcu", "top": "c", '
                          '"deck_options": {"poly_res": "1k"}, "declared_pins": ["a"]}')
+
+
+class TestRunNegControl(unittest.TestCase):
+    """pilot.run_neg_control (issue #569): the one way a layout tool writes
+    and runs an LVS negative control. It writes the caller's reference text,
+    derives the control request from the positive request by changing only
+    the reference netlist -- the layout, the deck options, the declared pins
+    and the comparison options are the positive request's own, never spelled
+    out a second time -- and invokes `klt lvs` with the positive run's
+    accepted exit codes. The positive request itself stays intact."""
+
+    def test_control_is_written_and_run_from_the_positive_request(self):
+        pos = pilot.lvs_request(
+            "c", "gds/c.gds", "ref/c.klt.spice",
+            {"combine_devices": True, "compare_parameters": {"m": ["W"]}},
+            deck_options={"poly_res": "1k"}, declared_pins=["a", "b"])
+        calls = []
+
+        def fake_klt(args, cwd, out_path=None, ok_rc=(0,)):
+            calls.append((args, cwd, out_path, ok_rc))
+            return {"status": "mismatch"}, 3
+
+        # the producers create ref/ and evidence/ before their first request
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(pilot, "klt", fake_klt):
+            os.mkdir(os.path.join(d, "ref"))
+            os.mkdir(os.path.join(d, "evidence"))
+            out = pilot.run_neg_control("c", "w", "* control reference\n", pos, d)
+            with open(os.path.join(d, "ref/c.negctl-w.klt.spice")) as f:
+                self.assertEqual(f.read(), "* control reference\n")
+            with open(os.path.join(d, "evidence/c.negctl-w.lvs.klt.request.json")) as f:
+                written = f.read()
+        self.assertEqual(out[:2], ({"status": "mismatch"}, 3))
+        self.assertEqual(out[2:], ("ref/c.negctl-w.klt.spice",
+                                   "evidence/c.negctl-w.lvs.klt.request.json",
+                                   "evidence/c.negctl-w.lvs.klt.json"))
+        ctl_req = json.loads(written)
+        self.assertEqual(ctl_req, dict(
+            pos, reference=dict(pos["reference"], netlist="../ref/c.negctl-w.klt.spice")))
+        self.assertEqual(written, json.dumps(ctl_req, indent=2))  # as the committed requests
+        self.assertEqual(pos["reference"]["netlist"], "../ref/c.klt.spice")
+        self.assertEqual(calls, [(["lvs", "evidence/c.negctl-w.lvs.klt.request.json"], d,
+                                  "evidence/c.negctl-w.lvs.klt.json", (0, 3))])
 
 
 #: the module attribute each stage tool's main() names its stage directory by
@@ -1333,15 +1380,19 @@ class TestLvsRequestBytes(unittest.TestCase):
 
 
 class TestLvsRequestProducers(unittest.TestCase):
-    """Every producer takes its requests from pilot.lvs_request, not from a
-    private copy of the request shape: the pilot's main() for each positive
-    and each control, with the poly resistor deck option and no declared
-    pins; the shared stage runner once per run (the control derives from the
-    positive request), with the stage's declared pins and the deck options
-    it extracted with, if any. The comparison options stay with the
-    caller."""
+    """Every producer takes its positive request from pilot.lvs_request, not
+    from a private copy of the request shape: the pilot's main() once per
+    cell, with the poly resistor deck option and no declared pins; the shared
+    stage runner once per run, with the stage's declared pins and the deck
+    options it extracted with, if any. The comparison options stay with the
+    caller. No producer builds its control a second time (issue #569): each
+    hands pilot.run_neg_control its own positive request -- the very dict it
+    wrote as the positive request file -- and its reference text, and the
+    control derives from that request."""
 
-    def test_pilot_main_builds_each_request_through_the_builder(self):
+    def test_pilot_main_builds_each_positive_request_through_the_builder(self):
+        """One lvs_request call per cell and no second one for a control: the
+        three controls derive from their positive requests instead."""
         _, _, spies = run_pilot_main(self, names=("lvs_request",))
         deck = {"poly_res": "1k"}
         want = []
@@ -1349,12 +1400,27 @@ class TestLvsRequestProducers(unittest.TestCase):
             gds = "gds/%s.gds" % cell
             want.append(mock.call(cell, gds, "ref/%s.klt.spice" % cell, mock.ANY,
                                   deck_options=deck))
-            nc = pilot.NEG_CONTROLS.get(cell)
-            if nc:
-                want.append(mock.call(
-                    cell, gds, "ref/%s.negctl-%s.klt.spice" % (cell, nc["param"]),
-                    mock.ANY, deck_options=deck))
         self.assertEqual(spies["lvs_request"].call_args_list, want)
+
+    def test_pilot_main_runs_each_control_from_its_positive_request(self):
+        """Each control goes through the shared runner in cells.json order,
+        with the pilot's own reference text and the cell's positive request
+        as main() wrote it; every NEG_CONTROLS cell gets one."""
+        scratch, _, spies = run_pilot_main(self, names=("run_neg_control",))
+        want = []
+        for rec in PILOT_RESULTS["cells"]:
+            nc = pilot.NEG_CONTROLS.get(rec["cell"])
+            if not nc:
+                continue
+            spec = CELLS[rec["cell"]]
+            _nodes, model, prm = CARDS[spec["schematic_instances"][0]]
+            positive = Path(scratch, "evidence", "%s.lvs.klt.request.json" % rec["cell"])
+            want.append(mock.call(
+                rec["cell"], nc["param"],
+                pilot.negctl_ref_text(rec["cell"], spec["kind"], model, prm,
+                                      nc["param"], nc["wrong"]),
+                json.loads(positive.read_text()), scratch))
+        self.assertEqual(spies["run_neg_control"].call_args_list, want)
 
     def test_stage_runner_builds_its_request_through_the_builder(self):
         for name, mod, deck in (("first_stage", first_stage, None),
@@ -1366,6 +1432,22 @@ class TestLvsRequestProducers(unittest.TestCase):
                     cell, "gds/%s.gds" % cell, "ref/%s.klt.spice" % cell,
                     {"combine_devices": True, "compare_parameters": mod.COMPARE_PARAMETERS},
                     deck_options=deck, declared_pins=mod.SUBNET_PORTS.split())])
+
+    def test_stage_runner_runs_its_control_from_its_positive_request(self):
+        """The runner's one control goes through the shared helper with the
+        stage hook's reference text and the positive request the pipeline
+        wrote -- so its declared pins and deck options come from that
+        request, not from a second build."""
+        for name, mod in (("first_stage", first_stage), ("output_stage", output_stage)):
+            with self.subTest(stage=name):
+                scratch, spies = replay_stage_main(
+                    self, name, mod, ("lvs_request", "run_neg_control"))
+                cell, param = mod.CELL, mod.NEG_CONTROL["param"]
+                self.assertEqual(spies["lvs_request"].call_count, 1)
+                positive = scratch / "evidence" / ("%s.lvs.klt.request.json" % cell)
+                self.assertEqual(spies["run_neg_control"].call_args_list, [mock.call(
+                    cell, param, committed_ref(name, ".negctl-%s" % param),
+                    json.loads(positive.read_text()), str(scratch))])
 
 
 if __name__ == "__main__":
