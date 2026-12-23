@@ -11,6 +11,10 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-23
 
+- **PR #593**: fix(spec): correct the [TBD] legend's tracker item-5 routing and title
+- **PR #584**: feat: grade T1 item 5 per spec row from klt sim envelopes with limits
+- **Issue #592** (closed): docs(spec): stop routing the Area row under tracker item 5 and fix the stale item-5 title in the [TBD] legend
+- **Issue #242** (closed): T1 item 5: cite the retained klt sim reports per spec row, with declared gaps for rows not yet covered
 - **PR #590**: fix(spec): describe the slew, swing and power benches as committed
 - **Issue #591** (closed): ci flake: hosted runner lost communication during 'Cache the gf180mcu PDK' on selftest (45 min hang, no log)
 - **Issue #588** (closed): docs(spec): stop calling the slew, swing and power benches remaining
