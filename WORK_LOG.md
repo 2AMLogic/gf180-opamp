@@ -9,6 +9,12 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #526**: sim(report): verify store-only evidence by manifest sha256 and select the f6eeac7 re-pin set
+- **Issue #274** (closed): Live-verify klt artifact verify on a fleet worker for stored sim evidence (follow-up to #271 / PR #272)
+- **Issue #240** (closed): Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence
+
 ### 2026-12-22
 
 - **PR #576**: refactor(sim): hoist the complex rawfile parser into sim/harness
@@ -292,11 +298,4 @@ Merged pull requests and closed issues recorded by Guide.
 
 - **PR #281**: chore(klt): bump pinned klayout-tools to 0.8.0 and regenerate signoff record
 - **Issue #280** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
-
-### 2026-10-23
-
-- **PR #276**: ci: raise selftest job timeout to 60 minutes
-- **Issue #275** (closed): ci: selftest 'Prove the selftest can fail' step cancelled at ~30m on docs-only PR #273
-- **PR #272**: feat(sim): store new run evidence in the artifact store, commit manifests
-- **Issue #271** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
 
