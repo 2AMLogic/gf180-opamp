@@ -6,8 +6,30 @@
       "file": "manifests/attest/item-1.evidence.json"
     },
     "10": {
-      "content_hash": "sha256:dbf7fc997162a9cb6cc7f5e12f60218e2320548470e5d475a45142c798735634",
+      "content_hash": "sha256:3f0e6e1126a7deed582281614b4eda684df30306c1089c0cf83ead83932d7b04",
       "file": "manifests/attest/item-10.evidence.json"
+    },
+    "11": [
+      {
+        "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+        "file": "layout/opamp_two_stage/evidence/opamp_two_stage.erc-supply.klt.json"
+      },
+      {
+        "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+        "file": "layout/opamp_two_stage/evidence/opamp_two_stage.lvs.klt.json"
+      }
+    ],
+    "2": {
+      "content_hash": "sha256:96f250ac94aca08716f3811221ebbd05da11b3ce8679508f33e62a7952397305",
+      "file": "manifests/attest/item-2.evidence.json"
+    },
+    "3": {
+      "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+      "file": "layout/opamp_two_stage/evidence/opamp_two_stage.drc.klt.json"
+    },
+    "4": {
+      "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+      "file": "layout/opamp_two_stage/evidence/opamp_two_stage.lvs.klt.json"
     },
     "8": {
       "content_hash": "sha256:a250cb72a67c209da957e01c936b853428d88795c83c962b64313b171743c216",

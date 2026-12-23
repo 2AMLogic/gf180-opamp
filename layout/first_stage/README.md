@@ -125,8 +125,10 @@ envelope has no `environment` block, not a missing hash.)
   `poly2.enclosing.sab.1` (SB.10) — the three rules the pilot README's
   historical note called blind spots at klt 0.7.0 — plus `*.ongrid.1` for
   every drawn layer; that stale warning has been struck from
-  `layout/pilot/README.md`. (The PDK runset itself remains unavailable on
-  these workers, #282.) The four `layers_in_stream_without_rules`
+  `layout/pilot/README.md`. The PDK's own DRC deck is installed with the PDK
+  and runs through `klt drc --engine klayout`. This stage's `regen.sh` does not
+  run it. Run by hand on the committed GDS for #241, it reported only density
+  rules (`DCF.1b`, `PL.8`, `M1.4` to `M5.4`, `MT.3`). The four `layers_in_stream_without_rules`
   (34/10, 36/10, 42/10, 46/10) are the pin-label layers.
 - The LVS gate is `status == "match"` and `error_count == 0`, never
   `mismatch_count`: the positive run reports `mismatch_count: 1`, a
