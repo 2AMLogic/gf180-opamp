@@ -31,6 +31,38 @@
       "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
       "file": "layout/opamp_two_stage/evidence/opamp_two_stage.lvs.klt.json"
     },
+    "5": [
+      {
+        "content_hash": "sha256:c68b9c3fd6d0cbfd6bea70e0106b3e8f69d6613af28433ddf58cbad2202bdc0c",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/gain/klt-report.json",
+        "rows": [
+          "dc-gain",
+          "gbw",
+          "phase-margin"
+        ]
+      },
+      {
+        "content_hash": "sha256:a37a6ceca098d6926b3c37c86960b825c3f64e2a7aa3aa31ddea6eb6a26ab813",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/slew/klt-report.json",
+        "rows": [
+          "slew-rate"
+        ]
+      },
+      {
+        "content_hash": "sha256:d6a363aedc63a5b76eae2f032bdb1467ddfbf17e3e0b6a9f42a55737a78e7031",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/swing/klt-report.json",
+        "rows": [
+          "output-swing"
+        ]
+      },
+      {
+        "content_hash": "sha256:92187966f34e6087533f6908f70118ba91bb766b562773457c8e679265612765",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/power/klt-report.json",
+        "rows": [
+          "quiescent-power"
+        ]
+      }
+    ],
     "8": {
       "content_hash": "sha256:ee827bf77b3f1afbb1c537568b6ed4fd9849c33c1e4d825a4520a1a1b9551e6d",
       "file": "sim/reports/characterization-report.evidence.json"
@@ -40,5 +72,51 @@
       "file": "manifests/attest/item-9.evidence.json"
     }
   },
-  "kind": "analog"
+  "kind": "analog",
+  "spec_rows": {
+    "5": [
+      {
+        "id": "dc-gain"
+      },
+      {
+        "id": "gbw"
+      },
+      {
+        "id": "phase-margin"
+      },
+      {
+        "id": "slew-rate"
+      },
+      {
+        "gap": "no ratified integration band or bound (DR-0003 residual e1, #62)",
+        "id": "input-referred-noise"
+      },
+      {
+        "gap": "no ratified 3-sigma bound (DR-0003 residual e2, #62)",
+        "id": "input-referred-offset"
+      },
+      {
+        "gap": "bounds proposed in DR-0006, not ratified",
+        "id": "cmrr"
+      },
+      {
+        "gap": "bounds proposed in DR-0006, not ratified",
+        "id": "psrr"
+      },
+      {
+        "gap": "bound proposed in DR-0005, not ratified",
+        "id": "input-common-mode-range"
+      },
+      {
+        "id": "output-swing"
+      },
+      {
+        "id": "quiescent-power"
+      },
+      {
+        "gap": "no ratified area bound (DR-0003 residual e5)",
+        "id": "area"
+      }
+    ]
+  }
 }

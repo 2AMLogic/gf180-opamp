@@ -117,6 +117,12 @@ python3 slew-swing-power/test_slew_swing_power.py
 echo "== sim/slew-swing-power: smoke test (typical, 27C, 3.30 V, one local point per figure) =="
 python3 slew-swing-power/run_slew_swing_power.py --smoke
 
+echo "== sim/signoff-item5: T1 item 5 limits vs spec, manifest rows, committed envelopes (no simulator; issue #242) =="
+python3 signoff-item5/test_signoff_item5.py
+
+echo "== sim/signoff-item5: smoke test (typical, 27C, 3.30 V, one local point per bench; writes nothing) =="
+python3 signoff-item5/run_signoff_item5.py --smoke
+
 echo "== sim/step-response: extraction + source-guard tests (no simulator) =="
 python3 step-response/test_step_response.py
 
