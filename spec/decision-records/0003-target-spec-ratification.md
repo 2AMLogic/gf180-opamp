@@ -129,6 +129,13 @@ issue #24 ratifies the targets *now*: `CLAUDE.md`'s directive is to set
 targets from device data and external precedent **before** simulation
 exists to be tempted by.
 
+*Addendum (PR #526, append-only; no bound or ratified text above changed).*
+The quiescent-power derivation in this table starts from the local 80.70 µA
+check. The 45-point grid measures 82.93 µA at the same nominal point, where the
+same ×1.2 formula gives 361 µW. [0010](0010-f6eeac7-evidence-rebase.md)
+section (b) records why the measured 310.98 µW worst case now supports the
+unchanged 350 µW bound.
+
 ### (c) Why targets, not measurements, are the ratified currency of this pass
 
 The `sg13g2-opamp` twin's DR-0002 could ratify **measured worst-case**

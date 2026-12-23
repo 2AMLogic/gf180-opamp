@@ -42,8 +42,12 @@ Target specification and decision records. Spec changes require a decision recor
   (**proposed preparation draft**, issue #295: states `gf180-buck`'s actual
   type-III compensation load and a bounded validation bench for a
   load-specific GBW/PM row; proposes no number and changes no row, the
-  10 MHz / 2 pF row is untouched), and
+  10 MHz / 2 pF row is untouched),
   [`0009-per-figure-passive-scope.md`](decision-records/0009-per-figure-passive-scope.md)
   (**decided**, issue #322, operator ruling 2026-11-23: scopes the
   `slew-swing-power` passive RZ x CC matrix per figure — slew 3 x 3, swing RZ
-  only, power neither; changes no spec row).
+  only, power neither; changes no spec row), and
+  [`0010-f6eeac7-evidence-rebase.md`](decision-records/0010-f6eeac7-evidence-rebase.md)
+  (**proposed**, PR #526: records the move of 11 rows' cited evidence to the
+  `f6eeac7` records and the measured basis for the 350 µW power bound; moves
+  no bound).

@@ -760,7 +760,8 @@ on 2026-10-18 through `klt sim` (batch fleet; `harness` stages the client `f6eea
 Compared by diffing each record against its counterpart after dropping ids, dates, job ids and storage tables.
 **Values that differ** (all in local single-unit control sections, not in a graded grid headline; the new local units
 ran ngspice-42 where the old `gain-gbw-pm`/`slew-swing-power` records ran ngspice-46, so engine and model change are
-not separated here; no stated tolerance covers these controls and no spec row depends on them): `gain-gbw-pm` local
+not separated here; no stated tolerance covers these controls and no graded verdict reads them; the 266.3 uW
+value is the starting point of the Quiescent power row's ratification arithmetic, see [DR-10](../spec/decision-records/0010-f6eeac7-evidence-rebase.md)): `gain-gbw-pm` local
 isolation controls 95.746 -> 95.989 dB, 16.2141 -> 16.4033 MHz, PM 76.3 -> 77.6 deg (these now equal the grid's nominal
 point), no-Miller-cap control 36.175 -> 36.813 MHz; nominal local output-stage current 60.75 -> 62.97 uA;
 `slew-swing-power` local nominal control 266.3 -> 273.7 uW, 16.07 -> 16.15 V/us (same shift in the 27-cell study);
@@ -837,14 +838,17 @@ pinned 0.8.0). Selected records: `gain-gbw-pm` `20261018-215225-119ceb4`, `noise
 `20261018-220343-119ceb4`, the DR-0009 full-scope `slew-swing-power` record `20261123-213924-a25bbbc` (585 cells:
 the only full-scope slew/swing/power study measured under the current per-figure passive scope, so the only one the
 freshness gate accepts), `psrr` passive 405 cells `20261018-220353-119ceb4`, `step-response` `20261018-220328-119ceb4`.
-`spec/target-spec.md` cites these records in its status columns; no target, tolerance or condition changed.
+`spec/target-spec.md` cites these records in the Status column of 11 rows, and its Quiescent power Target cell also
+states the measured basis of the bound ([DR-10](../spec/decision-records/0010-f6eeac7-evidence-rebase.md)). No bound, tolerance or condition changed.
 
 **Movement against the `c6d73a3` records: none beyond tolerance.** Every graded headline is unchanged (gain 93.79 dB,
 GBW 11.910 MHz, PM 71.99 deg, slew 15.50 V/us, swing 2.46 Vpp, power 310.98 uW, all 45/45 PASS); the offset grid
 (`offset_samples.csv` byte-identical, worst |mean| + 3 sigma 15.458 mV), the nominal mismatch campaigns (`cmrr-mc`,
 `gain-gbw-pm-mc` and `psrr-mc`: `samples.csv` byte-identical to their `c6d73a3` counterparts) and the ICMR
 intersection [1.185, 2.705] V are unchanged. The only values that moved are the local single-unit control values
-listed above under "Values that differ"; no stated tolerance covers them and no spec row depends on them.
+listed above under "Values that differ". No stated tolerance covers them and no graded verdict reads them. One of them,
+the 266.3 uW nominal power, is the starting point of the Quiescent power row's ratification arithmetic;
+[DR-10](../spec/decision-records/0010-f6eeac7-evidence-rebase.md) section (b) records why the measured grid now supports that unchanged bound.
 
 **How the report verifies this set offline** (operator ruling 2026-12-06, option a; see "Characterization report"
 above for the resolution order). Eight inventory entries cover 456 files. The report re-derives checks from two
@@ -856,6 +860,14 @@ lines. That last check is weaker than a re-read of the plan, and the report says
 fetched the stored bytes runs `python3 sim/report/characterization_report.py --check --require-retained` for the full
 re-derivation. `PENDING_PDK_PINS` is gone (the pin is adopted); the two grid records above stay unselected through
 `DEFERRED_RECORDS`.
+
+*Re-deriving the selected slew, swing and power figures (2026-12-23).* The report grades these rows from the record's
+tables and does not read its per-point files, so `--require-retained` does not cover them. The 291 stored objects of
+`20261018-215237-119ceb4` are its decks, logs and fleet reports. Its 135 `.dat` files are not in that manifest: the
+record states that they are byte-identical to files tracked under `slew-swing-power/corners/20261018-142357-91dab49/`
+(the `*__r-typical__c-typical_*` cells). No fetch is needed to re-derive swing: `rederive_swing()` on those 45
+tracked files reproduces the selected record's swing and both edge levels at 45/45 points. The decks and logs need
+`klt artifact get`.
 
 *Provenance of the selected set re-inspected (issue #240, 2026-12-07).* Three of the selected records' fleet reports
 were fetched from the artifact store with `klt artifact get`, each hash-verified against its
