@@ -667,6 +667,25 @@ issue #279), with the device representation and the parasitics separated in
 its record. The 5 V stretch row is
 not opened. These records are schematic-level evidence below the T1 tier.
 
+**Schematic-bench records are `nf`-card figures.** They state their figures
+through the committed schematic, whose M6 is one `nf = 24` card and whose M7
+one `nf = 12` card; at those `nf` values the card is not the same device to
+ngspice as the fingers the layout draws (identical at `nf = 2`). The
+post-layout record
+[`20261223-145432-a6530c6.md`](post-layout/records/20261223-145432-a6530c6.md)
+measured both forms on these benches: the `nf` card against its fingers is
+the whole schematic-to-extracted shift of gain, swing and power (power
+−5.24 % at ff / −40 °C / 3.63 V, against −0.23 % at ss / 125 °C / 2.97 V)
+and 23 to 44 % of the GBW, phase-margin and slew shifts at their binding
+corners; the rest of those three is the extracted capacitance, less a
+little back from the series resistance. That was measured at the binding
+corners of the six ratified rows, with the nominal point as a reference,
+and by a single-device probe at its stated bias (+3.4 % Id at M7's
+geometry, +1.6 % at M6's), not across the PVT grid or in Monte Carlo. Every
+ratified bound is met either way, so no verdict changes; read a
+schematic-level figure as the `nf`-card figure, not the drawn device's.
+[`post-layout/README.md`](post-layout/README.md) has the leg-by-leg split.
+
 ## PDK re-pin re-runs (issue #240)
 
 The pin moved from open_pdks `c6d73a3` (volare) to `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`

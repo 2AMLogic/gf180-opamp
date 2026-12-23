@@ -446,6 +446,40 @@ Which binning the `sim/` benches should use is a `spec/` decision: every
 graded grid ran by total W. This section documents both settings and
 decides nothing.
 
+### The `nf` cards against the drawn fingers
+
+The operating point above is simulated from the schematic's `nf` cards: M6
+is one `nf = 24` card and M7 one `nf = 12` card. The layout draws each of
+those devices as one device per finger, and at `nf = 12` and `nf = 24` an
+`nf` card is not the same device to ngspice as its fingers; at `nf = 2` it
+is. The post-layout record
+([`20261223-145432-a6530c6.md`](../sim/post-layout/records/20261223-145432-a6530c6.md),
+"The `nf` card against its fingers") probes each committed geometry as one
+card and as its fingers, same bias, typical / 27 °C:
+
+| Device | Geometry | Probe bias (\|VGS\|, \|VDS\|) | Id, card / fingers | \|Vth\|, card / finger |
+|---|---|---|---:|---|
+| M7 | `nfet_03v3` W = 36 µm, L = 2 µm, `nf = 12` | 0.8 V, 0.9 V | 1.034 (+3.4 %) | 0.66925 V / 0.66794 V |
+| M6 | `pfet_03v3` W = 72 µm, L = 1 µm, `nf = 24` | 1 V, 0.5 V | 1.016 (+1.6 %) | 0.78394 V / 0.78276 V |
+
+A figure simulated from the `nf` cards is therefore not the figure of the
+drawn finger-per-card device: at the same bias the card carries 3.4 % more
+drain current than its fingers at M7's geometry and 1.6 % more at M6's,
+with its threshold 1.31 mV and 1.18 mV higher. At `nf = 2` (M1 to M5 and
+MB1) the two forms are one device to the simulator, as the record's two
+`nf = 2` probes show. This was measured at the binding corners of the six
+ratified rows, and by the single-device probe at the bias above,
+not across the PVT grid or Monte Carlo. Every ratified bound is met either
+way; this is what the schematic-level figures represent, not a failing row.
+
+The thresholds line up with the model bin of "Output-stage current" above,
+to within 0.1 mV: the cards' are those of the total-`W` bins (M7 0.6692 V,
+M6 0.7839 V) and the fingers' those of the 3 µm fingers (MB1 0.6679 V,
+M3/M4 0.7828 V). That is consistent with a card split into fingers
+evaluating the `W/nf` bin, as `set wnflag=1` makes it. The post-layout
+record does not attribute the difference to the bin, though: that is a
+reading of the two records together, not a measurement.
+
 ## 8. What is still open
 
 - **No AC, transient, noise, offset, CMRR/PSRR or PVT data exists.** GBW,
