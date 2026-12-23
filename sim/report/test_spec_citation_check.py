@@ -205,7 +205,8 @@ class Existence(Base):
         self.assertIn("selects no record for psrr-mc", " ".join(self.problems()))
 
     def test_unmapped_row_citing_a_record_fails(self):
-        self.edit_row("Area |", "Open [DR-3] — no layout", f"Open [DR-3] — {link('noise', '20261010-163507-0127eb7')}")
+        self.edit_row("Area |", "Open [DR-3] — no ratified area bound",
+                      f"Open [DR-3] — {link('noise', '20261010-163507-0127eb7')}")
         self.assertIn("no experiment mapping", " ".join(self.problems()))
 
     def test_input_errors_exit_2(self):
