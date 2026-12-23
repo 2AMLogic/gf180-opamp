@@ -18,6 +18,9 @@ python3 ci_netlist_check.py
 echo "== design: schematic bias/convergence smoke check (one nominal local ngspice point; writes nothing; issue #96) =="
 python3 ../design/check_dc_op.py
 
+echo "== design: check_dc_op.py ignores a host .spiceinit (set wnflag=1 in HOME, the working directory, SPICE_USERINIT_DIR; eight local ngspice points; issue #579) =="
+python3 ../design/test_check_dc_op.py
+
 echo "== sim/report: characterization report generator tests + staleness check (no simulator) =="
 python3 report/test_report.py
 python3 report/characterization_report.py --check

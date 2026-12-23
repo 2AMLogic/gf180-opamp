@@ -874,9 +874,9 @@ def sanitise_report(report: dict) -> dict:
     rep = json.loads(json.dumps({k: v for k, v in report.items() if not k.startswith("_")}))
     for c in rep.get("corners", []):
         arts = c.get("artifacts") or {}
-        for name, path in list(arts.items()):
-            if path:
-                arts[name] = Path(path).name
+        for name, value in list(arts.items()):
+            if isinstance(value, str):
+                arts[name] = Path(value).name
     return rep
 
 

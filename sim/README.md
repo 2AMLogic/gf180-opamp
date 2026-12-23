@@ -643,7 +643,7 @@ this file), so the selected CMRR-versus-temperature/supply evidence is
 still systematic-only (matched devices); PSRR likewise keeps its nominal
 mismatch record selected (its committed grid record is documented above). Noise, offset, CMRR and
 PSRR are measured without a verdict because their numeric bounds are not
-ratified. There is no layout or post-layout evidence. The 5 V stretch row is
+ratified. There is no post-layout evidence. The 5 V stretch row is
 not opened. These records are schematic-level evidence below the T1 tier.
 
 ## PDK re-pin re-runs (issue #240)
@@ -766,12 +766,20 @@ on 2026-10-18 through `klt sim` (batch fleet; `harness` stages the client `f6eea
 Compared by diffing each record against its counterpart after dropping ids, dates, job ids and storage tables.
 **Values that differ** (all in local single-unit control sections, not in a graded grid headline; the new local units
 ran ngspice-42 where the old `gain-gbw-pm`/`slew-swing-power` records ran ngspice-46, so engine and model change are
-not separated here; no stated tolerance covers these controls and no graded verdict reads them; the 266.3 uW
+not separated here, bar the two operating-point shifts explained after this list; no stated tolerance covers these controls and no graded verdict reads them; the 266.3 uW
 value is the starting point of the Quiescent power row's ratification arithmetic, see [DR-10](../spec/decision-records/0010-f6eeac7-evidence-rebase.md)): `gain-gbw-pm` local
 isolation controls 95.746 -> 95.989 dB, 16.2141 -> 16.4033 MHz, PM 76.3 -> 77.6 deg (these now equal the grid's nominal
 point), no-Miller-cap control 36.175 -> 36.813 MHz; nominal local output-stage current 60.75 -> 62.97 uA;
 `slew-swing-power` local nominal control 266.3 -> 273.7 uW, 16.07 -> 16.15 V/us (same shift in the 27-cell study);
-`noise` records `fnoicor = unknown` instead of `0` and a model-parameter table in a different format. The
+`noise` records `fnoicor = unknown` instead of `0` and a model-parameter table in a different format.
+
+The 60.75 -> 62.97 uA and 266.3 -> 273.7 uW shifts are an ngspice model-binning setting, not an engine or model
+change: `design/check_dc_op.py` reproduces 60.750 uA / 266.3 uW on the committed schematic with `set wnflag=1` in a
+`.spiceinit`, and 62.972 uA / 273.7 uW at ngspice defaults, the setting every graded grid ran under
+([`design/opamp_sizing.md`](../design/opamp_sizing.md), section 7). The old records do not state their binning
+setting, so for them this cause is inferred.
+
+The
 first `input-common-mode` re-mint attempt on 2026-11-02 wrote no record (a scan job outran the client; the fleet
 ceiling message asked for more shards). It was re-run with each request sharded over 2 fleet jobs
 (`remote.hosts = 2`, `run_input_common_mode.py --hosts`, default `GRID_HOSTS = 2`) as

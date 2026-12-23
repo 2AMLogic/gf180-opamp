@@ -16,7 +16,7 @@
         "path": ".github/workflows/selftest.yml"
       },
       {
-        "content_hash": "sha256:868ec71e7c909a82d7fabe07560ee9b4f595f812ca9f84c1724a9dd95544ab79",
+        "content_hash": "sha256:6cde8d6297ae4587932e7b06f5cfd981bd4858380725e9e5dbed49588484508f",
         "path": ".github/workflows/signoff.yml"
       }
     ]

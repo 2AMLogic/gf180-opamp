@@ -51,12 +51,12 @@ below:
   the same five corners x 300 samples at 27 C / 3.30 V) beside them as
   separate, ungraded information. Their numeric bounds are
   not ratified.
-- **Layout evidence.** The routed first stage and output stage (including
-  compensation) each pass the curated DRC deck and match their schematic
-  sub-netlists under LVS. Full-core integration, area measurement and
-  post-layout verification remain open.
-  [First-stage results](layout/first_stage/results.json) ·
-  [Output-stage results](layout/output_stage/results.json)
+- **Layout evidence.** The [full core](layout/opamp_two_stage/README.md) is
+  placed and routed in 88.98 x 25.48 µm (0.002267 mm², measured, not a ratified
+  area). It passes the curated DRC deck, matches the schematic netlist under LVS
+  and passes the ERC supply check. On the PDK's own DRC deck only density rules
+  report, because the core has no fill. Post-layout verification remains open.
+  [Results](layout/opamp_two_stage/results.json)
 
 The selected 45-point records use typical passives; they do not sweep RZ/CC.
 Two 27-cell passive-corner screening studies on the retuned design (RZ and CC
@@ -140,7 +140,7 @@ pinned `klt`, and the gf180mcu PDK at the open_pdks revision pinned in
 sim/selftest.sh                      # fast check: no records written, one local nominal point per bench
 sim/characterize.sh                  # full PVT grids; appends new records, then rebuilds the report
 python3 sim/report/characterization_report.py --check   # committed report + evidence sidecar current
-python3 manifests/t1_attest.py --check                  # T1 items 1/9/10 inventories current
+python3 manifests/t1_attest.py --check                  # T1 items 1/2/9/10 inventories and layout citations current
 env -u KLT_TIERS_DOC klt signoff --manifest manifests/gf180-opamp.json \
                                 --format json   # see manifests/README.md
 ```

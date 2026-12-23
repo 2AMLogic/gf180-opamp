@@ -24,8 +24,9 @@ single process, no ngspice).
 
 The pilot uses `gf180mcuD` (5LM, metal_top 11K, MIM option B) and klt's
 curated `gf180mcu` deck. Variant D was chosen because the schematic's
-`cap_mim_2f0_m4m5_noshield` is the M4/M5 MIM of the 5-metal option. A stack
-decision record, if wanted, belongs in `spec/`.
+`cap_mim_2f0_m4m5_noshield` is the M4/M5 MIM of the 5-metal option. The choice
+is recorded in
+[DR-0011](../../spec/decision-records/0011-metal-stack-and-mim-orientation.md).
 
 ## What each cell is
 
@@ -147,9 +148,12 @@ Model and terminal facts verified here:
 ### Historical: PDK-runset results (`klt 0.7.0` run, no longer regenerated)
 
 Until issue #282 this pilot also ran the PDK's `run_drc.py` / `run_lvs.py`
-(`--variant=D`, flat). Those scripts are not in the ciel install on the
-workers (`libs.tech/klayout/` holds only `tech/`) and klt does not drive them,
-so the regeneration now uses klt's curated deck only. The last results from
+(`--variant=D`, flat). Those two wrapper scripts are not in the ciel install on
+the workers, so the regeneration now uses klt's curated deck only. The decks
+they wrapped are installed, under `libs.tech/klayout/tech/`, and klt runs them
+directly (`klt drc --engine klayout`, `klt lvs` with `engine: klayout-runset`).
+`regen.sh` does not run them here. Run by hand on the seven committed GDS files
+for #241, the DRC deck reported only density rules. The last results from
 that run, dated 2026-10, are kept here for the record and are not reproduced
 by `regen.sh`:
 
@@ -161,13 +165,17 @@ by `regen.sh`:
 - Tool gaps filed from it: `contact_OFFGRID` from `klt gen mos_array
   add_guard_ring` taps off the 0.005 um grid (klayout-tools #2999); `SB.4` /
   `SB.10` salicide-block spacing and poly extension on the resistor
-  (klayout-tools #3000); the curated deck says `clean` on both because it has
-  no rule for them (klayout-tools #3001). Whether 0.8.0 changes the first two
-  is not known: the runset is no longer run here.
+  (klayout-tools #3000); the curated deck said `clean` on both because it had
+  no rule for them (klayout-tools #3001). The current cells no longer fail
+  either check.
 
 No cell was edited by hand to make it pass, and no spec value was changed.
 
 ## Next step for full placement (not done here)
+
+The full core is now in [`layout/opamp_two_stage/`](../opamp_two_stage/README.md)
+(#241). It covers steps 3 and 4 below except density fill and extraction (#279).
+The list is kept as written.
 
 1. (#42 has landed; the cells above are regenerated from its values. Rerun
    `regen.sh` if `XCC`/`XRZ` change again.)
@@ -178,8 +186,8 @@ No cell was edited by hand to make it pass, and no spec value was changed.
    `poly2.enclosing.sab.1` (SB.10) — 127 rules in the recorded run,
    `content_hash sha256:778e9a4e...` (114 rules, `sha256:0eb6df1b...` at klt
    0.8.0) — and klayout-tools #2999/#3000/#3001 are closed. The precondition
-   this item set is met by the installed deck; the PDK runset itself remains
-   unavailable on these workers (#282).
+   this item set is met by the installed deck, and by the PDK's own deck (see
+   the historical section above).
 3. Matching groups to place as units: the input pair `XM1/XM2` (common-centroid
    `diff_pair` or `mos_array` topology with dummies), the PMOS mirror
    `XM3/XM4`, and the bias mirror `XMB1/XM5/XM7` (ratio 1 : 1 : 6 by W, same L=2u).
