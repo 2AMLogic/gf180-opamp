@@ -1,6 +1,7 @@
 {
   "checks": [
     "each selected experiment has exactly one run_*.py driver and at least one committed testbench/tb_*.spice of its own, or (BENCH_REUSE) pins the committed bench of the experiment it reuses, with the reuse documented in its README",
+    "an experiment cited outside the report (BENCH_REUSE_VERBATIM) pins every committed bench of the experiments it stages verbatim, with the reuse documented in its README",
     "each experiment README documents a 'python3 sim/<exp>/<driver>' invocation",
     "sim/harness.py PINNED_PDK_REV equals selftest.yml GF180_PDK_REV",
     "sim/characterize.sh, sim/selftest.sh, sim/ci_prereqs.py, sim/ci_pdk_rev_check.sh exist"
@@ -111,6 +112,33 @@
       ]
     },
     {
+      "documented_invocation": "python3 sim/post-layout/run_pex.py",
+      "documented_smoke_invocation": "python3 sim/post-layout/run_pex.py --smoke",
+      "driver": "sim/post-layout/run_pex.py",
+      "experiment": "post-layout",
+      "readme": "sim/post-layout/README.md",
+      "run_by_characterize_sh": false,
+      "testbench_reuse": "no testbench/ of its own: sim/post-layout/run_pex.py stages the committed benches of sim/gain-gbw-pm, sim/slew-swing-power verbatim as the DUT of each netlist under test and guards them against the committed text",
+      "testbenches": [
+        {
+          "content_hash": "sha256:c68b9c3fd6d0cbfd6bea70e0106b3e8f69d6613af28433ddf58cbad2202bdc0c",
+          "path": "sim/gain-gbw-pm/testbench/tb_gain_gbw_pm.spice"
+        },
+        {
+          "content_hash": "sha256:92187966f34e6087533f6908f70118ba91bb766b562773457c8e679265612765",
+          "path": "sim/slew-swing-power/testbench/tb_power.spice"
+        },
+        {
+          "content_hash": "sha256:a37a6ceca098d6926b3c37c86960b825c3f64e2a7aa3aa31ddea6eb6a26ab813",
+          "path": "sim/slew-swing-power/testbench/tb_slew.spice"
+        },
+        {
+          "content_hash": "sha256:d6a363aedc63a5b76eae2f032bdb1467ddfbf17e3e0b6a9f42a55737a78e7031",
+          "path": "sim/slew-swing-power/testbench/tb_swing.spice"
+        }
+      ]
+    },
+    {
       "documented_invocation": "python3 sim/psrr/run_psrr.py --smoke",
       "documented_smoke_invocation": "python3 sim/psrr/run_psrr.py --smoke",
       "driver": "sim/psrr/run_psrr.py",
@@ -173,7 +201,7 @@
     ]
   },
   "schema_version": 1,
-  "scope": "every experiment whose record sim/report/selection.json selects for the characterization report (the claimed measurements)",
+  "scope": "every experiment whose record sim/report/selection.json selects for the characterization report (the claimed measurements), plus the experiments that stage a selected experiment's bench for a signoff citation outside the report",
   "subject": "testbench inventory",
   "t1_item": 9
 }

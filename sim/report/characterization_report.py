@@ -1209,7 +1209,8 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
         "spec_bound": "n/a (not a Sec. 2 table row)", "bound_open": True, "status": "not-measured",
         "verdict": None, "points_pass": None, "points_total": None, "worst": None, "worst_corner": None,
         "figures": [], "coverage": None, "source": None,
-        "limitations": ["no committed record: no layout / extraction evidence exists in sim/"],
+        "limitations": ["not aggregated by this report: the post-layout evidence is the `klt pex` envelope of "
+                        "sim/post-layout/ (signoff T1 item 7, record sim/post-layout/records/20261223-145432-a6530c6.md)"],
     })
 
     verdicts = [r["verdict"] for r in out_rows if r["verdict"]]

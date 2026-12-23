@@ -82,7 +82,14 @@ xschem --no_x -q --version | head -1             # must print XSCHEM V3.4.7
 | `signoff.yml` | `klayout-tools==0.8.0` | grader whose output must reproduce `manifests/gf180-opamp.signoff.json` |
 
 Bump each independently; the signoff pin moves only with a regenerated record
-(`manifests/README.md`). The PDK pin is `GF180_PDK_REV`, which must equal
+(`manifests/README.md`). **The 0.8.0 client no longer runs on the batch
+fleet** (2026-12-23): the fleet's runner now reports `artifacts.raw_bytes`
+beside each artifact path, and a 0.8.0 client stops on that integer while
+collecting a finished job (fixed in klt after 0.8.0). Multi-corner requests
+from this repo therefore need a later `klt` as the submitting client;
+`sim/post-layout/` uses `klayout-tools==0.10.0` for its `klt sim` requests
+while `klt pex`, `klt extract` and the signoff grading stay on the 0.8.0 pin.
+`harness.sanitise_report` passes the `raw_bytes` entry through. The PDK pin is `GF180_PDK_REV`, which must equal
 `harness.py`'s `PINNED_PDK_REV`. The `~/.ciel` cache is keyed on that
 revision, but the key is not trusted as proof of the contents:
 `ci_prereqs.py` reads the selected PDK's `SOURCES` file and fails, with
@@ -595,6 +602,17 @@ identical inputs (sorted keys, no timestamps/hostnames/absolute paths).
   censored ("not acquired") and re-run over a 10x longer window. Evidence of
   schematic behaviour only: no startup spec row exists and none is proposed,
   and the ramp conditions are not consumer guarantees (issue #191).
+- [`post-layout/`](post-layout/README.md) — **post-layout verification** of
+  the same design: the six ratified rows re-run against the netlist `klt pex`
+  extracts from the committed core layout
+  ([`layout/opamp_two_stage/`](../layout/opamp_two_stage/README.md)), against
+  the schematic, at each row's binding corner, through the committed
+  `gain-gbw-pm` and `slew-swing-power` benches driven by a `--measure-command`
+  harness. The `klt pex` envelope is the signoff citation for T1 item 7
+  (#279); four attribution legs separate the device representation (`nf`
+  cards against the fingers the layout draws) from the extracted capacitance
+  and resistance. All 24 delta rows pass; the record tabulates every leg. The
+  unratified rows are not re-run and are not claimed.
 
 ## Coverage and gaps
 
@@ -637,7 +655,10 @@ this file), so the selected CMRR-versus-temperature/supply evidence is
 still systematic-only (matched devices); PSRR likewise keeps its nominal
 mismatch record selected (its committed grid record is documented above). Noise, offset, CMRR and
 PSRR are measured without a verdict because their numeric bounds are not
-ratified. There is no post-layout evidence. The 5 V stretch row is
+ratified. Post-layout, the six ratified rows also pass at their binding
+corners on the extracted netlist ([`post-layout/`](post-layout/README.md),
+issue #279), with the device representation and the parasitics separated in
+its record. The 5 V stretch row is
 not opened. These records are schematic-level evidence below the T1 tier.
 
 ## PDK re-pin re-runs (issue #240)

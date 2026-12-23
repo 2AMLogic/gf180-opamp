@@ -114,6 +114,12 @@ python3 slew-swing-power/test_slew_swing_power.py
 echo "== sim/slew-swing-power: smoke test (typical, 27C, 3.30 V, one local point per figure) =="
 python3 slew-swing-power/run_slew_swing_power.py --smoke
 
+echo "== sim/post-layout: klt pex harness deck construction + committed post-layout evidence (no simulator) =="
+python3 post-layout/test_post_layout.py
+
+echo "== sim/post-layout: smoke test (typical, 27C, 3.30 V: the schematic, its finger-split control and the core's device-only extraction, local) =="
+python3 post-layout/run_pex.py --smoke
+
 echo "== sim/step-response: extraction + source-guard tests (no simulator) =="
 python3 step-response/test_step_response.py
 

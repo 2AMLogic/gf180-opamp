@@ -6,9 +6,9 @@ evidence trail and to expose klayout-tools gaps along the way. The deliverable
 it is driving toward is T1 ("sim-validated") on the klayout-tools
 design-evidence ladder: all 11 T1 items rendered `met` by `klt signoff` against
 a ratified spec, with a composed core layout and post-layout verification.
-Today the signoff record renders 8 of 11.
+Today the signoff record renders 9 of 11.
 
-Status as of 2026-12-23, `main` @ `32bd9294` plus the full core layout (#241).
+Status as of 2026-12-23, `main` @ `a6530c6f` plus the post-layout record (#279).
 This file orders the work; it is not evidence. The verdict of record is
 [`manifests/gf180-opamp.signoff.json`](manifests/gf180-opamp.signoff.json),
 tracked in [#7](https://github.com/2AMLogic/gf180-opamp/issues/7); the spec of
@@ -19,8 +19,8 @@ records under [`sim/`](sim/README.md).
 ## Where it stands
 
 **Schematic-level characterization is broad; the full core is laid out and
-passes DRC, LVS and ERC; there is no post-layout verification; the block is
-below T1 (8 of 11 items met).**
+passes DRC, LVS and ERC; the ratified rows pass post-layout at their binding
+corners; the block is below T1 (9 of 11 items met).**
 
 | T1 item | Status in the signoff record | What it waits on |
 |---|---|---|
@@ -30,7 +30,7 @@ below T1 (8 of 11 items met).**
 | 4 LVS clean | met | — |
 | 5 Full corner verification vs a ratified spec | unmet, `no_evidence` | per-row citation, #242 |
 | 6 Statistical claims carry Monte Carlo evidence | unmet, `no_evidence` | a ratified statistical row (#62, DR-0006); no issue of its own yet |
-| 7 Post-layout verification | unmet, `no_evidence` | `klt pex` on the core, #279 |
+| 7 Post-layout verification | met | — |
 | 8 Characterization report | met | — |
 | 9 Testbenches shipped | met | — |
 | 10 Repo hygiene | met | — |
@@ -76,6 +76,14 @@ Done and evidenced:
   XCC, XRZ, #424) are routed, curated-deck DRC clean and LVS match against
   their schematic cuts, each with a negative control. Neither is block layout
   and neither makes an area or T1 claim.
+- **Post-layout verification.** [`sim/post-layout/`](sim/post-layout/README.md)
+  (#279) re-runs the six ratified rows on the netlist `klt pex` extracts from
+  the core, against the schematic, at their binding corners. All 24 delta rows
+  pass; `body_bias` is `biased`. The deltas are explained leg by leg: a device
+  representation effect (an `nf` card is not its fingers to ngspice at
+  `nf = 12` and `nf = 24`) accounts for the whole shift of gain, swing and
+  power, and the extracted capacitance for the rest of GBW, phase margin and
+  slew. The signoff record cites the envelope; 9 of 11 items are met.
 - **Consumer load probe.** [`sim/buck-load-gbw-pm/`](sim/buck-load-gbw-pm/README.md)
   holds two Stage A records of this amplifier in the gf180-buck compensation
   network, the second at the consumer's raised 1.50 V common mode. No row is
@@ -99,9 +107,11 @@ Done and evidenced:
 - **Per-row citation for T1 item 5** (#242). Unblocked: #240 is closed. Done
   when the manifest declares the full row set, cites one `klt sim` envelope
   per covered row, and lists the unratified rows as declared gaps.
-- **Post-layout delta report** (#279; T1 item 7). Works on the #241 core. Done
-  when a `klt pex` report with a delta row per ratified row is cited and its
-  `body_bias` status is stated in `manifests/README.md`.
+- **Post-layout beyond the binding corners.** The item-7 citation (#279) covers
+  the six ratified rows at the schematic records' binding corners. A 45-point
+  post-layout grid, the unratified rows post-layout, and passive corners on
+  the extracted netlist are not measured; each needs its own decision once
+  #242 and #62 settle what the rows are.
 
 ## Later
 

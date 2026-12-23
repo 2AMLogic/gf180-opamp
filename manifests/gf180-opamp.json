@@ -6,7 +6,7 @@
       "file": "manifests/attest/item-1.evidence.json"
     },
     "10": {
-      "content_hash": "sha256:3f0e6e1126a7deed582281614b4eda684df30306c1089c0cf83ead83932d7b04",
+      "content_hash": "sha256:891bd86dafb1636c8daaae12ca6d95d0ac648cfdf03c9fb8023ecb5f670ab439",
       "file": "manifests/attest/item-10.evidence.json"
     },
     "11": [
@@ -31,12 +31,16 @@
       "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
       "file": "layout/opamp_two_stage/evidence/opamp_two_stage.lvs.klt.json"
     },
+    "7": {
+      "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+      "file": "sim/post-layout/evidence/opamp_two_stage.pex.klt.json"
+    },
     "8": {
-      "content_hash": "sha256:a250cb72a67c209da957e01c936b853428d88795c83c962b64313b171743c216",
+      "content_hash": "sha256:f0fd45ec288a6f9b7c6a0f0c68aaf41406f81d544fb533593290c9835ceece22",
       "file": "sim/reports/characterization-report.evidence.json"
     },
     "9": {
-      "content_hash": "sha256:75d8d4243f3a1951b6847e8e28b924b8f6c72a2bab2575bdb6dfbd401cb48789",
+      "content_hash": "sha256:0dc835fd22f7296878b7f04f5ffd1d44fab03dd7e2d4e30a3fb5c9e6ac5423f2",
       "file": "manifests/attest/item-9.evidence.json"
     }
   },

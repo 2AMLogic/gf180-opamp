@@ -21,7 +21,8 @@ Layout (klayout-tools driven) and DRC/LVS signoff artifacts.
   devices of the schematic placed and routed in one cell (issue #241). DRC
   clean, LVS match and ERC clean, each with a control that fails, and the PDK's
   own DRC and LVS decks run beside them. The signoff record cites it for T1
-  items 2, 3, 4 and 11. No parasitic extraction (#279) and no density fill.
+  items 2, 3, 4 and 11, and `sim/post-layout/` extracts it for item 7 (#279).
+  No density fill.
 - `check_stage_evidence.py` / `test_check_stage_evidence.py`: the stdlib-only
   offline check that each routed layout's committed evidence describes its
   committed GDS — sha256 of `gds/<cell>.gds` against the digest recorded in

@@ -8,7 +8,7 @@
   "ci": {
     "keeps_valid": [
       "selftest.yml: harness/extraction unit tests, pinned tools and PDK, report and spec-citation checks",
-      "signoff.yml: characterization report + evidence sidecar freshness, integrator view, T1 attestation freshness, byte-reproducible klt signoff record"
+      "signoff.yml: characterization report + evidence sidecar freshness, integrator view, T1 attestation freshness (items 1, 2, 9, 10; layout and post-layout pins), byte-reproducible klt signoff record"
     ],
     "workflows": [
       {
