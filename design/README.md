@@ -9,6 +9,7 @@ design/
   opamp_two_stage.sym          its symbol (must stay next to the .sch)
   opamp_sizing.md              gm/ID sizing derivation + citations
   check_dc_op.py               nominal DC operating-point smoke check
+  test_check_dc_op.py          its host-init isolation tests (issue #579)
   netlist/                     xschem-generated .spice netlists -- regenerated, never hand-edited
 ```
 
@@ -98,8 +99,21 @@ Composes a deck from the generated netlist (PDK models at `typical` +
 in a unity-gain buffer at VCM = 1.65 V with `CL` = 2 pF and 10 µA into
 `ibias`, runs `ngspice -b`, and asserts that the operating point converged,
 that every MOSFET is on and saturated with ≥ 50 mV of `|Vds| − |Vdsat|`
-margin, that the bias mirror delivers its 10 µA / 60 µA design currents, and
-that the closed-loop output sits on the input common mode. Exit 0 = PASS.
+margin, that the bias mirror delivers its 10 µA / 60 µA design currents,
+that the model bins read back from ngspice match the binning the printout
+names, and that the closed-loop output sits on the input common mode.
+Exit 0 = PASS.
+
+The run does not depend on the host. ngspice sources a `.spiceinit` from
+its working directory, from `$SPICE_USERINIT_DIR` or from `$HOME` before it
+reads a deck, and one holding `set wnflag=1` moves the output-stage current
+from 62.972 to 60.750 µA by binning the MOS models by W/nf instead of by the
+total W. `check_dc_op.py` starts ngspice with `-n` in a scratch working
+directory, so it prints the ngspice-default operating point on any host, and
+`test_check_dc_op.py` holds it to that with the file in each of the three
+places. For the other setting run `python3 design/check_dc_op.py --wnflag`,
+which passes `set wnflag=1` as the `.spiceinit` of that working directory.
+Both operating points are in [`opamp_sizing.md`](opamp_sizing.md) §7.
 
 Closing the loop is what makes the DC operating point well defined: open
 loop, a ~96 dB amplifier's output node is pinned by device mismatch rather
