@@ -3229,7 +3229,7 @@
         "sha256": "4066cb500235f8fa3ed3a0bf6636f1a93744788a51138dc5babe6dd8249aa1c7"
       },
       "spec_bound": "proposed, not ratified: ≥ 60 dB at the DC plateau (0.1–1 Hz) and at 10 kHz [DR-6]",
-      "spec_status": "Proposed [DR-6] — measured: covered (mismatch-inclusive linear 3σ worst 82.71 dB at DC and 82.65 dB at 10 kHz, typical, 27 °C / 3.30 V, 1 500 samples, record 20261018-185100-2cee40d; dB mean − 3σ 68.84 dB; empirical sample minimum 79.28 dB; PVT estimate 77.1 dB = systematic worst 95.42 dB at SS / 125 °C / 2.97 V minus the worst mismatch penalty 18.31 dB; reported only: 100 kHz 82.66 dB, 1 MHz 82.26 dB, at f_u 60.32 dB; systematic record 20261018-215233-119ceb4)",
+      "spec_status": "Proposed [DR-6] — measured: covered (mismatch-inclusive linear 3σ worst 82.71 dB at DC and 82.65 dB at 10 kHz, typical, 27 °C / 3.30 V, 1 500 samples, record 20261018-185100-2cee40d; dB mean − 3σ 68.84 dB; empirical sample minimum 79.28 dB; PVT estimate 77.1 dB = systematic worst 95.42 dB at SS / 125 °C / 2.97 V minus the worst mismatch penalty 18.31 dB, an estimate because the cited mismatch record samples 27 °C / 3.30 V only; a 45-point mismatch grid, N = 300 per point, is committed, reported and not graded, and is not the record the report selects, see sim/cmrr-mc/README.md; reported only: 100 kHz 82.66 dB, 1 MHz 82.26 dB, at f_u 60.32 dB; systematic record 20261018-215233-119ceb4)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -4232,7 +4232,7 @@
         "sha256": "7e6b525b657769fd804e543034ee91dfbc3c8875a7c1d5dfb1d32662c008df82"
       },
       "spec_bound": "proposed, not ratified: PSRR+ ≥ 60 dB and PSRR− ≥ 60 dB at the DC plateau and at 1 kHz; ≥ 50 dB each at 10 kHz [DR-6]",
-      "spec_status": "Proposed [DR-6] — measured: covered at all 45 PVT points (PSRR+ worst 98.45 dB DC, 81.82 dB at 1 kHz, 61.90 dB at 10 kHz; PSRR− worst 101.01 dB DC, 101.01 dB at 1 kHz, 100.90 dB at 10 kHz; not bounded: PSRR+ 41.90 dB at 100 kHz, 21.90 dB at 1 MHz and 0.73 dB at f_u (SF / 27 °C / 2.97 V), PSRR− 93.90 / 73.15 / 35.10 dB; record 20261018-215235-119ceb4); mismatch-inclusive: measured, covered (every statistic is at or above the proposed bounds; linear 3σ worst PSRR+ 93.71 dB at DC, 83.28 dB at 1 kHz, 63.59 dB at 10 kHz (SS), PSRR− 82.59 dB at DC, 82.57 dB at 1 kHz, 82.58 dB at 10 kHz (SF); five MOS corners, 27 °C / 3.30 V, 1 500 samples, record 20261102-164715-66ddda7; dB mean − 3σ worst PSRR+ 87.43 / 83.18 / 63.26 dB, PSRR− 67.72 / 68.04 / 71.38 dB; empirical sample minimum PSRR+ 93.84 / 83.17 / 63.22 dB, PSRR− 79.46 dB at all three; reported only: PSRR+ 43.59 dB at 100 kHz, 23.60 dB at 1 MHz, 0.68 dB at f_u, PSRR− 82.84 / 73.38 / 36.01 dB; limitations: temperature and supply are not sampled under mismatch, so the 125 °C Avss sign-flip points remain systematic-only; four near-cancellation knees are accepted with the 0.1 Hz asymptote as the DC figure; bias-generator supply rejection is excluded; no bound is ratified, graded or relaxed by this figure)",
+      "spec_status": "Proposed [DR-6] — measured: covered at all 45 PVT points (PSRR+ worst 98.45 dB DC, 81.82 dB at 1 kHz, 61.90 dB at 10 kHz; PSRR− worst 101.01 dB DC, 101.01 dB at 1 kHz, 100.90 dB at 10 kHz; not bounded: PSRR+ 41.90 dB at 100 kHz, 21.90 dB at 1 MHz and 0.73 dB at f_u (SF / 27 °C / 2.97 V), PSRR− 93.90 / 73.15 / 35.10 dB; record 20261018-215235-119ceb4); mismatch-inclusive: measured, covered (every statistic is at or above the proposed bounds; linear 3σ worst PSRR+ 93.71 dB at DC, 83.28 dB at 1 kHz, 63.59 dB at 10 kHz (SS), PSRR− 82.59 dB at DC, 82.57 dB at 1 kHz, 82.58 dB at 10 kHz (SF); five MOS corners, 27 °C / 3.30 V, 1 500 samples, record 20261102-164715-66ddda7; dB mean − 3σ worst PSRR+ 87.43 / 83.18 / 63.26 dB, PSRR− 67.72 / 68.04 / 71.38 dB; empirical sample minimum PSRR+ 93.84 / 83.17 / 63.22 dB, PSRR− 79.46 dB at all three; reported only: PSRR+ 43.59 dB at 100 kHz, 23.60 dB at 1 MHz, 0.68 dB at f_u, PSRR− 82.84 / 73.38 / 36.01 dB; limitations: the cited mismatch record does not sample temperature or supply, so in the evidence this row cites the 125 °C Avss sign-flip points remain systematic-only; a 45-point mismatch grid, N = 300 per point, is committed, reported and not graded, and is not the record the report selects, see sim/psrr-mc/README.md; four near-cancellation knees are accepted with the 0.1 Hz asymptote as the DC figure; bias-generator supply rejection is excluded; no bound is ratified, graded or relaxed by this figure)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -5268,7 +5268,7 @@
   },
   "spec": {
     "path": "spec/target-spec.md",
-    "sha256": "58eb983a40043c0373ea1aa4e984415505e6e20b2ea6194ecbd11c38df7fe2e1"
+    "sha256": "00989cc60d5e99918df6d4f5a18ee7026562a4420e38340bad6fdfd815712082"
   },
   "summary": {
     "fail": 0,

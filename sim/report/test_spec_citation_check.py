@@ -90,8 +90,11 @@ class Committed(Base):
     def test_labelled_passive_and_superseded_citations_are_exempt(self):
         pm = {r["key"]: r for r in sc.spec_rows((REPO / SPEC).read_text())}["pm"]
         got = {c["rid"]: c["labelled"] for c in sc.citations(pm["status_raw"])}
-        self.assertEqual(got, {GAIN_NEW: False, "20261018-220333-119ceb4": True,
-                               GAIN_OLD: True})
+        # the selected grid record, the superseded pre-retune record, and both passive-corner
+        # studies: the three-point one and the full-envelope 405-cell one
+        self.assertEqual(got, {GAIN_NEW: False, GAIN_OLD: True,
+                               "20261018-220333-119ceb4": True,
+                               "20261018-220338-119ceb4": True})
 
 
 class Drift(Base):

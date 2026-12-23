@@ -838,8 +838,10 @@ pinned 0.8.0). Selected records: `gain-gbw-pm` `20261018-215225-119ceb4`, `noise
 `20261018-220343-119ceb4`, the DR-0009 full-scope `slew-swing-power` record `20261123-213924-a25bbbc` (585 cells:
 the only full-scope slew/swing/power study measured under the current per-figure passive scope, so the only one the
 freshness gate accepts), `psrr` passive 405 cells `20261018-220353-119ceb4`, `step-response` `20261018-220328-119ceb4`.
-`spec/target-spec.md` cites these records in the Status column of 11 rows, and its Quiescent power Target cell also
-states the measured basis of the bound ([DR-10](../spec/decision-records/0010-f6eeac7-evidence-rebase.md)). No bound, tolerance or condition changed.
+`spec/target-spec.md` cites these records in the Status column of 11 rows. Its Quiescent power row also states the
+measured basis of the bound and the bias condition of its numbers in the Target cell, and gives the measured binding
+corner beside the predicted one ([DR-10](../spec/decision-records/0010-f6eeac7-evidence-rebase.md)). No bound,
+tolerance or condition changed.
 
 **Movement against the `c6d73a3` records: none beyond tolerance.** Every graded headline is unchanged (gain 93.79 dB,
 GBW 11.910 MHz, PM 71.99 deg, slew 15.50 V/us, swing 2.46 Vpp, power 310.98 uW, all 45/45 PASS); the offset grid

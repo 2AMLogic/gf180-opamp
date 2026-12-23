@@ -3,7 +3,7 @@
   "kind": "generic",
   "provenance": {
     "input": {
-      "content_hash": "sha256:4a21a6c0c902b2dca92fe91a4f071139edcc6dfa78b820694d98e1f387f08c5f",
+      "content_hash": "sha256:a250cb72a67c209da957e01c936b853428d88795c83c962b64313b171743c216",
       "path": "sim/reports/characterization-report.json"
     }
   },
