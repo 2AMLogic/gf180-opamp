@@ -54,3 +54,11 @@ Target specification and decision records. Spec changes require a decision recor
   [`0011-metal-stack-and-mim-orientation.md`](decision-records/0011-metal-stack-and-mim-orientation.md)
   (**proposed**, issue #241: the layout's metal stack, `gf180mcuD`, and the
   Miller capacitor's bottom plate on `nz`; changes no spec row).
+- [`dr0007-offset-proposal.md`](dr0007-offset-proposal.md) — **working
+  proposal, pending review and numeric ratification** (issue #62): the
+  consumer-derived input-offset candidate for the row DR-3 residual (e2)
+  left `[TBD]`, the measured gap at the retained grid's conditions, and the
+  dated DR-0007 §7 readiness checklist. It sits outside the numbered
+  decision-record index above: it is not a decision record, ratifies no
+  number and changes no row (the noise and offset rows stay `[TBD]`); the
+  numbered record opens only under DR-0007 §7.
