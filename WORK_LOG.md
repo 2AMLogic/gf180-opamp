@@ -11,6 +11,9 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-23
 
+- **PR #590**: fix(spec): describe the slew, swing and power benches as committed
+- **Issue #591** (closed): ci flake: hosted runner lost communication during 'Cache the gf180mcu PDK' on selftest (45 min hang, no log)
+- **Issue #588** (closed): docs(spec): stop calling the slew, swing and power benches remaining
 - **PR #587**: fix(spec): describe the committed core layout in the Area row
 - **PR #586**: fix(design): run check_dc_op.py at ngspice defaults on any host
 - **PR #585**: fix(sim): basename only string artifact values in sanitise_report
