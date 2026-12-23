@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Artifact-anchored attestations for signoff T1 items 1, 2, 9 and 10 (issues
-#160, #241), and the manifest pins of the layout evidence (items 3, 4 and 11).
+#160, #241), and the manifest pins of the layout evidence (items 3, 4, 7 and
+11).
 
 klt 0.8.0 accepts, for items 1, 2, 9 and 10, a `generic` envelope that declares
 `t1_item`, names the audited artifact in `provenance.input.path` with its
@@ -11,6 +12,15 @@ and the four envelopes beside them.
 Items 3, 4 and 11 cite klt's own reports under layout/opamp_two_stage/, which
 layout/opamp_two_stage/regen.sh writes.  This script only pins them: each
 cited report must carry a passing verdict on the committed GDS.
+
+Item 7 cites the `klt pex` envelope of sim/post-layout/ (issue #279), which
+sim/post-layout/run_pex.py writes.  Again only pinned, but the pin is tighter
+because a pex report is only evidence for THIS block while it compares THIS
+design: it must pass on the committed core GDS, its extracted netlist and its
+schematic reference must be the committed files it names, its device bodies
+must be biased (a floating body makes the resimulation physically wrong, and
+`klt signoff` reports but does not grade that), and the pinned grader build
+must have produced it.
 
 The envelope `status` is an assertion, so this script derives it: every check
 below is evaluated mechanically against the working tree, and if any check
@@ -46,6 +56,11 @@ CORE = "layout/opamp_two_stage"
 CORE_SCHEMA = "gf180-opamp.layout-core.results/1"
 INTEGRATOR = "manifests/integrator.json"
 WORKFLOWS = [".github/workflows/selftest.yml", ".github/workflows/signoff.yml"]
+PEX_DIR = "sim/post-layout/evidence"
+PEX_ENVELOPE = f"{PEX_DIR}/opamp_two_stage.pex.klt.json"
+PEX_NETLIST = f"{PEX_DIR}/opamp_two_stage.pex.spice"
+#: the klt signoff pin: the build that must have produced the pex envelope
+PEX_KLT_VERSION = "0.8.0"
 
 
 class AttestError(Exception):
@@ -210,17 +225,46 @@ def layout_pins(root: Path) -> dict[str, object]:
     return out
 
 
+def pex_pin(root: Path) -> dict[str, object]:
+    """The manifest's evidence entry for item 7: the committed `klt pex` envelope (issue #279)."""
+    res, _gds, gds_hash = core_results(root)
+    env = json.loads(read(root, PEX_ENVELOPE))
+    if env.get("status") != "pass":
+        raise AttestError(f"{PEX_ENVELOPE}: status is {env.get('status')!r}, not 'pass'")
+    prov = env.get("provenance") or {}
+    if (prov.get("input") or {}).get("content_hash") != gds_hash:
+        raise AttestError(f"{PEX_ENVELOPE} does not describe the committed GDS")
+    if prov.get("klt_version") != PEX_KLT_VERSION:
+        raise AttestError(f"{PEX_ENVELOPE}: klt {prov.get('klt_version')!r} produced it, not the pinned {PEX_KLT_VERSION}")
+    body = env.get("body_bias") or {}
+    if body.get("status") != "biased":
+        raise AttestError(f"{PEX_ENVELOPE}: body_bias.status is {body.get('status')!r}, not 'biased'")
+    if (env.get("extraction") or {}).get("netlist_sha256") != hashlib.sha256(read(root, PEX_NETLIST)).hexdigest():
+        raise AttestError(f"{PEX_ENVELOPE} does not name {PEX_NETLIST} as its extracted netlist")
+    if env.get("reference_netlist") != {"path": NETLIST, "scope": "repo"} or env.get("reference_netlist_sha256") != sha(read(root, NETLIST)):
+        raise AttestError(f"{PEX_ENVELOPE} does not compare the committed schematic {NETLIST}")
+    rows = env.get("delta") or []
+    if not rows or any(r.get("status") != "pass" for r in rows):
+        raise AttestError(f"{PEX_ENVELOPE}: {len(rows)} delta rows, not all passing")
+    return {"file": PEX_ENVELOPE, "content_hash": gds_hash}
+
+
 # --------------------------------------------------------------- item 9 ----
 #: Experiments with no `testbench/` of their own: the committed bench they run
 #: is another experiment's, staged by their driver (a derived copy, guarded
 #: against the committed bench) and documented in their README. The inventory
 #: hash-pins the reused bench, so editing it still stales the attestation.
 BENCH_REUSE = {"gain-gbw-pm-mc": "gain-gbw-pm"}
+#: Experiments the signoff record cites outside the characterization report
+#: (post-layout: item 7) that stage other experiments' committed benches
+#: verbatim, guarded against the committed text, and carry no testbench/ of
+#: their own: experiment -> the experiments whose benches it runs.
+BENCH_REUSE_VERBATIM = {"post-layout": ("gain-gbw-pm", "slew-swing-power")}
 
 
 def testbench_inventory(root: Path) -> dict:
     sel = json.loads(read(root, SELECTION))
-    exps = sorted(sel["experiments"])
+    exps = sorted(set(sel["experiments"]) | set(BENCH_REUSE_VERBATIM))
     harness = read(root, "sim/harness.py").decode()
     m = re.search(r'^PINNED_PDK_REV\s*=\s*"([0-9a-f]{40})"', harness, re.M)
     if not m:
@@ -239,9 +283,9 @@ def testbench_inventory(root: Path) -> dict:
         driver = drivers[0]
         tbs = sorted(p.name for p in (root / d / "testbench").glob("tb_*.spice"))
         reuse = BENCH_REUSE.get(e)
-        if not tbs:
-            if reuse is None:
-                raise AttestError(f"{d}/testbench: no committed tb_*.spice")
+        verbatim = BENCH_REUSE_VERBATIM.get(e)
+        if not tbs and reuse is None and verbatim is None:
+            raise AttestError(f"{d}/testbench: no committed tb_*.spice")
         readme = read(root, f"{d}/README.md").decode()
         cmd = re.search(rf"^(python3 {re.escape(d)}/{re.escape(driver)}(?: [^\n#]*)?)", readme, re.M)
         if not cmd:
@@ -257,6 +301,18 @@ def testbench_inventory(root: Path) -> dict:
             tb_paths = [f"sim/{reuse}/testbench/{rtbs[0]}"]
             tb_note = (f"no testbench/ of its own: {d}/{driver} stages a derived copy of {tb_paths[0]} "
                        "(mismatch switch added) and guards it against the committed bench")
+        elif verbatim:
+            tb_paths = []
+            for r in verbatim:
+                if f"sim/{r}/testbench/" not in readme:
+                    raise AttestError(f"{d}/README.md does not document reusing sim/{r}/testbench/")
+                rtbs = sorted((root / f"sim/{r}/testbench").glob("tb_*.spice"))
+                if not rtbs:
+                    raise AttestError(f"sim/{r}/testbench: no committed tb_*.spice")
+                tb_paths += [f"sim/{r}/testbench/{p.name}" for p in rtbs]
+            tb_note = (f"no testbench/ of its own: {d}/{driver} stages the committed benches of "
+                       f"{', '.join('sim/' + r for r in verbatim)} verbatim as the DUT of each netlist under "
+                       "test and guards them against the committed text")
         else:
             tb_paths = [f"{d}/testbench/{t}" for t in tbs]
             tb_note = None
@@ -279,7 +335,8 @@ def testbench_inventory(root: Path) -> dict:
         "t1_item": 9,
         "subject": "testbench inventory",
         "scope": "every experiment whose record sim/report/selection.json selects for the "
-                 "characterization report (the claimed measurements)",
+                 "characterization report (the claimed measurements), plus the experiments that "
+                 "stage a selected experiment's bench for a signoff citation outside the report",
         "pinned_pdk": {
             "open_pdks_revision": pdk_rev,
             "pinned_in": ["sim/harness.py PINNED_PDK_REV", ".github/workflows/selftest.yml GF180_PDK_REV"],
@@ -295,6 +352,8 @@ def testbench_inventory(root: Path) -> dict:
             "each selected experiment has exactly one run_*.py driver and at least one committed "
             "testbench/tb_*.spice of its own, or (BENCH_REUSE) pins the committed bench of the "
             "experiment it reuses, with the reuse documented in its README",
+            "an experiment cited outside the report (BENCH_REUSE_VERBATIM) pins every committed bench "
+            "of the experiments it stages verbatim, with the reuse documented in its README",
             "each experiment README documents a 'python3 sim/<exp>/<driver>' invocation",
             "sim/harness.py PINNED_PDK_REV equals selftest.yml GF180_PDK_REV",
             "sim/characterize.sh, sim/selftest.sh, sim/ci_prereqs.py, sim/ci_pdk_rev_check.sh exist",
@@ -347,7 +406,7 @@ def repo_hygiene(root: Path) -> dict:
             "keeps_valid": [
                 "selftest.yml: harness/extraction unit tests, pinned tools and PDK, report and spec-citation checks",
                 "signoff.yml: characterization report + evidence sidecar freshness, integrator view, "
-                "T1 attestation freshness, byte-reproducible klt signoff record",
+                "T1 attestation freshness (items 1, 2, 9, 10; layout and post-layout pins), byte-reproducible klt signoff record",
             ],
         },
         "checks": [
@@ -407,6 +466,9 @@ def manifest_pins_ok(root: Path, outs: dict[str, str]) -> list[str]:
     for item, want in layout_pins(root).items():
         if man.get("evidence", {}).get(item) != want:
             bad.append(f"{MANIFEST} evidence[{item}] must be {json.dumps(want)}")
+    want7 = pex_pin(root)
+    if man.get("evidence", {}).get("7") != want7:
+        bad.append(f"{MANIFEST} evidence[7] must be {json.dumps(want7)}")
     return bad
 
 
@@ -438,10 +500,11 @@ def main(argv=None) -> int:
             for d in drift:
                 print(f"  {d}", file=sys.stderr)
             return 1
-        print("t1_attest: attestations for items 1, 2, 9, 10 and layout pins for items 3, 4, 11 are current")
+        print("t1_attest: attestations for items 1, 2, 9, 10 and pins for items 3, 4, 7, 11 are current")
         return 0
     try:
         pins = layout_pins(root)
+        pins["7"] = pex_pin(root)
     except AttestError as exc:
         print(f"t1_attest: check failed: {exc}", file=sys.stderr)
         return 2

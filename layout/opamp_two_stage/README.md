@@ -7,7 +7,10 @@ cites these reports for T1 items 2, 3, 4 and 11
 
 **What this does not show.**
 
-- There is no parasitic extraction or post-layout simulation. #279 does that.
+- Parasitic extraction and post-layout simulation are not here: they are
+  [`sim/post-layout/`](../../sim/post-layout/README.md) (issue #279), which
+  extracts this GDS and re-runs the ratified-row benches. Nothing in this
+  directory depends on them.
 - There is no density fill, and the density rules fail without it.
 - There is no electromigration or IR-drop analysis.
 - Antenna rules are covered only by the PDK's DRC deck, on this cell alone. It

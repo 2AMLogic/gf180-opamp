@@ -5040,7 +5040,7 @@
       "figures": [],
       "key": "post-layout",
       "limitations": [
-        "no committed record: no layout / extraction evidence exists in sim/"
+        "not aggregated by this report: the post-layout evidence is the `klt pex` envelope of sim/post-layout/ (signoff T1 item 7, record sim/post-layout/records/20261223-145432-a6530c6.md)"
       ],
       "points_pass": null,
       "points_total": null,

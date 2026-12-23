@@ -6,7 +6,7 @@
       "file": "manifests/attest/item-1.evidence.json"
     },
     "10": {
-      "content_hash": "sha256:3f0e6e1126a7deed582281614b4eda684df30306c1089c0cf83ead83932d7b04",
+      "content_hash": "sha256:891bd86dafb1636c8daaae12ca6d95d0ac648cfdf03c9fb8023ecb5f670ab439",
       "file": "manifests/attest/item-10.evidence.json"
     },
     "11": [
@@ -63,12 +63,16 @@
         ]
       }
     ],
+    "7": {
+      "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+      "file": "sim/post-layout/evidence/opamp_two_stage.pex.klt.json"
+    },
     "8": {
-      "content_hash": "sha256:ee827bf77b3f1afbb1c537568b6ed4fd9849c33c1e4d825a4520a1a1b9551e6d",
+      "content_hash": "sha256:de8cc6cb977d2aa5d0fafe0f1310607aa6b2880e394f1d970ef280eac383274f",
       "file": "sim/reports/characterization-report.evidence.json"
     },
     "9": {
-      "content_hash": "sha256:75d8d4243f3a1951b6847e8e28b924b8f6c72a2bab2575bdb6dfbd401cb48789",
+      "content_hash": "sha256:0dc835fd22f7296878b7f04f5ffd1d44fab03dd7e2d4e30a3fb5c9e6ac5423f2",
       "file": "manifests/attest/item-9.evidence.json"
     }
   },

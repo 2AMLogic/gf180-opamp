@@ -5,7 +5,7 @@
   "tier": null,
   "t1_item_count": 11,
   "build_t1_item_count": 11,
-  "t1_met_count": 8,
+  "t1_met_count": 9,
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:a26b90262320d0fbd32b3f549a02b6300832706041797a559d8bf6bdb62efdc7",
   "build": {
@@ -307,10 +307,31 @@
       "notes": [
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "sim/post-layout/evidence/opamp_two_stage.pex.klt.json",
+        "command": null,
+        "kind": "pex",
+        "check_status": "pass",
+        "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+        "input_verified": true,
+        "exit_status": 0,
+        "pex_inputs": [
+          {
+            "role": "reference_netlist",
+            "path": "design/netlist/opamp_two_stage.spice",
+            "sha256": "sha256:6fddb03acd39f77abb4587e753bf15bf955865ca32d47dc497db3f5713bb5cfe",
+            "status": "verified"
+          }
+        ],
+        "body_bias": {
+          "status": "biased",
+          "unbiased_device_count": 0,
+          "unbiased_nets": []
+        }
+      }
     },
     {
       "tier": "T1",
@@ -327,7 +348,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:ee827bf77b3f1afbb1c537568b6ed4fd9849c33c1e4d825a4520a1a1b9551e6d",
+        "content_hash": "sha256:de8cc6cb977d2aa5d0fafe0f1310607aa6b2880e394f1d970ef280eac383274f",
         "input_verified": true,
         "exit_status": 0
       }
@@ -347,7 +368,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:75d8d4243f3a1951b6847e8e28b924b8f6c72a2bab2575bdb6dfbd401cb48789",
+        "content_hash": "sha256:0dc835fd22f7296878b7f04f5ffd1d44fab03dd7e2d4e30a3fb5c9e6ac5423f2",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -356,7 +377,7 @@
             "path": "manifests/attest/testbench-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:75d8d4243f3a1951b6847e8e28b924b8f6c72a2bab2575bdb6dfbd401cb48789",
+          "content_hash": "sha256:0dc835fd22f7296878b7f04f5ffd1d44fab03dd7e2d4e30a3fb5c9e6ac5423f2",
           "input_verified": true,
           "summary": "every claimed measurement's testbench is committed with a documented invocation; PDK revision pinned and CI-enforced",
           "source": "manifests/attest/testbench-inventory.json"
@@ -378,7 +399,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3f0e6e1126a7deed582281614b4eda684df30306c1089c0cf83ead83932d7b04",
+        "content_hash": "sha256:891bd86dafb1636c8daaae12ca6d95d0ac648cfdf03c9fb8023ecb5f670ab439",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -387,7 +408,7 @@
             "path": "manifests/attest/repo-hygiene.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:3f0e6e1126a7deed582281614b4eda684df30306c1089c0cf83ead83932d7b04",
+          "content_hash": "sha256:891bd86dafb1636c8daaae12ca6d95d0ac648cfdf03c9fb8023ecb5f670ab439",
           "input_verified": true,
           "summary": "README (block, spec table link, reproduction), license and CI audited",
           "source": "manifests/attest/repo-hygiene.json"

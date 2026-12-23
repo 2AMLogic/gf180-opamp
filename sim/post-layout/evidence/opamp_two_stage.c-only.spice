@@ -1,0 +1,160 @@
+* extracted by klt extract --deck gf180mcu
+* parasitic model (--parasitics):
+* - capacitance: net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net
+* - coupling: vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled
+* - resistance: single lumped series resistance per net, distributed as a star across that net's device terminals (issue #592) -- not a per-segment, distributed RC ladder, *unless* `--distributed-rc` names this net via `--critical-net` (issue #977, Epic #709 Phase 2b): then the net's terminals are ordered along their approximate physical spread and its total R/C is broken into a chain of per-segment resistors (segment length proportional to inter-terminal distance) with a ground capacitor at each terminal node (proportional to its adjacent segment length/2), instead of one star hub -- still an approximation (terminal position is a device-placement proxy, not true per-segment routing geometry), but a strictly finer-grained one than the single-hub star
+* - frequency: quasi-static -- one frequency-independent R and C per net; no skin effect, no distributed transmission-line behavior
+* - substrate tie: 1e+12 ohm to ground -- the substrate is capacitively floating in transient analysis (DC reference only); see --substrate-tie-ohms
+.GLOBAL vsubs
+
+* cell opamp_two_stage
+* pin ibias
+* pin vdd
+* pin vinn
+* pin vinp
+* pin vout
+* pin vss
+.SUBCKT opamp_two_stage ibias vdd vinn vinp vout vss
+* device instance $1 r0 *1 2.08,1.98 nfet
+X$1 n1 vinn tail vss nfet_03v3 L=1U W=1.8U AS=0.9P AD=0.9P PS=4.6U PD=4.6U
+* device instance $2 r0 *1 4.98,1.98 nfet
+X$2 n2 vinp tail vss nfet_03v3 L=1U W=1.8U AS=0.9P AD=0.9P PS=4.6U PD=4.6U
+* device instance $3 r0 *1 11.73,3.55 nfet
+X$3 tail ibias vss vss nfet_03v3 L=2U W=3U AS=1.5P AD=0.87P PS=7U PD=3.58U
+* device instance $4 r0 *1 14.31,3.55 nfet
+X$4 vss ibias tail vss nfet_03v3 L=2U W=3U AS=0.87P AD=1.5P PS=3.58U PD=7U
+* device instance $5 r0 *1 21.33,3.55 nfet
+X$5 ibias ibias vss vss nfet_03v3 L=2U W=3U AS=1.5P AD=0.87P PS=7U PD=3.58U
+* device instance $6 r0 *1 23.91,3.55 nfet
+X$6 vss ibias ibias vss nfet_03v3 L=2U W=3U AS=0.87P AD=1.5P PS=3.58U PD=7U
+* device instance $7 r0 *1 30.93,3.55 nfet
+X$7 vout ibias vss vss nfet_03v3 L=2U W=3U AS=1.5P AD=0.87P PS=7U PD=3.58U
+* device instance $8 r0 *1 33.51,3.55 nfet
+X$8 vss ibias vout vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $9 r0 *1 36.09,3.55 nfet
+X$9 vout ibias vss vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $10 r0 *1 38.67,3.55 nfet
+X$10 vss ibias vout vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $11 r0 *1 41.25,3.55 nfet
+X$11 vout ibias vss vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $12 r0 *1 43.83,3.55 nfet
+X$12 vss ibias vout vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $13 r0 *1 46.41,3.55 nfet
+X$13 vout ibias vss vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $14 r0 *1 48.99,3.55 nfet
+X$14 vss ibias vout vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $15 r0 *1 51.57,3.55 nfet
+X$15 vout ibias vss vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $16 r0 *1 54.15,3.55 nfet
+X$16 vss ibias vout vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $17 r0 *1 56.73,3.55 nfet
+X$17 vout ibias vss vss nfet_03v3 L=2U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $18 r0 *1 59.31,3.55 nfet
+X$18 vss ibias vout vss nfet_03v3 L=2U W=3U AS=0.87P AD=1.5P PS=3.58U PD=7U
+* device instance $19 r0 *1 2.08,5.6 nfet
+X$19 n2 vinp tail vss nfet_03v3 L=1U W=1.8U AS=0.9P AD=0.9P PS=4.6U PD=4.6U
+* device instance $20 r0 *1 4.98,5.6 nfet
+X$20 n1 vinn tail vss nfet_03v3 L=1U W=1.8U AS=0.9P AD=0.9P PS=4.6U PD=4.6U
+* device instance $21 r0 *1 2.08,15 pfet
+X$21 n2 n1 vdd vdd pfet_03v3 L=1U W=3U AS=1.5P AD=1.5P PS=7U PD=7U
+* device instance $22 r0 *1 4.98,15 pfet
+X$22 n1 n1 vdd vdd pfet_03v3 L=1U W=3U AS=1.5P AD=1.5P PS=7U PD=7U
+* device instance $23 r0 *1 23.47,18.85 pfet
+X$23 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=1.5P AD=0.87P PS=7U PD=3.58U
+* device instance $24 r0 *1 25.05,18.85 pfet
+X$24 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $25 r0 *1 26.63,18.85 pfet
+X$25 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $26 r0 *1 28.21,18.85 pfet
+X$26 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $27 r0 *1 29.79,18.85 pfet
+X$27 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $28 r0 *1 31.37,18.85 pfet
+X$28 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $29 r0 *1 32.95,18.85 pfet
+X$29 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $30 r0 *1 34.53,18.85 pfet
+X$30 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $31 r0 *1 36.11,18.85 pfet
+X$31 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $32 r0 *1 37.69,18.85 pfet
+X$32 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $33 r0 *1 39.27,18.85 pfet
+X$33 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $34 r0 *1 40.85,18.85 pfet
+X$34 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $35 r0 *1 42.43,18.85 pfet
+X$35 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $36 r0 *1 44.01,18.85 pfet
+X$36 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $37 r0 *1 45.59,18.85 pfet
+X$37 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $38 r0 *1 47.17,18.85 pfet
+X$38 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $39 r0 *1 48.75,18.85 pfet
+X$39 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $40 r0 *1 50.33,18.85 pfet
+X$40 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $41 r0 *1 51.91,18.85 pfet
+X$41 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $42 r0 *1 53.49,18.85 pfet
+X$42 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $43 r0 *1 55.07,18.85 pfet
+X$43 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $44 r0 *1 56.65,18.85 pfet
+X$44 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $45 r0 *1 58.23,18.85 pfet
+X$45 vout n2 vdd vdd pfet_03v3 L=1U W=3U AS=0.87P AD=0.87P PS=3.58U PD=3.58U
+* device instance $46 r0 *1 59.81,18.85 pfet
+X$46 vdd n2 vout vdd pfet_03v3 L=1U W=3U AS=0.87P AD=1.5P PS=3.58U PD=7U
+* device instance $47 r0 *1 2.08,19.82 pfet
+X$47 n1 n1 vdd vdd pfet_03v3 L=1U W=3U AS=1.5P AD=1.5P PS=7U PD=7U
+* device instance $48 r0 *1 4.98,19.82 pfet
+X$48 n2 n1 vdd vdd pfet_03v3 L=1U W=3U AS=1.5P AD=1.5P PS=7U PD=7U
+* device instance $49 r0 *1 77.98,14.82 cap_mim_2f0_m4m5_noshield
+X$49 nz n2 cap_mim_2f0_m4m5_noshield c_length=16.8U c_width=16.8U
+* device instance $50 r0 *1 75.92,1.22 ppolyf_u_1k
+X$50 vout nz vss ppolyf_u_1k r_length=22U r_width=2U
+* device instance ibias r0 *1 0,0 
+Cibias ibias vsubs 2.0383014e-14
+* device instance n1 r0 *1 0,0 
+Cn1 n1 vsubs 6.497364e-15
+* device instance n2 r0 *1 0,0 
+Cn2 n2 vsubs 2.4863922e-14
+* device instance nz r0 *1 0,0 
+Cnz nz vsubs 6.550128e-15
+* device instance tail r0 *1 0,0 
+Ctail tail vsubs 3.420924e-15
+* device instance vdd r0 *1 0,0 
+Cvdd vdd vsubs 2.5436169e-14
+* device instance vinn r0 *1 0,0 
+Cvinn vinn vsubs 1.615414e-15
+* device instance vinp r0 *1 0,0 
+Cvinp vinp vsubs 1.688909e-15
+* device instance vout r0 *1 0,0 
+Cvout vout vsubs 1.4322762e-14
+* device instance vss r0 *1 0,0 
+Cvss vss vsubs 2.6984346e-14
+* device instance cc_ibias_vss r0 *1 0,0 
+Ccc_ibias_vss ibias vss 7.5472e-17
+* device instance cc_n1_n2 r0 *1 0,0 
+Ccc_n1_n2 n1 n2 9.255e-18
+* device instance cc_n1_tail r0 *1 0,0 
+Ccc_n1_tail n1 tail 1.1404e-17
+* device instance cc_n1_vdd r0 *1 0,0 
+Ccc_n1_vdd n1 vdd 2.9502e-17
+* device instance cc_n2_nz r0 *1 0,0 
+Ccc_n2_nz n2 nz 1.9188e-17
+* device instance cc_n2_tail r0 *1 0,0 
+Ccc_n2_tail n2 tail 5.619e-18
+* device instance cc_n2_vout r0 *1 0,0 
+Ccc_n2_vout n2 vout 1.5583e-17
+* device instance cc_tail_vinn r0 *1 0,0 
+Ccc_tail_vinn tail vinn 5.2558e-17
+* device instance cc_tail_vss r0 *1 0,0 
+Ccc_tail_vss tail vss 1.3883e-17
+* device instance cc_vinn_vinp r0 *1 0,0 
+Ccc_vinn_vinp vinn vinp 5.2558e-17
+* device instance vsubs_dctie r0 *1 0,0 
+Rvsubs_dctie vsubs 0 1e+12
+.ENDS opamp_two_stage

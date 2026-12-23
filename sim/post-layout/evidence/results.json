@@ -1,0 +1,4177 @@
+{
+  "controls": [
+    "**Traces against the committed records' bytes.** 12 of the `schematic` leg's trace files are byte-identical to files git already tracks under sim/gain-gbw-pm/corners/20261010-161514-0127eb7/, sim/slew-swing-power/corners/20261009-114727-1dab1db/power/, sim/slew-swing-power/corners/20261010-161852-0127eb7/swing/: the fleet's simulator reproduced the committed simulation to the byte, and those files are not stored again.",
+    "",
+    "**Schematic leg against the committed records.** 24 figures at the four points agree with the selected records' per-point tables (`sim/gain-gbw-pm/records/20261018-215225-119ceb4.md`, `sim/slew-swing-power/records/20261018-215237-119ceb4.md`) to within 0.5 units of their last printed digit (tolerance 2): the harness measures what the ratified rows were measured with.",
+    "",
+    "**Device-only netlist against the core's committed extraction** (`layout/opamp_two_stage/extracted/opamp_two_stage.klt.spice`, written by the layout's own pinned klt): identical device cards; the subckt headers list the same pins in another order (`vdd vss vinp vinn vout ibias` against `ibias vdd vinn vinp vout vss`), which is why the harness binds the `Xdut` card by name.",
+    "",
+    "**Device correspondence.** The 48 MOS cards of the extracted netlist are a partition of the schematic's 8 MOS cards by model, gate, drain/source pair and body (the table above): no card without a device, no device without its fingers. The two passive cards are XCC (one `cap_mim_2f0_m4m5_noshield` on n2 and nz) and XRZ (one `ppolyf_u_1k` on vout, nz and vss), the schematic's.",
+    "",
+    "**Body bias.** `body_bias.status` is `biased` with 0 unbiased devices; the follower output of every leg sits at VCM:",
+    "",
+    "- `ss/2.97V/125C`: vout 1.484993 \u2026 1.485005 V across the six legs (spread 0.012 mV; VCM 1.485 V)",
+    "- `fs/2.97V/125C`: vout 1.484997 \u2026 1.485008 V across the six legs (spread 0.011 mV; VCM 1.485 V)",
+    "- `ff/3.63V/-40C`: vout 1.814974 \u2026 1.814999 V across the six legs (spread 0.026 mV; VCM 1.815 V)",
+    "- `typical/3.30V/27C`: vout 1.649986 \u2026 1.650003 V across the six legs (spread 0.017 mV; VCM 1.650 V)",
+    ""
+  ],
+  "decomposition": {
+    "ff/3.63V/-40C": {
+      "gain_db": {
+        "capacitance_pct": 2.302819520824601e-05,
+        "cross_term_pct": -3.1301047329697525e-08,
+        "extracted": 97.26504929872493,
+        "junction_geometry_pct": 1.7289261621457242e-05,
+        "nf_to_fingers_pct": -0.14700565572304972,
+        "parasitics_pct": -0.0007493063907017904,
+        "resistance_pct": -0.0007723032848627067,
+        "schematic": 97.40895797829337,
+        "total_pct": -0.14773659687490853
+      },
+      "gbw_hz": {
+        "capacitance_pct": -1.5536799734805593,
+        "cross_term_pct": -0.06051067708417057,
+        "extracted": 23430007.59092941,
+        "junction_geometry_pct": -0.027766090029101693,
+        "nf_to_fingers_pct": -3.4584390879060782,
+        "parasitics_pct": -0.6558749243586304,
+        "resistance_pct": 0.9583157262060995,
+        "schematic": 24436360.698916193,
+        "total_pct": -4.118260981601142
+      },
+      "pm_deg": {
+        "capacitance_pct": -2.5204853588952494,
+        "cross_term_pct": -0.026458978838707948,
+        "extracted": 76.32117615679607,
+        "junction_geometry_pct": -0.31796540866673684,
+        "nf_to_fingers_pct": -2.5957913563787742,
+        "parasitics_pct": -2.5300619336865267,
+        "resistance_pct": 0.016882404047430678,
+        "schematic": 80.64542748989737,
+        "total_pct": -5.362053953577232
+      },
+      "power_uw": {
+        "capacitance_pct": 0.0,
+        "cross_term_pct": -1.786031104363591e-07,
+        "extracted": 294.69679782610615,
+        "junction_geometry_pct": 4.436633944509281e-05,
+        "nf_to_fingers_pct": -5.2366277058197355,
+        "parasitics_pct": 0.0010131721178733865,
+        "resistance_pct": 0.0010133507209838229,
+        "schematic": 310.97846582636686,
+        "total_pct": -5.235625546288305
+      },
+      "slew_vus": {
+        "capacitance_pct": -1.6464913983129834,
+        "cross_term_pct": -0.00822527568310824,
+        "extracted": 16.25127504919859,
+        "junction_geometry_pct": -0.19679984336791836,
+        "nf_to_fingers_pct": -0.8380673589363015,
+        "parasitics_pct": -1.5818832058445194,
+        "resistance_pct": 0.0728334681515723,
+        "schematic": 16.684874354842503,
+        "total_pct": -2.598756792663938
+      },
+      "swing_v": {
+        "capacitance_pct": 6.733569176116212e-14,
+        "cross_term_pct": -7.339186387528979e-10,
+        "extracted": 3.297554868261659,
+        "junction_geometry_pct": 0.00019325342984395465,
+        "nf_to_fingers_pct": 0.19838972177540612,
+        "parasitics_pct": -0.0006605655855397225,
+        "resistance_pct": -0.0006605648516884194,
+        "schematic": 3.291041190788588,
+        "total_pct": 0.1979214812413266
+      }
+    },
+    "fs/2.97V/125C": {
+      "gain_db": {
+        "capacitance_pct": 2.3452927763318724e-05,
+        "cross_term_pct": 1.3292919296553629e-08,
+        "extracted": 93.75037087615362,
+        "junction_geometry_pct": 2.4359785192642376e-05,
+        "nf_to_fingers_pct": -0.36921749768984846,
+        "parasitics_pct": -0.0011825881996403178,
+        "resistance_pct": -0.001206054420322933,
+        "schematic": 94.09888628573273,
+        "total_pct": -0.3703714500093391
+      },
+      "gbw_hz": {
+        "capacitance_pct": -1.2624375333042868,
+        "cross_term_pct": -0.0049985437835251,
+        "extracted": 12491407.423281027,
+        "junction_geometry_pct": -0.030828266040801036,
+        "nf_to_fingers_pct": -0.8157370856235895,
+        "parasitics_pct": -1.0046369944637479,
+        "resistance_pct": 0.262799082624064,
+        "schematic": 12725875.11673274,
+        "total_pct": -1.8424484862610482
+      },
+      "pm_deg": {
+        "capacitance_pct": -1.9364618175588912,
+        "cross_term_pct": -0.00868954864163518,
+        "extracted": 69.60142151959509,
+        "junction_geometry_pct": -0.27578084881021747,
+        "nf_to_fingers_pct": -1.4618992334771572,
+        "parasitics_pct": -1.610935225902268,
+        "resistance_pct": 0.3342161402982584,
+        "schematic": 71.98905047758178,
+        "total_pct": -3.3166557165943273
+      },
+      "power_uw": {
+        "capacitance_pct": 4.3547833586574864e-12,
+        "cross_term_pct": 1.3761946026009421e-08,
+        "extracted": 239.5263724670005,
+        "junction_geometry_pct": 2.0183464859692264e-05,
+        "nf_to_fingers_pct": -0.19364533461059355,
+        "parasitics_pct": 0.0008364373165879467,
+        "resistance_pct": 0.0008364235502871373,
+        "schematic": 239.98904824699548,
+        "total_pct": -0.19279037246682937
+      },
+      "slew_vus": {
+        "capacitance_pct": -1.6160376462953936,
+        "cross_term_pct": 0.013841992244793537,
+        "extracted": 15.379933958379464,
+        "junction_geometry_pct": -0.15240777680336426,
+        "nf_to_fingers_pct": -0.5303651085662553,
+        "parasitics_pct": -1.5647223184926182,
+        "resistance_pct": 0.03747333555798183,
+        "schematic": 15.731697230946104,
+        "total_pct": -2.2360160343963376
+      },
+      "swing_v": {
+        "capacitance_pct": 7.900658692879765e-13,
+        "cross_term_pct": 1.6209099110674197e-09,
+        "extracted": 2.4731803472433427,
+        "junction_geometry_pct": 0.00025754200873147624,
+        "nf_to_fingers_pct": -0.1471633043337472,
+        "parasitics_pct": -0.0008773006712991051,
+        "resistance_pct": -0.000877302292999082,
+        "schematic": 2.476840675725141,
+        "total_pct": -0.14778215319508084
+      }
+    },
+    "ss/2.97V/125C": {
+      "gain_db": {
+        "capacitance_pct": 2.4166364326741202e-05,
+        "cross_term_pct": 4.110385504619424e-09,
+        "extracted": 93.43193339702732,
+        "junction_geometry_pct": 2.594562127007577e-05,
+        "nf_to_fingers_pct": -0.3830680816857245,
+        "parasitics_pct": -0.0011045044559481966,
+        "resistance_pct": -0.0011286749306604425,
+        "schematic": 93.79222921977858,
+        "total_pct": -0.38414250919123755
+      },
+      "gbw_hz": {
+        "capacitance_pct": -1.2107232080532686,
+        "cross_term_pct": -0.007571787027403826,
+        "extracted": 11699337.303483527,
+        "junction_geometry_pct": -0.028619442460977747,
+        "nf_to_fingers_pct": -0.7641431980101135,
+        "parasitics_pct": -0.9828070971169743,
+        "resistance_pct": 0.2354878979636981,
+        "schematic": 11909851.29322885,
+        "total_pct": -1.7675618659068135
+      },
+      "pm_deg": {
+        "capacitance_pct": -1.8510796747071072,
+        "cross_term_pct": -0.012873105641476146,
+        "extracted": 70.05975613614804,
+        "junction_geometry_pct": -0.26189895064949087,
+        "nf_to_fingers_pct": -1.4228125928815323,
+        "parasitics_pct": -1.5357653953498531,
+        "resistance_pct": 0.32818738499873024,
+        "schematic": 72.36900372916145,
+        "total_pct": -3.1909346184392575
+      },
+      "power_uw": {
+        "capacitance_pct": 2.3341385655003408e-12,
+        "cross_term_pct": -8.510981360247607e-08,
+        "extracted": 238.6617841743011,
+        "junction_geometry_pct": 1.3626496207123938e-05,
+        "nf_to_fingers_pct": -0.234342146057975,
+        "parasitics_pct": 0.0007485145643298884,
+        "resistance_pct": 0.0007485996718093524,
+        "schematic": 239.2205598422136,
+        "total_pct": -0.23358179091339792
+      },
+      "slew_vus": {
+        "capacitance_pct": -1.5269006471215256,
+        "cross_term_pct": 0.012546334712512392,
+        "extracted": 15.169058513365632,
+        "junction_geometry_pct": -0.1639552620607711,
+        "nf_to_fingers_pct": -0.4952993900575292,
+        "parasitics_pct": -1.4927803961042723,
+        "resistance_pct": 0.021573916304740964,
+        "schematic": 15.500995890235544,
+        "total_pct": -2.1413938770153904
+      },
+      "swing_v": {
+        "capacitance_pct": 6.494380433585522e-13,
+        "cross_term_pct": 2.3533289497884927e-09,
+        "extracted": 2.4616778726462574,
+        "junction_geometry_pct": 0.0002584525548772052,
+        "nf_to_fingers_pct": -0.13309264213383828,
+        "parasitics_pct": -0.0008690990138801922,
+        "resistance_pct": -0.00086910136785858,
+        "schematic": 2.464973603438826,
+        "total_pct": -0.13370247811055397
+      }
+    },
+    "typical/3.30V/27C": {
+      "gain_db": {
+        "capacitance_pct": 2.4385566745240755e-05,
+        "cross_term_pct": -2.5687422093600455e-08,
+        "extracted": 95.7452797200245,
+        "junction_geometry_pct": 9.409637790179134e-05,
+        "nf_to_fingers_pct": -0.25266380720315934,
+        "parasitics_pct": -0.0008859968435463904,
+        "resistance_pct": -0.0009103567228695375,
+        "schematic": 95.98856630023687,
+        "total_pct": -0.2534537076545227
+      },
+      "gbw_hz": {
+        "capacitance_pct": -1.2509891617435294,
+        "cross_term_pct": -0.018806033281676127,
+        "extracted": 16021813.19756863,
+        "junction_geometry_pct": -0.021460999054154967,
+        "nf_to_fingers_pct": -1.5152747480351711,
+        "parasitics_pct": -0.8017355064527706,
+        "resistance_pct": 0.4680596885724349,
+        "schematic": 16403326.373587698,
+        "total_pct": -2.3258281115065276
+      },
+      "pm_deg": {
+        "capacitance_pct": -2.039572261565843,
+        "cross_term_pct": -0.018411316799556543,
+        "extracted": 74.42736162948837,
+        "junction_geometry_pct": -0.2692362876428784,
+        "nf_to_fingers_pct": -2.1008051227644935,
+        "parasitics_pct": -1.7628651470239556,
+        "resistance_pct": 0.2951184313414439,
+        "schematic": 77.59766830114631,
+        "total_pct": -4.085569503653638
+      },
+      "power_uw": {
+        "capacitance_pct": 0.0,
+        "cross_term_pct": -2.041472575332751e-07,
+        "extracted": 266.3289324906559,
+        "junction_geometry_pct": 3.116618851438526e-05,
+        "nf_to_fingers_pct": -2.6792789675834836,
+        "parasitics_pct": 0.0008787715194978942,
+        "resistance_pct": 0.0008789756667554275,
+        "schematic": 273.6585860228916,
+        "total_pct": -2.6783934093785584
+      },
+      "slew_vus": {
+        "capacitance_pct": -1.6044459164521157,
+        "cross_term_pct": 0.006639689473176877,
+        "extracted": 15.753222678675984,
+        "junction_geometry_pct": -0.17212687974292162,
+        "nf_to_fingers_pct": -0.7507370413917204,
+        "parasitics_pct": -1.5477675674210507,
+        "resistance_pct": 0.05003865955788807,
+        "schematic": 16.149710255312115,
+        "total_pct": -2.4550754804143615
+      },
+      "swing_v": {
+        "capacitance_pct": -1.2268257392170132e-13,
+        "cross_term_pct": -8.871330274117656e-10,
+        "extracted": 2.8958369426884856,
+        "junction_geometry_pct": 0.00021936341297546994,
+        "nf_to_fingers_pct": 0.08470778574856173,
+        "parasitics_pct": -0.0007425572998294085,
+        "resistance_pct": -0.0007425564125736985,
+        "schematic": 2.8934011576033534,
+        "total_pct": 0.08418414704547222
+      }
+    }
+  },
+  "devices": [
+    {
+      "ad_um2": 2.37,
+      "as_um2": 2.37,
+      "finger_names": [
+        "X$5",
+        "X$6"
+      ],
+      "fingers": 2,
+      "l_um": 2.0,
+      "model": "nfet_03v3",
+      "pd_um": 10.58,
+      "ps_um": 10.58,
+      "schematic": "XMB1",
+      "schematic_nf": 2,
+      "w_finger_um": 3.0
+    },
+    {
+      "ad_um2": 2.37,
+      "as_um2": 2.37,
+      "finger_names": [
+        "X$3",
+        "X$4"
+      ],
+      "fingers": 2,
+      "l_um": 2.0,
+      "model": "nfet_03v3",
+      "pd_um": 10.58,
+      "ps_um": 10.58,
+      "schematic": "XM5",
+      "schematic_nf": 2,
+      "w_finger_um": 3.0
+    },
+    {
+      "ad_um2": 1.8,
+      "as_um2": 1.8,
+      "finger_names": [
+        "X$1",
+        "X$20"
+      ],
+      "fingers": 2,
+      "l_um": 1.0,
+      "model": "nfet_03v3",
+      "pd_um": 9.2,
+      "ps_um": 9.2,
+      "schematic": "XM1",
+      "schematic_nf": 2,
+      "w_finger_um": 1.8
+    },
+    {
+      "ad_um2": 1.8,
+      "as_um2": 1.8,
+      "finger_names": [
+        "X$2",
+        "X$19"
+      ],
+      "fingers": 2,
+      "l_um": 1.0,
+      "model": "nfet_03v3",
+      "pd_um": 9.2,
+      "ps_um": 9.2,
+      "schematic": "XM2",
+      "schematic_nf": 2,
+      "w_finger_um": 1.8
+    },
+    {
+      "ad_um2": 3.0,
+      "as_um2": 3.0,
+      "finger_names": [
+        "X$22",
+        "X$47"
+      ],
+      "fingers": 2,
+      "l_um": 1.0,
+      "model": "pfet_03v3",
+      "pd_um": 14.0,
+      "ps_um": 14.0,
+      "schematic": "XM3",
+      "schematic_nf": 2,
+      "w_finger_um": 3.0
+    },
+    {
+      "ad_um2": 3.0,
+      "as_um2": 3.0,
+      "finger_names": [
+        "X$21",
+        "X$48"
+      ],
+      "fingers": 2,
+      "l_um": 1.0,
+      "model": "pfet_03v3",
+      "pd_um": 14.0,
+      "ps_um": 14.0,
+      "schematic": "XM4",
+      "schematic_nf": 2,
+      "w_finger_um": 3.0
+    },
+    {
+      "ad_um2": 21.51,
+      "as_um2": 21.51,
+      "finger_names": [
+        "X$23",
+        "X$24",
+        "X$25",
+        "X$26",
+        "X$27",
+        "X$28",
+        "X$29",
+        "X$30",
+        "X$31",
+        "X$32",
+        "X$33",
+        "X$34",
+        "X$35",
+        "X$36",
+        "X$37",
+        "X$38",
+        "X$39",
+        "X$40",
+        "X$41",
+        "X$42",
+        "X$43",
+        "X$44",
+        "X$45",
+        "X$46"
+      ],
+      "fingers": 24,
+      "l_um": 1.0,
+      "model": "pfet_03v3",
+      "pd_um": 89.34,
+      "ps_um": 89.34,
+      "schematic": "XM6",
+      "schematic_nf": 24,
+      "w_finger_um": 3.0
+    },
+    {
+      "ad_um2": 11.07,
+      "as_um2": 11.07,
+      "finger_names": [
+        "X$7",
+        "X$8",
+        "X$9",
+        "X$10",
+        "X$11",
+        "X$12",
+        "X$13",
+        "X$14",
+        "X$15",
+        "X$16",
+        "X$17",
+        "X$18"
+      ],
+      "fingers": 12,
+      "l_um": 2.0,
+      "model": "nfet_03v3",
+      "pd_um": 46.38,
+      "ps_um": 46.38,
+      "schematic": "XM7",
+      "schematic_nf": 12,
+      "w_finger_um": 3.0
+    }
+  ],
+  "explanation": [
+    "- **Open-loop DC gain** at `ss/2.97V/125C` (\u2265 60 dB): 93.7922 \u2192 93.4319 dB, total `-0.38%`: `-0.38%` the `nf` card against its fingers, `0.00%` the drawn junction geometry, `0.00%` the parasitic capacitance and `0.00%` the series resistance (the two parasitic parts sum to `0.00%` against the measured `0.00%`). A DC figure, set by the devices' own output resistance: megohms against at most 4.1 \u03a9 on a supply terminal and 2.5 \u03a9 at the output, and no capacitance carries DC current.",
+    "- **GBW into CL = 2 pF** at `ss/2.97V/125C` (\u2265 10 MHz): 11.9099 \u2192 11.6993 MHz, total `-1.77%`: `-0.76%` the `nf` card against its fingers, `-0.03%` the drawn junction geometry, `-1.21%` the parasitic capacitance and `+0.24%` the series resistance (the two parasitic parts sum to `-0.98%` against the measured `-0.98%`). gm1 over the Miller capacitance. The first-stage output n2 gains 24.9 fF of wiring (4.3% of CC) and the output 14.3 fF (0.72% of CL), which is the capacitance leg. The resistance leg is positive: up to 140 \u03a9 in series with the Miller cap, and at the nulling resistor's own node, adds to RZ and moves the compensation zero, which raises the unity-gain frequency.",
+    "- **Phase margin** at `fs/2.97V/125C` (\u2265 60 deg): 71.9891 \u2192 69.6014 deg, total `-3.32%`: `-1.46%` the `nf` card against its fingers, `-0.28%` the drawn junction geometry, `-1.94%` the parasitic capacitance and `+0.33%` the series resistance (the two parasitic parts sum to `-1.60%` against the measured `-1.61%`). The non-dominant pole sits at the output, about gm6 over its load: the output's own 14.3 fF lowers it by 0.72%, and n2's 24.9 fF loads the Miller node beside n1's 6.5 fF. The series resistance at the Miller and nulling-resistor nodes (140 \u03a9 at most, against an 11.23 k\u03a9 resistor) buys part of the phase margin back.",
+    "- **Slew rate, slower edge** at `ss/2.97V/125C` (\u2265 10 V/us): 15.5010 \u2192 15.1691 V/us, total `-2.14%`: `-0.50%` the `nf` card against its fingers, `-0.16%` the drawn junction geometry, `-1.53%` the parasitic capacitance and `+0.02%` the series resistance (the two parasitic parts sum to `-1.51%` against the measured `-1.49%`). While slewing, the tail current charges CC together with whatever hangs on n2 and the output: n2's 24.9 fF (4.3% of CC) and vout's 14.3 fF (0.72% of CL), with the tail node's 3.4 fF behind at most 3.1 \u03a9.",
+    "- **Output swing** at `ss/2.97V/125C` (\u2265 2.3 Vpp): 2.4650 \u2192 2.4617 Vpp, total `-0.13%`: `-0.13%` the `nf` card against its fingers, `0.00%` the drawn junction geometry, `0.00%` the parasitic capacitance and `0.00%` the series resistance (the two parasitic parts sum to `0.00%` against the measured `0.00%`). A DC criterion, with the swing bench loading the output through 1 M\u03a9: the supply and output series resistances carry at most the quiescent current (80.4 \u00b5A), at most 0.330 mV, and the parasitic part measures -0.021 mV. The rest is the output devices' representation.",
+    "- **Quiescent power** at `ff/3.63V/-40C` (\u2264 350 \u00b5W): 310.9785 \u2192 294.6968 \u00b5W, total `-5.24%`: `-5.24%` the `nf` card against its fingers, `0.00%` the drawn junction geometry, `0.00%` the parasitic capacitance and `0.00%` the series resistance (the two parasitic parts sum to `0.00%` against the measured `0.00%`). No DC current flows through a capacitance and the bias mirror sets the supply current: the parasitic part measures +0.003 \u00b5W at `ff/3.63V/-40C`. The rest is the device representation, and it is corner-dependent: `-5.24%` at `ff/3.63V/-40C` against `-0.23%` at `ss/2.97V/125C`.",
+    "",
+    "### The `nf` card against its fingers",
+    "",
+    "The layout extracts one card per finger. The `schematic-fingers` leg is the committed schematic with every `nf=N` MOS card replaced by N cards of `W/N` (every other parameter verbatim): in the table above it accounts for the whole delta of the three DC rows and for 23% to 44% of the GBW, phase-margin and slew deltas at their binding corners, before any parasitic is added. One local unit shows why: each committed device geometry as ONE `nf=N` card and as N explicit fingers, same bias, typical / 27 \u00b0C.",
+    "",
+    "| device | bias (\\|VGS\\|, \\|VDS\\|) | Id, `nf` card (\u00b5A) | Id, N fingers (\u00b5A) | card / fingers | Vth card (V) | Vth finger (V) |",
+    "|---|---|---:|---:|---:|---:|---:|",
+    "| nfet_03v3 L=2u W=6u nf=2 | 0.8, 0.9 V | 5.01611 | 5.01611 | 1.00000 | 0.66794 | 0.66794 |",
+    "| nfet_03v3 L=2u W=36u nf=12 | 0.8, 0.9 V | 31.12756 | 30.09667 | 1.03425 | 0.66925 | 0.66794 |",
+    "| pfet_03v3 L=1u W=6u nf=2 | 1, 0.5 V | 5.07306 | 5.07306 | 1.00000 | 0.78276 | 0.78276 |",
+    "| pfet_03v3 L=1u W=72u nf=24 | 1, 0.5 V | 61.82379 | 60.87670 | 1.01556 | 0.78394 | 0.78276 |",
+    "",
+    "At `nf=2` the two forms are one device to the simulator (card / fingers = 1 to five digits). At `nf=12`, `nf=24` they are not: card / fingers = 1.034 for the nfet_03v3 W/L = 36u/2u device and 1.016 for the pfet_03v3 W/L = 72u/1u device, with thresholds +1.31 mV and +1.18 mV apart. The schematic benches state their rows through the `nf` cards; the extracted netlist is the fingers the layout draws. This is a property of the device cards in the simulator, not of the layout, and it is not a parasitic: it is reported here for whoever reads the schematic-level records against these.",
+    ""
+  ],
+  "files_already_tracked": [
+    {
+      "name": "schematic/ac/ff_vcm1p815_vdd3p630V_n40C/trace.dat",
+      "tracked_as": "sim/gain-gbw-pm/corners/20261010-161514-0127eb7/ff_-40c_3.63v.dat"
+    },
+    {
+      "name": "schematic/ac/fs_vcm1p485_vdd2p970V_125C/trace.dat",
+      "tracked_as": "sim/gain-gbw-pm/corners/20261010-161514-0127eb7/fs_125c_2.97v.dat"
+    },
+    {
+      "name": "schematic/ac/ss_vcm1p485_vdd2p970V_125C/trace.dat",
+      "tracked_as": "sim/gain-gbw-pm/corners/20261010-161514-0127eb7/ss_125c_2.97v.dat"
+    },
+    {
+      "name": "schematic/ac/typical_vcm1p650_vdd3p300V_27C/trace.dat",
+      "tracked_as": "sim/gain-gbw-pm/corners/20261010-161514-0127eb7/typical_27c_3.30v.dat"
+    },
+    {
+      "name": "schematic/power/ff_vcm1p815_vdd3p630V_n40C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261009-114727-1dab1db/power/ff_-40c_3.63v.dat"
+    },
+    {
+      "name": "schematic/power/fs_vcm1p485_vdd2p970V_125C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261009-114727-1dab1db/power/fs_125c_2.97v.dat"
+    },
+    {
+      "name": "schematic/power/ss_vcm1p485_vdd2p970V_125C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261009-114727-1dab1db/power/ss_125c_2.97v.dat"
+    },
+    {
+      "name": "schematic/power/typical_vcm1p650_vdd3p300V_27C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261009-114727-1dab1db/power/typical_27c_3.30v.dat"
+    },
+    {
+      "name": "schematic/swing/ff_vcm1p815_vdd3p630V_n40C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261010-161852-0127eb7/swing/ff_-40c_3.63v.dat"
+    },
+    {
+      "name": "schematic/swing/fs_vcm1p485_vdd2p970V_125C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261010-161852-0127eb7/swing/fs_125c_2.97v.dat"
+    },
+    {
+      "name": "schematic/swing/ss_vcm1p485_vdd2p970V_125C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261010-161852-0127eb7/swing/ss_125c_2.97v.dat"
+    },
+    {
+      "name": "schematic/swing/typical_vcm1p650_vdd3p300V_27C/trace.dat",
+      "tracked_as": "sim/slew-swing-power/corners/20261010-161852-0127eb7/swing/typical_27c_3.30v.dat"
+    }
+  ],
+  "gds": {
+    "path": "layout/opamp_two_stage/gds/opamp_two_stage.gds",
+    "sha256": "723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c"
+  },
+  "legs": {
+    "c-only": {
+      "document": {
+        "corners": [
+          {
+            "corner_id": "ss/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.43298794764395
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 11672407.965450715
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 69.83540217039882
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.163804359545713
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4616992672503297
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 238.65999776946413
+              }
+            ]
+          },
+          {
+            "corner_id": "fs/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.75150155755479
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 12458877.702021068
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 69.37114070969258
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.371916239821156
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4732020446615026
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 239.52436899580633
+              }
+            ]
+          },
+          {
+            "corner_id": "ff/3.63V/-40C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 97.26580051596959
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 23218263.020225458
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 76.32867483245057
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.240606632240027
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 3.297576650918174
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 294.69381207056915
+              }
+            ]
+          },
+          {
+            "corner_id": "typical/3.30V/27C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 95.7461513759326
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 15949252.874259127
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 74.21772012772549
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.744153644574014
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.8958584460967662
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 266.3265920884158
+              }
+            ]
+          }
+        ]
+      },
+      "dut_text_sha256": "63bcfba73b3980431ff161b4220d6c7623d5aad54bdc9523675ec64f6577af7f",
+      "figures": {
+        "ff/3.63V/-40C": {
+          "ac": {
+            "dc_gain_db": 97.26580051596959,
+            "gbw_hz": 23218263.020225458,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -103.67132516754943,
+            "plateau_phase_deg": -0.06720749864085478,
+            "plateau_spread_db": 2.1856161623645676e-05,
+            "pm_deg": 76.32867483245057,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 81.18286833899977,
+            "mid_gain": null,
+            "power_uw": 294.69381207056915,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.814999422463955
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.240606632240027,
+            "slew_rise_vus": 17.18328728451091,
+            "slew_vus": 16.240606632240027,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.3149952362053194,
+            "vlo_v": 1.3150023716445678,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999589858877442,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 3.297576650918174,
+              "0.9": 3.297576650918174,
+              "gain-only": null,
+              "sat-only": 3.297576650918174
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 3.297576650918174,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.4518132164944206,
+            "vout_lo_v": 0.15423656557624676,
+            "vout_v": null
+          }
+        },
+        "fs/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.75150155755479,
+            "gbw_hz": 12458877.702021068,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -110.62885929030742,
+            "plateau_phase_deg": -0.0631651489044484,
+            "plateau_spread_db": 2.2631121467497906e-05,
+            "pm_deg": 69.37114070969258,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.64793568882367,
+            "mid_gain": null,
+            "power_uw": 239.52436899580633,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484996670459907
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.371916239821156,
+            "slew_rise_vus": 16.69191789853722,
+            "slew_vus": 15.371916239821156,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849897663953828,
+            "vlo_v": 0.9849916072645223,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999350119405079,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4732020446615026,
+              "0.9": 2.4732020446615026,
+              "gain-only": 2.927565925692961,
+              "sat-only": 2.4732020446615026
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4732020446615026,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.724011715114188,
+            "vout_lo_v": 0.25080967045268526,
+            "vout_v": null
+          }
+        },
+        "ss/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.43298794764395,
+            "gbw_hz": 11672407.965450715,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -110.16459782960118,
+            "plateau_phase_deg": -0.06531538790791044,
+            "plateau_spread_db": 2.2118541650684165e-05,
+            "pm_deg": 69.83540217039882,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.35690160588017,
+            "mid_gain": null,
+            "power_uw": 238.65999776946413,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.48499321612826
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.163804359545713,
+            "slew_rise_vus": 16.58770128570074,
+            "slew_vus": 15.163804359545713,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849870343282188,
+            "vlo_v": 0.9848067750620769,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999323341503583,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4616992672503297,
+              "0.9": 2.4616992672503297,
+              "gain-only": 2.927869593745353,
+              "sat-only": 2.4616992672503297
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4616992672503297,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7219946757354427,
+            "vout_lo_v": 0.2602954084851128,
+            "vout_v": null
+          }
+        },
+        "typical/3.30V/27C": {
+          "ac": {
+            "dc_gain_db": 95.7461513759326,
+            "gbw_hz": 15949252.874259127,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -105.78227987227451,
+            "plateau_phase_deg": -0.06927995089307255,
+            "plateau_spread_db": 2.1271244690979074e-05,
+            "pm_deg": 74.21772012772549,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.70502790558055,
+            "mid_gain": null,
+            "power_uw": 266.3265920884158,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.650002588548659
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.744153644574014,
+            "slew_rise_vus": 16.924256173309445,
+            "slew_vus": 15.744153644574014,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.1499923601878668,
+            "vlo_v": 1.1499973613339738,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999494253129484,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.8958584460967662,
+              "0.9": 2.8958584460967662,
+              "gain-only": 3.2681184510267007,
+              "sat-only": 2.8958584460967662
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.8958584460967662,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.093224930318566,
+            "vout_lo_v": 0.19736648422179978,
+            "vout_v": null
+          }
+        }
+      },
+      "jobs": {
+        "ac": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-e6b355476490",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 98.9
+        },
+        "power": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-71cd57052e69",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 68.2
+        },
+        "slew": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-3cddc3239f63",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 73.8
+        },
+        "swing": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-e6b53a1be311",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 99.8
+        }
+      },
+      "netlist_sha256": "63bcfba73b3980431ff161b4220d6c7623d5aad54bdc9523675ec64f6577af7f",
+      "origin": "sim/post-layout/evidence/opamp_two_stage.c-only.spice",
+      "pins": [
+        "ibias",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vout",
+        "vss"
+      ],
+      "points": [
+        {
+          "binds": [
+            "gain_db",
+            "gbw_hz",
+            "slew_vus",
+            "swing_v"
+          ],
+          "corner_id": "ss/2.97V/125C",
+          "key": [
+            "ss",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "pm_deg"
+          ],
+          "corner_id": "fs/2.97V/125C",
+          "key": [
+            "fs",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "power_uw"
+          ],
+          "corner_id": "ff/3.63V/-40C",
+          "key": [
+            "ff",
+            -40.0,
+            3.63
+          ]
+        },
+        {
+          "binds": [],
+          "corner_id": "typical/3.30V/27C",
+          "key": [
+            "typical",
+            27.0,
+            3.3
+          ]
+        }
+      ],
+      "sim_client_klt": "klt 0.10.0"
+    },
+    "device-only": {
+      "document": {
+        "corners": [
+          {
+            "corner_id": "ss/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.43296536829314
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 11815460.48771383
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 71.15249147819948
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.398930732550827
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4616992672503137
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 238.65999776945856
+              }
+            ]
+          },
+          {
+            "corner_id": "fs/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.75147957008801
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 12618174.27002359
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 70.7410134240026
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.624412629933412
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.473202044661483
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 239.5243689957959
+              }
+            ]
+          },
+          {
+            "corner_id": "ff/3.63V/-40C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 97.26577811741633
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 23584693.68278157
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 78.30227213735492
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.5124832485757
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 3.2975766509181716
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 294.69381207056915
+              }
+            ]
+          },
+          {
+            "corner_id": "typical/3.30V/27C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 95.74612802769664
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 16151303.935978474
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 75.76296045367984
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.000879095823393
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.89585844609677
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 266.3265920884158
+              }
+            ]
+          }
+        ]
+      },
+      "dut_text_sha256": "245cb0184caa4f09cbc9a5d9c597002b3ca974db5cadd9ad0db716b1b32bfa99",
+      "figures": {
+        "ff/3.63V/-40C": {
+          "ac": {
+            "dc_gain_db": 97.26577811741633,
+            "gbw_hz": 23584693.68278157,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -101.69772786264508,
+            "plateau_phase_deg": -0.06710636965121983,
+            "plateau_spread_db": 5.78232463084305e-05,
+            "pm_deg": 78.30227213735492,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 81.18286833899977,
+            "mid_gain": null,
+            "power_uw": 294.69381207056915,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.814999422463955
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.5124832485757,
+            "slew_rise_vus": 17.19385791832314,
+            "slew_vus": 16.5124832485757,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.3149952358195187,
+            "vlo_v": 1.3150023716445718,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999589866469165,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 3.2975766509181716,
+              "0.9": 3.2975766509181716,
+              "gain-only": null,
+              "sat-only": 3.2975766509181716
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 3.2975766509181716,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.4518132164944184,
+            "vout_lo_v": 0.15423656557624685,
+            "vout_v": null
+          }
+        },
+        "fs/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.75147957008801,
+            "gbw_hz": 12618174.27002359,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -109.2589865759974,
+            "plateau_phase_deg": -0.06306235606921347,
+            "plateau_spread_db": 5.6120957424354856e-05,
+            "pm_deg": 70.7410134240026,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.64793568882017,
+            "mid_gain": null,
+            "power_uw": 239.5243689957959,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484996670460021
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.624412629933412,
+            "slew_rise_vus": 16.740030089087266,
+            "slew_vus": 15.624412629933412,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849897658238416,
+            "vlo_v": 0.984991607264519,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999350110406056,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.473202044661483,
+              "0.9": 2.473202044661483,
+              "gain-only": 2.927565925724287,
+              "sat-only": 2.473202044661483
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.473202044661483,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7240117151141683,
+            "vout_lo_v": 0.25080967045268526,
+            "vout_v": null
+          }
+        },
+        "ss/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.43296536829314,
+            "gbw_hz": 11815460.48771383,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -108.84750852180052,
+            "plateau_phase_deg": -0.06520968664645588,
+            "plateau_spread_db": 5.936294566311062e-05,
+            "pm_deg": 71.15249147819948,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.35690160587829,
+            "mid_gain": null,
+            "power_uw": 238.65999776945856,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484993216128316
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.398930732550827,
+            "slew_rise_vus": 16.632915986219174,
+            "slew_vus": 15.398930732550827,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849870337288085,
+            "vlo_v": 0.9848067750620754,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999323341475161,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4616992672503137,
+              "0.9": 2.4616992672503137,
+              "gain-only": 2.927869593745476,
+              "sat-only": 2.4616992672503137
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4616992672503137,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7219946757354263,
+            "vout_lo_v": 0.2602954084851128,
+            "vout_v": null
+          }
+        },
+        "typical/3.30V/27C": {
+          "ac": {
+            "dc_gain_db": 95.74612802769664,
+            "gbw_hz": 16151303.935978474,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -104.23703954632016,
+            "plateau_phase_deg": -0.06917309075593757,
+            "plateau_spread_db": 6.318047715581088e-05,
+            "pm_deg": 75.76296045367984,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.70502790558055,
+            "mid_gain": null,
+            "power_uw": 266.3265920884158,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.650002588548659
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.000879095823393,
+            "slew_rise_vus": 16.955764401981238,
+            "slew_vus": 16.000879095823393,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.149992359707794,
+            "vlo_v": 1.1499973613339747,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999494251007661,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.89585844609677,
+              "0.9": 2.89585844609677,
+              "gain-only": 3.2681184510338923,
+              "sat-only": 2.89585844609677
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.89585844609677,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.0932249303185695,
+            "vout_lo_v": 0.19736648422179978,
+            "vout_v": null
+          }
+        }
+      },
+      "jobs": {
+        "ac": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-0307d03f5fa3",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 69.8
+        },
+        "power": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-a7745ab2e7dc",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 67.7
+        },
+        "slew": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-72b90f575b60",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 68.2
+        },
+        "swing": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-2f8d2bf6319e",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 102.6
+        }
+      },
+      "netlist_sha256": "245cb0184caa4f09cbc9a5d9c597002b3ca974db5cadd9ad0db716b1b32bfa99",
+      "origin": "sim/post-layout/evidence/opamp_two_stage.device-only.spice",
+      "pins": [
+        "ibias",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vout",
+        "vss"
+      ],
+      "points": [
+        {
+          "binds": [
+            "gain_db",
+            "gbw_hz",
+            "slew_vus",
+            "swing_v"
+          ],
+          "corner_id": "ss/2.97V/125C",
+          "key": [
+            "ss",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "pm_deg"
+          ],
+          "corner_id": "fs/2.97V/125C",
+          "key": [
+            "fs",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "power_uw"
+          ],
+          "corner_id": "ff/3.63V/-40C",
+          "key": [
+            "ff",
+            -40.0,
+            3.63
+          ]
+        },
+        {
+          "binds": [],
+          "corner_id": "typical/3.30V/27C",
+          "key": [
+            "typical",
+            27.0,
+            3.3
+          ]
+        }
+      ],
+      "sim_client_klt": "klt 0.10.0"
+    },
+    "extracted": {
+      "document": {
+        "corners": [
+          {
+            "corner_id": "ss/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.43193339702732
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 11699337.303483527
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 70.05975613614804
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.169058513365632
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4616778726462574
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 238.6617841743011
+              }
+            ]
+          },
+          {
+            "corner_id": "fs/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.75037087615362
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 12491407.423281027
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 69.60142151959509
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.379933958379464
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4731803472433427
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 239.5263724670005
+              }
+            ]
+          },
+          {
+            "corner_id": "ff/3.63V/-40C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 97.26504929872493
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 23430007.59092941
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 76.32117615679607
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.25127504919859
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 3.297554868261659
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 294.69679782610615
+              }
+            ]
+          },
+          {
+            "corner_id": "typical/3.30V/27C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 95.7452797200245
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 16021813.19756863
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 74.42736162948837
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.753222678675984
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.8958369426884856
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 266.3289324906559
+              }
+            ]
+          }
+        ]
+      },
+      "dut_text_sha256": "d1ec29657c5ca7081b53b43f1f3bd90db693a4b7b474273c287e8e55fcf037c0",
+      "figures": {
+        "ff/3.63V/-40C": {
+          "ac": {
+            "dc_gain_db": 97.26504929872493,
+            "gbw_hz": 23430007.59092941,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -103.67882384320393,
+            "plateau_phase_deg": -0.06721005900909303,
+            "plateau_spread_db": 2.1855837985640392e-05,
+            "pm_deg": 76.32117615679607,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 81.18369086118626,
+            "mid_gain": null,
+            "power_uw": 294.69679782610615,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.814999494152913
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.25127504919859,
+            "slew_rise_vus": 17.19125531583392,
+            "slew_vus": 16.25127504919859,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.314995318236253,
+            "vlo_v": 1.315002402861409,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999589820324388,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 3.297554868261659,
+              "0.9": 3.297554868261659,
+              "gain-only": null,
+              "sat-only": 3.297554868261659
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 3.297554868261659,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.4518053596281892,
+            "vout_lo_v": 0.15425049136653016,
+            "vout_v": null
+          }
+        },
+        "fs/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.75037087615362,
+            "gbw_hz": 12491407.423281027,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -110.39857848040491,
+            "plateau_phase_deg": -0.06316095112094439,
+            "plateau_spread_db": 2.2632197683947197e-05,
+            "pm_deg": 69.60142151959509,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.64861025824932,
+            "mid_gain": null,
+            "power_uw": 239.5263724670005,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484996754240626
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.379933958379464,
+            "slew_rise_vus": 16.696458692968665,
+            "slew_vus": 15.379933958379464,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.984989796712372,
+            "vlo_v": 0.9849916953075604,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999350029744107,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4731803472433427,
+              "0.9": 2.4731803472433427,
+              "gain-only": 2.927556596792892,
+              "sat-only": 2.4731803472433427
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4731803472433427,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7240040783312387,
+            "vout_lo_v": 0.25082373108789624,
+            "vout_v": null
+          }
+        },
+        "ss/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.43193339702732,
+            "gbw_hz": 11699337.303483527,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -109.94024386385196,
+            "plateau_phase_deg": -0.06531156983682124,
+            "plateau_spread_db": 2.211962001297252e-05,
+            "pm_deg": 70.05975613614804,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.35750308899026,
+            "mid_gain": null,
+            "power_uw": 238.6617841743011,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484993316225143
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.169058513365632,
+            "slew_rise_vus": 16.591774840841833,
+            "slew_vus": 15.169058513365632,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849870952234077,
+            "vlo_v": 0.9848067863607015,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999323253964576,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4616778726462574,
+              "0.9": 2.4616778726462574,
+              "gain-only": 2.927860313201124,
+              "sat-only": 2.4616778726462574
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4616778726462574,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7219872125545113,
+            "vout_lo_v": 0.2603093399082539,
+            "vout_v": null
+          }
+        },
+        "typical/3.30V/27C": {
+          "ac": {
+            "dc_gain_db": 95.7452797200245,
+            "gbw_hz": 16021813.19756863,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -105.57263837051163,
+            "plateau_phase_deg": -0.06927944557130457,
+            "plateau_spread_db": 2.127158526832318e-05,
+            "pm_deg": 74.42736162948837,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.70573711838058,
+            "mid_gain": null,
+            "power_uw": 266.3289324906559,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.650002750982026
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.753222678675984,
+            "slew_rise_vus": 16.929657758687583,
+            "slew_vus": 15.753222678675984,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.149992432599789,
+            "vlo_v": 1.1499974258570926,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999494201423573,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.8958369426884856,
+              "0.9": 2.8958369426884856,
+              "gain-only": 3.268112530013768,
+              "sat-only": 2.8958369426884856
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.8958369426884856,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.0932173535146497,
+            "vout_lo_v": 0.19738041082616395,
+            "vout_v": null
+          }
+        }
+      },
+      "jobs": {
+        "ac": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-bb1e1da202dd",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 69.5
+        },
+        "power": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-37800a23d4f6",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 68.8
+        },
+        "slew": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-b9b644ac657e",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 68.3
+        },
+        "swing": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-a35bf8827cb3",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 70.3
+        }
+      },
+      "netlist_sha256": "d1ec29657c5ca7081b53b43f1f3bd90db693a4b7b474273c287e8e55fcf037c0",
+      "origin": "sim/post-layout/evidence/opamp_two_stage.pex.spice",
+      "pins": [
+        "ibias",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vout",
+        "vss"
+      ],
+      "points": [
+        {
+          "binds": [
+            "gain_db",
+            "gbw_hz",
+            "slew_vus",
+            "swing_v"
+          ],
+          "corner_id": "ss/2.97V/125C",
+          "key": [
+            "ss",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "pm_deg"
+          ],
+          "corner_id": "fs/2.97V/125C",
+          "key": [
+            "fs",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "power_uw"
+          ],
+          "corner_id": "ff/3.63V/-40C",
+          "key": [
+            "ff",
+            -40.0,
+            3.63
+          ]
+        },
+        {
+          "binds": [],
+          "corner_id": "typical/3.30V/27C",
+          "key": [
+            "typical",
+            27.0,
+            3.3
+          ]
+        }
+      ],
+      "sim_client_klt": "klt 0.10.0"
+    },
+    "r-only": {
+      "document": {
+        "corners": [
+          {
+            "corner_id": "ss/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.43191081383605
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 11843284.46725108
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 71.38600497934323
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.402252884978893
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4616778725883095
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 238.6617843774186
+              }
+            ]
+          },
+          {
+            "corner_id": "fs/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.75034887622454
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 12651334.716249118
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 70.97744130867618
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.63026761850719
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4731803472032348
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 239.52637243402685
+              }
+            ]
+          },
+          {
+            "corner_id": "ff/3.63V/-40C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 97.26502693061688
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 23810709.511321202
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 78.31549144331547
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.524509862803583
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 3.297554868285858
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 294.69679835243846
+              }
+            ]
+          },
+          {
+            "corner_id": "typical/3.30V/27C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 95.74525639638325
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 16226901.678881602
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 75.98655091410858
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.00888572124042
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.8958369427141792
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 266.32893303435435
+              }
+            ]
+          }
+        ]
+      },
+      "dut_text_sha256": "3e83bd4ac96342ef0c4797efb3fb1dc9d7fb85c6e9166725f3825f6de169d19c",
+      "figures": {
+        "ff/3.63V/-40C": {
+          "ac": {
+            "dc_gain_db": 97.26502693061688,
+            "gbw_hz": 23810709.511321202,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -101.68450855668453,
+            "plateau_phase_deg": -0.06710892642224939,
+            "plateau_spread_db": 5.782760354122729e-05,
+            "pm_deg": 78.31549144331547,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 81.18369100618139,
+            "mid_gain": null,
+            "power_uw": 294.69679835243846,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.814999494146919
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.524509862803583,
+            "slew_rise_vus": 17.20017363647317,
+            "slew_vus": 16.524509862803583,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.314995317598279,
+            "vlo_v": 1.3150024028629976,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999589820929486,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 3.297554868285858,
+              "0.9": 3.297554868285858,
+              "gain-only": null,
+              "sat-only": 3.297554868285858
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 3.297554868285858,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.451805359652397,
+            "vout_lo_v": 0.1542504913665388,
+            "vout_v": null
+          }
+        },
+        "fs/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.75034887622454,
+            "gbw_hz": 12651334.716249118,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -109.02255869132382,
+            "plateau_phase_deg": -0.06305816267628817,
+            "plateau_spread_db": 5.6115668556344644e-05,
+            "pm_deg": 70.97744130867618,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.64861024714709,
+            "mid_gain": null,
+            "power_uw": 239.52637243402685,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484996754246765
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.63026761850719,
+            "slew_rise_vus": 16.744244156048893,
+            "slew_vus": 15.63026761850719,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849897959280451,
+            "vlo_v": 0.9849916953098079,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999350017790078,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4731803472032348,
+              "0.9": 2.4731803472032348,
+              "gain-only": 2.9275565968313706,
+              "sat-only": 2.4731803472032348
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4731803472032348,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7240040782911117,
+            "vout_lo_v": 0.25082373108787676,
+            "vout_v": null
+          }
+        },
+        "ss/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.43191081383605,
+            "gbw_hz": 11843284.46725108,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -108.61399502065677,
+            "plateau_phase_deg": -0.06520587258424704,
+            "plateau_spread_db": 5.935803518752891e-05,
+            "pm_deg": 71.38600497934323,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.35750315738,
+            "mid_gain": null,
+            "power_uw": 238.6617843774186,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484993316218606
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.402252884978893,
+            "slew_rise_vus": 16.63661480532511,
+            "slew_vus": 15.402252884978893,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849870941796677,
+            "vlo_v": 0.9848067863576323,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999323250212626,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4616778725883095,
+              "0.9": 2.4616778725883095,
+              "gain-only": 2.927860313171283,
+              "sat-only": 2.4616778725883095
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4616778725883095,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.721987212496582,
+            "vout_lo_v": 0.26030933990827265,
+            "vout_v": null
+          }
+        },
+        "typical/3.30V/27C": {
+          "ac": {
+            "dc_gain_db": 95.74525639638325,
+            "gbw_hz": 16226901.678881602,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -104.01344908589142,
+            "plateau_phase_deg": -0.06917258552065272,
+            "plateau_spread_db": 6.318041644703953e-05,
+            "pm_deg": 75.98655091410858,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.70573728313768,
+            "mid_gain": null,
+            "power_uw": 266.32893303435435,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.650002750977819
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.00888572124042,
+            "slew_rise_vus": 16.959044130696586,
+            "slew_vus": 16.00888572124042,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.149992431991446,
+            "vlo_v": 1.1499974258400019,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999494200813075,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.8958369427141792,
+              "0.9": 2.8958369427141792,
+              "gain-only": 3.2681125299866784,
+              "sat-only": 2.8958369427141792
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.8958369427141792,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.0932173535403793,
+            "vout_lo_v": 0.1973804108261999,
+            "vout_v": null
+          }
+        }
+      },
+      "jobs": {
+        "ac": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-76acd8f98167",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 69.5
+        },
+        "power": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "c7i.4xlarge",
+          "job_id": "klt-sim-ab19bd4e83b2",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 161.5
+        },
+        "slew": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-f5ed66be9480",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 67.9
+        },
+        "swing": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-f5f39e19efdd",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 106.3
+        }
+      },
+      "netlist_sha256": "3e83bd4ac96342ef0c4797efb3fb1dc9d7fb85c6e9166725f3825f6de169d19c",
+      "origin": "sim/post-layout/evidence/opamp_two_stage.r-only.spice",
+      "pins": [
+        "ibias",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vout",
+        "vss"
+      ],
+      "points": [
+        {
+          "binds": [
+            "gain_db",
+            "gbw_hz",
+            "slew_vus",
+            "swing_v"
+          ],
+          "corner_id": "ss/2.97V/125C",
+          "key": [
+            "ss",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "pm_deg"
+          ],
+          "corner_id": "fs/2.97V/125C",
+          "key": [
+            "fs",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "power_uw"
+          ],
+          "corner_id": "ff/3.63V/-40C",
+          "key": [
+            "ff",
+            -40.0,
+            3.63
+          ]
+        },
+        {
+          "binds": [],
+          "corner_id": "typical/3.30V/27C",
+          "key": [
+            "typical",
+            27.0,
+            3.3
+          ]
+        }
+      ],
+      "sim_client_klt": "klt 0.10.0"
+    },
+    "schematic": {
+      "document": {
+        "corners": [
+          {
+            "corner_id": "ss/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.79222921977858
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 11909851.29322885
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 72.36900372916145
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.500995890235544
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.464973603438826
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 239.2205598422136
+              }
+            ]
+          },
+          {
+            "corner_id": "fs/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 94.09888628573273
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 12725875.11673274
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 71.98905047758178
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.731697230946104
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.476840675725141
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 239.98904824699548
+              }
+            ]
+          },
+          {
+            "corner_id": "ff/3.63V/-40C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 97.40895797829337
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 24436360.698916193
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 80.64542748989737
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.684874354842503
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 3.291041190788588
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 310.97846582636686
+              }
+            ]
+          },
+          {
+            "corner_id": "typical/3.30V/27C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 95.98856630023687
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 16403326.373587698
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 77.59766830114631
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.149710255312115
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.8934011576033534
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 273.6585860228916
+              }
+            ]
+          }
+        ]
+      },
+      "dut_text_sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b",
+      "figures": {
+        "ff/3.63V/-40C": {
+          "ac": {
+            "dc_gain_db": 97.40895797829337,
+            "gbw_hz": 24436360.698916193,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -99.35457251010263,
+            "plateau_phase_deg": -0.06918967390561764,
+            "plateau_spread_db": 5.987391733697223e-05,
+            "pm_deg": 80.64542748989737,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 85.66899885023881,
+            "mid_gain": null,
+            "power_uw": 310.97846582636686,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.814973896666629
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.684874354842503,
+            "slew_rise_vus": 17.203184529296898,
+            "slew_vus": 16.684874354842503,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.31497043756894,
+            "vlo_v": 1.3149749253354888,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999601642164464,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 3.291041190788588,
+              "0.9": 3.291041190788588,
+              "gain-only": null,
+              "sat-only": 3.291041190788588
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 3.291041190788588,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.448268274492801,
+            "vout_lo_v": 0.1572270837042131,
+            "vout_v": null
+          }
+        },
+        "fs/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 94.09888628573273,
+            "gbw_hz": 12725875.11673274,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -108.01094952241822,
+            "plateau_phase_deg": -0.06600032301653935,
+            "plateau_spread_db": 6.08125523626768e-05,
+            "pm_deg": 71.98905047758178,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.80439334915673,
+            "mid_gain": null,
+            "power_uw": 239.98904824699548,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.485008045970346
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.731697230946104,
+            "slew_rise_vus": 16.769291494152608,
+            "slew_vus": 15.731697230946104,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9850023456211268,
+            "vlo_v": 0.9850023369948075,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999370378665162,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.476840675725141,
+              "0.9": 2.476840675725141,
+              "gain-only": 2.9280781553383957,
+              "sat-only": 2.476840675725141
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.476840675725141,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7261767033785924,
+            "vout_lo_v": 0.2493360276534513,
+            "vout_v": null
+          }
+        },
+        "ss/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.79222921977858,
+            "gbw_hz": 11909851.29322885,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -107.63099627083855,
+            "plateau_phase_deg": -0.06833271955627501,
+            "plateau_spread_db": 6.449823905541052e-05,
+            "pm_deg": 72.36900372916145,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.54564304451635,
+            "mid_gain": null,
+            "power_uw": 239.2205598422136,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.48500471292607
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.500995890235544,
+            "slew_rise_vus": 16.66153452392173,
+            "slew_vus": 15.500995890235544,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849995994823522,
+            "vlo_v": 0.984817119932995,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999345122964058,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.464973603438826,
+              "0.9": 2.464973603438826,
+              "gain-only": 2.9285808274889744,
+              "sat-only": 2.464973603438826
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.464973603438826,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7241142647397845,
+            "vout_lo_v": 0.2591406613009585,
+            "vout_v": null
+          }
+        },
+        "typical/3.30V/27C": {
+          "ac": {
+            "dc_gain_db": 95.98856630023687,
+            "gbw_hz": 16403326.373587698,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -102.40233169885369,
+            "plateau_phase_deg": -0.07184244505881468,
+            "plateau_spread_db": 6.689421584837874e-05,
+            "pm_deg": 77.59766830114631,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 82.9268442493611,
+            "mid_gain": null,
+            "power_uw": 273.6585860228916,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.649985585703689
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.149710255312115,
+            "slew_rise_vus": 16.974428463091478,
+            "slew_vus": 16.149710255312115,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.149980872529748,
+            "vlo_v": 1.1499852229096554,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999509726497422,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.8934011576033534,
+              "0.9": 2.8934011576033534,
+              "gain-only": 3.267988070564248,
+              "sat-only": 2.8934011576033534
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.8934011576033534,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.0921238066187193,
+            "vout_lo_v": 0.19872264901536577,
+            "vout_v": null
+          }
+        }
+      },
+      "jobs": {
+        "ac": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-a13d31797cd0",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 67.8
+        },
+        "power": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-eee426222bc2",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 67.1
+        },
+        "slew": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-f02dc21f906d",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 67.7
+        },
+        "swing": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-b3a7cdb0d1eb",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 72.8
+        }
+      },
+      "netlist_sha256": "6fddb03acd39f77abb4587e753bf15bf955865ca32d47dc497db3f5713bb5cfe",
+      "origin": "design/netlist/opamp_two_stage.spice,wrapper-normalised",
+      "pins": [
+        "vdd",
+        "vss",
+        "vinp",
+        "vinn",
+        "vout",
+        "ibias"
+      ],
+      "points": [
+        {
+          "binds": [
+            "gain_db",
+            "gbw_hz",
+            "slew_vus",
+            "swing_v"
+          ],
+          "corner_id": "ss/2.97V/125C",
+          "key": [
+            "ss",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "pm_deg"
+          ],
+          "corner_id": "fs/2.97V/125C",
+          "key": [
+            "fs",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "power_uw"
+          ],
+          "corner_id": "ff/3.63V/-40C",
+          "key": [
+            "ff",
+            -40.0,
+            3.63
+          ]
+        },
+        {
+          "binds": [],
+          "corner_id": "typical/3.30V/27C",
+          "key": [
+            "typical",
+            27.0,
+            3.3
+          ]
+        }
+      ],
+      "sim_client_klt": "klt 0.10.0"
+    },
+    "schematic-fingers": {
+      "document": {
+        "corners": [
+          {
+            "corner_id": "ss/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.4329411265361
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 11818842.974678522
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 71.33932843076003
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.424219552138364
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4616929049421077
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 238.65996524846744
+              }
+            ]
+          },
+          {
+            "corner_id": "fs/2.97V/125C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 93.75145673243453
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 12622065.433935408
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 70.93664310046253
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 15.648261797847882
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.4731956751436615
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 239.5243206514888
+              }
+            ]
+          },
+          {
+            "corner_id": "ff/3.63V/-40C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 97.26576130088439
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 23591244.048843157
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 78.5520404537999
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.545043868995034
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 3.2975702782505074
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 294.69368132577017
+              }
+            ]
+          },
+          {
+            "corner_id": "typical/3.30V/27C",
+            "measurements": [
+              {
+                "name": "gain_db",
+                "status": "pass",
+                "value": 95.74603793414296
+              },
+              {
+                "name": "gbw_hz",
+                "status": "pass",
+                "value": 16154770.91121093
+              },
+              {
+                "name": "pm_deg",
+                "status": "pass",
+                "value": 75.96749251033003
+              },
+              {
+                "name": "slew_vus",
+                "status": "pass",
+                "value": 16.02846839834805
+              },
+              {
+                "name": "swing_v",
+                "status": "pass",
+                "value": 2.8958520936567824
+              },
+              {
+                "name": "power_uw",
+                "status": "pass",
+                "value": 266.3265090845939
+              }
+            ]
+          }
+        ]
+      },
+      "dut_text_sha256": "41a3f3f34b46f610c9a1147dfaeb458469020ecf270aea6fbe56fb0579d6e90e",
+      "figures": {
+        "ff/3.63V/-40C": {
+          "ac": {
+            "dc_gain_db": 97.26576130088439,
+            "gbw_hz": 23591244.048843157,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -101.4479595462001,
+            "plateau_phase_deg": -0.06710787888766181,
+            "plateau_spread_db": 5.782582354640908e-05,
+            "pm_deg": 78.5520404537999,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 81.18283232114881,
+            "mid_gain": null,
+            "power_uw": 294.69368132577017,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.814999422541405
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.545043868995034,
+            "slew_rise_vus": 17.20300725090187,
+            "slew_vus": 16.545043868995034,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.3149952355605117,
+            "vlo_v": 1.3150023717875952,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999589863581804,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 3.2975702782505074,
+              "0.9": 3.2975702782505074,
+              "gain-only": null,
+              "sat-only": 3.2975702782505074
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 3.2975702782505074,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.451810973112536,
+            "vout_lo_v": 0.1542406948620285,
+            "vout_v": null
+          }
+        },
+        "fs/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.75145673243453,
+            "gbw_hz": 12622065.433935408,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -109.06335689953747,
+            "plateau_phase_deg": -0.063062749897183,
+            "plateau_spread_db": 5.612186134840158e-05,
+            "pm_deg": 70.93664310046253,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.64791941127568,
+            "mid_gain": null,
+            "power_uw": 239.5243206514888,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.48499667129505
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.648261797847882,
+            "slew_rise_vus": 16.75718191532488,
+            "slew_vus": 15.648261797847882,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849897651996633,
+            "vlo_v": 0.984991605666193,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.999935016386658,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4731956751436615,
+              "0.9": 2.4731956751436615,
+              "gain-only": 2.927563667328614,
+              "sat-only": 2.4731956751436615
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4731956751436615,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.724009538755817,
+            "vout_lo_v": 0.25081386361215574,
+            "vout_v": null
+          }
+        },
+        "ss/2.97V/125C": {
+          "ac": {
+            "dc_gain_db": 93.4329411265361,
+            "gbw_hz": 11818842.974678522,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -108.66067156923997,
+            "plateau_phase_deg": -0.0652100160539342,
+            "plateau_spread_db": 5.9363758651898024e-05,
+            "pm_deg": 71.33932843076003,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.35689065604964,
+            "mid_gain": null,
+            "power_uw": 238.65996524846744,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.484993186030238
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 15.424219552138364,
+            "slew_rise_vus": 16.64564458351755,
+            "slew_vus": 15.424219552138364,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 1.9849870333267212,
+            "vlo_v": 0.98480676485693,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.9999323301826735,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.4616929049421077,
+              "0.9": 2.4616929049421077,
+              "gain-only": 2.9278671121245217,
+              "sat-only": 2.4616929049421077
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.4616929049421077,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 2.7219925059436134,
+            "vout_lo_v": 0.26029960100150573,
+            "vout_v": null
+          }
+        },
+        "typical/3.30V/27C": {
+          "ac": {
+            "dc_gain_db": 95.74603793414296,
+            "gbw_hz": 16154770.91121093,
+            "n_crossings": 1,
+            "phase_at_gbw_deg": -104.03250748966997,
+            "plateau_phase_deg": -0.06917526701317202,
+            "plateau_spread_db": 6.318413102235354e-05,
+            "pm_deg": 75.96749251033003,
+            "reason": "",
+            "valid": true
+          },
+          "power": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": 80.70500275290726,
+            "mid_gain": null,
+            "power_uw": 266.3265090845939,
+            "reason": "",
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": 1.649997235173373
+          },
+          "slew": {
+            "edge_hi": "",
+            "edge_lo": "",
+            "idd_ua": null,
+            "mid_gain": null,
+            "power_uw": null,
+            "reason": "",
+            "slew_fall_vus": 16.02846839834805,
+            "slew_rise_vus": 16.966464354960905,
+            "slew_vus": 16.02846839834805,
+            "swing_v": null,
+            "valid": true,
+            "vhi_v": 2.149992360002614,
+            "vlo_v": 1.1499973613929617,
+            "vout_hi_v": null,
+            "vout_lo_v": null,
+            "vout_v": null
+          },
+          "swing": {
+            "edge_hi": "M6",
+            "edge_lo": "M7",
+            "idd_ua": null,
+            "mid_gain": -0.999949439622597,
+            "power_uw": null,
+            "reason": "",
+            "sens": {
+              "0.5": 2.8958520936567824,
+              "0.9": 2.8958520936567824,
+              "gain-only": 3.2681162426848682,
+              "sat-only": 2.8958520936567824
+            },
+            "slew_fall_vus": null,
+            "slew_rise_vus": null,
+            "slew_vus": null,
+            "swing_v": 2.8958520936567824,
+            "valid": true,
+            "vhi_v": null,
+            "vlo_v": null,
+            "vout_hi_v": 3.0932227373929293,
+            "vout_lo_v": 0.1973706437361467,
+            "vout_v": null
+          }
+        }
+      },
+      "jobs": {
+        "ac": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-7f7214de14d4",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 116.2
+        },
+        "power": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-a14a25f05be8",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 78.7
+        },
+        "slew": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-98325cfcf976",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 84.0
+        },
+        "swing": {
+          "backend": "aws-batch-fleet",
+          "client_klt_version": "0.10.0",
+          "engine": "47",
+          "instance_type": "m6i.4xlarge",
+          "job_id": "klt-sim-4a7a96f3ae34",
+          "models_staged": true,
+          "problems": [],
+          "runner_compatibility": "match",
+          "runner_klt_version": "0.10.0",
+          "simulator": [
+            "** ngspice-47 : Circuit level simulation program"
+          ],
+          "wall_s": 105.4
+        }
+      },
+      "netlist_sha256": "41a3f3f34b46f610c9a1147dfaeb458469020ecf270aea6fbe56fb0579d6e90e",
+      "origin": "sim/post-layout/evidence/opamp_two_stage.schematic-fingers.spice",
+      "pins": [
+        "vdd",
+        "vss",
+        "vinp",
+        "vinn",
+        "vout",
+        "ibias"
+      ],
+      "points": [
+        {
+          "binds": [
+            "gain_db",
+            "gbw_hz",
+            "slew_vus",
+            "swing_v"
+          ],
+          "corner_id": "ss/2.97V/125C",
+          "key": [
+            "ss",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "pm_deg"
+          ],
+          "corner_id": "fs/2.97V/125C",
+          "key": [
+            "fs",
+            125.0,
+            2.97
+          ]
+        },
+        {
+          "binds": [
+            "power_uw"
+          ],
+          "corner_id": "ff/3.63V/-40C",
+          "key": [
+            "ff",
+            -40.0,
+            3.63
+          ]
+        },
+        {
+          "binds": [],
+          "corner_id": "typical/3.30V/27C",
+          "key": [
+            "typical",
+            27.0,
+            3.3
+          ]
+        }
+      ],
+      "sim_client_klt": "klt 0.10.0"
+    }
+  },
+  "netlists": {
+    "c-only": {
+      "file": "sim/post-layout/evidence/opamp_two_stage.c-only.spice",
+      "sha256": "63bcfba73b3980431ff161b4220d6c7623d5aad54bdc9523675ec64f6577af7f"
+    },
+    "device-only": {
+      "file": "sim/post-layout/evidence/opamp_two_stage.device-only.spice",
+      "sha256": "245cb0184caa4f09cbc9a5d9c597002b3ca974db5cadd9ad0db716b1b32bfa99"
+    },
+    "r-only": {
+      "file": "sim/post-layout/evidence/opamp_two_stage.r-only.spice",
+      "sha256": "3e83bd4ac96342ef0c4797efb3fb1dc9d7fb85c6e9166725f3825f6de169d19c"
+    },
+    "schematic-fingers": {
+      "file": "sim/post-layout/evidence/opamp_two_stage.schematic-fingers.spice",
+      "sha256": "41a3f3f34b46f610c9a1147dfaeb458469020ecf270aea6fbe56fb0579d6e90e"
+    }
+  },
+  "nf_card_probe": [
+    {
+      "card_over_fingers": 1.0,
+      "device": "nfet_03v3 L=2u W=6u nf=2",
+      "id_card_a": 5.016111e-06,
+      "id_fingers_a": 5.016111e-06,
+      "l": "2u",
+      "nf": 2,
+      "vds_v": 0.9,
+      "vgs_v": 0.8,
+      "vth_card_v": 0.667941,
+      "vth_finger_v": 0.667941,
+      "w": "6u"
+    },
+    {
+      "card_over_fingers": 1.0342526266194898,
+      "device": "nfet_03v3 L=2u W=36u nf=12",
+      "id_card_a": 3.112756e-05,
+      "id_fingers_a": 3.009667e-05,
+      "l": "2u",
+      "nf": 12,
+      "vds_v": 0.9,
+      "vgs_v": 0.8,
+      "vth_card_v": 0.6692479,
+      "vth_finger_v": 0.667941,
+      "w": "36u"
+    },
+    {
+      "card_over_fingers": 1.0,
+      "device": "pfet_03v3 L=1u W=6u nf=2",
+      "id_card_a": 5.073058e-06,
+      "id_fingers_a": 5.073058e-06,
+      "l": "1u",
+      "nf": 2,
+      "vds_v": 0.5,
+      "vgs_v": 1.0,
+      "vth_card_v": 0.7827608,
+      "vth_finger_v": 0.7827608,
+      "w": "6u"
+    },
+    {
+      "card_over_fingers": 1.0155575121516114,
+      "device": "pfet_03v3 L=1u W=72u nf=24",
+      "id_card_a": 6.182379e-05,
+      "id_fingers_a": 6.08767e-05,
+      "l": "1u",
+      "nf": 24,
+      "vds_v": 0.5,
+      "vgs_v": 1.0,
+      "vth_card_v": 0.7839404,
+      "vth_finger_v": 0.7827608,
+      "w": "72u"
+    }
+  ],
+  "pex_envelope": {
+    "file": "sim/post-layout/evidence/opamp_two_stage.pex.klt.json",
+    "sha256": "eba754e8c3fc71a32b210d930b5934e2a8ef66093713b676951e7b89a1851455"
+  },
+  "points": [
+    {
+      "binds": [
+        "gain_db",
+        "gbw_hz",
+        "slew_vus",
+        "swing_v"
+      ],
+      "corner_id": "ss/2.97V/125C",
+      "key": [
+        "ss",
+        125.0,
+        2.97
+      ]
+    },
+    {
+      "binds": [
+        "pm_deg"
+      ],
+      "corner_id": "fs/2.97V/125C",
+      "key": [
+        "fs",
+        125.0,
+        2.97
+      ]
+    },
+    {
+      "binds": [
+        "power_uw"
+      ],
+      "corner_id": "ff/3.63V/-40C",
+      "key": [
+        "ff",
+        -40.0,
+        3.63
+      ]
+    },
+    {
+      "binds": [],
+      "corner_id": "typical/3.30V/27C",
+      "key": [
+        "typical",
+        27.0,
+        3.3
+      ]
+    }
+  ],
+  "rc": {
+    "ibias": {
+      "c_coupling_ff": {
+        "vss": 0.075472
+      },
+      "c_ground_ff": 20.383014,
+      "r_max_ohm": 148.285917475,
+      "r_min_ohm": 2.76779139641,
+      "terminals": 18
+    },
+    "n1": {
+      "c_coupling_ff": {
+        "n2": 0.009255000000000001,
+        "tail": 0.011404000000000001,
+        "vdd": 0.029502
+      },
+      "c_ground_ff": 6.497363999999999,
+      "r_max_ohm": 73.8587552914,
+      "r_min_ohm": 10.7235581573,
+      "terminals": 8
+    },
+    "n2": {
+      "c_coupling_ff": {
+        "n1": 0.009255000000000001,
+        "nz": 0.019188,
+        "tail": 0.005619,
+        "vout": 0.015583000000000001
+      },
+      "c_ground_ff": 24.863922000000002,
+      "r_max_ohm": 138.169930189,
+      "r_min_ohm": 4.3668419534,
+      "terminals": 29
+    },
+    "nz": {
+      "c_coupling_ff": {
+        "n2": 0.019188
+      },
+      "c_ground_ff": 6.550128,
+      "r_max_ohm": 1.48795,
+      "r_min_ohm": 1.48795,
+      "terminals": 2
+    },
+    "tail": {
+      "c_coupling_ff": {
+        "n1": 0.011404000000000001,
+        "n2": 0.005619,
+        "vinn": 0.052558,
+        "vss": 0.013883
+      },
+      "c_ground_ff": 3.420924,
+      "r_max_ohm": 3.13573640075,
+      "r_min_ohm": 1.00218512727,
+      "terminals": 6
+    },
+    "vdd": {
+      "c_coupling_ff": {
+        "n1": 0.029502
+      },
+      "c_ground_ff": 25.436169,
+      "r_max_ohm": 2.49202686958,
+      "r_min_ohm": 0.0161868006483,
+      "terminals": 56
+    },
+    "vinn": {
+      "c_coupling_ff": {
+        "tail": 0.052558,
+        "vinp": 0.052558
+      },
+      "c_ground_ff": 1.6154140000000001,
+      "r_max_ohm": 63.81945,
+      "r_min_ohm": 63.81945,
+      "terminals": 2
+    },
+    "vinp": {
+      "c_coupling_ff": {
+        "vinn": 0.052558
+      },
+      "c_ground_ff": 1.688909,
+      "r_max_ohm": 63.90945,
+      "r_min_ohm": 63.90945,
+      "terminals": 2
+    },
+    "vout": {
+      "c_coupling_ff": {
+        "n2": 0.015583000000000001
+      },
+      "c_ground_ff": 14.322762,
+      "r_max_ohm": 2.50268498149,
+      "r_min_ohm": 0.395717673506,
+      "terminals": 37
+    },
+    "vss": {
+      "c_coupling_ff": {
+        "ibias": 0.075472,
+        "tail": 0.013883
+      },
+      "c_ground_ff": 26.984346,
+      "r_max_ohm": 4.10171740968,
+      "r_min_ohm": 0.0545551742296,
+      "terminals": 37
+    }
+  },
+  "record": "20261223-145432-a6530c6",
+  "rows": {
+    "gain_db": {
+      "bound": 60.0,
+      "direction": "min",
+      "label": "Open-loop DC gain",
+      "unit": "dB"
+    },
+    "gbw_hz": {
+      "bound": 10000000.0,
+      "direction": "min",
+      "label": "GBW into CL = 2 pF",
+      "unit": "Hz"
+    },
+    "pm_deg": {
+      "bound": 60.0,
+      "direction": "min",
+      "label": "Phase margin",
+      "unit": "deg"
+    },
+    "power_uw": {
+      "bound": 350.0,
+      "direction": "max",
+      "label": "Quiescent power",
+      "unit": "uW"
+    },
+    "slew_vus": {
+      "bound": 10.0,
+      "direction": "min",
+      "label": "Slew rate, slower edge",
+      "unit": "V/us"
+    },
+    "swing_v": {
+      "bound": 2.3,
+      "direction": "min",
+      "label": "Output swing",
+      "unit": "Vpp"
+    }
+  },
+  "schema": "gf180-opamp.post-layout.results/1",
+  "tools": {
+    "klayout": "0.30.12",
+    "klt": "klt 0.8.0",
+    "klt_sim_client": "klt 0.10.0",
+    "ngspice_client": "ngspice-47 : Circuit level simulation program",
+    "numpy": "2.2.6",
+    "pdk": {
+      "open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "root": "~/.ciel",
+      "variant": "gf180mcuD"
+    },
+    "python": "3.13.17"
+  }
+}

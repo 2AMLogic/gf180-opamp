@@ -870,7 +870,11 @@ def batch_block(args) -> dict:
 
 
 def sanitise_report(report: dict) -> dict:
-    """Drop absolute host paths from a klt report before committing it."""
+    """Drop absolute host paths from a klt report before committing it.
+
+    Only path-valued `artifacts` entries are reduced to their file name; the
+    batch runner's non-path metadata beside them (its integer `raw_bytes`)
+    passes through untouched."""
     rep = json.loads(json.dumps({k: v for k, v in report.items() if not k.startswith("_")}))
     for c in rep.get("corners", []):
         arts = c.get("artifacts") or {}

@@ -1221,5 +1221,23 @@ class ComplexRawTests(unittest.TestCase):
                 harness.parse_ascii_complex_raw(bad)
 
 
+class SanitiseReportTests(unittest.TestCase):
+    def test_paths_are_reduced_to_their_name_and_private_keys_dropped(self):
+        rep = {"_exit_code": 3, "corners": [{"artifacts": {"raw": "/x/y/z/waveform.raw", "log": None}}], "status": "pass"}
+        got = harness.sanitise_report(rep)
+        self.assertEqual(got["corners"][0]["artifacts"], {"raw": "waveform.raw", "log": None})
+        self.assertNotIn("_exit_code", got)
+        self.assertEqual(rep["corners"][0]["artifacts"]["raw"], "/x/y/z/waveform.raw")
+
+    def test_non_path_artifact_metadata_passes_through(self):
+        arts = {"raw": "/r/a/waveform.raw", "raw_bytes": 139536, "points": 7, "ok": True, "ratio": 1.5}
+        got = harness.sanitise_report({"corners": [{"artifacts": dict(arts)}]})["corners"][0]["artifacts"]
+        self.assertEqual(got, {"raw": "waveform.raw", "raw_bytes": 139536, "points": 7, "ok": True, "ratio": 1.5})
+
+    def test_corners_without_artifacts_are_left_alone(self):
+        self.assertEqual(harness.sanitise_report({"corners": [{"artifacts": None}, {}]}),
+                         {"corners": [{"artifacts": None}, {}]})
+
+
 if __name__ == "__main__":
     unittest.main()
