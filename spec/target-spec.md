@@ -158,11 +158,18 @@ choices without any new amplifier-sizing decision; the remaining
 pass's design point and predictions
 ([`design/opamp_sizing.md`](../design/opamp_sizing.md)), which is why they
 could be set without originating any new sizing decision. Confirming or
-revising any ratified target requires the remaining PVT-cornered benches
-(slew, swing, power) and layout evidence tracked by gap-to-T1 tracker
-[#7](https://github.com/2AMLogic/gf180-opamp/issues/7) item 5 — per
+revising any ratified target requires the PVT-cornered benches and layout
+evidence tracked by the gap-to-T1 tracker
+[#7](https://github.com/2AMLogic/gf180-opamp/issues/7) — per
 `CLAUDE.md`'s "gm/ID first, committed to `sim/` before sizing" and the
-guardrail that ratification precedes measurement.
+guardrail that ratification precedes measurement. The benches are
+committed: gain, GBW and phase margin as well as slew, swing and power
+(their verdicts are the characterization report's). The full core layout
+is committed, but that is not post-layout verification (`klt pex`,
+tracker item 7,
+[#279](https://github.com/2AMLogic/gf180-opamp/issues/279)) or the
+completion of tracker item 5, which still needs those benches cited per
+spec row ([#242](https://github.com/2AMLogic/gf180-opamp/issues/242)).
 
 ## 3. What this table is (and is not)
 
