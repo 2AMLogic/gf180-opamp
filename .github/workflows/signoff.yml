@@ -37,10 +37,11 @@ jobs:
           python3 manifests/check_integrator.py
           python3 manifests/test_check_integrator.py
 
-      # T1 items 1/9/10: artifact-anchored attestations (issue #160). Re-derives
-      # the inventories and envelopes from the tree and requires the committed
-      # copies and the manifest pins to match.
-      - name: Check T1 attestations (items 1, 9, 10) are current
+      # T1 items 1/2/9/10: artifact-anchored attestations (issues #160, #241).
+      # Re-derives the inventories and envelopes from the tree and requires the
+      # committed copies and the manifest pins to match. Also requires the
+      # layout reports cited for items 3/4/11 to pass on the committed core GDS.
+      - name: Check T1 attestations (items 1, 2, 9, 10) and layout citations are current
         run: |
           python3 manifests/t1_attest.py --check
           python3 manifests/test_t1_attest.py
@@ -60,6 +61,19 @@ jobs:
       - name: Check layout pilot negative-control gate predicate
         run: |
           python3 layout/pilot/tools/test_pilot.py
+
+      # Routed layout evidence vs its GDS (issues #553, #241). Stdlib-only: hashes
+      # each committed routed GDS (first_stage, output_stage, opamp_two_stage)
+      # and requires the digest recorded in results.json and in the DRC, extract,
+      # LVS and negative-control envelopes (for the core also ERC and the PDK's
+      # own decks) to equal it, so a swapped or edited GDS with intact reports
+      # fails before klt is installed. The core's stage tool is then replayed on
+      # its committed reports.
+      - name: Check routed layout evidence describes its committed GDS
+        run: |
+          python3 layout/check_stage_evidence.py
+          python3 layout/test_check_stage_evidence.py
+          python3 layout/opamp_two_stage/tools/test_opamp_two_stage.py
 
       - name: Install the pinned klt
         run: |

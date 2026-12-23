@@ -49,6 +49,7 @@ from harness import (  # noqa: E402
     load_dut_text,
     logical_lines,
     ngspice_version,
+    parse_ascii_complex_raw,
     DEVICE_MODEL_RE,
 )
 from check_dc_op import DEVICES, PARAMS, VDS_MARGIN_V  # noqa: E402
@@ -90,18 +91,27 @@ POLARITY_TOL_DEG = 10.0
 MIN_POINTS = 20
 SPOT_FREQS_HZ = (1e3, 2e4, 1.5e5, 1e6, 2e6, 1e7, 1e8)
 
-#: Run configuration. Defaults reproduce the 0.6 V record of 20261110-084324-e8a2a7b;
-#: `configure()` (the --vcm flag) switches to the consumer's new common mode.
-CFG = {
-    "vcm": 0.6, "rbot": "5k", "load": LOAD_INC, "sweep": False,
-    "load_note": ("`2AMLogic/gf180-buck` `design/netlists/compensator.spice`, read 2026-11-10 at "
-                  "main `b671d9e38321873caa9574f553d05473844c8bfc`; equal to DR-0008 §2.1 (guarded by the runner)"),
+#: Run configuration. Each common-mode case is defined once, provenance included, and
+#: `configure()` (the --vcm flag) selects the complete case into `CFG`. The 0.6 V case
+#: reproduces the record of 20261110-084324-e8a2a7b; 1.5 V is the consumer's new common mode.
+VCM_CASES = {
+    0.6: {
+        "vcm": 0.6, "rbot": "5k", "load": LOAD_INC, "sweep": False,
+        "load_note": ("`2AMLogic/gf180-buck` `design/netlists/compensator.spice`, read 2026-11-10 at "
+                      "main `b671d9e38321873caa9574f553d05473844c8bfc`; equal to DR-0008 §2.1 (guarded by the runner)"),
+        "c2_src": "gf180-buck design/compensator.md",
+    },
+    1.5: {
+        "vcm": 1.5, "rbot": "50k", "load": LOAD_INC_CM1P5, "sweep": True,
+        "load_note": ("`2AMLogic/gf180-buck` PR #132 (closes gf180-buck#131), merge commit "
+                      "`003fe17f85ca35fc63c3f9835404b2aa8135951a`, `spec/decision-records/0008-ea-input-common-mode.md` §4: "
+                      "VREF = FBN = 1.50 V, Rtop/Rbot = 10 kΩ / 50 kΩ (was 5 kΩ), every compensator value unchanged "
+                      "(the consumer's `compensator.spice` at that sha still shows 5 kΩ; the DR text is the source). "
+                      "Guarded by the runner; `testbench/consumer_load_cm1p5.inc`"),
+        "c2_src": "gf180-buck PR #132, DR 0008 §3",
+    },
 }
-CM1P5_LOAD_NOTE = ("`2AMLogic/gf180-buck` PR #132 (closes gf180-buck#131), merge commit "
-                   "`003fe17f85ca35fc63c3f9835404b2aa8135951a`, `spec/decision-records/0008-ea-input-common-mode.md` §4: "
-                   "VREF = FBN = 1.50 V, Rtop/Rbot = 10 kΩ / 50 kΩ (was 5 kΩ), every compensator value unchanged "
-                   "(the consumer's `compensator.spice` at that sha still shows 5 kΩ; the DR text is the source). "
-                   "Guarded by the runner; `testbench/consumer_load_cm1p5.inc`")
+CFG = dict(VCM_CASES[0.6])
 SWEEP_STEP_V, SWEEP_MAX_V = 0.05, 1.5
 SWEEP_OFFSETS_V = (-1e-3, 0.0, 1e-3)
 RAIL_MARGIN_V = 0.10
@@ -112,14 +122,14 @@ def vcm_s() -> str:
 
 
 def configure(vcm: float) -> None:
-    """Select the common-mode case. 0.6 V = the original record's network;
+    """Select the common-mode case as a unit. 0.6 V = the original record's network;
     1.5 V = the consumer's DR 0008 (gf180-buck) network plus the input sweep."""
-    if abs(vcm - 0.6) < 1e-9:
-        CFG.update(vcm=0.6, rbot="5k", load=LOAD_INC, sweep=False)
-    elif abs(vcm - 1.5) < 1e-9:
-        CFG.update(vcm=1.5, rbot="50k", load=LOAD_INC_CM1P5, sweep=True, load_note=CM1P5_LOAD_NOTE)
-    else:
-        raise ValueError("--vcm must be 0.6 (original record) or 1.5 (consumer DR 0008 of gf180-buck)")
+    for key, case in VCM_CASES.items():
+        if abs(vcm - key) < 1e-9:
+            CFG.clear()
+            CFG.update(case)
+            return
+    raise ValueError("--vcm must be 0.6 (original record) or 1.5 (consumer DR 0008 of gf180-buck)")
 
 
 ERROR_RE = re.compile(
@@ -129,15 +139,12 @@ ERROR_RE = re.compile(
 )
 VALUE_RE = re.compile(r"^\s*(\S+)\s*=\s*([-+0-9.eE]+)\s*$")
 
-TB_PARAM_RE = re.compile(r"^\.param\s+lfb=\S+\s+vcb=\S+\s+vref=\S+\s+vbuck=\S+\s*$", re.M)
-
 # C1-C4 (DR-0008 section 3). None answered by the consumer when this runs.
 CONSUMER_ITEMS = (
     ("C1", "EA supply is the 3.3 V control rail with the +-10 % band",
      "assumed: 3.30 V only (Stage A is one corner); the band is Stage B's axis"),
     ("C2", "EA reference/feedback node at the stated common mode in every mode incl. start-up",
-     "assumed: VREF = FBN = {vcm} as stated by the consumer ({src}); the start-up ramp is covered only by "
-     "the DC input sweep (static, not a transient)"),
+     "assumed: VREF = FBN = {vcm} as stated by the consumer ({src}); {sweep}"),
     ("C3", "PWM-comparator input capacitance on VC and the VC swing/bias needed",
      f"assumed: VC_bias = {VC_BIAS_ASSUMED:.2f} V (derivation in the record); comparator input "
      "approximated by the gate of the consumer's XCPM1 (consumer_load.inc)"),
@@ -298,6 +305,8 @@ class DevOp:
 
     @property
     def region(self) -> str:
+        if not all(math.isfinite(v) for v in (self.vgs, self.vth, self.vds, self.vdsat)):
+            return "n/a"
         return "sat" if (self.on and self.sat) else ("triode" if self.on else "off")
 
 
@@ -319,23 +328,31 @@ def device_ops(vals: dict[str, float]) -> dict[str, DevOp]:
 #: The closure-independent devices of DR-0008 section 4 item 1.
 REGION_DEVICES = ("xm1", "xm2", "xm5")
 
+#: The operating-point quantities of one device that its region verdict reads.
+OP_VALUES = ("id", "vgs", "vth", "vds", "vdsat")
 
-def region_verdict(ops: dict[str, DevOp]) -> tuple[bool, list[str]]:
-    """(valid, reasons). Valid = XM1/XM2/XM5 all on and saturated with margin.
-    A NaN (missing print) is invalid, never silently valid."""
+
+def region_verdict(ops: dict[str, DevOp]) -> tuple[bool, bool, list[str]]:
+    """(measured, valid, reasons). Measured = every value the verdict reads is
+    finite for XM1/XM2/XM5. Valid = all on and saturated with margin, which
+    needs `measured`. A NaN (missing print) is never silently valid, and it is
+    not an observed invalid region either: the stop rule needs an observed
+    device state, so an unmeasured check is a bench fault, never a finding."""
     reasons: list[str] = []
+    measured = True
     for k in REGION_DEVICES:
         o = ops[k]
-        vals = (o.id_a, o.vgs, o.vth, o.vds, o.vdsat)
-        if not all(math.isfinite(v) for v in vals):
-            reasons.append(f"{o.name}: operating point missing")
+        lost = [n for n, v in zip(OP_VALUES, (o.id_a, o.vgs, o.vth, o.vds, o.vdsat)) if not math.isfinite(v)]
+        if lost:
+            measured = False
+            reasons.append(f"{o.name}: operating point missing ({', '.join(lost)})")
         elif not o.on:
             reasons.append(f"{o.name} is off (|Vgs| {o.vgs:.3f} V <= |Vth| {o.vth:.3f} V)")
         elif not o.sat:
             reasons.append(
                 f"{o.name} not saturated with margin (|Vds| {o.vds:.3f} V < "
                 f"|Vdsat| {o.vdsat:.3f} V + {VDS_MARGIN_V:g} V)")
-    return (not reasons), reasons
+    return measured, not reasons, reasons
 
 
 def plateau_check(freq: np.ndarray, h: np.ndarray) -> dict:
@@ -363,6 +380,13 @@ def plateau_check(freq: np.ndarray, h: np.ndarray) -> dict:
         return dict(ok=False, reason=f"no plateau: lowest decade varies {spread:.3f} dB "
                     f"(> {PLATEAU_TOL_DB} dB; feedback isolation inadequate)", **res)
     return dict(ok=True, reason="", **res)
+
+
+def plateau_measured(pl: dict) -> bool:
+    """True when `plateau_check` got as far as measuring the lowest decade. A
+    rejection without a measurement (too few points, non-finite data, bad axis)
+    says the trace was unusable, not that the isolation was inadequate."""
+    return math.isfinite(pl.get("spread_db", float("nan")))
 
 
 def level_crossings(freq: np.ndarray, db: np.ndarray, level: float = 0.0) -> list[tuple[float, str]]:
@@ -414,7 +438,9 @@ def isolation_verdict(runs: dict[float, dict | None]) -> list[str]:
     `small_signal` result (None = the run failed). Lfb in LFB_ISOLATION and the
     nominal must agree (DC gain within ISO_GAIN_DB; first downward |T| = 1
     crossing within ISO_FREQ_REL; its loop phase within ISO_PHASE_DEG); the
-    deliberately inadequate LFB_INADEQUATE must be REJECTED by the plateau check."""
+    deliberately inadequate LFB_INADEQUATE must be REJECTED by the plateau check
+    ON A MEASURED TRACE: a missing result or a trace the check cannot measure
+    proves nothing about the check, so it is a problem too."""
     problems: list[str] = []
     ref = runs.get(LFB_NOMINAL)
     if ref is None or not ref["plateau"]["ok"]:
@@ -436,20 +462,27 @@ def isolation_verdict(runs: dict[float, dict | None]) -> list[str]:
             if abs(x["phase_deg"] - ref_x["phase_deg"]) > ISO_PHASE_DEG:
                 problems.append(f"Lfb {lfb:g}: loop phase at crossing differs by more than {ISO_PHASE_DEG} deg")
     bad = runs.get(LFB_INADEQUATE)
-    if bad is not None and bad["plateau"]["ok"]:
-        problems.append(f"inadequate Lfb {LFB_INADEQUATE:g} was NOT rejected by the plateau check")
+    tag = f"inadequate Lfb {LFB_INADEQUATE:g}"
+    if bad is None:
+        problems.append(f"{tag}: no usable AC trace (no result from the control run)")
+    elif bad["plateau"]["ok"]:
+        problems.append(f"{tag} was NOT rejected by the plateau check")
+    elif not plateau_measured(bad["plateau"]):
+        problems.append(f"{tag}: no usable AC trace ({bad['plateau']['reason']})")
     return problems
 
 
-def classify(*, region_valid: bool, servo_ok: bool, iso_problems: list[str],
-             plateau_ok: bool, ac_region_reproduces: bool) -> dict:
+def classify(*, region_measured: bool, region_reasons: list[str], region_valid: bool, servo_ok: bool,
+             iso_problems: list[str], plateau_ok: bool, ac_region_reproduces: bool) -> dict:
     """Bench fault versus finding, exactly DR-0008 section 4.
 
     FINDING only when the closure-independent region check itself shows the pair
-    or tail not valid at the run's VCM. BENCH FAULT (not a finding, not routed
-    into section 5 item 3) when the servo does not converge, the isolation
-    study or plateau check fails, or the small-signal bench reports an invalid
-    region the region check does not reproduce."""
+    or tail not valid at the run's VCM, which takes an observed device state: a
+    check that produced no verdict (a failed run, a missing value; named by
+    `region_reasons`) is a BENCH FAULT, never a finding, and never routed into
+    section 5 item 3. Also BENCH FAULT when the servo does not converge, the
+    isolation study or plateau check fails, or the small-signal bench reports an
+    invalid region the region check does not reproduce."""
     faults: list[str] = []
     if not servo_ok:
         faults.append("servo did not converge")
@@ -459,11 +492,48 @@ def classify(*, region_valid: bool, servo_ok: bool, iso_problems: list[str],
         faults.append("plateau check failed")
     if not ac_region_reproduces:
         faults.append("small-signal bench region differs from the closure-independent region check")
+    if not region_measured:
+        faults.append("closure-independent region check did not complete: "
+                      + ("; ".join(region_reasons) or "no verdict"))
+        return dict(kind="bench-fault", stop=False, faults=faults)
     if not region_valid:
         return dict(kind="finding", stop=True, faults=faults)
     if faults:
         return dict(kind="bench-fault", stop=False, faults=faults)
     return dict(kind="valid", stop=False, faults=[])
+
+
+def exit_code(cls: dict) -> int:
+    """0 for a valid result or a finding; 1 for a bench fault (fix and re-run
+    under the same approval)."""
+    return 0 if cls["kind"] != "bench-fault" else 1
+
+
+def classify_runs(regions: list[RegionRun], nominal: AcRun, vc_runs: list[AcRun],
+                  iso_problems: list[str], sweeps: list[SweepRun]) -> dict:
+    """`classify` fed from the run results: the simulator-free half of `main`,
+    so retained logs replay offline. All VC points must be measured. The nominal
+    point determines the pair and tail's physical region, independent of VC."""
+    servo_ok = all(r.ok_run for r in (nominal, *vc_runs))
+    plateau_ok = all(r.result and r.result["plateau"]["ok"] for r in (nominal, *vc_runs))
+    nominal_region = regions[0]
+    missing_regions = [f"VC = {r.vc:.2f} V: {'; '.join(r.reasons)}"
+                       for r in regions if not r.measured]
+    # The small-signal bench must not report an invalid pair/tail the region check lacks;
+    # with no region verdict or no converged servo there is nothing to reproduce.
+    _, ac_region_valid, _ = region_verdict(nominal.ops) if nominal.ops else (False, False, ["no op"])
+    cls = classify(region_measured=not missing_regions, region_reasons=missing_regions,
+                   region_valid=nominal_region.valid,
+                   servo_ok=servo_ok, iso_problems=iso_problems, plateau_ok=plateau_ok,
+                   ac_region_reproduces=(not servo_ok or not nominal_region.measured
+                                         or ac_region_valid == nominal_region.valid))
+
+    bad_sweeps = [r.name for r in sweeps if not r.ok_run]
+    if bad_sweeps:
+        cls["faults"].append("DC input sweep failed: " + ", ".join(bad_sweeps))
+        if cls["kind"] == "valid":
+            cls["kind"] = "bench-fault"
+    return cls
 
 
 def route(kind: str, vcm: float = 0.6) -> str:
@@ -496,6 +566,7 @@ class RegionRun:
     errors: list[str]
     ops: dict[str, DevOp]
     nodes: dict[str, float]
+    measured: bool
     valid: bool
     reasons: list[str]
 
@@ -507,17 +578,28 @@ def op_control() -> list[str]:
     return ["op", "print " + " ".join(NODE_PRINTS), *(f"print {a}" for a in accessors())]
 
 
-def run_region(work: Path, pdk: Pdk, vc: float, name: str) -> RegionRun:
-    body = tb_body(TB_REGION, work, vcb=vc, vref=CFG["vcm"])
-    log, _ = run_ngspice(wrap_deck(body, pdk, op_control()), work, name)
+def region_from_log(log: str, vc: float) -> RegionRun:
+    """The region check of one `tb_region` log: the simulator-free half of
+    `run_region`, so a retained `corners/<id>/region_*.log` replays offline.
+    `measured` = the run produced the operating point with every value the
+    verdict reads; a failed run or a missing value leaves it False, and `reasons`
+    then names the missing value or the failed run."""
     vals = parse_values(log)
     errs = log_errors(log)
     ops = device_ops(vals)
-    valid, reasons = region_verdict(ops)
+    measured, valid, reasons = region_verdict(ops)
     ran = all(n in vals for n in NODE_PRINTS[:3])
-    return RegionRun(vc, ran and not errs, errs, ops,
-                     {n: vals.get(n, float("nan")) for n in NODE_PRINTS}, valid and ran and not errs,
-                     reasons if ran else ["operating point not produced"] + errs[:2])
+    ok = ran and not errs
+    if not ok:
+        reasons = (reasons if ran else ["operating point not produced"]) + errs[:2]
+    return RegionRun(vc, ok, errs, ops, {n: vals.get(n, float("nan")) for n in NODE_PRINTS},
+                     ok and measured, ok and valid, reasons)
+
+
+def run_region(work: Path, pdk: Pdk, vc: float, name: str) -> RegionRun:
+    body = tb_body(TB_REGION, work, vcb=vc, vref=CFG["vcm"])
+    log, _ = run_ngspice(wrap_deck(body, pdk, op_control()), work, name)
+    return region_from_log(log, vc)
 
 
 def ac_only_control(raw: Path, vectors: str) -> list[str]:
@@ -530,17 +612,11 @@ def ac_control(raw: Path, vectors: str) -> list[str]:
 
 
 def read_raw(path: Path, names: tuple[str, ...]) -> dict[str, np.ndarray]:
-    gg = _gain_driver()
-    vec = gg.parse_ascii_complex_raw(path.read_text())
+    vec = parse_ascii_complex_raw(path.read_text())
     for n in ("frequency", *names):
         if n not in vec:
             raise ValueError(f"rawfile has no {n} vector")
     return vec
-
-
-def _gain_driver():
-    from harness import load_sibling
-    return load_sibling("gain_gbw_pm_driver", "sim/gain-gbw-pm/run_gain_gbw_pm.py")
 
 
 @dataclass
@@ -572,6 +648,9 @@ def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndar
         return r
     try:
         vec = read_raw(raw, ("v(vc)", "v(vinp)", "v(fbn)"))
+    except OSError as exc:
+        r.note = f"cannot read rawfile: {exc}"
+        return r
     except ValueError as exc:
         r.note = f"unparseable rawfile: {exc}"
         return r
@@ -581,13 +660,12 @@ def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndar
         r.note = "differential input phasor ~0: stimulus not reaching the DUT"
         return r
     r.freq, r.aol = freq, vec["v(vc)"] / vdiff
-    r.ok_run = True
     if beta is not None:
-        if not np.allclose(freq, freq_beta, rtol=1e-9):
-            r.ok_run = False
+        if freq_beta is None or freq.shape != freq_beta.shape or not np.allclose(freq, freq_beta, rtol=1e-9):
             r.note = "frequency axis differs from the 1/beta run"
             return r
         r.result = small_signal(freq, r.aol, beta)
+    r.ok_run = True
     return r
 
 
@@ -709,6 +787,20 @@ def region_table(ops: dict[str, DevOp], only: tuple[str, ...] | None = None) -> 
     return rows
 
 
+def c2_sweep_clause(sweeps: list[SweepRun] | None) -> str:
+    """C2's start-up clause, rendered from the sweep results the record writer was
+    given: an absent or failed sweep is reported as just that."""
+    if not sweeps:
+        return "no soft-start VCM sweep"
+    failed = [r.name for r in sweeps if not r.ok_run]
+    if len(failed) == len(sweeps):
+        return "the static DC input sweeps were attempted but none yielded a result"
+    if failed:
+        return ("the start-up ramp is covered only by the DC input sweep (static, not a transient), "
+                "which gave no result for: " + ", ".join(failed))
+    return "the start-up ramp is covered only by the DC input sweep (static, not a transient)"
+
+
 def build_record(*, record: str, stamp: datetime, pdk: Pdk, regions: list[RegionRun],
                  nominal: AcRun | None, vc_runs: list[AcRun], iso: dict[float, AcRun],
                  iso_problems: list[str], cls: dict, beta_errs: list[str], argv: list[str],
@@ -760,10 +852,9 @@ def build_record(*, record: str, stamp: datetime, pdk: Pdk, regions: list[Region
     a("")
     a("| # | Item | Status in this record |")
     a("|---|---|---|")
-    src = ("gf180-buck design/compensator.md" if CFG["vcm"] == 0.6
-           else "gf180-buck PR #132, DR 0008 §3")
+    src, sweep = CFG["c2_src"], c2_sweep_clause(sweeps)
     for c, item, status in CONSUMER_ITEMS:
-        a(f"| {c} | {item} | {status.format(vcm=vcm_s(), src=src) if '{vcm}' in status else status} |")
+        a(f"| {c} | {item} | {status.format(vcm=vcm_s(), src=src, sweep=sweep) if '{vcm}' in status else status} |")
     a("")
     a(f"`VC_bias` = {nom_vc:.2f} V **(assumed)**: duty = 1.8 V / 5 V (Vin 5 V nominal, gf180-buck "
       f"`design/compensator.md`) = 0.36; ramp 1.18–1.80 V (0.613 V p-p, gf180-buck `design/README.md` osc_ramp "
@@ -776,7 +867,8 @@ def build_record(*, record: str, stamp: datetime, pdk: Pdk, regions: list[Region
       f"saturated = |Vds| ≥ |Vdsat| + {VDS_MARGIN_V * 1e3:g} mV).")
     a("")
     for rr in regions:
-        a(f"### VC forced at {rr.vc:.2f} V — {'valid' if rr.valid else 'NOT VALID'}")
+        a(f"### VC forced at {rr.vc:.2f} V — "
+          + ("valid" if rr.valid else "NOT VALID" if rr.measured else "NO VERDICT"))
         a("")
         a(f"Internal nodes: " + ", ".join(
             f"`{n}` = {rr.nodes[n]:.4f} V" for n in NODE_PRINTS[:5]))
@@ -1004,21 +1096,7 @@ def main(argv: list[str] | None = None) -> int:
                 r.name = {"sweep_follower": "follower (VC tied to inverting input)"}.get(
                     r.name, r.name.replace("sweep_open_vd", "open loop, vd = ").replace("mV", " mV"))
 
-        servo_ok = all(r.ok_run for r in (nominal, *vc_runs))
-        plateau_ok = all(r.result and r.result["plateau"]["ok"] for r in (nominal, *vc_runs))
-        region_valid = regions[0].valid
-        # The small-signal bench must not report an invalid pair/tail the region check lacks.
-        _, ac_reasons = region_verdict(nominal.ops) if nominal.ops else (False, ["no op"])
-        ac_region_valid = not ac_reasons
-        cls = classify(region_valid=region_valid, servo_ok=servo_ok, iso_problems=iso_problems,
-                       plateau_ok=plateau_ok,
-                       ac_region_reproduces=(ac_region_valid == region_valid) or not servo_ok)
-
-        bad_sweeps = [r.name for r in sweeps if not r.ok_run]
-        if bad_sweeps:
-            cls["faults"].append("DC input sweep failed: " + ", ".join(bad_sweeps))
-            if cls["kind"] == "valid":
-                cls["kind"] = "bench-fault"
+        cls = classify_runs(regions, nominal, vc_runs, iso_problems, sweeps)
 
         for p in ("corners", "plots"):
             paths[p].mkdir(parents=True, exist_ok=True)
@@ -1043,7 +1121,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"record: {paths['record'].relative_to(REPO_ROOT)}")
     print(f"result: {cls['kind']}" + (f" ({'; '.join(cls['faults'])})" if cls["faults"] else ""))
-    return 0 if cls["kind"] != "bench-fault" else 1
+    return exit_code(cls)
 
 
 if __name__ == "__main__":

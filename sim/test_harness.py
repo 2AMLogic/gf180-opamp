@@ -391,6 +391,31 @@ class SubmitRequestTests(unittest.TestCase):
         self.assertGreaterEqual(wall, 0.0)
 
 
+class SanitiseReportTests(unittest.TestCase):
+    """`harness.sanitise_report` treats only a string artifact value as a path
+    (issue #581): a klt report also carries non-path entries, the integer
+    `raw_bytes` among them, and those pass through unchanged."""
+
+    def test_string_paths_become_basenames_beside_kept_raw_bytes(self):
+        rep = {"_exit_code": 0, "corners": [{"artifacts": {
+            "deck": "/abs/host/p/deck/corner.cir", "log": "/abs/host/p/ngspice.log",
+            "raw": "/abs/host/p/rawfile", "raw_bytes": 4096, "waveform": None}}]}
+        clean = harness.sanitise_report(rep)
+        self.assertNotIn("_exit_code", clean)
+        self.assertEqual(clean["corners"][0]["artifacts"],
+                         {"deck": "corner.cir", "log": "ngspice.log", "raw": "rawfile",
+                          "raw_bytes": 4096, "waveform": None})
+        self.assertNotIn("/abs/host", str(clean))
+        self.assertEqual(rep["corners"][0]["artifacts"]["raw"], "/abs/host/p/rawfile")
+
+    def test_every_non_string_value_passes_through(self):
+        for name, value in {"raw_bytes": 4096, "zero": 0, "ratio": 0.5, "flag": False, "none": None}.items():
+            with self.subTest(name):
+                rep = {"corners": [{"artifacts": {"log": "/h/l.log", name: value}}]}
+                self.assertEqual(harness.sanitise_report(rep)["corners"][0]["artifacts"],
+                                 {"log": "l.log", name: value})
+
+
 class ProcessAxisTests(unittest.TestCase):
     """The hoisted `corners.process` axis builder (issue #459)."""
 
@@ -1166,6 +1191,52 @@ class ReadRawTests(unittest.TestCase):
             self.assertEqual(p, [])
             self.assertIsNone(harness.read_raw({"artifacts": {"raw": str(bad)}}, ("typical", 27.0, 3.3), p))
             self.assertIn("malformed data", p[0])
+
+
+RAW_AC_OK = (
+    "Title: t\nPlotname: AC Analysis\nFlags: complex\nNo. Variables: 2\nNo. Points: 2\nVariables:\n"
+    "\t0\tfrequency\tfrequency grid=3\n\t1\tV(VOUT)\tvoltage\nValues:\n"
+    " 0\t1.0e0,0.0e0\n\t2.0e0,1.0e0\n\n 1\t1.0e1,0.0e0\n\t1.0e0,-1.0e0\n"
+)
+
+
+class ComplexRawTests(unittest.TestCase):
+    """`parse_ascii_complex_raw`, hoisted out of the gain driver (issue #573)."""
+
+    def test_parse_valid_lowercases_names(self):
+        d = harness.parse_ascii_complex_raw(RAW_AC_OK)
+        self.assertEqual(sorted(d), ["frequency", "v(vout)"])
+        self.assertEqual(d["frequency"].tolist(), [1 + 0j, 10 + 0j])
+        self.assertEqual(d["v(vout)"].tolist(), [2 + 1j, 1 - 1j])
+
+    def test_parse_rejects_malformed(self):
+        for why, bad in (
+            ("not a complex", RAW_AC_OK.replace("Flags: complex", "Flags: real")),
+            ("header incomplete", "Flags: complex\n"),
+            ("declares 3 variables, found 2", RAW_AC_OK.replace("No. Variables: 2", "No. Variables: 3")),
+            ("has 4 values, expected 2 x 3 = 6", RAW_AC_OK.replace("No. Points: 2", "No. Points: 3")),
+            ("non-finite values", RAW_AC_OK.replace("2.0e0,1.0e0", "nan,1.0e0")),
+        ):
+            with self.subTest(why), self.assertRaisesRegex(ValueError, why):
+                harness.parse_ascii_complex_raw(bad)
+
+
+class SanitiseReportTests(unittest.TestCase):
+    def test_paths_are_reduced_to_their_name_and_private_keys_dropped(self):
+        rep = {"_exit_code": 3, "corners": [{"artifacts": {"raw": "/x/y/z/waveform.raw", "log": None}}], "status": "pass"}
+        got = harness.sanitise_report(rep)
+        self.assertEqual(got["corners"][0]["artifacts"], {"raw": "waveform.raw", "log": None})
+        self.assertNotIn("_exit_code", got)
+        self.assertEqual(rep["corners"][0]["artifacts"]["raw"], "/x/y/z/waveform.raw")
+
+    def test_non_path_artifact_metadata_passes_through(self):
+        arts = {"raw": "/r/a/waveform.raw", "raw_bytes": 139536, "points": 7, "ok": True, "ratio": 1.5}
+        got = harness.sanitise_report({"corners": [{"artifacts": dict(arts)}]})["corners"][0]["artifacts"]
+        self.assertEqual(got, {"raw": "waveform.raw", "raw_bytes": 139536, "points": 7, "ok": True, "ratio": 1.5})
+
+    def test_corners_without_artifacts_are_left_alone(self):
+        self.assertEqual(harness.sanitise_report({"corners": [{"artifacts": None}, {}]}),
+                         {"corners": [{"artifacts": None}, {}]})
 
 
 if __name__ == "__main__":

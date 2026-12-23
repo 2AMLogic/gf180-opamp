@@ -137,8 +137,6 @@ MODEL_LIB = mc.MODEL_LIB
 MC_N = mc.MC_N
 MC_SEED = mc.MC_SEED
 MC_VARY = mc.MC_VARY
-#: Sigma of a normal sample has relative standard error ~ 1/sqrt(2(N-1)).
-MIN_N = 300
 
 #: Control sizes (kept small; values live in measurement_config.py).
 CONTROL_N = mc.CONTROL_N

@@ -1,22 +1,22 @@
 {
   "experiments": {
-    "cmrr": "sim/cmrr/records/20261010-163601-0127eb7.md",
-    "cmrr-mc": "sim/cmrr-mc/records/20261010-202454-e4be1ac.md",
-    "gain-gbw-pm": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-    "gain-gbw-pm-mc": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-    "input-common-mode": "sim/input-common-mode/records/20261010-164310-0127eb7.md",
-    "noise": "sim/noise/records/20261010-163507-0127eb7.md",
-    "offset-mc": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
-    "psrr": "sim/psrr/records/20261010-163854-0127eb7.md",
-    "psrr-mc": "sim/psrr-mc/records/20261011-145434-286b06c.md",
-    "slew-swing-power": "sim/slew-swing-power/records/20261010-161852-0127eb7.md"
+    "cmrr": "sim/cmrr/records/20261018-215233-119ceb4.md",
+    "cmrr-mc": "sim/cmrr-mc/records/20261018-185100-2cee40d.md",
+    "gain-gbw-pm": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+    "gain-gbw-pm-mc": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+    "input-common-mode": "sim/input-common-mode/records/20261102-223808-79ec73a.md",
+    "noise": "sim/noise/records/20261018-215228-119ceb4.md",
+    "offset-mc": "sim/offset-mc/records/20261102-180605-ce516ce.md",
+    "psrr": "sim/psrr/records/20261018-215235-119ceb4.md",
+    "psrr-mc": "sim/psrr-mc/records/20261102-164715-66ddda7.md",
+    "slew-swing-power": "sim/slew-swing-power/records/20261018-215237-119ceb4.md"
   },
   "supplementary": {
-    "gain-gbw-pm-passive-corners": "sim/gain-gbw-pm/records/20261010-161720-0127eb7.md",
-    "slew-swing-power-passive-corners": "sim/slew-swing-power/records/20261010-162823-0127eb7.md",
-    "gain-gbw-pm-passive-corners-full": "sim/gain-gbw-pm/records/20261011-042113-c635487.md",
-    "slew-swing-power-passive-corners-full": "sim/slew-swing-power/records/20261011-052206-c635487.md",
-    "psrr-passive-corners-full": "sim/psrr/records/20261011-102729-6612014.md",
-    "step-response-follower": "sim/step-response/records/20261011-140956-cb03235.md"
+    "gain-gbw-pm-passive-corners": "sim/gain-gbw-pm/records/20261018-220333-119ceb4.md",
+    "slew-swing-power-passive-corners": "sim/slew-swing-power/records/20261018-220343-119ceb4.md",
+    "gain-gbw-pm-passive-corners-full": "sim/gain-gbw-pm/records/20261018-220338-119ceb4.md",
+    "slew-swing-power-passive-corners-full": "sim/slew-swing-power/records/20261123-213924-a25bbbc.md",
+    "psrr-passive-corners-full": "sim/psrr/records/20261018-220353-119ceb4.md",
+    "step-response-follower": "sim/step-response/records/20261018-220328-119ceb4.md"
   }
 }

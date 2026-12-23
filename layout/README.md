@@ -17,6 +17,21 @@ Layout (klayout-tools driven) and DRC/LVS signoff artifacts.
   against the schematic cut, with a negative control. A routed, labelled
   sub-block — not block layout, not signoff; see its README for scope,
   placement/matching claims and the inherited MIM orientation.
+- [`opamp_two_stage/`](opamp_two_stage/README.md): the full core, all ten
+  devices of the schematic placed and routed in one cell (issue #241). DRC
+  clean, LVS match and ERC clean, each with a control that fails, and the PDK's
+  own DRC and LVS decks run beside them. The signoff record cites it for T1
+  items 2, 3, 4 and 11, and `sim/post-layout/` extracts it for item 7 (#279).
+  No density fill.
+- `check_stage_evidence.py` / `test_check_stage_evidence.py`: the stdlib-only
+  offline check that each routed layout's committed evidence describes its
+  committed GDS — sha256 of `gds/<cell>.gds` against the digest recorded in
+  `results.json` and in the DRC, extract, LVS and negative-control envelopes
+  (issue #553). For the full core it also covers the ERC and PDK-deck reports,
+  the ERC specs, and the reference netlist against the schematic. `regen.sh` asserts those bindings only while it runs, and CI
+  cannot run it, so this runs in CI (`signoff.yml`) before klt is installed;
+  a swapped or edited GDS left with intact reports fails here, naming the
+  stage and the artifact.
 
 ## Regeneration setup
 
@@ -40,7 +55,10 @@ Each stage starts with tool and PDK checks in the [shared runner](_regen.sh).
   for `gf180mcuD`. The runner also requires the directory `~/.ciel/gf180mcuD`.
 
 The runner uses the same KLayout version for the stage's Python helpers in
-a separate `uv run` environment. The first and output stages check the engine
+a separate `uv run` environment. The full core also runs the PDK's own DRC and
+LVS decks, which are in the same install
+(`~/.ciel/gf180mcuD/libs.tech/klayout/tech/`) and need a standalone `klayout`
+0.30.12 on `PATH`. The three routed stages check the engine
 reported by `klt` in a temporary directory before clearing their outputs.
 The pilot clears `gds/`, `ref/`, `extracted/` and `evidence/` before it
 checks the engine on the first generated cell. A different engine can change

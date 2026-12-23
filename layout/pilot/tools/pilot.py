@@ -17,6 +17,8 @@ Per cell:
      deliberately wrong.  It must report a `device.property` error; if a
      control reports `match` the regeneration exits non-zero, because then a
      passing LVS would no longer prove the compared dimensions agree.
+     The control's request is the positive request with only the reference
+     netlist changed (run_neg_control), so it can differ in nothing else.
 Outputs are deterministic (no timestamps) and written under layout/pilot/.
 """
 import hashlib
@@ -32,11 +34,11 @@ REPO = os.path.abspath(os.path.join(PILOT, "..", ".."))
 PDK = "gf180mcuD"
 NETLIST = "design/netlist/opamp_two_stage.spice"
 KLAYOUT_PIN = os.environ.get("PILOT_KLAYOUT_PIN")  # exported by regen.sh
+DECK_OPTIONS = {"poly_res": "1k"}
 
 MOS_LABELS = {"U0_S": "S", "U0_D": "D", "U0_G": "G", "TAP_*": "B"}
 MIM_LABELS = {"C0_BOT": "BOT", "C0_TOP": "TOP"}
 RES_LABELS = {"R0_A": "A", "R0_B": "B"}
-KIND_LABELS = {"mos": MOS_LABELS, "mim": MIM_LABELS, "res": RES_LABELS}
 REF_PINS = {"mos": "D G S B", "mim": "BOT TOP", "res": "A B VSUB"}
 MIM_COMPARE_MODEL = "cap_mim_2f0_m4m5_noshield"
 
@@ -79,27 +81,44 @@ def num_um(tok):
     return float(m.group(1))
 
 
+# Match on the original source so token spans can also be used to edit it.
+CARD = re.compile(r"^[ \t]*(?P<name>\S+)[^\r\n]*(?:\r?\n\+[^\r\n]*)*", re.MULTILINE)
+CARD_TOKEN = re.compile(r"""
+    \r?\n\+ | (?:[$;]|//)[^\r\n]*        # continuation prefix or end-of-line comment
+    | (?P<token>
+        (?:[^\s=;/]|/(?!/))+ = '[^']*'    # assignment with a quoted expression
+        | (?:[^\s;/]|/(?!/))+            # bare word or assignment, up to ; or //
+    )
+""", re.VERBOSE)
+
+
+def card_tokens(card):
+    """Yield tokens after the instance name with their original source spans.
+    A quoted value can cover several physical lines. Read each continuation
+    as one space, while keeping the span of the entire value for replacement."""
+    for match in CARD_TOKEN.finditer(card.string, card.end("name"), card.end()):
+        if match["token"] is not None:
+            yield re.sub(r"\r?\n\+", " ", match["token"]), match.start(), match.end()
+
+
 def schematic_cards(text=None):
-    """instance name -> (nodes, model, params) from the sizing netlist; `text`
-    is the netlist (the committed one when omitted), so an offline checker can
-    pass its own."""
+    """Instance name -> (nodes, model, params) from the sizing netlist.
+    `text` defaults to the committed netlist for offline checks."""
     if text is None:
         text = open(os.path.join(REPO, NETLIST)).read()
-    text = re.sub(r"\n\+", " ", text)
     cards = {}
-    for line in text.splitlines():
-        if not line.startswith("X"):
+    for card in CARD.finditer(text):
+        name = card["name"]
+        if not name.startswith("X"):
             continue
-        toks = re.findall(r"[^\s=]+=(?:'[^']*'|\S+)|\S+", line)
-        name = toks[0]
         params = {}
         pos = []
-        for t in toks[1:]:
-            if "=" in t:
-                k, v = t.split("=", 1)
+        for token, _, _ in card_tokens(card):
+            if "=" in token:
+                k, v = token.split("=", 1)
                 params[k.lower()] = v
             else:
-                pos.append(t)
+                pos.append(token)
         cards[name] = (pos[:-1], pos[-1], params)
     return cards
 
@@ -257,6 +276,33 @@ def cut_ref(instances, cell, ports, note_lines):
     return header + body
 
 
+def replace_card_param(ref_text, instance, param, original, wrong):
+    """Replace one active param=original value on the named reference card.
+
+    Match the key case-insensitively and the parsed value exactly, including
+    quoted expressions that span continuations. Preserve the source outside
+    that value. Missing or ambiguous cards and matches raise ValueError."""
+    cards = [card for card in CARD.finditer(ref_text) if card["name"] == instance]
+    if not cards:
+        raise ValueError("%s card not found in the reference" % instance)
+    if len(cards) > 1:
+        raise ValueError("ambiguous target: %d %s cards in the reference"
+                         % (len(cards), instance))
+    hits = []
+    for token, start, end in card_tokens(cards[0]):
+        key, eq, value = token.partition("=")
+        if eq and key.lower() == param.lower() and value == original:
+            hits.append((start + len(key) + 1, end))
+    if not hits:
+        raise ValueError("%s=%s not found on the %s card"
+                         % (param, original, instance))
+    if len(hits) > 1:
+        raise ValueError("ambiguous target: %s=%s appears %d times on the %s card"
+                         % (param, original, len(hits), instance))
+    start, end = hits[0]
+    return ref_text[:start] + wrong + ref_text[end:]
+
+
 def check_engine(rep):
     """Refuse the run unless klt's own klayout engine is the pinned one.
 
@@ -324,13 +370,47 @@ def extracted_pins(path):
     return toks
 
 
-def lvs_request(cell, gds, ref_path, opts):
-    """A klt lvs request comparing `gds` against the reference netlist `ref_path`."""
+def lvs_request(cell, gds, ref_path, opts, deck_options=None, declared_pins=None):
+    """A klt lvs request comparing `gds` against the reference netlist `ref_path`,
+    both relative to the evidence/ directory the request is written to. The
+    layout entry carries `deck_options` and `declared_pins` only when the
+    caller passes them, after the top and in that order: the pilot passes its
+    DECK_OPTIONS and no pins, a routed stage its declared pins and the deck
+    options it extracted with. `opts`, the comparison options, is the
+    caller's and is passed through as given."""
+    layout = {"file": "../" + gds, "deck": "gf180mcu", "top": cell}
+    if deck_options is not None:
+        layout["deck_options"] = dict(deck_options)
+    if declared_pins is not None:
+        layout["declared_pins"] = list(declared_pins)
     return {"schema": "klt.lvs.request/1", "engine": "klayout",
-            "layout": {"file": "../" + gds, "deck": "gf180mcu", "top": cell,
-                       "deck_options": {"poly_res": "1k"}},
+            "layout": layout,
             "reference": {"netlist": "../" + ref_path, "top": cell, "form": "subckt-call"},
             "options": opts}
+
+
+def run_neg_control(cell, param, nc_text, lvs_req, cwd):
+    """Write and run one LVS negative control (issue #569) from the positive
+    request `lvs_req`: the caller's reference `nc_text` goes to
+    ref/<cell>.negctl-<param>.klt.spice, the control's request is a copy of
+    `lvs_req` with only the reference netlist changed, and `klt lvs` runs on
+    that copy with the positive run's accepted exit codes. The layout, pins,
+    deck and comparison options are read from the positive request itself,
+    never assembled a second time, so a control cannot vary the comparison
+    setup along with the reference. Returns (the klt evidence envelope, rc,
+    the reference netlist path, the request path, the evidence path), the
+    paths relative to `cwd`."""
+    stem = "%s.negctl-%s" % (cell, param)
+    nc_ref = "ref/%s.klt.spice" % stem
+    nc_req = "evidence/%s.lvs.klt.request.json" % stem
+    nc_out = "evidence/%s.lvs.klt.json" % stem
+    with open(os.path.join(cwd, nc_ref), "w") as f:
+        f.write(nc_text)
+    with open(os.path.join(cwd, nc_req), "w") as f:
+        json.dump(dict(lvs_req, reference=dict(lvs_req["reference"], netlist="../" + nc_ref)),
+                  f, indent=2)
+    env, rc = klt(["lvs", nc_req], cwd, nc_out, ok_rc=(0, 3))
+    return env, rc, nc_ref, nc_req, nc_out
 
 
 def port_label(name, mapping):
@@ -426,8 +506,9 @@ def main():
         opts = {"combine_devices": True}
         if compare:
             opts["compare_parameters"] = compare
-        json.dump(lvs_request(cell, gds, ref_k, opts),
-                  open(os.path.join(PILOT, "evidence/%s.lvs.klt.request.json" % cell), "w"), indent=2)
+        lvs_req = lvs_request(cell, gds, ref_k, opts, deck_options=DECK_OPTIONS)
+        json.dump(lvs_req, open(os.path.join(PILOT, "evidence/%s.lvs.klt.request.json" % cell), "w"),
+                  indent=2)
         d, rc = klt_json(["lvs", "evidence/%s.lvs.klt.request.json" % cell],
                          "evidence/%s.lvs.klt.json" % cell, ok_rc=(0, 3))
         ev["lvs_klt"] = {"status": d.get("status"), "mismatch_count": d.get("mismatch_count"),
@@ -440,14 +521,8 @@ def main():
         if nc:
             param, wrong = nc["param"], nc["wrong"]
             true_value = prm[param]
-            stem = "%s.negctl-%s" % (cell, param)
-            nc_ref = "ref/%s.klt.spice" % stem
-            open(os.path.join(PILOT, nc_ref), "w").write(negctl_ref_text(cell, kind, model, prm, param, wrong))
-            nc_req = "evidence/%s.lvs.klt.request.json" % stem
-            nc_out = "evidence/%s.lvs.klt.json" % stem
-            json.dump(lvs_request(cell, gds, nc_ref, opts),
-                      open(os.path.join(PILOT, nc_req), "w"), indent=2)
-            d, rc = klt_json(["lvs", nc_req], nc_out, ok_rc=(0, 3))
+            d, rc, nc_ref, nc_req, nc_out = run_neg_control(
+                cell, param, negctl_ref_text(cell, kind, model, prm, param, wrong), lvs_req, PILOT)
             nc_env = d.get("environment") or {}
             cec = d.get("category_error_counts") or {}
             nc_sha = nc_env.get("layout_sha256")
@@ -479,10 +554,11 @@ def main():
               open(os.path.join(PILOT, "results.json"), "w"), indent=2)
 
     # The gate: a passing LVS only means something if a wrong dimension fails.
-    # klt_json tolerates rc 0, so a control that wrongly matched would otherwise
-    # pass unnoticed -- and "some mismatch appeared" is too weak, because the
-    # perturbation also raises device.unmatched / net.unmatched entries.  Require
-    # a device.property error specifically, against a byte-identical layout.
+    # The control's klt call tolerates rc 0 (ok_rc 0 or 3, as the positive's),
+    # so a control that wrongly matched would otherwise pass unnoticed -- and
+    # "some mismatch appeared" is too weak, because the perturbation also
+    # raises device.unmatched / net.unmatched entries.  Require a
+    # device.property error specifically, against a byte-identical layout.
     not_run = [c for c in sorted(NEG_CONTROLS) if c not in {x["cell"] for x in controls}]
     failed = [c for c in controls if not c["tripped"]]
     for c in failed:

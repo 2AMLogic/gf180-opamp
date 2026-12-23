@@ -51,12 +51,21 @@ below:
   the same five corners x 300 samples at 27 C / 3.30 V) beside them as
   separate, ungraded information. Their numeric bounds are
   not ratified.
-- **Layout evidence.** The routed first stage and output stage (including
-  compensation) each pass the curated DRC deck and match their schematic
-  sub-netlists under LVS. Full-core integration, area measurement and
-  post-layout verification remain open.
-  [First-stage results](layout/first_stage/results.json) ·
-  [Output-stage results](layout/output_stage/results.json)
+- **Layout evidence.** The [full core](layout/opamp_two_stage/README.md) is
+  placed and routed in 88.98 x 25.48 µm (0.002267 mm², measured, not a ratified
+  area). It passes the curated DRC deck, matches the schematic netlist under LVS
+  and passes the ERC supply check. On the PDK's own DRC deck only density rules
+  report, because the core has no fill.
+  [Results](layout/opamp_two_stage/results.json)
+- **Post-layout verification.** The six ratified rows re-run against the
+  netlist `klt pex` extracts from that layout
+  ([`sim/post-layout/`](sim/post-layout/README.md)) all still meet their
+  bounds at their binding corners: gain 93.43 dB, GBW 11.699 MHz, phase
+  margin 69.60°, slew 15.17 V/µs, swing 2.462 Vpp, power 294.70 µW. The
+  largest shift from the schematic is power, −5.24 %, and it is a device
+  representation effect (an `nf` card is not its fingers to the simulator),
+  not a parasitic; the record separates the two. The signoff record renders
+  9 of 11 T1 items met.
 
 The selected 45-point records use typical passives; they do not sweep RZ/CC.
 Two 27-cell passive-corner screening studies on the retuned design (RZ and CC
@@ -140,12 +149,15 @@ pinned `klt`, and the gf180mcu PDK at the open_pdks revision pinned in
 sim/selftest.sh                      # fast check: no records written, one local nominal point per bench
 sim/characterize.sh                  # full PVT grids; appends new records, then rebuilds the report
 python3 sim/report/characterization_report.py --check   # committed report + evidence sidecar current
-python3 manifests/t1_attest.py --check                  # T1 items 1/9/10 inventories current
+python3 manifests/t1_attest.py --check                  # T1 items 1/2/9/10 inventories and layout citations current
 env -u KLT_TIERS_DOC klt signoff --manifest manifests/gf180-opamp.json \
                                 --format json   # see manifests/README.md
 ```
 
 The two `--check` commands above are also the Loom preflight gate (`buildGate` in `.loom/config.json`).
+
+Post-layout evidence: `python3 sim/post-layout/run_pex.py` (see
+[`sim/post-layout/README.md`](sim/post-layout/README.md) for its two klt builds).
 
 Multi-corner and Monte Carlo grids go through `klt sim` (never hand-looped `ngspice`).
 The experiments `sim/characterize.sh` does not drive (for example `sim/cmrr-mc/`) document

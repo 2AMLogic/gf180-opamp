@@ -3,6 +3,7 @@
 
     python3 design/check_dc_op.py            # PASS/FAIL, exit 0/1
     python3 design/check_dc_op.py --deck /tmp/op.spice   # also keep the deck
+    python3 design/check_dc_op.py --wnflag   # bin the models by W/nf, not W
 
 This is a *smoke-level* check at one corner (`typical` MOS + `res_typical` +
 `mimcap_typical`, 27 C, VDD = 3.3 V), not characterization: it answers "does
@@ -34,6 +35,22 @@ What it does:
 4. Runs `ngspice -b` and asserts: no simulator error, every MOSFET in
    saturation with margin, the bias mirror delivering its design currents,
    and the closed-loop output sitting at the input common mode.
+5. Runs ngspice at its defaults whatever the host keeps in the way of a
+   `.spiceinit` (issue #579). ngspice sources that file from its working
+   directory, from `$SPICE_USERINIT_DIR` or from `$HOME` before it reads the
+   deck, and one holding `set wnflag=1` moves this schematic's output-stage
+   current from 62.972 to 60.750 uA: `wnflag` selects the binned model by
+   W/nf instead of by the total W, so M7 and M6 leave the bins of the 3 um
+   fingers they are drawn with. `run()` therefore starts ngspice with `-n`
+   (source no init file) in a scratch working directory, with `HOME`,
+   `SPICE_USERINIT_DIR` and `USERPROFILE` pointing at an empty directory.
+   `--wnflag` asks for the other setting; it is passed as the `.spiceinit`
+   of that scratch working directory, because ngspice reads `wnflag` before
+   it parses the deck.
+6. Reads back from ngspice the model bin every device evaluates and fails
+   unless it matches the binning the printout names: M7 is drawn as 6 x MB1
+   and M6 as 12 x M3 with equal fingers, so each pair shares a bin by W/nf
+   and sits one bin apart by total W.
 
 Device sizes and the gm/ID derivation behind them: `design/opamp_sizing.md`.
 """
@@ -42,6 +59,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import re
 import subprocess
 import sys
@@ -69,6 +87,22 @@ CORNER_SECTIONS = ("typical", "res_typical", "mimcap_typical")
 
 #: Saturation margin demanded of every MOSFET: |Vds| - |Vdsat|.
 VDS_MARGIN_V = 0.05
+
+#: What the printout calls the two ways ngspice can select a binned MOS model.
+BINNING_W = "total W (ngspice defaults: no init file sourced, wnflag unset)"
+BINNING_WNF = "W/nf (`set wnflag=1`, sourced by ngspice as the .spiceinit of its working directory)"
+
+#: (device, its instance, the device it mirrors, that device's name): drawn
+#: with equal fingers, so each pair evaluates one model bin by W/nf and sits
+#: one bin apart by total W.
+BINNING_PAIRS = (
+    ("M7", "xm7", "xmb1", "MB1"),
+    ("M6", "xm6", "xm3", "M3"),
+)
+
+#: Directories ngspice searches for an init file, other than its working
+#: directory and the deck's own directory.
+INIT_FILE_DIRS = ("HOME", "SPICE_USERINIT_DIR", "USERPROFILE")
 
 
 # ---------------------------------------------------------------------------
@@ -156,6 +190,7 @@ def compose_deck(pdk: Pdk) -> str:
         "print i(Vdd)",
     ]
     lines += [f"print {a}" for a in accessors]
+    lines += [f"show m.xdut.{d.inst}.m0 : m" for d in DEVICES]
     lines += [".endc", ".end", ""]
     return "\n".join(lines)
 
@@ -165,26 +200,16 @@ def compose_deck(pdk: Pdk) -> str:
 # ---------------------------------------------------------------------------
 
 VALUE_RE = re.compile(r"^\s*(\S+)\s*=\s*([-+0-9.eE]+)\s*$")
+SHOW_DEV_RE = re.compile(r"^\s*device\s+m\.xdut\.(\w+)\.m0\s*$", re.IGNORECASE)
+SHOW_MODEL_RE = re.compile(r"^\s*model\s+(\S+)")
 ERROR_RE = re.compile(
     r"(^|\W)(error|fatal|singular matrix|no convergence|doAnalyses: TRAN|aborted)",
     re.IGNORECASE,
 )
 
 
-def run(deck: str, keep: Path | None) -> tuple[str, dict[str, float]]:
-    with tempfile.TemporaryDirectory(prefix="opamp-dcop-") as scratch:
-        deckfile = Path(scratch) / "dc_op.spice"
-        deckfile.write_text(deck)
-        if keep is not None:
-            keep.write_text(deck)
-        proc = subprocess.run(
-            ["ngspice", "-b", str(deckfile)],
-            capture_output=True,
-            text=True,
-            timeout=180,
-            check=False,
-        )
-    log = proc.stdout + proc.stderr
+def parse_values(log: str) -> dict[str, float]:
+    """Every `name = number` line of the log, keyed by the lower-cased name."""
     values: dict[str, float] = {}
     for line in log.splitlines():
         m = VALUE_RE.match(line)
@@ -193,12 +218,76 @@ def run(deck: str, keep: Path | None) -> tuple[str, dict[str, float]]:
                 values[m.group(1).lower()] = float(m.group(2))
             except ValueError:
                 pass
-    return log, values
+    return values
+
+
+def parse_models(log: str) -> dict[str, str]:
+    """Model bin per device instance, from the `show ... : m` lines of `compose_deck`.
+
+    ngspice prints each `show` as a `device` row followed by a `model` row
+    naming the binned model the instance evaluated.
+    """
+    models: dict[str, str] = {}
+    inst: str | None = None
+    for line in log.splitlines():
+        m = SHOW_DEV_RE.match(line)
+        if m:
+            inst = m.group(1).lower()
+            continue
+        m = SHOW_MODEL_RE.match(line)
+        if m and inst is not None:
+            models[inst] = m.group(1)
+            inst = None
+    return models
+
+
+def run(deck: str, keep: Path | None = None, wnflag: bool = False) -> tuple[str, dict[str, float], dict[str, str]]:
+    """Run the deck in batch mode; return the log, its printed values and the model bins.
+
+    `wnflag=False` runs at ngspice defaults: `-n` skips every init file, and
+    the working directory and each directory of `INIT_FILE_DIRS` handed to
+    ngspice are scratch directories, so nothing the host keeps there reaches
+    the deck. `wnflag=True` is the same run without `-n`, with `set wnflag=1`
+    as the `.spiceinit` of that working directory; every other directory
+    ngspice searches for an init file is an empty scratch directory, so that
+    file is the one it sources.
+    """
+    with tempfile.TemporaryDirectory(prefix="opamp-dcop-") as scratch:
+        root = Path(scratch)
+        deckfile = root / "dc_op.spice"
+        deckfile.write_text(deck)
+        if keep is not None:
+            keep.write_text(deck)
+        workdir = root / "ngspice"
+        workdir.mkdir()
+        empty = root / "no-init-file"
+        empty.mkdir()
+        if wnflag:
+            (workdir / ".spiceinit").write_text("set wnflag=1\n")
+        env = dict(os.environ)
+        env.update({var: str(empty) for var in INIT_FILE_DIRS})
+        cmd = ["ngspice"] + ([] if wnflag else ["-n"]) + ["-b", str(deckfile)]
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            cwd=workdir,
+            env=env,
+            timeout=180,
+            check=False,
+        )
+    log = proc.stdout + proc.stderr
+    return log, parse_values(log), parse_models(log)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--deck", type=Path, help="also write the composed deck here")
+    ap.add_argument(
+        "--wnflag",
+        action="store_true",
+        help="bin the MOS models by W/nf (`set wnflag=1`) instead of by the total W",
+    )
     args = ap.parse_args()
 
     if not NETLIST.is_file():
@@ -210,11 +299,13 @@ def main() -> int:
 
     pdk = find_pdk()
     deck = compose_deck(pdk)
-    log, v = run(deck, args.deck)
+    log, v, models = run(deck, args.deck, wnflag=args.wnflag)
+    mode = "W/nf" if args.wnflag else "total W"
 
     print("gf180-opamp -- nominal DC operating point (design/opamp_two_stage.sch)")
     print(f"  PDK       : {pdk.variant} (open_pdks {pdk.version}, via {pdk.source})")
     print(f"  ngspice   : {ngspice_version()}")
+    print(f"  binning   : {BINNING_WNF if args.wnflag else BINNING_W}")
     print(f"  corner    : {' + '.join(CORNER_SECTIONS)}, T = {TEMP_C:g} C")
     print(
         f"  bias      : VDD = {VDD:g} V, VCM = {VCM:g} V, IBIAS = {IBIAS * 1e6:g} uA, "
@@ -273,6 +364,29 @@ def main() -> int:
             )
     print()
 
+    print(f"model bin per device, read back from ngspice (binning by {mode})")
+    cells = [f"{d.inst.upper()[1:]:<4s} {models.get(d.inst, 'not read back'):<13s}" for d in DEVICES]
+    for i in range(0, len(cells), 4):
+        print("  " + "".join(cells[i : i + 4]).rstrip())
+    print()
+
+    unread = [d.inst.upper()[1:] for d in DEVICES if d.inst not in models]
+    if unread:
+        failures.append("model bin not read back from ngspice for " + ", ".join(unread))
+    else:
+        for name, wide, mirror, mirror_name in BINNING_PAIRS:
+            if (models[wide] == models[mirror]) != args.wnflag:
+                if args.wnflag:
+                    failures.append(
+                        f"--wnflag did not reach ngspice: {name} evaluates {models[wide]}, "
+                        f"not the {models[mirror]} of {mirror_name}"
+                    )
+                else:
+                    failures.append(
+                        f"ngspice did not bin by total W: {name} evaluates the model of "
+                        f"{mirror_name} ({models[wide]})"
+                    )
+
     # Predicted small-signal figures from the operating point (no AC run --
     # these are the same gm/gds products design/opamp_sizing.md predicts from
     # the gm/ID record, recomputed here from the actual bias for comparison).
@@ -325,6 +439,14 @@ def main() -> int:
     print(
         f"  [{'ok' if all('systematic offset' not in f for f in failures) else 'FAIL'}]"
         " closed-loop output within 50 mV of the input common mode"
+    )
+    print(
+        f"  [{'ok' if all('did not' not in f and 'not read back' not in f for f in failures) else 'FAIL'}]"
+        f" binning by {mode} reached ngspice: "
+        + "; ".join(
+            f"{name} vs {mirror_name} {models.get(wide, '?')} / {models.get(mirror, '?')}"
+            for name, wide, mirror, mirror_name in BINNING_PAIRS
+        )
     )
     for n in notes:
         print(f"  [--] {n}")

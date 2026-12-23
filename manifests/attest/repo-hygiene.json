@@ -8,7 +8,7 @@
   "ci": {
     "keeps_valid": [
       "selftest.yml: harness/extraction unit tests, pinned tools and PDK, report and spec-citation checks",
-      "signoff.yml: characterization report + evidence sidecar freshness, integrator view, T1 attestation freshness, byte-reproducible klt signoff record"
+      "signoff.yml: characterization report + evidence sidecar freshness, integrator view, T1 attestation freshness (items 1, 2, 9, 10; layout and post-layout pins), byte-reproducible klt signoff record"
     ],
     "workflows": [
       {
@@ -16,7 +16,7 @@
         "path": ".github/workflows/selftest.yml"
       },
       {
-        "content_hash": "sha256:2d6a4b8ff683d466936ce2b120cb5eea5a2c583a84a7cf29c2f2c51ede292724",
+        "content_hash": "sha256:6cde8d6297ae4587932e7b06f5cfd981bd4858380725e9e5dbed49588484508f",
         "path": ".github/workflows/signoff.yml"
       }
     ]

@@ -19,6 +19,13 @@ copy:
      errors, envelope GDS sha equal)
   7. negative-control `klt lvs` (must trip) + results.json
 
+The full core (opamp_two_stage #241) is the third caller. It uses three
+optional inputs the sub-blocks do not: a block may carry an `orientation`
+(passed to gen-compose and recorded in results.json), `lvs_combine_devices`
+(default True) can turn finger folding off, and `on_verified(results)` runs
+after step 7, before results.json is written, for checks only that stage
+makes (ERC, the PDK's own decks).
+
 A stage tool supplies its declarative topology constants, three hooks
 (build_blocks, build_routed_request, build_neg_control) and the optional
 on_block_gen per-block generation check, plus the small per-stage knobs
@@ -38,6 +45,14 @@ legs, in the order the stage names or the placed request's own). The
 routing plan itself stays in the stage hook: layer assignments, lanes,
 waypoint math and the rounding of intermediate pin coordinates.
 
+The KLayout LVS request of step 6 comes from the pilot's own builder,
+pilot.lvs_request (issue #565), given the stage's declared pins and the deck
+options it extracted with; the comparison options stay with the caller
+(lvs_compare_parameters). The negative control is written and run from that
+request by the pilot's shared runner, pilot.run_neg_control (issue #569):
+a copy with only the reference netlist changed, so the layout, pins, deck
+and comparison options are the positive's own.
+
 Offline tests: layout/pilot/tools/test_pilot.py (stubbed klt, stubbed
 measure_bbox_um). Do not call directly -- a stage tool's regen.sh pins the
 tool environment and checks the tool/PDK identities before the tool is
@@ -52,15 +67,24 @@ import pilot
 DECK = "gf180mcu"
 
 
+#: gen-compose block orientation -> the (x, y) signs it applies about the
+#: block's own origin, before the placement offset translates it
+ORIENTATION_SIGNS = {"none": (1, 1), "mirror_x": (-1, 1), "mirror_y": (1, -1),
+                     "rotate_180": (-1, -1)}
+
+
 def placed_ports(placed, gen_reports):
     """(block id, port name) -> the port's (x, y) in composed coordinates:
-    each generator report's port translated by its block's placed offset."""
-    offsets = {b["id"]: b["offset_um"] for b in placed["blocks"]}
+    each generator report's port, oriented as its block was placed and then
+    translated by the block's placed offset."""
+    blocks = {b["id"]: b for b in placed["blocks"]}
     ports = {}
     for bid, rep in gen_reports.items():
+        offset = blocks[bid]["offset_um"]
+        sx, sy = ORIENTATION_SIGNS[blocks[bid].get("orientation", "none")]
         for p in rep["ports"]:
-            ports[(bid, p["name"])] = (p["x_um"] + offsets[bid]["x"],
-                                       p["y_um"] + offsets[bid]["y"])
+            ports[(bid, p["name"])] = (sx * p["x_um"] + offset["x"],
+                                       sy * p["y_um"] + offset["y"])
     return ports
 
 
@@ -99,7 +123,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
                        preflight_first_block=False, on_block_gen=None,
                        record_placed=False, net_plane=None,
                        extract_deck_options=(), extra_device_counts=None,
-                       lvs_compare_parameters=None):
+                       lvs_compare_parameters=None, lvs_combine_devices=True,
+                       on_verified=None):
     """Regenerate one composed-layout stage under `stage_dir` and return the
     results dict written to its results.json (see the module docstring for
     the seven steps and the hook contracts)."""
@@ -141,6 +166,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
         gen_reports[g["id"]] = rep
         entry = {"id": g["id"], "generator": g["generator"], "instances": g["instances"],
                  "params": g["params"], "bbox_um": rep["bbox_um"], "ports": len(rep["ports"])}
+        if "orientation" in g:
+            entry["orientation"] = g["orientation"]
         suffix = on_block_gen(g, rep, entry) if on_block_gen else ""
         results[blocks_key].append(entry)
         print("gen %-5s %-10s bbox %s%s" % (g["id"], g["generator"],
@@ -158,7 +185,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
     placed_req = {
         "schema": "klt.gen_compose.request/1",
         "pdk": {"variant": pilot.PDK},
-        "blocks": [{"id": g["id"], "generator_report": "%s.gen.json" % g["id"]}
+        "blocks": [dict({"id": g["id"], "generator_report": "%s.gen.json" % g["id"]},
+                        **{k: g[k] for k in ("orientation",) if k in g})
                    for g in blocks],
         "placement": placement,
         "connectivity": connectivity,
@@ -274,18 +302,11 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
     results["extract"] = {"status": ext.get("status"), "device_counts": ext.get("device_counts"),
                           "pins": got_pins}
 
-    layout = {"file": "../gds/%s.gds" % cell, "deck": DECK, "top": cell}
-    if extract_deck_options:
-        layout["deck_options"] = dict(o.split("=", 1) for o in extract_deck_options)
-    layout["declared_pins"] = list(interface_pins)
-    lvs_req = {
-        "schema": "klt.lvs.request/1", "engine": "klayout",
-        "layout": layout,
-        "reference": {"netlist": "../ref/%s.klt.spice" % cell, "top": cell,
-                      "form": "subckt-call"},
-        "options": {"combine_devices": True,
-                    "compare_parameters": lvs_compare_parameters},
-    }
+    lvs_req = pilot.lvs_request(
+        cell, "gds/%s.gds" % cell, "ref/%s.klt.spice" % cell,
+        {"combine_devices": lvs_combine_devices, "compare_parameters": lvs_compare_parameters},
+        deck_options=dict(o.split("=", 1) for o in extract_deck_options) or None,
+        declared_pins=interface_pins)
     with open(os.path.join(stage_dir, "evidence/%s.lvs.klt.request.json" % cell), "w") as f:
         json.dump(lvs_req, f, indent=2)
     lvs, rc = pilot.klt(["lvs", "evidence/%s.lvs.klt.request.json" % cell],
@@ -307,15 +328,8 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
 
     # --- 7. negative control: same GDS, one reference parameter wrong ----------
     nc_text, ctl_fields = build_neg_control(cards, true_ref)
-    stem = "%s.negctl-%s" % (cell, ctl_fields["altered_parameter"])
-    with open(os.path.join(stage_dir, "ref/%s.klt.spice" % stem), "w") as f:
-        f.write(nc_text)
-    nc_req = dict(lvs_req, reference=dict(lvs_req["reference"],
-                                          netlist="../ref/%s.klt.spice" % stem))
-    with open(os.path.join(stage_dir, "evidence/%s.lvs.klt.request.json" % stem), "w") as f:
-        json.dump(nc_req, f, indent=2)
-    ncenv, rc = pilot.klt(["lvs", "evidence/%s.lvs.klt.request.json" % stem],
-                          stage_dir, "evidence/%s.lvs.klt.json" % stem, ok_rc=(0, 3))
+    ncenv, rc, nc_ref, nc_req, nc_out = pilot.run_neg_control(
+        cell, ctl_fields["altered_parameter"], nc_text, lvs_req, stage_dir)
     cec = ncenv.get("category_error_counts") or {}
     ctl = dict(ctl_fields)
     ctl.update({
@@ -327,9 +341,7 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
         "layout_sha256_matches_positive":
             pilot.layout_sha256_matches(ncenv.get("environment") or {},
                                         lvs.get("environment") or {}),
-        "reference_netlist": "ref/%s.klt.spice" % stem,
-        "request": "evidence/%s.lvs.klt.request.json" % stem,
-        "evidence": "evidence/%s.lvs.klt.json" % stem})
+        "reference_netlist": nc_ref, "request": nc_req, "evidence": nc_out})
     ctl["tripped"] = pilot.control_tripped(ctl)
     results["negative_control"] = ctl
     if not ctl["tripped"]:
@@ -341,6 +353,10 @@ def run_stage_pipeline(stage_dir, cell, results_schema, instances, subnet_ports,
     print("negctl %s=%s: %s, device.property=%d, layout unchanged=%s"
           % (ctl["altered_parameter"], ctl["control_value"], ctl["status"],
              ctl["device_property_errors"], ctl["layout_sha256_matches_positive"]), flush=True)
+
+    # --- 8. the stage's own further checks on the same, now verified, GDS -----
+    if on_verified is not None:
+        on_verified(results)
 
     with open(os.path.join(stage_dir, "results.json"), "w") as f:
         json.dump(results, f, indent=2)

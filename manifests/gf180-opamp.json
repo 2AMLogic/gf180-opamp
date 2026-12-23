@@ -6,17 +6,121 @@
       "file": "manifests/attest/item-1.evidence.json"
     },
     "10": {
-      "content_hash": "sha256:93b6ba0ef51503bd80760b23f31683f7104ba7bddb1714b88ce6cfa6397a46b0",
+      "content_hash": "sha256:891bd86dafb1636c8daaae12ca6d95d0ac648cfdf03c9fb8023ecb5f670ab439",
       "file": "manifests/attest/item-10.evidence.json"
     },
+    "11": [
+      {
+        "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+        "file": "layout/opamp_two_stage/evidence/opamp_two_stage.erc-supply.klt.json"
+      },
+      {
+        "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+        "file": "layout/opamp_two_stage/evidence/opamp_two_stage.lvs.klt.json"
+      }
+    ],
+    "2": {
+      "content_hash": "sha256:96f250ac94aca08716f3811221ebbd05da11b3ce8679508f33e62a7952397305",
+      "file": "manifests/attest/item-2.evidence.json"
+    },
+    "3": {
+      "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+      "file": "layout/opamp_two_stage/evidence/opamp_two_stage.drc.klt.json"
+    },
+    "4": {
+      "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+      "file": "layout/opamp_two_stage/evidence/opamp_two_stage.lvs.klt.json"
+    },
+    "5": [
+      {
+        "content_hash": "sha256:c68b9c3fd6d0cbfd6bea70e0106b3e8f69d6613af28433ddf58cbad2202bdc0c",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/gain/klt-report.json",
+        "rows": [
+          "dc-gain",
+          "gbw",
+          "phase-margin"
+        ]
+      },
+      {
+        "content_hash": "sha256:a37a6ceca098d6926b3c37c86960b825c3f64e2a7aa3aa31ddea6eb6a26ab813",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/slew/klt-report.json",
+        "rows": [
+          "slew-rate"
+        ]
+      },
+      {
+        "content_hash": "sha256:d6a363aedc63a5b76eae2f032bdb1467ddfbf17e3e0b6a9f42a55737a78e7031",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/swing/klt-report.json",
+        "rows": [
+          "output-swing"
+        ]
+      },
+      {
+        "content_hash": "sha256:92187966f34e6087533f6908f70118ba91bb766b562773457c8e679265612765",
+        "file": "sim/signoff-item5/corners/20261223-124650-6997794/power/klt-report.json",
+        "rows": [
+          "quiescent-power"
+        ]
+      }
+    ],
+    "7": {
+      "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+      "file": "sim/post-layout/evidence/opamp_two_stage.pex.klt.json"
+    },
     "8": {
-      "content_hash": "sha256:1ef0e7d84323cd5e104b0c9f1d371f4779226f3d185186ddd82c80b78fe466a4",
+      "content_hash": "sha256:de8cc6cb977d2aa5d0fafe0f1310607aa6b2880e394f1d970ef280eac383274f",
       "file": "sim/reports/characterization-report.evidence.json"
     },
     "9": {
-      "content_hash": "sha256:75d8d4243f3a1951b6847e8e28b924b8f6c72a2bab2575bdb6dfbd401cb48789",
+      "content_hash": "sha256:0dc835fd22f7296878b7f04f5ffd1d44fab03dd7e2d4e30a3fb5c9e6ac5423f2",
       "file": "manifests/attest/item-9.evidence.json"
     }
   },
-  "kind": "analog"
+  "kind": "analog",
+  "spec_rows": {
+    "5": [
+      {
+        "id": "dc-gain"
+      },
+      {
+        "id": "gbw"
+      },
+      {
+        "id": "phase-margin"
+      },
+      {
+        "id": "slew-rate"
+      },
+      {
+        "gap": "no ratified integration band or bound (DR-0003 residual e1, #62)",
+        "id": "input-referred-noise"
+      },
+      {
+        "gap": "no ratified 3-sigma bound (DR-0003 residual e2, #62)",
+        "id": "input-referred-offset"
+      },
+      {
+        "gap": "bounds proposed in DR-0006, not ratified",
+        "id": "cmrr"
+      },
+      {
+        "gap": "bounds proposed in DR-0006, not ratified",
+        "id": "psrr"
+      },
+      {
+        "gap": "bound proposed in DR-0005, not ratified",
+        "id": "input-common-mode-range"
+      },
+      {
+        "id": "output-swing"
+      },
+      {
+        "id": "quiescent-power"
+      },
+      {
+        "gap": "no ratified area bound (DR-0003 residual e5)",
+        "id": "area"
+      }
+    ]
+  }
 }

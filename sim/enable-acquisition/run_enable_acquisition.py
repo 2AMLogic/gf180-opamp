@@ -135,8 +135,6 @@ CL_MARGIN_S = 2e-9
 
 Key = g.Key
 
-#: Traces retained (committed per point, gzip).
-TRACES = ("v(vdd)", "v(rb)", "v(ibias)", "v(vinp)", "v(vout)", "v(xdut.n1)", "v(xdut.n2)", "v(xdut.nz)", "v(xdut.tail)")
 REQUIRED = ("time", "v(vdd)", "v(rs)", "v(rb)", "v(ibias)", "v(vinp)", "v(vout)")
 DAT_COLS = ("time_s", "vdd_v", "rs", "rb", "ibias_v", "vinp_v", "vout_v", "n1_v", "n2_v", "nz_v", "tail_v")
 _RAW_ORDER = ("time", "v(vdd)", "v(rs)", "v(rb)", "v(ibias)", "v(vinp)", "v(vout)",

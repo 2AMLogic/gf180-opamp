@@ -5,10 +5,7 @@
     "normalised_sha256_prefix": "33b58dac62c747de"
   },
   "limitations": [
-    "cmrr-mc: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
-    "gain-gbw-pm-mc: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
-    "input-common-mode: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
-    "ngspice versions differ: ngspice 42 <- gain-gbw-pm-mc (local), psrr-mc (local); ngspice 46 <- cmrr (local), cmrr (klt engine), cmrr-mc (local), cmrr-mc (klt engine), gain-gbw-pm (local), gain-gbw-pm (klt engine), gain-gbw-pm-mc (klt engine), input-common-mode (local), input-common-mode (klt engine), noise (local), offset-mc (local), psrr (local), psrr (klt engine), psrr-mc (klt engine), slew-swing-power (local), slew-swing-power (klt engine)",
+    "ngspice versions differ: ngspice 42 <- cmrr (local), cmrr-mc (local), gain-gbw-pm (local), gain-gbw-pm-mc (local), noise (local), psrr (local), slew-swing-power (local); ngspice 46 <- cmrr (klt engine), cmrr-mc (klt engine), gain-gbw-pm (klt engine), gain-gbw-pm-mc (klt engine), input-common-mode (local), input-common-mode (klt engine), offset-mc (local), psrr (klt engine), psrr-mc (local), psrr-mc (klt engine), slew-swing-power (klt engine)",
     "coverage differs between sources (see each row's coverage; e.g. the CMRR mismatch Monte Carlo record is 5 corner points at 27 C / 3.30 V while the AC rows are full 45-point grids)",
     "supplementary gain-gbw-pm-passive-corners: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
     "supplementary gain-gbw-pm-passive-corners-full: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not",
@@ -16,16 +13,16 @@
     "supplementary slew-swing-power-passive-corners-full: measurement-configuration freshness unknown (this record predates measurement fingerprinting); DUT freshness is checked, bench/analysis freshness is not"
   ],
   "manifest_selection": {
-    "cmrr": "sim/cmrr/records/20261010-163601-0127eb7.md",
-    "cmrr-mc": "sim/cmrr-mc/records/20261010-202454-e4be1ac.md",
-    "gain-gbw-pm": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-    "gain-gbw-pm-mc": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-    "input-common-mode": "sim/input-common-mode/records/20261010-164310-0127eb7.md",
-    "noise": "sim/noise/records/20261010-163507-0127eb7.md",
-    "offset-mc": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
-    "psrr": "sim/psrr/records/20261010-163854-0127eb7.md",
-    "psrr-mc": "sim/psrr-mc/records/20261011-145434-286b06c.md",
-    "slew-swing-power": "sim/slew-swing-power/records/20261010-161852-0127eb7.md"
+    "cmrr": "sim/cmrr/records/20261018-215233-119ceb4.md",
+    "cmrr-mc": "sim/cmrr-mc/records/20261018-185100-2cee40d.md",
+    "gain-gbw-pm": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+    "gain-gbw-pm-mc": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+    "input-common-mode": "sim/input-common-mode/records/20261102-223808-79ec73a.md",
+    "noise": "sim/noise/records/20261018-215228-119ceb4.md",
+    "offset-mc": "sim/offset-mc/records/20261102-180605-ce516ce.md",
+    "psrr": "sim/psrr/records/20261018-215235-119ceb4.md",
+    "psrr-mc": "sim/psrr-mc/records/20261102-164715-66ddda7.md",
+    "slew-swing-power": "sim/slew-swing-power/records/20261018-215237-119ceb4.md"
   },
   "offset_drift": {
     "available": true,
@@ -34,49 +31,49 @@
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.315342,
+          "se_uv_per_c": 2.315357,
           "to_c": 125.0,
-          "uv_per_c": 1.778517
+          "uv_per_c": 1.781818
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.288939,
-          "uv_per_c": 2.126139
+          "se_uv_per_c": 2.288924,
+          "uv_per_c": 2.129484
         },
         "points": [
           {
-            "abs3_uv": 14630.970112,
-            "abs_mean_uv": 31.39987,
-            "mean_uv": 31.39987,
+            "abs3_uv": 14631.0,
+            "abs_mean_uv": 31.0,
+            "mean_uv": 31.0,
             "n": 300,
-            "se_mean_uv": 280.96886,
-            "sigma_uv": 4866.523414,
-            "systematic_fraction": 0.002146,
+            "se_mean_uv": 280.996376,
+            "sigma_uv": 4867.0,
+            "systematic_fraction": 0.002119,
             "temp_c": -40.0,
-            "three_sigma_uv": 14599.570243
+            "three_sigma_uv": 14600.0
           },
           {
-            "abs3_uv": 13363.30911,
-            "abs_mean_uv": 312.763054,
-            "mean_uv": -312.763054,
+            "abs3_uv": 13363.0,
+            "abs_mean_uv": 313.0,
+            "mean_uv": -313.0,
             "n": 300,
-            "se_mean_uv": 251.157876,
-            "sigma_uv": 4350.182019,
-            "systematic_fraction": 0.023405,
+            "se_mean_uv": 251.147367,
+            "sigma_uv": 4350.0,
+            "systematic_fraction": 0.023423,
             "temp_c": 27.0,
-            "three_sigma_uv": 13050.546057
+            "three_sigma_uv": 13051.0
           },
           {
-            "abs3_uv": 13775.219065,
-            "abs_mean_uv": 324.855192,
-            "mean_uv": 324.855192,
+            "abs3_uv": 13775.0,
+            "abs_mean_uv": 325.0,
+            "mean_uv": 325.0,
             "n": 300,
-            "se_mean_uv": 258.852373,
-            "sigma_uv": 4483.454624,
-            "systematic_fraction": 0.023583,
+            "se_mean_uv": 258.826126,
+            "sigma_uv": 4483.0,
+            "systematic_fraction": 0.023593,
             "temp_c": 125.0,
-            "three_sigma_uv": 13450.363872
+            "three_sigma_uv": 13450.0
           }
         ],
         "process": "typical",
@@ -84,83 +81,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.624782,
+            "se_uv_per_c": 5.624984,
             "to_c": 27.0,
-            "uv_per_c": -5.13676
+            "uv_per_c": -5.134328
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.680334,
+            "se_uv_per_c": 3.680067,
             "to_c": 125.0,
-            "uv_per_c": 6.506309
+            "uv_per_c": 6.510204
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.118694,
-          "max_uv": 4866.523414,
-          "min_uv": 4350.182019
+          "max_over_min": 1.118851,
+          "max_uv": 4867.0,
+          "min_uv": 4350.0
         },
         "vdd_v": "2.97",
         "worst_point": {
-          "abs3_uv": 14630.970112,
-          "abs_mean_uv": 31.39987,
-          "mean_uv": 31.39987,
+          "abs3_uv": 14631.0,
+          "abs_mean_uv": 31.0,
+          "mean_uv": 31.0,
           "n": 300,
-          "se_mean_uv": 280.96886,
-          "sigma_uv": 4866.523414,
-          "systematic_fraction": 0.002146,
+          "se_mean_uv": 280.996376,
+          "sigma_uv": 4867.0,
+          "systematic_fraction": 0.002119,
           "temp_c": -40.0,
-          "three_sigma_uv": 14599.570243
+          "three_sigma_uv": 14600.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.284284,
+          "se_uv_per_c": 2.284429,
           "to_c": 125.0,
-          "uv_per_c": 0.643406
+          "uv_per_c": 0.642424
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.288143,
-          "uv_per_c": 1.037058
+          "se_uv_per_c": 2.288275,
+          "uv_per_c": 1.036352
         },
         "points": [
           {
-            "abs3_uv": 13176.772156,
-            "abs_mean_uv": 137.153684,
-            "mean_uv": -137.153684,
+            "abs3_uv": 13177.0,
+            "abs_mean_uv": 137.0,
+            "mean_uv": -137.0,
             "n": 300,
-            "se_mean_uv": 250.947574,
-            "sigma_uv": 4346.53949,
-            "systematic_fraction": 0.010409,
+            "se_mean_uv": 250.974162,
+            "sigma_uv": 4347.0,
+            "systematic_fraction": 0.010397,
             "temp_c": -40.0,
-            "three_sigma_uv": 13039.618471
+            "three_sigma_uv": 13040.0
           },
           {
-            "abs3_uv": 15458.107674,
-            "abs_mean_uv": 618.719575,
-            "mean_uv": -618.719575,
+            "abs3_uv": 15458.0,
+            "abs_mean_uv": 619.0,
+            "mean_uv": -619.0,
             "n": 300,
-            "se_mean_uv": 285.584157,
-            "sigma_uv": 4946.4627,
-            "systematic_fraction": 0.040026,
+            "se_mean_uv": 285.557443,
+            "sigma_uv": 4946.0,
+            "systematic_fraction": 0.040044,
             "temp_c": 27.0,
-            "three_sigma_uv": 14839.388099
+            "three_sigma_uv": 14839.0
           },
           {
-            "abs3_uv": 14643.553915,
-            "abs_mean_uv": 30.991642,
-            "mean_uv": -30.991642,
+            "abs3_uv": 14644.0,
+            "abs_mean_uv": 31.0,
+            "mean_uv": -31.0,
             "n": 300,
-            "se_mean_uv": 281.218892,
-            "sigma_uv": 4870.854091,
-            "systematic_fraction": 0.002116,
+            "se_mean_uv": 281.227316,
+            "sigma_uv": 4871.0,
+            "systematic_fraction": 0.002117,
             "temp_c": 125.0,
-            "three_sigma_uv": 14612.562273
+            "three_sigma_uv": 14613.0
           }
         ],
         "process": "typical",
@@ -168,83 +165,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.674253,
+            "se_uv_per_c": 5.674216,
             "to_c": 27.0,
-            "uv_per_c": -7.187551
+            "uv_per_c": -7.19403
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 4.089818,
+            "se_uv_per_c": 4.089684,
             "to_c": 125.0,
-            "uv_per_c": 5.997224
+            "uv_per_c": 6.0
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.138023,
-          "max_uv": 4946.4627,
-          "min_uv": 4346.53949
+          "max_over_min": 1.137796,
+          "max_uv": 4946.0,
+          "min_uv": 4347.0
         },
         "vdd_v": "3.30",
         "worst_point": {
-          "abs3_uv": 15458.107674,
-          "abs_mean_uv": 618.719575,
-          "mean_uv": -618.719575,
+          "abs3_uv": 15458.0,
+          "abs_mean_uv": 619.0,
+          "mean_uv": -619.0,
           "n": 300,
-          "se_mean_uv": 285.584157,
-          "sigma_uv": 4946.4627,
-          "systematic_fraction": 0.040026,
+          "se_mean_uv": 285.557443,
+          "sigma_uv": 4946.0,
+          "systematic_fraction": 0.040044,
           "temp_c": 27.0,
-          "three_sigma_uv": 14839.388099
+          "three_sigma_uv": 14839.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.322318,
+          "se_uv_per_c": 2.322228,
           "to_c": 125.0,
-          "uv_per_c": 4.307074
+          "uv_per_c": 4.309091
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.313711,
-          "uv_per_c": 4.343119
+          "se_uv_per_c": 2.313628,
+          "uv_per_c": 4.344886
         },
         "points": [
           {
-            "abs3_uv": 13830.920358,
-            "abs_mean_uv": 17.964064,
-            "mean_uv": -17.964064,
+            "abs3_uv": 13831.0,
+            "abs_mean_uv": 18.0,
+            "mean_uv": -18.0,
             "n": 300,
-            "se_mean_uv": 265.830468,
-            "sigma_uv": 4604.318764,
-            "systematic_fraction": 0.001299,
+            "se_mean_uv": 265.812064,
+            "sigma_uv": 4604.0,
+            "systematic_fraction": 0.001301,
             "temp_c": -40.0,
-            "three_sigma_uv": 13812.956293
+            "three_sigma_uv": 13813.0
           },
           {
-            "abs3_uv": 13975.708513,
-            "abs_mean_uv": 222.567496,
-            "mean_uv": 222.567496,
+            "abs3_uv": 13976.0,
+            "abs_mean_uv": 223.0,
+            "mean_uv": 223.0,
             "n": 300,
-            "se_mean_uv": 264.679322,
-            "sigma_uv": 4584.380339,
-            "systematic_fraction": 0.015925,
+            "se_mean_uv": 264.657363,
+            "sigma_uv": 4584.0,
+            "systematic_fraction": 0.015956,
             "temp_c": 27.0,
-            "three_sigma_uv": 13753.141018
+            "three_sigma_uv": 13753.0
           },
           {
-            "abs3_uv": 15032.858895,
-            "abs_mean_uv": 692.703182,
-            "mean_uv": 692.703182,
+            "abs3_uv": 15033.0,
+            "abs_mean_uv": 693.0,
+            "mean_uv": 693.0,
             "n": 300,
-            "se_mean_uv": 275.976425,
-            "sigma_uv": 4780.051905,
-            "systematic_fraction": 0.046079,
+            "se_mean_uv": 275.973429,
+            "sigma_uv": 4780.0,
+            "systematic_fraction": 0.046099,
             "temp_c": 125.0,
-            "three_sigma_uv": 14340.155714
+            "three_sigma_uv": 14340.0
           }
         ],
         "process": "typical",
@@ -252,83 +249,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.598925,
+            "se_uv_per_c": 5.598499,
             "to_c": 27.0,
-            "uv_per_c": 3.590023
+            "uv_per_c": 3.597015
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.901886,
+            "se_uv_per_c": 3.901708,
             "to_c": 125.0,
-            "uv_per_c": 4.797303
+            "uv_per_c": 4.795918
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.042682,
-          "max_uv": 4780.051905,
-          "min_uv": 4584.380339
+          "max_over_min": 1.042757,
+          "max_uv": 4780.0,
+          "min_uv": 4584.0
         },
         "vdd_v": "3.63",
         "worst_point": {
-          "abs3_uv": 15032.858895,
-          "abs_mean_uv": 692.703182,
-          "mean_uv": 692.703182,
+          "abs3_uv": 15033.0,
+          "abs_mean_uv": 693.0,
+          "mean_uv": 693.0,
           "n": 300,
-          "se_mean_uv": 275.976425,
-          "sigma_uv": 4780.051905,
-          "systematic_fraction": 0.046079,
+          "se_mean_uv": 275.973429,
+          "sigma_uv": 4780.0,
+          "systematic_fraction": 0.046099,
           "temp_c": 125.0,
-          "three_sigma_uv": 14340.155714
+          "three_sigma_uv": 14340.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.236011,
+          "se_uv_per_c": 2.236026,
           "to_c": 125.0,
-          "uv_per_c": -2.270138
+          "uv_per_c": -2.266667
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.211706,
-          "uv_per_c": -1.87909
+          "se_uv_per_c": 2.211714,
+          "uv_per_c": -1.875672
         },
         "points": [
           {
-            "abs3_uv": 14346.912712,
-            "abs_mean_uv": 259.418559,
-            "mean_uv": 259.418559,
+            "abs3_uv": 14347.0,
+            "abs_mean_uv": 259.0,
+            "mean_uv": 259.0,
             "n": 300,
-            "se_mean_uv": 271.113951,
-            "sigma_uv": 4695.831384,
-            "systematic_fraction": 0.018082,
+            "se_mean_uv": 271.123686,
+            "sigma_uv": 4696.0,
+            "systematic_fraction": 0.018053,
             "temp_c": -40.0,
-            "three_sigma_uv": 14087.494153
+            "three_sigma_uv": 14087.0
           },
           {
-            "abs3_uv": 13787.258791,
-            "abs_mean_uv": 413.88421,
-            "mean_uv": -413.88421,
+            "abs3_uv": 13787.0,
+            "abs_mean_uv": 414.0,
+            "mean_uv": -414.0,
             "n": 300,
-            "se_mean_uv": 257.370714,
-            "sigma_uv": 4457.791527,
-            "systematic_fraction": 0.030019,
+            "se_mean_uv": 257.38275,
+            "sigma_uv": 4458.0,
+            "systematic_fraction": 0.030028,
             "temp_c": 27.0,
-            "three_sigma_uv": 13373.374581
+            "three_sigma_uv": 13373.0
           },
           {
-            "abs3_uv": 13117.507308,
-            "abs_mean_uv": 115.154203,
-            "mean_uv": -115.154203,
+            "abs3_uv": 13118.0,
+            "abs_mean_uv": 115.0,
+            "mean_uv": -115.0,
             "n": 300,
-            "se_mean_uv": 250.230402,
-            "sigma_uv": 4334.117702,
-            "systematic_fraction": 0.008779,
+            "se_mean_uv": 250.223607,
+            "sigma_uv": 4334.0,
+            "systematic_fraction": 0.008767,
             "temp_c": 125.0,
-            "three_sigma_uv": 13002.353105
+            "three_sigma_uv": 13002.0
           }
         ],
         "process": "ff",
@@ -336,83 +333,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.579424,
+            "se_uv_per_c": 5.579653,
             "to_c": 27.0,
-            "uv_per_c": -10.049295
+            "uv_per_c": -10.044776
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.662895,
+            "se_uv_per_c": 3.662935,
             "to_c": 125.0,
-            "uv_per_c": 3.048265
+            "uv_per_c": 3.05102
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.083457,
-          "max_uv": 4695.831384,
-          "min_uv": 4334.117702
+          "max_over_min": 1.083526,
+          "max_uv": 4696.0,
+          "min_uv": 4334.0
         },
         "vdd_v": "2.97",
         "worst_point": {
-          "abs3_uv": 14346.912712,
-          "abs_mean_uv": 259.418559,
-          "mean_uv": 259.418559,
+          "abs3_uv": 14347.0,
+          "abs_mean_uv": 259.0,
+          "mean_uv": 259.0,
           "n": 300,
-          "se_mean_uv": 271.113951,
-          "sigma_uv": 4695.831384,
-          "systematic_fraction": 0.018082,
+          "se_mean_uv": 271.123686,
+          "sigma_uv": 4696.0,
+          "systematic_fraction": 0.018053,
           "temp_c": -40.0,
-          "three_sigma_uv": 14087.494153
+          "three_sigma_uv": 14087.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.397683,
+          "se_uv_per_c": 2.397666,
           "to_c": 125.0,
-          "uv_per_c": 1.292688
+          "uv_per_c": 1.29697
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.37801,
-          "uv_per_c": 1.280086
+          "se_uv_per_c": 2.37799,
+          "uv_per_c": 1.284138
         },
         "points": [
           {
-            "abs3_uv": 14877.507509,
-            "abs_mean_uv": 84.575138,
-            "mean_uv": -84.575138,
+            "abs3_uv": 14878.0,
+            "abs_mean_uv": 85.0,
+            "mean_uv": -85.0,
             "n": 300,
-            "se_mean_uv": 284.690116,
-            "sigma_uv": 4930.977457,
-            "systematic_fraction": 0.005685,
+            "se_mean_uv": 284.691418,
+            "sigma_uv": 4931.0,
+            "systematic_fraction": 0.005713,
             "temp_c": -40.0,
-            "three_sigma_uv": 14792.932371
+            "three_sigma_uv": 14793.0
           },
           {
-            "abs3_uv": 14220.786108,
-            "abs_mean_uv": 18.831337,
-            "mean_uv": 18.831337,
+            "abs3_uv": 14221.0,
+            "abs_mean_uv": 19.0,
+            "mean_uv": 19.0,
             "n": 300,
-            "se_mean_uv": 273.316747,
-            "sigma_uv": 4733.984923,
-            "systematic_fraction": 0.001324,
+            "se_mean_uv": 273.317617,
+            "sigma_uv": 4734.0,
+            "systematic_fraction": 0.001336,
             "temp_c": 27.0,
-            "three_sigma_uv": 14201.95477
+            "three_sigma_uv": 14202.0
           },
           {
-            "abs3_uv": 14403.000251,
-            "abs_mean_uv": 128.71834,
-            "mean_uv": 128.71834,
+            "abs3_uv": 14403.0,
+            "abs_mean_uv": 129.0,
+            "mean_uv": 129.0,
             "n": 300,
-            "se_mean_uv": 274.708683,
-            "sigma_uv": 4758.09397,
-            "systematic_fraction": 0.008937,
+            "se_mean_uv": 274.703258,
+            "sigma_uv": 4758.0,
+            "systematic_fraction": 0.008956,
             "temp_c": 125.0,
-            "three_sigma_uv": 14274.281911
+            "three_sigma_uv": 14274.0
           }
         ],
         "process": "ff",
@@ -420,83 +417,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.890334,
+            "se_uv_per_c": 5.890357,
             "to_c": 27.0,
-            "uv_per_c": 1.54338
+            "uv_per_c": 1.552239
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.954222,
+            "se_uv_per_c": 3.954189,
             "to_c": 125.0,
-            "uv_per_c": 1.121296
+            "uv_per_c": 1.122449
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.041612,
-          "max_uv": 4930.977457,
-          "min_uv": 4733.984923
+          "max_over_min": 1.041614,
+          "max_uv": 4931.0,
+          "min_uv": 4734.0
         },
         "vdd_v": "3.30",
         "worst_point": {
-          "abs3_uv": 14877.507509,
-          "abs_mean_uv": 84.575138,
-          "mean_uv": -84.575138,
+          "abs3_uv": 14878.0,
+          "abs_mean_uv": 85.0,
+          "mean_uv": -85.0,
           "n": 300,
-          "se_mean_uv": 284.690116,
-          "sigma_uv": 4930.977457,
-          "systematic_fraction": 0.005685,
+          "se_mean_uv": 284.691418,
+          "sigma_uv": 4931.0,
+          "systematic_fraction": 0.005713,
           "temp_c": -40.0,
-          "three_sigma_uv": 14792.932371
+          "three_sigma_uv": 14793.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.391978,
+          "se_uv_per_c": 2.39184,
           "to_c": 125.0,
-          "uv_per_c": 2.051166
+          "uv_per_c": 2.048485
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.376374,
-          "uv_per_c": 1.989568
+          "se_uv_per_c": 2.376241,
+          "uv_per_c": 1.987148
         },
         "points": [
           {
-            "abs3_uv": 14569.59706,
-            "abs_mean_uv": 63.489591,
-            "mean_uv": -63.489591,
+            "abs3_uv": 14570.0,
+            "abs_mean_uv": 63.0,
+            "mean_uv": -63.0,
             "n": 300,
-            "se_mean_uv": 279.170168,
-            "sigma_uv": 4835.369156,
-            "systematic_fraction": 0.004358,
+            "se_mean_uv": 279.148855,
+            "sigma_uv": 4835.0,
+            "systematic_fraction": 0.004324,
             "temp_c": -40.0,
-            "three_sigma_uv": 14506.107469
+            "three_sigma_uv": 14506.0
           },
           {
-            "abs3_uv": 13375.507858,
-            "abs_mean_uv": 156.039006,
-            "mean_uv": 156.039006,
+            "abs3_uv": 13376.0,
+            "abs_mean_uv": 156.0,
+            "mean_uv": 156.0,
             "n": 300,
-            "se_mean_uv": 254.408797,
-            "sigma_uv": 4406.489618,
-            "systematic_fraction": 0.011666,
+            "se_mean_uv": 254.380529,
+            "sigma_uv": 4406.0,
+            "systematic_fraction": 0.011663,
             "temp_c": 27.0,
-            "three_sigma_uv": 13219.468853
+            "three_sigma_uv": 13219.0
           },
           {
-            "abs3_uv": 14771.515719,
-            "abs_mean_uv": 274.952793,
-            "mean_uv": 274.952793,
+            "abs3_uv": 14772.0,
+            "abs_mean_uv": 275.0,
+            "mean_uv": 275.0,
             "n": 300,
-            "se_mean_uv": 278.986484,
-            "sigma_uv": 4832.187642,
-            "systematic_fraction": 0.018614,
+            "se_mean_uv": 278.97565,
+            "sigma_uv": 4832.0,
+            "systematic_fraction": 0.018616,
             "temp_c": 125.0,
-            "three_sigma_uv": 14496.562926
+            "three_sigma_uv": 14497.0
           }
         ],
         "process": "ff",
@@ -504,83 +501,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.637363,
+            "se_uv_per_c": 5.636844,
             "to_c": 27.0,
-            "uv_per_c": 3.276546
+            "uv_per_c": 3.268657
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.852731,
+            "se_uv_per_c": 3.852455,
             "to_c": 125.0,
-            "uv_per_c": 1.213406
+            "uv_per_c": 1.214286
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.097329,
-          "max_uv": 4835.369156,
-          "min_uv": 4406.489618
+          "max_over_min": 1.097367,
+          "max_uv": 4835.0,
+          "min_uv": 4406.0
         },
         "vdd_v": "3.63",
         "worst_point": {
-          "abs3_uv": 14771.515719,
-          "abs_mean_uv": 274.952793,
-          "mean_uv": 274.952793,
+          "abs3_uv": 14772.0,
+          "abs_mean_uv": 275.0,
+          "mean_uv": 275.0,
           "n": 300,
-          "se_mean_uv": 278.986484,
-          "sigma_uv": 4832.187642,
-          "systematic_fraction": 0.018614,
+          "se_mean_uv": 278.97565,
+          "sigma_uv": 4832.0,
+          "systematic_fraction": 0.018616,
           "temp_c": 125.0,
-          "three_sigma_uv": 14496.562926
+          "three_sigma_uv": 14497.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.234742,
+          "se_uv_per_c": 2.234843,
           "to_c": 125.0,
-          "uv_per_c": -1.224672
+          "uv_per_c": -1.224242
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.227116,
-          "uv_per_c": -1.090692
+          "se_uv_per_c": 2.227198,
+          "uv_per_c": -1.089961
         },
         "points": [
           {
-            "abs3_uv": 13410.483012,
-            "abs_mean_uv": 109.9476,
-            "mean_uv": -109.9476,
+            "abs3_uv": 13410.0,
+            "abs_mean_uv": 110.0,
+            "mean_uv": -110.0,
             "n": 300,
-            "se_mean_uv": 255.968923,
-            "sigma_uv": 4433.511804,
-            "systematic_fraction": 0.008199,
+            "se_mean_uv": 255.997109,
+            "sigma_uv": 4434.0,
+            "systematic_fraction": 0.008203,
             "temp_c": -40.0,
-            "three_sigma_uv": 13300.535412
+            "three_sigma_uv": 13301.0
           },
           {
-            "abs3_uv": 14255.13043,
-            "abs_mean_uv": 370.573948,
-            "mean_uv": -370.573948,
+            "abs3_uv": 14255.0,
+            "abs_mean_uv": 371.0,
+            "mean_uv": -371.0,
             "n": 300,
-            "se_mean_uv": 267.208414,
-            "sigma_uv": 4628.185494,
-            "systematic_fraction": 0.025996,
+            "se_mean_uv": 267.197705,
+            "sigma_uv": 4628.0,
+            "systematic_fraction": 0.026026,
             "temp_c": 27.0,
-            "three_sigma_uv": 13884.556482
+            "three_sigma_uv": 13885.0
           },
           {
-            "abs3_uv": 14103.226036,
-            "abs_mean_uv": 312.018435,
-            "mean_uv": -312.018435,
+            "abs3_uv": 14103.0,
+            "abs_mean_uv": 312.0,
+            "mean_uv": -312.0,
             "n": 300,
-            "se_mean_uv": 265.411914,
-            "sigma_uv": 4597.0692,
-            "systematic_fraction": 0.022124,
+            "se_mean_uv": 265.407919,
+            "sigma_uv": 4597.0,
+            "systematic_fraction": 0.022123,
             "temp_c": 125.0,
-            "three_sigma_uv": 13791.207601
+            "three_sigma_uv": 13791.0
           }
         ],
         "process": "ss",
@@ -588,83 +585,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.5228,
+            "se_uv_per_c": 5.522976,
             "to_c": 27.0,
-            "uv_per_c": -3.889945
+            "uv_per_c": -3.895522
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.843077,
+            "se_uv_per_c": 3.842971,
             "to_c": 125.0,
-            "uv_per_c": 0.597505
+            "uv_per_c": 0.602041
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.04391,
-          "max_uv": 4628.185494,
-          "min_uv": 4433.511804
+          "max_over_min": 1.043753,
+          "max_uv": 4628.0,
+          "min_uv": 4434.0
         },
         "vdd_v": "2.97",
         "worst_point": {
-          "abs3_uv": 14255.13043,
-          "abs_mean_uv": 370.573948,
-          "mean_uv": -370.573948,
+          "abs3_uv": 14255.0,
+          "abs_mean_uv": 371.0,
+          "mean_uv": -371.0,
           "n": 300,
-          "se_mean_uv": 267.208414,
-          "sigma_uv": 4628.185494,
-          "systematic_fraction": 0.025996,
+          "se_mean_uv": 267.197705,
+          "sigma_uv": 4628.0,
+          "systematic_fraction": 0.026026,
           "temp_c": 27.0,
-          "three_sigma_uv": 13884.556482
+          "three_sigma_uv": 13885.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": true,
-          "se_uv_per_c": 2.224412,
+          "se_uv_per_c": 2.2246,
           "to_c": 125.0,
-          "uv_per_c": 6.055504
+          "uv_per_c": 6.060606
         },
         "drift_fit": {
           "points": 3,
           "resolved": true,
-          "se_uv_per_c": 2.205927,
-          "uv_per_c": 5.689427
+          "se_uv_per_c": 2.206108,
+          "uv_per_c": 5.694516
         },
         "points": [
           {
-            "abs3_uv": 14220.319852,
-            "abs_mean_uv": 448.64956,
-            "mean_uv": -448.64956,
+            "abs3_uv": 14220.0,
+            "abs_mean_uv": 449.0,
+            "mean_uv": -449.0,
             "n": 300,
-            "se_mean_uv": 265.035918,
-            "sigma_uv": 4590.556764,
-            "systematic_fraction": 0.03155,
+            "se_mean_uv": 265.061509,
+            "sigma_uv": 4591.0,
+            "systematic_fraction": 0.031575,
             "temp_c": -40.0,
-            "three_sigma_uv": 13771.670292
+            "three_sigma_uv": 13772.0
           },
           {
-            "abs3_uv": 14215.39992,
-            "abs_mean_uv": 444.990604,
-            "mean_uv": 444.990604,
+            "abs3_uv": 14215.0,
+            "abs_mean_uv": 445.0,
+            "mean_uv": 445.0,
             "n": 300,
-            "se_mean_uv": 265.011651,
-            "sigma_uv": 4590.136438,
-            "systematic_fraction": 0.031303,
+            "se_mean_uv": 265.003774,
+            "sigma_uv": 4590.0,
+            "systematic_fraction": 0.031305,
             "temp_c": 27.0,
-            "three_sigma_uv": 13770.409315
+            "three_sigma_uv": 13770.0
           },
           {
-            "abs3_uv": 13743.568367,
-            "abs_mean_uv": 550.508594,
-            "mean_uv": 550.508594,
+            "abs3_uv": 13744.0,
+            "abs_mean_uv": 551.0,
+            "mean_uv": 551.0,
             "n": 300,
-            "se_mean_uv": 253.900554,
-            "sigma_uv": 4397.686591,
-            "systematic_fraction": 0.040056,
+            "se_mean_uv": 253.918648,
+            "sigma_uv": 4398.0,
+            "systematic_fraction": 0.04009,
             "temp_c": 125.0,
-            "three_sigma_uv": 13193.059772
+            "three_sigma_uv": 13193.0
           }
         ],
         "process": "ss",
@@ -672,83 +669,83 @@
           {
             "from_c": -40.0,
             "resolved": true,
-            "se_uv_per_c": 5.594033,
+            "se_uv_per_c": 5.59422,
             "to_c": 27.0,
-            "uv_per_c": 13.337913
+            "uv_per_c": 13.343284
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.745005,
+            "se_uv_per_c": 3.745074,
             "to_c": 125.0,
-            "uv_per_c": 1.076714
+            "uv_per_c": 1.081633
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.043857,
-          "max_uv": 4590.556764,
-          "min_uv": 4397.686591
+          "max_over_min": 1.043884,
+          "max_uv": 4591.0,
+          "min_uv": 4398.0
         },
         "vdd_v": "3.30",
         "worst_point": {
-          "abs3_uv": 14220.319852,
-          "abs_mean_uv": 448.64956,
-          "mean_uv": -448.64956,
+          "abs3_uv": 14220.0,
+          "abs_mean_uv": 449.0,
+          "mean_uv": -449.0,
           "n": 300,
-          "se_mean_uv": 265.035918,
-          "sigma_uv": 4590.556764,
-          "systematic_fraction": 0.03155,
+          "se_mean_uv": 265.061509,
+          "sigma_uv": 4591.0,
+          "systematic_fraction": 0.031575,
           "temp_c": -40.0,
-          "three_sigma_uv": 13771.670292
+          "three_sigma_uv": 13772.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.234284,
+          "se_uv_per_c": 2.234315,
           "to_c": 125.0,
-          "uv_per_c": -2.079762
+          "uv_per_c": -2.078788
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.233704,
-          "uv_per_c": -1.828142
+          "se_uv_per_c": 2.233725,
+          "uv_per_c": -1.826904
         },
         "points": [
           {
-            "abs3_uv": 13216.089238,
-            "abs_mean_uv": 334.816707,
-            "mean_uv": 334.816707,
+            "abs3_uv": 13216.0,
+            "abs_mean_uv": 335.0,
+            "mean_uv": 335.0,
             "n": 300,
-            "se_mean_uv": 247.900205,
-            "sigma_uv": 4293.75751,
-            "systematic_fraction": 0.025334,
+            "se_mean_uv": 247.914206,
+            "sigma_uv": 4294.0,
+            "systematic_fraction": 0.025348,
             "temp_c": -40.0,
-            "three_sigma_uv": 12881.27253
+            "three_sigma_uv": 12881.0
           },
           {
-            "abs3_uv": 13150.478073,
-            "abs_mean_uv": 139.897001,
-            "mean_uv": -139.897001,
+            "abs3_uv": 13150.0,
+            "abs_mean_uv": 140.0,
+            "mean_uv": -140.0,
             "n": 300,
-            "se_mean_uv": 250.388749,
-            "sigma_uv": 4336.860357,
-            "systematic_fraction": 0.010638,
+            "se_mean_uv": 250.396812,
+            "sigma_uv": 4337.0,
+            "systematic_fraction": 0.010646,
             "temp_c": 27.0,
-            "three_sigma_uv": 13010.581072
+            "three_sigma_uv": 13011.0
           },
           {
-            "abs3_uv": 14186.64431,
-            "abs_mean_uv": 8.344103,
-            "mean_uv": -8.344103,
+            "abs3_uv": 14187.0,
+            "abs_mean_uv": 8.0,
+            "mean_uv": -8.0,
             "n": 300,
-            "se_mean_uv": 272.861515,
-            "sigma_uv": 4726.100069,
-            "systematic_fraction": 0.000588,
+            "se_mean_uv": 272.855737,
+            "sigma_uv": 4726.0,
+            "systematic_fraction": 0.000564,
             "temp_c": 125.0,
-            "three_sigma_uv": 14178.300206
+            "three_sigma_uv": 14178.0
           }
         ],
         "process": "ss",
@@ -756,83 +753,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.258924,
+            "se_uv_per_c": 5.259156,
             "to_c": 27.0,
-            "uv_per_c": -7.085279
+            "uv_per_c": -7.089552
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.778927,
+            "se_uv_per_c": 3.77894,
             "to_c": 125.0,
-            "uv_per_c": 1.342377
+            "uv_per_c": 1.346939
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.100691,
-          "max_uv": 4726.100069,
-          "min_uv": 4293.75751
+          "max_over_min": 1.100605,
+          "max_uv": 4726.0,
+          "min_uv": 4294.0
         },
         "vdd_v": "3.63",
         "worst_point": {
-          "abs3_uv": 14186.64431,
-          "abs_mean_uv": 8.344103,
-          "mean_uv": -8.344103,
+          "abs3_uv": 14187.0,
+          "abs_mean_uv": 8.0,
+          "mean_uv": -8.0,
           "n": 300,
-          "se_mean_uv": 272.861515,
-          "sigma_uv": 4726.100069,
-          "systematic_fraction": 0.000588,
+          "se_mean_uv": 272.855737,
+          "sigma_uv": 4726.0,
+          "systematic_fraction": 0.000564,
           "temp_c": 125.0,
-          "three_sigma_uv": 14178.300206
+          "three_sigma_uv": 14178.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.297651,
+          "se_uv_per_c": 2.297725,
           "to_c": 125.0,
-          "uv_per_c": -0.765226
+          "uv_per_c": -0.763636
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.294804,
-          "uv_per_c": -0.184548
+          "se_uv_per_c": 2.294889,
+          "uv_per_c": -0.183044
         },
         "points": [
           {
-            "abs3_uv": 13934.368691,
-            "abs_mean_uv": 497.138561,
-            "mean_uv": 497.138561,
+            "abs3_uv": 13934.0,
+            "abs_mean_uv": 497.0,
+            "mean_uv": 497.0,
             "n": 300,
-            "se_mean_uv": 258.599614,
-            "sigma_uv": 4479.07671,
-            "systematic_fraction": 0.035677,
+            "se_mean_uv": 258.595186,
+            "sigma_uv": 4479.0,
+            "systematic_fraction": 0.035668,
             "temp_c": -40.0,
-            "three_sigma_uv": 13437.230129
+            "three_sigma_uv": 13437.0
           },
           {
-            "abs3_uv": 14842.844402,
-            "abs_mean_uv": 328.081543,
-            "mean_uv": -328.081543,
+            "abs3_uv": 14843.0,
+            "abs_mean_uv": 328.0,
+            "mean_uv": -328.0,
             "n": 300,
-            "se_mean_uv": 279.336741,
-            "sigma_uv": 4838.254286,
-            "systematic_fraction": 0.022104,
+            "se_mean_uv": 279.32206,
+            "sigma_uv": 4838.0,
+            "systematic_fraction": 0.022098,
             "temp_c": 27.0,
-            "three_sigma_uv": 14514.762859
+            "three_sigma_uv": 14515.0
           },
           {
-            "abs3_uv": 14775.797921,
-            "abs_mean_uv": 370.87635,
-            "mean_uv": 370.87635,
+            "abs3_uv": 14776.0,
+            "abs_mean_uv": 371.0,
+            "mean_uv": 371.0,
             "n": 300,
-            "se_mean_uv": 277.222845,
-            "sigma_uv": 4801.640524,
-            "systematic_fraction": 0.0251,
+            "se_mean_uv": 277.243599,
+            "sigma_uv": 4802.0,
+            "systematic_fraction": 0.025108,
             "temp_c": 125.0,
-            "three_sigma_uv": 14404.921571
+            "three_sigma_uv": 14405.0
           }
         ],
         "process": "fs",
@@ -840,83 +837,83 @@
           {
             "from_c": -40.0,
             "resolved": true,
-            "se_uv_per_c": 5.681507,
+            "se_uv_per_c": 5.681301,
             "to_c": 27.0,
-            "uv_per_c": -12.316718
+            "uv_per_c": -12.313433
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 4.015815,
+            "se_uv_per_c": 4.015858,
             "to_c": 125.0,
-            "uv_per_c": 7.132223
+            "uv_per_c": 7.132653
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.08019,
-          "max_uv": 4838.254286,
-          "min_uv": 4479.07671
+          "max_over_min": 1.080152,
+          "max_uv": 4838.0,
+          "min_uv": 4479.0
         },
         "vdd_v": "2.97",
         "worst_point": {
-          "abs3_uv": 14842.844402,
-          "abs_mean_uv": 328.081543,
-          "mean_uv": -328.081543,
+          "abs3_uv": 14843.0,
+          "abs_mean_uv": 328.0,
+          "mean_uv": -328.0,
           "n": 300,
-          "se_mean_uv": 279.336741,
-          "sigma_uv": 4838.254286,
-          "systematic_fraction": 0.022104,
+          "se_mean_uv": 279.32206,
+          "sigma_uv": 4838.0,
+          "systematic_fraction": 0.022098,
           "temp_c": 27.0,
-          "three_sigma_uv": 14514.762859
+          "three_sigma_uv": 14515.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.190445,
+          "se_uv_per_c": 2.190422,
           "to_c": 125.0,
-          "uv_per_c": -0.006307
+          "uv_per_c": -0.006061
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.185353,
-          "uv_per_c": 0.247454
+          "se_uv_per_c": 2.185349,
+          "uv_per_c": 0.247979
         },
         "points": [
           {
-            "abs3_uv": 13265.747148,
-            "abs_mean_uv": 331.568733,
-            "mean_uv": 331.568733,
+            "abs3_uv": 13266.0,
+            "abs_mean_uv": 332.0,
+            "mean_uv": 332.0,
             "n": 300,
-            "se_mean_uv": 248.91838,
-            "sigma_uv": 4311.392805,
-            "systematic_fraction": 0.024994,
+            "se_mean_uv": 248.895701,
+            "sigma_uv": 4311.0,
+            "systematic_fraction": 0.025026,
             "temp_c": -40.0,
-            "three_sigma_uv": 12934.178415
+            "three_sigma_uv": 12934.0
           },
           {
-            "abs3_uv": 13883.160305,
-            "abs_mean_uv": 7.075852,
-            "mean_uv": -7.075852,
+            "abs3_uv": 13883.0,
+            "abs_mean_uv": 7.0,
+            "mean_uv": -7.0,
             "n": 300,
-            "se_mean_uv": 267.04537,
-            "sigma_uv": 4625.361485,
-            "systematic_fraction": 0.00051,
+            "se_mean_uv": 267.0245,
+            "sigma_uv": 4625.0,
+            "systematic_fraction": 0.000504,
             "temp_c": 27.0,
-            "three_sigma_uv": 13876.084454
+            "three_sigma_uv": 13876.0
           },
           {
-            "abs3_uv": 13946.678706,
-            "abs_mean_uv": 330.528149,
-            "mean_uv": 330.528149,
+            "abs3_uv": 13947.0,
+            "abs_mean_uv": 331.0,
+            "mean_uv": 331.0,
             "n": 300,
-            "se_mean_uv": 262.04294,
-            "sigma_uv": 4538.716852,
-            "systematic_fraction": 0.023699,
+            "se_mean_uv": 262.059287,
+            "sigma_uv": 4539.0,
+            "systematic_fraction": 0.023733,
             "temp_c": 125.0,
-            "three_sigma_uv": 13616.150557
+            "three_sigma_uv": 13616.0
           }
         ],
         "process": "fs",
@@ -924,83 +921,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.448755,
+            "se_uv_per_c": 5.448296,
             "to_c": 27.0,
-            "uv_per_c": -5.054397
+            "uv_per_c": -5.059701
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.817741,
+            "se_uv_per_c": 3.817706,
             "to_c": 125.0,
-            "uv_per_c": 3.444939
+            "uv_per_c": 3.44898
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.072823,
-          "max_uv": 4625.361485,
-          "min_uv": 4311.392805
+          "max_over_min": 1.072837,
+          "max_uv": 4625.0,
+          "min_uv": 4311.0
         },
         "vdd_v": "3.30",
         "worst_point": {
-          "abs3_uv": 13946.678706,
-          "abs_mean_uv": 330.528149,
-          "mean_uv": 330.528149,
+          "abs3_uv": 13947.0,
+          "abs_mean_uv": 331.0,
+          "mean_uv": 331.0,
           "n": 300,
-          "se_mean_uv": 262.04294,
-          "sigma_uv": 4538.716852,
-          "systematic_fraction": 0.023699,
+          "se_mean_uv": 262.059287,
+          "sigma_uv": 4539.0,
+          "systematic_fraction": 0.023733,
           "temp_c": 125.0,
-          "three_sigma_uv": 13616.150557
+          "three_sigma_uv": 13616.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.23961,
+          "se_uv_per_c": 2.239488,
           "to_c": 125.0,
-          "uv_per_c": 1.327235
+          "uv_per_c": 1.327273
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.222385,
-          "uv_per_c": 0.828321
+          "se_uv_per_c": 2.222279,
+          "uv_per_c": 0.828283
         },
         "points": [
           {
-            "abs3_uv": 14279.205448,
-            "abs_mean_uv": 477.716519,
-            "mean_uv": -477.716519,
+            "abs3_uv": 14279.0,
+            "abs_mean_uv": 478.0,
+            "mean_uv": -478.0,
             "n": 300,
-            "se_mean_uv": 265.609778,
-            "sigma_uv": 4600.49631,
-            "systematic_fraction": 0.033455,
+            "se_mean_uv": 265.581124,
+            "sigma_uv": 4600.0,
+            "systematic_fraction": 0.033476,
             "temp_c": -40.0,
-            "three_sigma_uv": 13801.488929
+            "three_sigma_uv": 13801.0
           },
           {
-            "abs3_uv": 14181.290714,
-            "abs_mean_uv": 276.179761,
-            "mean_uv": 276.179761,
+            "abs3_uv": 14181.0,
+            "abs_mean_uv": 276.0,
+            "mean_uv": 276.0,
             "n": 300,
-            "se_mean_uv": 267.603985,
-            "sigma_uv": 4635.036984,
-            "systematic_fraction": 0.019475,
+            "se_mean_uv": 267.60185,
+            "sigma_uv": 4635.0,
+            "systematic_fraction": 0.019463,
             "temp_c": 27.0,
-            "three_sigma_uv": 13905.110952
+            "three_sigma_uv": 13905.0
           },
           {
-            "abs3_uv": 13608.697263,
-            "abs_mean_uv": 258.722785,
-            "mean_uv": -258.722785,
+            "abs3_uv": 13609.0,
+            "abs_mean_uv": 259.0,
+            "mean_uv": -259.0,
             "n": 300,
-            "se_mean_uv": 256.920379,
-            "sigma_uv": 4449.991492,
-            "systematic_fraction": 0.019012,
+            "se_mean_uv": 256.92087,
+            "sigma_uv": 4450.0,
+            "systematic_fraction": 0.019032,
             "temp_c": 125.0,
-            "three_sigma_uv": 13349.974477
+            "three_sigma_uv": 13350.0
           }
         ],
         "process": "fs",
@@ -1008,83 +1005,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.627488,
+            "se_uv_per_c": 5.627164,
             "to_c": 27.0,
-            "uv_per_c": 11.252183
+            "uv_per_c": 11.253731
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.785425,
+            "se_uv_per_c": 3.785413,
             "to_c": 125.0,
-            "uv_per_c": -5.458189
+            "uv_per_c": -5.459184
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.041583,
-          "max_uv": 4635.036984,
-          "min_uv": 4449.991492
+          "max_over_min": 1.041573,
+          "max_uv": 4635.0,
+          "min_uv": 4450.0
         },
         "vdd_v": "3.63",
         "worst_point": {
-          "abs3_uv": 14279.205448,
-          "abs_mean_uv": 477.716519,
-          "mean_uv": -477.716519,
+          "abs3_uv": 14279.0,
+          "abs_mean_uv": 478.0,
+          "mean_uv": -478.0,
           "n": 300,
-          "se_mean_uv": 265.609778,
-          "sigma_uv": 4600.49631,
-          "systematic_fraction": 0.033455,
+          "se_mean_uv": 265.581124,
+          "sigma_uv": 4600.0,
+          "systematic_fraction": 0.033476,
           "temp_c": -40.0,
-          "three_sigma_uv": 13801.488929
+          "three_sigma_uv": 13801.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.280168,
+          "se_uv_per_c": 2.280252,
           "to_c": 125.0,
-          "uv_per_c": 2.982225
+          "uv_per_c": 2.981818
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.265759,
-          "uv_per_c": 2.950671
+          "se_uv_per_c": 2.26583,
+          "uv_per_c": 2.950143
         },
         "points": [
           {
-            "abs3_uv": 14068.831044,
-            "abs_mean_uv": 248.911053,
-            "mean_uv": -248.911053,
+            "abs3_uv": 14069.0,
+            "abs_mean_uv": 249.0,
+            "mean_uv": -249.0,
             "n": 300,
-            "se_mean_uv": 265.964484,
-            "sigma_uv": 4606.639997,
-            "systematic_fraction": 0.017692,
+            "se_mean_uv": 265.985269,
+            "sigma_uv": 4607.0,
+            "systematic_fraction": 0.017698,
             "temp_c": -40.0,
-            "three_sigma_uv": 13819.919991
+            "three_sigma_uv": 13820.0
           },
           {
-            "abs3_uv": 12865.594108,
-            "abs_mean_uv": 7.045652,
-            "mean_uv": -7.045652,
+            "abs3_uv": 12866.0,
+            "abs_mean_uv": 7.0,
+            "mean_uv": -7.0,
             "n": 300,
-            "se_mean_uv": 247.46288,
-            "sigma_uv": 4286.182818,
-            "systematic_fraction": 0.000548,
+            "se_mean_uv": 247.452325,
+            "sigma_uv": 4286.0,
+            "systematic_fraction": 0.000544,
             "temp_c": 27.0,
-            "three_sigma_uv": 12858.548455
+            "three_sigma_uv": 12859.0
           },
           {
-            "abs3_uv": 14070.21285,
-            "abs_mean_uv": 243.156134,
-            "mean_uv": 243.156134,
+            "abs3_uv": 14070.0,
+            "abs_mean_uv": 243.0,
+            "mean_uv": 243.0,
             "n": 300,
-            "se_mean_uv": 266.101831,
-            "sigma_uv": 4609.018905,
-            "systematic_fraction": 0.017282,
+            "se_mean_uv": 266.100739,
+            "sigma_uv": 4609.0,
+            "systematic_fraction": 0.017271,
             "temp_c": 125.0,
-            "three_sigma_uv": 13827.056716
+            "three_sigma_uv": 13827.0
           }
         ],
         "process": "sf",
@@ -1092,83 +1089,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.422143,
+            "se_uv_per_c": 5.422263,
             "to_c": 27.0,
-            "uv_per_c": 3.609931
+            "uv_per_c": 3.61194
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.708002,
+            "se_uv_per_c": 3.70792,
             "to_c": 125.0,
-            "uv_per_c": 2.553079
+            "uv_per_c": 2.55102
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.07532,
-          "max_uv": 4609.018905,
-          "min_uv": 4286.182818
+          "max_over_min": 1.075362,
+          "max_uv": 4609.0,
+          "min_uv": 4286.0
         },
         "vdd_v": "2.97",
         "worst_point": {
-          "abs3_uv": 14070.21285,
-          "abs_mean_uv": 243.156134,
-          "mean_uv": 243.156134,
+          "abs3_uv": 14070.0,
+          "abs_mean_uv": 243.0,
+          "mean_uv": 243.0,
           "n": 300,
-          "se_mean_uv": 266.101831,
-          "sigma_uv": 4609.018905,
-          "systematic_fraction": 0.017282,
+          "se_mean_uv": 266.100739,
+          "sigma_uv": 4609.0,
+          "systematic_fraction": 0.017271,
           "temp_c": 125.0,
-          "three_sigma_uv": 13827.056716
+          "three_sigma_uv": 13827.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.157271,
+          "se_uv_per_c": 2.15708,
           "to_c": 125.0,
-          "uv_per_c": -0.842051
+          "uv_per_c": -0.842424
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
-          "se_uv_per_c": 2.147307,
-          "uv_per_c": -0.436989
+          "se_uv_per_c": 2.147112,
+          "uv_per_c": -0.436856
         },
         "points": [
           {
-            "abs3_uv": 13217.66392,
-            "abs_mean_uv": 223.783612,
-            "mean_uv": 223.783612,
+            "abs3_uv": 13218.0,
+            "abs_mean_uv": 224.0,
+            "mean_uv": 224.0,
             "n": 300,
-            "se_mean_uv": 250.067343,
-            "sigma_uv": 4331.293436,
-            "systematic_fraction": 0.016931,
+            "se_mean_uv": 250.050402,
+            "sigma_uv": 4331.0,
+            "systematic_fraction": 0.016947,
             "temp_c": -40.0,
-            "three_sigma_uv": 12993.880308
+            "three_sigma_uv": 12994.0
           },
           {
-            "abs3_uv": 14145.862109,
-            "abs_mean_uv": 372.517008,
-            "mean_uv": -372.517008,
+            "abs3_uv": 14146.0,
+            "abs_mean_uv": 373.0,
+            "mean_uv": -373.0,
             "n": 300,
-            "se_mean_uv": 265.06815,
-            "sigma_uv": 4591.115034,
-            "systematic_fraction": 0.026334,
+            "se_mean_uv": 265.061509,
+            "sigma_uv": 4591.0,
+            "systematic_fraction": 0.026368,
             "temp_c": 27.0,
-            "three_sigma_uv": 13773.345101
+            "three_sigma_uv": 13773.0
           },
           {
-            "abs3_uv": 13247.280942,
-            "abs_mean_uv": 84.84512,
-            "mean_uv": 84.84512,
+            "abs3_uv": 13247.0,
+            "abs_mean_uv": 85.0,
+            "mean_uv": 85.0,
             "n": 300,
-            "se_mean_uv": 253.311195,
-            "sigma_uv": 4387.478607,
-            "systematic_fraction": 0.006405,
+            "se_mean_uv": 253.283563,
+            "sigma_uv": 4387.0,
+            "systematic_fraction": 0.006417,
             "temp_c": 125.0,
-            "three_sigma_uv": 13162.435822
+            "three_sigma_uv": 13162.0
           }
         ],
         "process": "sf",
@@ -1176,83 +1173,83 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.438958,
+            "se_uv_per_c": 5.438713,
             "to_c": 27.0,
-            "uv_per_c": -8.900009
+            "uv_per_c": -8.910448
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 3.741263,
+            "se_uv_per_c": 3.74102,
             "to_c": 125.0,
-            "uv_per_c": 4.66696
+            "uv_per_c": 4.673469
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.059987,
-          "max_uv": 4591.115034,
-          "min_uv": 4331.293436
+          "max_over_min": 1.060032,
+          "max_uv": 4591.0,
+          "min_uv": 4331.0
         },
         "vdd_v": "3.30",
         "worst_point": {
-          "abs3_uv": 14145.862109,
-          "abs_mean_uv": 372.517008,
-          "mean_uv": -372.517008,
+          "abs3_uv": 14146.0,
+          "abs_mean_uv": 373.0,
+          "mean_uv": -373.0,
           "n": 300,
-          "se_mean_uv": 265.06815,
-          "sigma_uv": 4591.115034,
-          "systematic_fraction": 0.026334,
+          "se_mean_uv": 265.061509,
+          "sigma_uv": 4591.0,
+          "systematic_fraction": 0.026368,
           "temp_c": 27.0,
-          "three_sigma_uv": 13773.345101
+          "three_sigma_uv": 13773.0
         }
       },
       {
         "drift_end_to_end": {
           "from_c": -40.0,
           "resolved": false,
-          "se_uv_per_c": 2.345012,
+          "se_uv_per_c": 2.345014,
           "to_c": 125.0,
-          "uv_per_c": -0.299331
+          "uv_per_c": -0.30303
         },
         "drift_fit": {
           "points": 3,
           "resolved": false,
           "se_uv_per_c": 2.344455,
-          "uv_per_c": -0.287059
+          "uv_per_c": -0.290503
         },
         "points": [
           {
-            "abs3_uv": 13770.380328,
-            "abs_mean_uv": 177.494053,
-            "mean_uv": -177.494053,
+            "abs3_uv": 13770.0,
+            "abs_mean_uv": 177.0,
+            "mean_uv": -177.0,
             "n": 300,
-            "se_mean_uv": 261.595218,
-            "sigma_uv": 4530.962092,
-            "systematic_fraction": 0.01289,
+            "se_mean_uv": 261.597407,
+            "sigma_uv": 4531.0,
+            "systematic_fraction": 0.012854,
             "temp_c": -40.0,
-            "three_sigma_uv": 13592.886275
+            "three_sigma_uv": 13593.0
           },
           {
-            "abs3_uv": 15024.809156,
-            "abs_mean_uv": 213.905154,
-            "mean_uv": -213.905154,
+            "abs3_uv": 15025.0,
+            "abs_mean_uv": 214.0,
+            "mean_uv": -214.0,
             "n": 300,
-            "se_mean_uv": 285.03598,
-            "sigma_uv": 4936.968,
-            "systematic_fraction": 0.014237,
+            "se_mean_uv": 285.037828,
+            "sigma_uv": 4937.0,
+            "systematic_fraction": 0.014243,
             "temp_c": 27.0,
-            "three_sigma_uv": 14810.904001
+            "three_sigma_uv": 14811.0
           },
           {
-            "abs3_uv": 15040.966689,
-            "abs_mean_uv": 226.883657,
-            "mean_uv": -226.883657,
+            "abs3_uv": 15041.0,
+            "abs_mean_uv": 227.0,
+            "mean_uv": -227.0,
             "n": 300,
-            "se_mean_uv": 285.097161,
-            "sigma_uv": 4938.027677,
-            "systematic_fraction": 0.015084,
+            "se_mean_uv": 285.095563,
+            "sigma_uv": 4938.0,
+            "systematic_fraction": 0.015092,
             "temp_c": 125.0,
-            "three_sigma_uv": 14814.083032
+            "three_sigma_uv": 14814.0
           }
         ],
         "process": "sf",
@@ -1260,49 +1257,54 @@
           {
             "from_c": -40.0,
             "resolved": false,
-            "se_uv_per_c": 5.774356,
+            "se_uv_per_c": 5.774398,
             "to_c": 27.0,
-            "uv_per_c": -0.543449
+            "uv_per_c": -0.552239
           },
           {
             "from_c": 27.0,
             "resolved": false,
-            "se_uv_per_c": 4.113725,
+            "se_uv_per_c": 4.113726,
             "to_c": 125.0,
-            "uv_per_c": -0.132434
+            "uv_per_c": -0.132653
           }
         ],
         "sigma_vs_t": {
-          "max_over_min": 1.089841,
-          "max_uv": 4938.027677,
-          "min_uv": 4530.962092
+          "max_over_min": 1.089826,
+          "max_uv": 4938.0,
+          "min_uv": 4531.0
         },
         "vdd_v": "3.63",
         "worst_point": {
-          "abs3_uv": 15040.966689,
-          "abs_mean_uv": 226.883657,
-          "mean_uv": -226.883657,
+          "abs3_uv": 15041.0,
+          "abs_mean_uv": 227.0,
+          "mean_uv": -227.0,
           "n": 300,
-          "se_mean_uv": 285.097161,
-          "sigma_uv": 4938.027677,
-          "systematic_fraction": 0.015084,
+          "se_mean_uv": 285.095563,
+          "sigma_uv": 4938.0,
+          "systematic_fraction": 0.015092,
           "temp_c": 125.0,
-          "three_sigma_uv": 14814.083032
+          "three_sigma_uv": 14814.0
         }
       }
     ],
-    "input": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv",
+    "input": "sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv",
+    "input_pin": {
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv"
+    },
     "input_sha256": "67932852d4984cf5c5ce5672b6ceb00d02f71f643852609fa546ccf5d4f72ea4",
     "limitations": [
       "3 temperatures (-40, 27, 125 C) only: the drift is a two-segment description of the measured points, not a fitted law; nothing is extrapolated below the lowest or above the highest temperature, and curvature inside a segment is not resolved",
       "each mean has standard error sigma/sqrt(N) with N=300; a drift is called resolved only when |drift| > 2 of its own standard errors (points treated as independent), otherwise it is unresolved and its value is a noisy estimate, not a measurement",
       "15 corner/supply groups are examined at the 2-standard-error threshold, so a few chance 'resolved' flags are expected even for zero true drift; one flag is not by itself a trend",
       "the systematic part |mean| of a point still contains its own sampling error (standard error sigma/sqrt(N)); it is not a pure process-systematic offset",
-      "evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision"
+      "evidence only: no verdict, no bound proposed; the offset bound is the spec issue #62 decision",
+      "this view uses the record's per-point table at its 0.001 mV display precision. The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record."
     ],
     "n_per_point": 300,
-    "record": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
-    "record_sha256": "6d7f3da43d4c3c7a363d95931c52bf4b46b63635c6eb64dc9792cf7dfebec817",
+    "record": "sim/offset-mc/records/20261102-180605-ce516ce.md",
+    "record_sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef",
     "resolution_threshold_se": 2.0,
     "seed_independence": "independent",
     "temps_c": [
@@ -1312,19 +1314,67 @@
     ],
     "units": "uV for offsets, uV/C for drifts",
     "worst_overall": {
-      "abs3_uv": 15458.107674,
-      "abs_mean_uv": 618.719575,
-      "mean_uv": -618.719575,
+      "abs3_uv": 15458.0,
+      "abs_mean_uv": 619.0,
+      "mean_uv": -619.0,
       "n": 300,
       "process": "typical",
-      "se_mean_uv": 285.584157,
-      "sigma_uv": 4946.4627,
-      "systematic_fraction": 0.040026,
+      "se_mean_uv": 285.557443,
+      "sigma_uv": 4946.0,
+      "systematic_fraction": 0.040044,
       "temp_c": 27.0,
-      "three_sigma_uv": 14839.388099,
+      "three_sigma_uv": 14839.0,
       "vdd_v": "3.30"
     }
   },
+  "retained_evidence": [
+    {
+      "path": "sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv",
+      "pinned_by": "committed bytes",
+      "sha256": "b3dda575ae07715ae0ecd48ba3d434e0ed904ce3020a37360b7736dba58cc378"
+    },
+    {
+      "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+      "pinned_by": "committed bytes",
+      "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
+    },
+    {
+      "path": "sim/input-common-mode/corners/20261102-223808-79ec73a/samples.csv",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv",
+      "sha256": "671389fea0d5528e8c3f2f9decbc70868e3bdedd5ea746fcb22e64e744b7d313"
+    },
+    {
+      "path": "sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv",
+      "sha256": "67932852d4984cf5c5ce5672b6ceb00d02f71f643852609fa546ccf5d4f72ea4"
+    },
+    {
+      "path": "sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
+      "sha256": "c0f3ec852f87226b91224b5cc00cddee1dc5dbd3ae2556236b5fe451ac4e86b4"
+    },
+    {
+      "path": "sim/psrr/corners/20261018-220353-119ceb4",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/psrr/corners/20261018-152838-0579f26",
+      "sha256": "a55fc4104d983a7c024483d33e40357bed02be44845ea02ecb5e9be045907cbf"
+    },
+    {
+      "manifest": "manifests/artifacts/psrr-20261018-220353-119ceb4.manifest.json",
+      "path": "sim/psrr/corners/20261018-220353-119ceb4/partitions.json",
+      "pinned_by": "artifact manifest",
+      "sha256": "e294782624b2bd147c2b53dcda0f76f91c54c08e10dcf3e68064711288aba03a"
+    },
+    {
+      "path": "sim/step-response/corners/20261018-220328-119ceb4",
+      "pinned_by": "tracked byte-identical copy",
+      "read_from": "sim/step-response/corners/20261018-030154-517c6bb",
+      "sha256": "7da7a3e6e955d0c7e6d8e775e6c8784f2e83f1dc526e74e8f816189250c4b033"
+    }
+  ],
   "rows": [
     {
       "bound_open": false,
@@ -1437,7 +1487,7 @@
         {
           "corner": null,
           "label": "mismatch per-corner statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv, sha256 e1703707191c3bcb)"
+          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv, sha256 e1703707191c3bcb)"
         }
       ],
       "gain_gbw_pm_mc": {
@@ -1448,8 +1498,9 @@
           "pm": ">= 60.00 deg"
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+          "status": "current",
+          "version": 1
         },
         "per_corner": {
           "ff / 27 C / 3.30 V": {
@@ -1645,16 +1696,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+          "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
         },
         "source": {
           "experiment": "gain-gbw-pm-mc",
-          "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-          "record_id": "20261011-072005-9c9b0f1",
-          "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+          "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+          "record_id": "20261018-200352-119ceb4",
+          "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
         }
       },
       "key": "gain",
@@ -1662,25 +1714,24 @@
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "provisional gain/GBW/PM records are superseded by this one and are not used as evidence",
-        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261011-072005-9c9b0f1): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261018-200352-119ceb4): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only; the deterministic gain/GBW/PM record covers the full T x VDD grid (matched devices)",
         "typical passives only (res_typical, mimcap_typical): no passive-corner axis and no passive mismatch",
         "MOS mismatch only (sw_stat_mismatch = 1); resistor and capacitor mismatch not modelled",
         "mean - 3 sigma is a descriptive figure from N = 300 per corner (sample sigma, ddof = 1): not a tail estimate and not a yield claim",
         "N = 300 with zero observed failures does not establish yield: T1 signoff item 6 accepts only yield envelopes and stays unmet",
         "mismatch Monte Carlo of the three AC rows; the ratified bounds are graded by the deterministic record, and no bound is proposed or relaxed here",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's",
-        "supplementary side study `sim/gain-gbw-pm/records/20261010-161720-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation",
-        "supplementary side study `sim/gain-gbw-pm/records/20261011-042113-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation"
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220333-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation",
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220338-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product): the study measures PM and GBW only (no DC-gain column): no gain observation"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Open-loop DC gain",
       "source": {
         "experiment": "gain-gbw-pm",
-        "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-        "record_id": "20261010-161514-0127eb7",
-        "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+        "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+        "record_id": "20261018-215225-119ceb4",
+        "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
       },
       "spec_bound": "≥ 60 dB",
       "status": "measured-verdict",
@@ -1794,7 +1845,7 @@
         {
           "corner": null,
           "label": "mismatch per-corner statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv, sha256 e1703707191c3bcb)"
+          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv, sha256 e1703707191c3bcb)"
         }
       ],
       "gain_gbw_pm_mc": {
@@ -1805,8 +1856,9 @@
           "pm": ">= 60.00 deg"
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+          "status": "current",
+          "version": 1
         },
         "per_corner": {
           "ff / 27 C / 3.30 V": {
@@ -2002,16 +2054,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+          "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
         },
         "source": {
           "experiment": "gain-gbw-pm-mc",
-          "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-          "record_id": "20261011-072005-9c9b0f1",
-          "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+          "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+          "record_id": "20261018-200352-119ceb4",
+          "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
         }
       },
       "key": "gbw",
@@ -2019,25 +2072,24 @@
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "provisional gain/GBW/PM records are superseded by this one and are not used as evidence",
-        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261011-072005-9c9b0f1): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261018-200352-119ceb4): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only; the deterministic gain/GBW/PM record covers the full T x VDD grid (matched devices)",
         "typical passives only (res_typical, mimcap_typical): no passive-corner axis and no passive mismatch",
         "MOS mismatch only (sw_stat_mismatch = 1); resistor and capacitor mismatch not modelled",
         "mean - 3 sigma is a descriptive figure from N = 300 per corner (sample sigma, ddof = 1): not a tail estimate and not a yield claim",
         "N = 300 with zero observed failures does not establish yield: T1 signoff item 6 accepts only yield envelopes and stays unmet",
         "mismatch Monte Carlo of the three AC rows; the ratified bounds are graded by the deterministic record, and no bound is proposed or relaxed here",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's",
-        "supplementary side study `sim/gain-gbw-pm/records/20261010-161720-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures GBW >= 10 MHz: 27/27 cells pass, 0 fail; range 10.726 .. 19.095 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst",
-        "supplementary side study `sim/gain-gbw-pm/records/20261011-042113-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures GBW >= 10 MHz: 405/405 cells pass, 0 fail; range 10.726 .. 30.351 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst"
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220333-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures GBW >= 10 MHz: 27/27 cells pass, 0 fail; range 10.726 .. 19.095 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst",
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220338-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures GBW >= 10 MHz: 405/405 cells pass, 0 fail; range 10.726 .. 30.351 MHz; worst 10.726 MHz at ss / 125 C / 2.97 V, RZ best, CC worst"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "GBW",
       "source": {
         "experiment": "gain-gbw-pm",
-        "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-        "record_id": "20261010-161514-0127eb7",
-        "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+        "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+        "record_id": "20261018-215225-119ceb4",
+        "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
       },
       "spec_bound": "≥ 10 MHz",
       "status": "measured-verdict",
@@ -2151,7 +2203,7 @@
         {
           "corner": null,
           "label": "mismatch per-corner statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv, sha256 e1703707191c3bcb)"
+          "value": "1500 samples at 5 corners agree with the record (sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv, sha256 e1703707191c3bcb)"
         }
       ],
       "gain_gbw_pm_mc": {
@@ -2162,8 +2214,9 @@
           "pm": ">= 60.00 deg"
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+          "status": "current",
+          "version": 1
         },
         "per_corner": {
           "ff / 27 C / 3.30 V": {
@@ -2359,16 +2412,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+          "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
         },
         "source": {
           "experiment": "gain-gbw-pm-mc",
-          "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
-          "record_id": "20261011-072005-9c9b0f1",
-          "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+          "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
+          "record_id": "20261018-200352-119ceb4",
+          "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
         }
       },
       "key": "pm",
@@ -2376,25 +2430,24 @@
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "provisional gain/GBW/PM records are superseded by this one and are not used as evidence",
-        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261011-072005-9c9b0f1): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected gain/GBW/PM mismatch Monte Carlo record (20261018-200352-119ceb4): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the deterministic PVT figures: the deterministic record grades the ratified bound over its matched-device PVT grid, the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only; the deterministic gain/GBW/PM record covers the full T x VDD grid (matched devices)",
         "typical passives only (res_typical, mimcap_typical): no passive-corner axis and no passive mismatch",
         "MOS mismatch only (sw_stat_mismatch = 1); resistor and capacitor mismatch not modelled",
         "mean - 3 sigma is a descriptive figure from N = 300 per corner (sample sigma, ddof = 1): not a tail estimate and not a yield claim",
         "N = 300 with zero observed failures does not establish yield: T1 signoff item 6 accepts only yield envelopes and stays unmet",
         "mismatch Monte Carlo of the three AC rows; the ratified bounds are graded by the deterministic record, and no bound is proposed or relaxed here",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's",
-        "supplementary side study `sim/gain-gbw-pm/records/20261010-161720-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Phase margin >= 60 deg: 27/27 cells pass, 0 fail; range 64.47 .. 84.93 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best",
-        "supplementary side study `sim/gain-gbw-pm/records/20261011-042113-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Phase margin >= 60 deg: 405/405 cells pass, 0 fail; range 64.47 .. 86.41 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best"
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220333-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Phase margin >= 60 deg: 27/27 cells pass, 0 fail; range 64.47 .. 84.93 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best",
+        "supplementary side study `sim/gain-gbw-pm/records/20261018-220338-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Phase margin >= 60 deg: 405/405 cells pass, 0 fail; range 64.47 .. 86.41 deg; worst 64.47 deg at fs / 125 C / 2.97 V, RZ best, CC best"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Phase margin",
       "source": {
         "experiment": "gain-gbw-pm",
-        "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
-        "record_id": "20261010-161514-0127eb7",
-        "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+        "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
+        "record_id": "20261018-215225-119ceb4",
+        "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
       },
       "spec_bound": "≥ 60 deg",
       "status": "measured-verdict",
@@ -2429,17 +2482,17 @@
       "limitations": [
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
-        "supplementary side study `sim/slew-swing-power/records/20261010-162823-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 27/27 cells pass, 0 fail; range 14.25 .. 17.82 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst",
-        "supplementary side study `sim/slew-swing-power/records/20261011-052206-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 405/405 cells pass, 0 fail; range 14.25 .. 18.61 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst"
+        "supplementary side study `sim/slew-swing-power/records/20261018-220343-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 27/27 cells pass, 0 fail; range 14.25 .. 17.82 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst",
+        "supplementary side study `sim/slew-swing-power/records/20261123-213924-a25bbbc.md` (not a selected verdict record; outside this row's verdict and point count; cells per figure: power 45, slew 405, swing 135; 45 MOS/T/VDD points x the RZ x CC axes each figure responds to, DR-0009, not the uniform RZ x CC cross product at every point) measures Slew rate (slower of rise/fall, CL = 2 pF) >= 10 V/us: 405/405 cells pass, 0 fail; range 14.25 .. 18.61 V/us; worst 14.25 V/us at ss / 125 C / 2.97 V, RZ best, CC worst"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Slew rate",
       "source": {
         "experiment": "slew-swing-power",
-        "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
-        "record_id": "20261010-161852-0127eb7",
-        "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+        "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
+        "record_id": "20261018-215237-119ceb4",
+        "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
       },
       "spec_bound": "≥ 10 V/us",
       "status": "measured-verdict",
@@ -2512,9 +2565,9 @@
       "row": "Input-referred noise",
       "source": {
         "experiment": "noise",
-        "path": "sim/noise/records/20261010-163507-0127eb7.md",
-        "record_id": "20261010-163507-0127eb7",
-        "sha256": "b7e691379c34082eeaea2a6d62265773b44b25cc27203994d77c7ac409fd3a84"
+        "path": "sim/noise/records/20261018-215228-119ceb4.md",
+        "record_id": "20261018-215228-119ceb4",
+        "sha256": "a6963364adb6796329696cde1b114de68ac0d7dda851f8c053eb6ba8079c8435"
       },
       "spec_bound": "open",
       "status": "measured-no-bound",
@@ -2609,7 +2662,7 @@
         {
           "corner": null,
           "label": "per-point statistics re-derived from the retained samples",
-          "value": "13500 samples at 45 points agree with the record (sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv, sha256 67932852d4984cf5)"
+          "value": "13500 samples at 45 points agree with the record (sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv, sha256 67932852d4984cf5; read from sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv)"
         }
       ],
       "key": "offset",
@@ -2624,9 +2677,9 @@
       "row": "Input-referred offset",
       "source": {
         "experiment": "offset-mc",
-        "path": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
-        "record_id": "20261010-185141-e4be1ac",
-        "sha256": "6d7f3da43d4c3c7a363d95931c52bf4b46b63635c6eb64dc9792cf7dfebec817"
+        "path": "sim/offset-mc/records/20261102-180605-ce516ce.md",
+        "record_id": "20261102-180605-ce516ce",
+        "sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef"
       },
       "spec_bound": "open",
       "status": "measured-no-bound",
@@ -2647,8 +2700,9 @@
           "switch_off_max_dev_db_dc_to_1m": 0.0
         },
         "measurement_config": {
-          "detail": "this record predates measurement fingerprinting",
-          "status": "unknown"
+          "fingerprint": "366640965073e166b568b0052f69288dc9023043c1313f27187c544f36c4bcf2",
+          "status": "current",
+          "version": 1
         },
         "per_point": {
           "100k": {
@@ -2891,16 +2945,17 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/cmrr-mc/corners/20261010-202454-e4be1ac/samples.csv",
+          "path": "sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv",
+          "pinned_by": "committed bytes",
           "points": 5,
           "samples": 1500,
           "sha256": "b3dda575ae07715ae0ecd48ba3d434e0ed904ce3020a37360b7736dba58cc378"
         },
         "source": {
           "experiment": "cmrr-mc",
-          "path": "sim/cmrr-mc/records/20261010-202454-e4be1ac.md",
-          "record_id": "20261010-202454-e4be1ac",
-          "sha256": "73aab6eac9d54511de790f167b9645c52541ab1a6ff4749815454990f214fd87"
+          "path": "sim/cmrr-mc/records/20261018-185100-2cee40d.md",
+          "record_id": "20261018-185100-2cee40d",
+          "sha256": "d7e682f01c3142d011d13f053d9d707afb5e99e78bcf22a4ba0c5709b6b71dc4"
         },
         "worst_per_figure": {
           "100k": {
@@ -3147,7 +3202,7 @@
         {
           "corner": null,
           "label": "mismatch per-point statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 points agree with the record (sim/cmrr-mc/corners/20261010-202454-e4be1ac/samples.csv, sha256 b3dda575ae07715a)"
+          "value": "1500 samples at 5 points agree with the record (sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv, sha256 b3dda575ae07715a)"
         }
       ],
       "key": "cmrr",
@@ -3158,24 +3213,23 @@
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "systematic figure of a perfectly matched schematic; mismatch-limited CMRR (Monte Carlo) is not covered by this record",
         "no ratified bound (DR-3 residual e3)",
-        "the mismatch-inclusive figures below come from the selected CMRR mismatch Monte Carlo record (20261010-202454-e4be1ac): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected CMRR mismatch Monte Carlo record (20261018-185100-2cee40d): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only (the systematic cmrr record covers T and VDD for matched devices only)",
         "MOS mismatch only; passives (RZ, CC) at typical with no passive mismatch, resistor and capacitor mismatch not modelled",
         "N=300 cannot resolve a 0.135 % tail: neither the linear nor the dB 3-sigma figure is a sample statistic; the empirical minimum and percentiles are the normality cross-check",
-        "mismatch Monte Carlo of the CMRR; no numeric bound proposed or judged here (DR-6 is proposed, not ratified)",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
+        "mismatch Monte Carlo of the CMRR; no numeric bound proposed or judged here (DR-6 is proposed, not ratified)"
       ],
       "points_pass": null,
       "points_total": null,
       "row": "CMRR",
       "source": {
         "experiment": "cmrr",
-        "path": "sim/cmrr/records/20261010-163601-0127eb7.md",
-        "record_id": "20261010-163601-0127eb7",
-        "sha256": "677dd92c6045134c8dc6e4eed73cb4bb3b0536151f149236faed25e79a36c5ae"
+        "path": "sim/cmrr/records/20261018-215233-119ceb4.md",
+        "record_id": "20261018-215233-119ceb4",
+        "sha256": "4066cb500235f8fa3ed3a0bf6636f1a93744788a51138dc5babe6dd8249aa1c7"
       },
       "spec_bound": "proposed, not ratified: ≥ 60 dB at the DC plateau (0.1–1 Hz) and at 10 kHz [DR-6]",
-      "spec_status": "Proposed [DR-6] — measured: covered (mismatch-inclusive linear 3σ worst 82.71 dB at DC and 82.65 dB at 10 kHz, typical, 27 °C / 3.30 V, 1 500 samples, record 20261010-202454-e4be1ac; dB mean − 3σ 68.84 dB; empirical sample minimum 79.28 dB; PVT estimate 77.1 dB = systematic worst 95.42 dB at SS / 125 °C / 2.97 V minus the worst mismatch penalty 18.31 dB; reported only: 100 kHz 82.66 dB, 1 MHz 82.26 dB, at f_u 60.32 dB; systematic record 20261010-163601-0127eb7)",
+      "spec_status": "Proposed [DR-6] — measured: covered (mismatch-inclusive linear 3σ worst 82.71 dB at DC and 82.65 dB at 10 kHz, typical, 27 °C / 3.30 V, 1 500 samples, record 20261018-185100-2cee40d; dB mean − 3σ 68.84 dB; empirical sample minimum 79.28 dB; PVT estimate 77.1 dB = systematic worst 95.42 dB at SS / 125 °C / 2.97 V minus the worst mismatch penalty 18.31 dB, an estimate because the cited mismatch record samples 27 °C / 3.30 V only; a 45-point mismatch grid, N = 300 per point, is committed, reported and not graded, and is not the record the report selects, see sim/cmrr-mc/README.md; reported only: 100 kHz 82.66 dB, 1 MHz 82.26 dB, at f_u 60.32 dB; systematic record 20261018-215233-119ceb4)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -3422,7 +3476,7 @@
         {
           "corner": null,
           "label": "mismatch per-point statistics re-derived from the retained samples (information only)",
-          "value": "1500 samples at 5 points agree with the record (sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv, sha256 c0f3ec852f87226b)"
+          "value": "1500 samples at 5 points agree with the record (sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv, sha256 c0f3ec852f87226b; read from sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv)"
         }
       ],
       "key": "psrr",
@@ -3434,14 +3488,14 @@
         "PSRR-: Avss changes sign across the grid, so low-frequency PSRR- near the flip is a cancellation, not design margin; the worst-case figure is the one to use",
         "systematic figure of a perfectly matched schematic; mismatch-limited PSRR is not covered",
         "no ratified bound (DR-3 residual e4)",
-        "the mismatch-inclusive figures below come from the selected PSRR mismatch Monte Carlo record (20261011-145434-286b06c): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
+        "the mismatch-inclusive figures below come from the selected PSRR mismatch Monte Carlo record (20261102-164715-66ddda7): 5 MOS corners x N=300 = 1500 samples, seed 45, vary \"mismatch\", 27 C / 3.30 V only. They are measured information, not graded, and are not combined with the systematic PVT figures: the systematic record covers T and VDD (matched devices), the Monte Carlo record covers mismatch (one T / VDD point)",
         "temperature and supply are NOT sampled under mismatch: 27 C / 3.30 V only (the systematic psrr record covers T and VDD for matched devices only; its four Avss sign-flip points, all at 125 C, remain systematic-only)",
         "MOS mismatch only; passives (RZ, CC) at typical with no passive mismatch, resistor and capacitor mismatch not modelled",
         "N=300 cannot resolve a 0.135 % tail: neither the linear nor the dB 3-sigma figure is a sample statistic; the empirical minimum and percentiles are the normality cross-check",
         "4 near-cancellation knee rail(s) (PSRR+ DC band non-flat but monotonically rising) are accepted with the 0.1 Hz asymptote as their DC figure",
         "supply rejection of the bias generator is excluded (the ideal 10 uA bias source carries no small-signal current)",
         "mismatch Monte Carlo of the PSRR; no numeric bound proposed or judged here (DR-6 is proposed, not ratified)",
-        "supplementary side study `sim/psrr/records/20261011-102729-6612014.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures, as information only with no verdict (bound-free: the row's bound is proposed, not ratified): PSRR+ 1 kHz worst 81.02 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 86.68 dB; worst over the 45 typical-passive cells 81.82 dB, so the passive spread moves the worst case by -0.80 dB; delta vs typical passives at matching PVT -0.805 .. +0.887 dB over 360 cells); PSRR+ 10 kHz worst 61.09 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 66.77 dB; worst over the 45 typical-passive cells 61.90 dB, so the passive spread moves the worst case by -0.81 dB; delta vs typical passives at matching PVT -0.815 .. +0.899 dB over 360 cells); PSRR- 1 kHz worst 101.01 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 135.88 dB; worst over the 45 typical-passive cells 101.01 dB, so the passive spread moves the worst case by -0.00 dB; delta vs typical passives at matching PVT -0.625 .. +0.673 dB over 360 cells); PSRR- 10 kHz worst 100.88 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 116.24 dB; worst over the 45 typical-passive cells 100.90 dB, so the passive spread moves the worst case by -0.02 dB; delta vs typical passives at matching PVT -0.630 .. +0.679 dB over 360 cells)"
+        "supplementary side study `sim/psrr/records/20261018-220353-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures, as information only with no verdict (bound-free: the row's bound is proposed, not ratified): PSRR+ 1 kHz worst 81.02 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 86.68 dB; worst over the 45 typical-passive cells 81.82 dB, so the passive spread moves the worst case by -0.80 dB; delta vs typical passives at matching PVT -0.805 .. +0.887 dB over 360 cells); PSRR+ 10 kHz worst 61.09 dB at ss / 125 C / 2.97 V, RZ worst, CC worst (best 66.77 dB; worst over the 45 typical-passive cells 61.90 dB, so the passive spread moves the worst case by -0.81 dB; delta vs typical passives at matching PVT -0.815 .. +0.899 dB over 360 cells); PSRR- 1 kHz worst 101.01 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 135.88 dB; worst over the 45 typical-passive cells 101.01 dB, so the passive spread moves the worst case by -0.00 dB; delta vs typical passives at matching PVT -0.625 .. +0.673 dB over 360 cells); PSRR- 10 kHz worst 100.88 dB at ss / -40 C / 2.97 V, RZ best, CC worst (best 116.24 dB; worst over the 45 typical-passive cells 100.90 dB, so the passive spread moves the worst case by -0.02 dB; delta vs typical passives at matching PVT -0.630 .. +0.679 dB over 360 cells)"
       ],
       "points_pass": null,
       "points_total": null,
@@ -3937,17 +3991,19 @@
           "vdd_v": "3.30"
         },
         "retained_evidence": {
-          "path": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
+          "path": "sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv",
+          "pinned_by": "tracked byte-identical copy",
           "points": 5,
+          "read_from": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
           "samples": 1500,
           "sha256": "c0f3ec852f87226b91224b5cc00cddee1dc5dbd3ae2556236b5fe451ac4e86b4"
         },
         "scope": "27 C / 3.30 V only",
         "source": {
           "experiment": "psrr-mc",
-          "path": "sim/psrr-mc/records/20261011-145434-286b06c.md",
-          "record_id": "20261011-145434-286b06c",
-          "sha256": "19cc8de044b0fda168f2e7ce977a0ce10ce90eea80caa8f57f27d6f76c08538c"
+          "path": "sim/psrr-mc/records/20261102-164715-66ddda7.md",
+          "record_id": "20261102-164715-66ddda7",
+          "sha256": "6c8af2d1fab62085b1d4d8667f815dd6723d3e93de83a3e0856076b4cc21716c"
         },
         "worst_per_figure": {
           "PSRR+ 100k": {
@@ -4171,12 +4227,12 @@
       "row": "PSRR",
       "source": {
         "experiment": "psrr",
-        "path": "sim/psrr/records/20261010-163854-0127eb7.md",
-        "record_id": "20261010-163854-0127eb7",
-        "sha256": "bf895436b24b672ff09dd6cb5c3edb0814474572350f8ba634735e2e81bb8a69"
+        "path": "sim/psrr/records/20261018-215235-119ceb4.md",
+        "record_id": "20261018-215235-119ceb4",
+        "sha256": "7e6b525b657769fd804e543034ee91dfbc3c8875a7c1d5dfb1d32662c008df82"
       },
       "spec_bound": "proposed, not ratified: PSRR+ ≥ 60 dB and PSRR− ≥ 60 dB at the DC plateau and at 1 kHz; ≥ 50 dB each at 10 kHz [DR-6]",
-      "spec_status": "Proposed [DR-6] — measured: covered at all 45 PVT points (PSRR+ worst 98.45 dB DC, 81.82 dB at 1 kHz, 61.90 dB at 10 kHz; PSRR− worst 101.01 dB DC, 101.01 dB at 1 kHz, 100.90 dB at 10 kHz; not bounded: PSRR+ 41.90 dB at 100 kHz, 21.90 dB at 1 MHz and 0.73 dB at f_u (SF / 27 °C / 2.97 V), PSRR− 93.90 / 73.15 / 35.10 dB; record 20261010-163854-0127eb7); mismatch-inclusive: measured, covered (every statistic is at or above the proposed bounds; linear 3σ worst PSRR+ 93.71 dB at DC, 83.28 dB at 1 kHz, 63.59 dB at 10 kHz (SS), PSRR− 82.59 dB at DC, 82.57 dB at 1 kHz, 82.58 dB at 10 kHz (SF); five MOS corners, 27 °C / 3.30 V, 1 500 samples, record 20261011-145434-286b06c; dB mean − 3σ worst PSRR+ 87.43 / 83.18 / 63.26 dB, PSRR− 67.72 / 68.04 / 71.38 dB; empirical sample minimum PSRR+ 93.84 / 83.17 / 63.22 dB, PSRR− 79.46 dB at all three; reported only: PSRR+ 43.59 dB at 100 kHz, 23.60 dB at 1 MHz, 0.68 dB at f_u, PSRR− 82.84 / 73.38 / 36.01 dB; limitations: temperature and supply are not sampled under mismatch, so the 125 °C Avss sign-flip points remain systematic-only; four near-cancellation knees are accepted with the 0.1 Hz asymptote as the DC figure; bias-generator supply rejection is excluded; no bound is ratified, graded or relaxed by this figure)",
+      "spec_status": "Proposed [DR-6] — measured: covered at all 45 PVT points (PSRR+ worst 98.45 dB DC, 81.82 dB at 1 kHz, 61.90 dB at 10 kHz; PSRR− worst 101.01 dB DC, 101.01 dB at 1 kHz, 100.90 dB at 10 kHz; not bounded: PSRR+ 41.90 dB at 100 kHz, 21.90 dB at 1 MHz and 0.73 dB at f_u (SF / 27 °C / 2.97 V), PSRR− 93.90 / 73.15 / 35.10 dB; record 20261018-215235-119ceb4); mismatch-inclusive: measured, covered (every statistic is at or above the proposed bounds; linear 3σ worst PSRR+ 93.71 dB at DC, 83.28 dB at 1 kHz, 63.59 dB at 10 kHz (SS), PSRR− 82.59 dB at DC, 82.57 dB at 1 kHz, 82.58 dB at 10 kHz (SF); five MOS corners, 27 °C / 3.30 V, 1 500 samples, record 20261102-164715-66ddda7; dB mean − 3σ worst PSRR+ 87.43 / 83.18 / 63.26 dB, PSRR− 67.72 / 68.04 / 71.38 dB; empirical sample minimum PSRR+ 93.84 / 83.17 / 63.22 dB, PSRR− 79.46 dB at all three; reported only: PSRR+ 43.59 dB at 100 kHz, 23.60 dB at 1 MHz, 0.68 dB at f_u, PSRR− 82.84 / 73.38 / 36.01 dB; limitations: the cited mismatch record does not sample temperature or supply, so in the evidence this row cites the 125 °C Avss sign-flip points remain systematic-only; a 45-point mismatch grid, N = 300 per point, is committed, reported and not graded, and is not the record the report selects, see sim/psrr-mc/README.md; four near-cancellation knees are accepted with the 0.1 Hz asymptote as the DC figure; bias-generator supply rejection is excluded; no bound is ratified, graded or relaxed by this figure)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -4268,7 +4324,7 @@
         {
           "corner": null,
           "label": "(PVT point, VCM) samples (information only, not graded)",
-          "value": "6165 (3450 pass, 2247 fail, 468 invalid); re-derived from the retained sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv"
+          "value": "6165 (3450 pass, 2247 fail, 468 invalid); re-derived from the retained sim/input-common-mode/corners/20261102-223808-79ec73a/samples.csv (tracked copy sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv)"
         }
       ],
       "icmr": {
@@ -4777,24 +4833,27 @@
           }
         ],
         "provenance": {
-          "backend": "aws-batch-fleet",
+          "backend": null,
           "dut_sha256": "33b58dac62c747de",
           "fleet_runner_mismatch": true,
-          "klt_client": "0.7.0+g21e45ce7233b",
+          "klt_client": "0.8.1.dev1124+g83a6073ff32a",
           "measurement_config": {
-            "detail": "this record predates measurement fingerprinting",
-            "status": "unknown"
+            "fingerprint": "5cee1ccee3cbccd8cf08a8d30c5512a03fdc5d797943209f1f40df5fd8f0d867",
+            "status": "current",
+            "version": 1
           },
           "ngspice_engine": "46",
           "ngspice_local": "46",
-          "pdk_client_resolved": null,
-          "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-          "record_id": "20261010-164310-0127eb7",
-          "record_sha256": "c5e1b08cc96015fd8823ce00ab4c95f6da6b4c05e3e56ab0f8561307d6e07ce3"
+          "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+          "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+          "record_id": "20261102-223808-79ec73a",
+          "record_sha256": "2d8e959da52e2281cf8fb2b89c53d23c1f13085b7988bd27490513b8c2dc39d1"
         },
         "retained_evidence": {
-          "path": "sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv",
+          "path": "sim/input-common-mode/corners/20261102-223808-79ec73a/samples.csv",
+          "pinned_by": "tracked byte-identical copy",
           "points": 45,
+          "read_from": "sim/input-common-mode/corners/20261010-164310-0127eb7/samples.csv",
           "samples": 6165,
           "sha256": "671389fea0d5528e8c3f2f9decbc70868e3bdedd5ea746fcb22e64e744b7d313"
         },
@@ -4830,27 +4889,26 @@
       "key": "input-common-mode-range",
       "limitations": [
         "bound proposed by a decision record and not ratified: this report grades ratified rows only, so the row is not graded and is counted neither among the ratified rows judged nor as not measured; see the spec status column for the evidence it cites",
-        "the figures listed for this row come from the selected ICMR record, re-derived from its per-point tables and cross-checked against its retained per-sample evidence; they are information only and are not compared with the proposed bound",
+        "the report checks the selected ICMR record's per-point tables and cross-checks its figures against the retained samples. The figures are information only and are not compared with the proposed bound",
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "follower-biased bench (unity-gain-follower DC operating point): the measured range is not an arbitrary-output-voltage input range and not an offset-accuracy claim",
         "systematic only: perfectly matched schematic, mismatch not covered",
         "sampled coverage: each edge is the nearest verified passing sample; the true transition lies within the stated bracket on the non-passing side (initial scan <= 50 mV, transitions refined to <= 5 mV)",
         "the bench-validity tolerances (1 mV saturation tolerance, 0.10 V output tolerance) are not ratified bounds; 15 passing samples have a negative saturation margin inside the 1 mV tolerance",
-        "468 of 6165 samples are invalid (never passing, never bridged); see the record's validity-failure section",
-        "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
+        "468 of 6165 samples are invalid (never passing, never bridged); see the record's validity-failure section"
       ],
       "points_pass": null,
       "points_total": null,
       "row": "Input common-mode range",
       "source": {
         "experiment": "input-common-mode",
-        "path": "sim/input-common-mode/records/20261010-164310-0127eb7.md",
-        "record_id": "20261010-164310-0127eb7",
-        "sha256": "c5e1b08cc96015fd8823ce00ab4c95f6da6b4c05e3e56ab0f8561307d6e07ce3"
+        "path": "sim/input-common-mode/records/20261102-223808-79ec73a.md",
+        "record_id": "20261102-223808-79ec73a",
+        "sha256": "2d8e959da52e2281cf8fb2b89c53d23c1f13085b7988bd27490513b8c2dc39d1"
       },
       "spec_bound": "proposed, not ratified: 1.20 V ≤ VCM ≤ 2.70 V at all PVT points [DR-5]",
-      "spec_status": "Proposed [DR-5] — measured: covered at all 45 PVT points (conservative 45-point intersection [1.185, 2.705] V at 5 mV brackets; 1.20 V passes 45/45, smallest margin XM5 +11.1 mV at SS / −40 °C / 2.97 V — a thin low edge; record 20261010-164310-0127eb7)",
+      "spec_status": "Proposed [DR-5] — measured: covered at all 45 PVT points (conservative 45-point intersection [1.185, 2.705] V at 5 mV brackets; 1.20 V passes 45/45, smallest margin XM5 +11.1 mV at SS / −40 °C / 2.97 V — a thin low edge; record 20261102-223808-79ec73a)",
       "status": "proposed-not-graded",
       "verdict": null,
       "worst": null,
@@ -4894,17 +4952,17 @@
       "limitations": [
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
-        "supplementary side study `sim/slew-swing-power/records/20261010-162823-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Output swing >= 2.3 Vpp: 27/27 cells pass, 0 fail; range 2.465 .. 2.893 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical",
-        "supplementary side study `sim/slew-swing-power/records/20261011-052206-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Output swing >= 2.3 Vpp: 405/405 cells pass, 0 fail; range 2.465 .. 3.291 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical"
+        "supplementary side study `sim/slew-swing-power/records/20261018-220343-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Output swing >= 2.3 Vpp: 27/27 cells pass, 0 fail; range 2.465 .. 2.893 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical",
+        "supplementary side study `sim/slew-swing-power/records/20261123-213924-a25bbbc.md` (not a selected verdict record; outside this row's verdict and point count; cells per figure: power 45, slew 405, swing 135; 45 MOS/T/VDD points x the RZ x CC axes each figure responds to, DR-0009, not the uniform RZ x CC cross product at every point) measures Output swing >= 2.3 Vpp: 135/135 cells pass, 0 fail; range 2.465 .. 3.291 Vpp; worst 2.465 Vpp at ss / 125 C / 2.97 V, RZ best, CC typical"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Output swing",
       "source": {
         "experiment": "slew-swing-power",
-        "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
-        "record_id": "20261010-161852-0127eb7",
-        "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+        "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
+        "record_id": "20261018-215237-119ceb4",
+        "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
       },
       "spec_bound": "≥ 2.3 Vpp",
       "status": "measured-verdict",
@@ -4939,17 +4997,17 @@
       "limitations": [
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
-        "supplementary side study `sim/slew-swing-power/records/20261010-162823-0127eb7.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Quiescent power <= 350 uW: 27/27 cells pass, 0 fail; range 239.2 .. 273.7 uW; worst 273.7 uW at typical / 27 C / 3.30 V, RZ typical, CC typical",
-        "supplementary side study `sim/slew-swing-power/records/20261011-052206-c635487.md` (not a selected verdict record; outside this row's verdict and point count; 405 cells = 45 MOS/T/VDD points x RZ x CC, the full passive-by-PVT cross product) measures Quiescent power <= 350 uW: 405/405 cells pass, 0 fail; range 239.2 .. 311.0 uW; worst 311.0 uW at ff / -40 C / 3.63 V, RZ best, CC typical"
+        "supplementary side study `sim/slew-swing-power/records/20261018-220343-119ceb4.md` (not a selected verdict record; outside this row's verdict and point count; 27 cells = 3 MOS/T/VDD points x RZ x CC, not a full passive-by-PVT cross product) measures Quiescent power <= 350 uW: 27/27 cells pass, 0 fail; range 239.2 .. 273.7 uW; worst 273.7 uW at typical / 27 C / 3.30 V, RZ typical, CC typical",
+        "supplementary side study `sim/slew-swing-power/records/20261123-213924-a25bbbc.md` (not a selected verdict record; outside this row's verdict and point count; cells per figure: power 45, slew 405, swing 135; 45 MOS/T/VDD points x the RZ x CC axes each figure responds to, DR-0009, not the uniform RZ x CC cross product at every point) measures Quiescent power <= 350 uW: 45/45 cells pass, 0 fail; range 239.2 .. 311.0 uW; worst 311.0 uW at ff / -40 C / 3.63 V, RZ typical, CC typical"
       ],
       "points_pass": 45,
       "points_total": 45,
       "row": "Quiescent power",
       "source": {
         "experiment": "slew-swing-power",
-        "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
-        "record_id": "20261010-161852-0127eb7",
-        "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+        "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
+        "record_id": "20261018-215237-119ceb4",
+        "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
       },
       "spec_bound": "≤ 350 uW",
       "status": "measured-verdict",
@@ -4970,7 +5028,7 @@
       "row": "Area",
       "source": null,
       "spec_bound": "open",
-      "spec_status": "Open [DR-3] — no layout",
+      "spec_status": "Open [DR-3] — no ratified area bound: the full core layout is committed (layout/opamp_two_stage/), 88.98 x 25.48 µm bounding box, 0.002267 mm², without density fill; a measurement, not a ratified area",
       "status": "not-measured",
       "verdict": null,
       "worst": null,
@@ -4982,7 +5040,7 @@
       "figures": [],
       "key": "post-layout",
       "limitations": [
-        "no committed record: no layout / extraction evidence exists in sim/"
+        "not aggregated by this report: the post-layout evidence is the `klt pex` envelope of sim/post-layout/ (signoff T1 item 7, record sim/post-layout/records/20261223-145432-a6530c6.md)"
       ],
       "points_pass": null,
       "points_total": null,
@@ -5001,124 +5059,129 @@
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "0c7316e5bf0c313fbe2a74855452101cb88ce5a62d075536001923bab3e8177e",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/cmrr/records/20261010-163601-0127eb7.md",
-      "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-163601-0127eb7",
-      "sha256": "677dd92c6045134c8dc6e4eed73cb4bb3b0536151f149236faed25e79a36c5ae"
+      "ngspice_local": "42",
+      "path": "sim/cmrr/records/20261018-215233-119ceb4.md",
+      "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215233-119ceb4",
+      "sha256": "4066cb500235f8fa3ed3a0bf6636f1a93744788a51138dc5babe6dd8249aa1c7"
     },
     "cmrr-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g39f6da54ae4c",
+      "klt_client": "0.7.1.dev2203+g9dda91890536",
       "measurement_config": {
-        "detail": "this record predates measurement fingerprinting",
-        "status": "unknown"
+        "fingerprint": "366640965073e166b568b0052f69288dc9023043c1313f27187c544f36c4bcf2",
+        "status": "current",
+        "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/cmrr-mc/records/20261010-202454-e4be1ac.md",
+      "ngspice_local": "42",
+      "path": "sim/cmrr-mc/records/20261018-185100-2cee40d.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-202454-e4be1ac",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-185100-2cee40d",
       "retained_evidence": {
-        "path": "sim/cmrr-mc/corners/20261010-202454-e4be1ac/samples.csv",
+        "path": "sim/cmrr-mc/corners/20261018-185100-2cee40d/samples.csv",
+        "pinned_by": "committed bytes",
         "points": 5,
         "samples": 1500,
         "sha256": "b3dda575ae07715ae0ecd48ba3d434e0ed904ce3020a37360b7736dba58cc378"
       },
-      "sha256": "73aab6eac9d54511de790f167b9645c52541ab1a6ff4749815454990f214fd87"
+      "sha256": "d7e682f01c3142d011d13f053d9d707afb5e99e78bcf22a4ba0c5709b6b71dc4"
     },
     "gain-gbw-pm": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "119be23b64384405bce75b641537e5dd3a9520e053b67a7f9e9c5d96178aaf90",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/gain-gbw-pm/records/20261010-161514-0127eb7.md",
+      "ngspice_local": "42",
+      "path": "sim/gain-gbw-pm/records/20261018-215225-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-161514-0127eb7",
-      "sha256": "8de10b83158eb44d5944229b2c1959c48510ddd253ac93fbff0d0545e7ce34bc"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215225-119ceb4",
+      "sha256": "f1f44c1e8fad69ed9ed2efd215af111d67222c7a7ba1d7091ce63367d921417a"
     },
     "gain-gbw-pm-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g0d0312b30708",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
-        "detail": "this record predates measurement fingerprinting",
-        "status": "unknown"
+        "fingerprint": "c8a952705c7e31dcdc6e1370f303b395a9e9f44a6f0ca0a8bbbab4ad8a26cfc8",
+        "status": "current",
+        "version": 1
       },
       "ngspice_engine": "46",
       "ngspice_local": "42",
-      "path": "sim/gain-gbw-pm-mc/records/20261011-072005-9c9b0f1.md",
+      "path": "sim/gain-gbw-pm-mc/records/20261018-200352-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-072005-9c9b0f1",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-200352-119ceb4",
       "retained_evidence": {
-        "path": "sim/gain-gbw-pm-mc/corners/20261011-072005-9c9b0f1/samples.csv",
+        "path": "sim/gain-gbw-pm-mc/corners/20261018-200352-119ceb4/samples.csv",
+        "pinned_by": "committed bytes",
         "points": 5,
         "samples": 1500,
         "sha256": "e1703707191c3bcbb7bbd6d850afc24972b4f86f2de42c172ec3dcb18cf54cef"
       },
-      "sha256": "ce75afa7f686e222b88f28ded4c6ee0f3818d305dd0016ee7f2ea83b46dc8db5"
+      "sha256": "53edef3b1923827604ca7c7f2393e313e9136c1d627d8e2215d640f40ce1a85e"
     },
     "input-common-mode": {
-      "backend": "aws-batch-fleet",
+      "backend": null,
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.8.1.dev1124+g83a6073ff32a",
       "measurement_config": {
-        "detail": "this record predates measurement fingerprinting",
-        "status": "unknown"
+        "fingerprint": "5cee1ccee3cbccd8cf08a8d30c5512a03fdc5d797943209f1f40df5fd8f0d867",
+        "status": "current",
+        "version": 1
       },
       "ngspice_engine": "46",
       "ngspice_local": "46",
-      "path": "sim/input-common-mode/records/20261010-164310-0127eb7.md",
-      "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-164310-0127eb7",
-      "sha256": "c5e1b08cc96015fd8823ce00ab4c95f6da6b4c05e3e56ab0f8561307d6e07ce3"
+      "path": "sim/input-common-mode/records/20261102-223808-79ec73a.md",
+      "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261102-223808-79ec73a",
+      "sha256": "2d8e959da52e2281cf8fb2b89c53d23c1f13085b7988bd27490513b8c2dc39d1"
     },
     "noise": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "33de8feba00cb8e250c775f92248fa3183f2d6ca90ddf0d8c1d247715fc53b4a",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": null,
-      "ngspice_local": "46",
-      "path": "sim/noise/records/20261010-163507-0127eb7.md",
+      "ngspice_local": "42",
+      "path": "sim/noise/records/20261018-215228-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-163507-0127eb7",
-      "sha256": "b7e691379c34082eeaea2a6d62265773b44b25cc27203994d77c7ac409fd3a84"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215228-119ceb4",
+      "sha256": "a6963364adb6796329696cde1b114de68ac0d7dda851f8c053eb6ba8079c8435"
     },
     "offset-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.8.1.dev1084+g7eebf2d2d867",
       "measurement_config": {
         "fingerprint": "d433e96768d0fd07b324bfe95537379bd8e9782e81503771e86a6e443fb2d348",
         "status": "current",
@@ -5126,76 +5189,86 @@
       },
       "ngspice_engine": null,
       "ngspice_local": "46",
-      "path": "sim/offset-mc/records/20261010-185141-e4be1ac.md",
+      "path": "sim/offset-mc/records/20261102-180605-ce516ce.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-185141-e4be1ac",
-      "sha256": "6d7f3da43d4c3c7a363d95931c52bf4b46b63635c6eb64dc9792cf7dfebec817"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261102-180605-ce516ce",
+      "retained_evidence": {
+        "path": "sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv",
+        "pinned_by": "tracked byte-identical copy",
+        "points": 45,
+        "read_from": "sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv",
+        "samples": 13500,
+        "sha256": "67932852d4984cf5c5ce5672b6ceb00d02f71f643852609fa546ccf5d4f72ea4"
+      },
+      "sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef"
     },
     "psrr": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "dd5160da057749da9ace5d6fd8bf1bf715538f5d25724e13b7ca20c9d1dde37e",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/psrr/records/20261010-163854-0127eb7.md",
-      "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-163854-0127eb7",
-      "sha256": "bf895436b24b672ff09dd6cb5c3edb0814474572350f8ba634735e2e81bb8a69"
+      "ngspice_local": "42",
+      "path": "sim/psrr/records/20261018-215235-119ceb4.md",
+      "pdk_client_resolved": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215235-119ceb4",
+      "sha256": "7e6b525b657769fd804e543034ee91dfbc3c8875a7c1d5dfb1d32662c008df82"
     },
     "psrr-mc": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g122d607d5c52",
+      "klt_client": "0.8.1.dev1073+gbe5754378ff3",
       "measurement_config": {
         "fingerprint": "107ce74555af6baee8938d4ceea18e8675ac1b55786a07858d92248a81b322c3",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "42",
-      "path": "sim/psrr-mc/records/20261011-145434-286b06c.md",
+      "ngspice_local": "46",
+      "path": "sim/psrr-mc/records/20261102-164715-66ddda7.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-145434-286b06c",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261102-164715-66ddda7",
       "retained_evidence": {
-        "path": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
+        "path": "sim/psrr-mc/corners/20261102-164715-66ddda7/samples.csv",
+        "pinned_by": "tracked byte-identical copy",
         "points": 5,
+        "read_from": "sim/psrr-mc/corners/20261011-145434-286b06c/samples.csv",
         "samples": 1500,
         "sha256": "c0f3ec852f87226b91224b5cc00cddee1dc5dbd3ae2556236b5fe451ac4e86b4"
       },
-      "sha256": "19cc8de044b0fda168f2e7ce977a0ce10ce90eea80caa8f57f27d6f76c08538c"
+      "sha256": "6c8af2d1fab62085b1d4d8667f815dd6723d3e93de83a3e0856076b4cc21716c"
     },
     "slew-swing-power": {
       "backend": "aws-batch-fleet",
       "dut_sha256": "33b58dac62c747de979b33423bb54148cab3eb334fd9fab6051b7ed99226e41b",
       "fleet_runner_mismatch": true,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "measurement_config": {
         "fingerprint": "8852d144c517b585d5f39954ef7878af5a32303d4b0a0af85d196ce692987877",
         "status": "current",
         "version": 1
       },
       "ngspice_engine": "46",
-      "ngspice_local": "46",
-      "path": "sim/slew-swing-power/records/20261010-161852-0127eb7.md",
+      "ngspice_local": "42",
+      "path": "sim/slew-swing-power/records/20261018-215237-119ceb4.md",
       "pdk_client_resolved": null,
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-161852-0127eb7",
-      "sha256": "a49ee8cbead1e3a69857d37ed8dc4fd67aa229b1300f6a296a987af61f180379"
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-215237-119ceb4",
+      "sha256": "4a88d77b248c0ec218bf4e332d2e103c0d7a4433cbe32fc06aac26937699886a"
     }
   },
   "spec": {
     "path": "spec/target-spec.md",
-    "sha256": "65dbee851385213a1a07798bb3997641cdbbbc48429d757e7bd550fbd2d0f204"
+    "sha256": "91102fb7c65578c39c263f0c5fb9d5af5c66c9e1148f67cc939eae3032a50eae"
   },
   "summary": {
     "fail": 0,
@@ -5260,12 +5333,11 @@
           }
         }
       },
-      "fleet_runner_mismatch": true,
+      "fleet_runner_mismatch": false,
       "graded": false,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
-        "fleet runner klt version differs from the client's (compatibility mismatch)",
         "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
       ],
       "measurement_config": {
@@ -5273,13 +5345,13 @@
         "status": "unknown"
       },
       "ngspice_engine": null,
-      "ngspice_local": "46",
+      "ngspice_local": "42",
       "not_measured": {
         "gain": "the study measures PM and GBW only (no DC-gain column): no gain observation"
       },
-      "path": "sim/gain-gbw-pm/records/20261010-161720-0127eb7.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-161720-0127eb7",
+      "path": "sim/gain-gbw-pm/records/20261018-220333-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-220333-119ceb4",
       "rows": [
         "gain",
         "gbw",
@@ -5305,7 +5377,7 @@
         ],
         "text": "3 selected MOS/T/VDD points (fs / 125 C / 2.97 V; ss / 125 C / 2.97 V; typical / 27 C / 3.30 V) x 3 RZ levels x 3 CC levels (typical, best, worst) = 27 cells; not a full passive-by-PVT cross product"
       },
-      "sha256": "fa2e7d93d7e9d567da20e03927bfc9ab0d7bff0e5df52cf287ec049ffdbf679d"
+      "sha256": "360e3fffa383e062c8b50cf5fed0e60358094929a0967f02bcec19e6b3c4bf50"
     },
     "gain-gbw-pm-passive-corners-full": {
       "backend": "aws-batch-fleet",
@@ -5361,12 +5433,11 @@
           }
         }
       },
-      "fleet_runner_mismatch": true,
+      "fleet_runner_mismatch": false,
       "graded": false,
-      "klt_client": "0.7.0+g0d0312b30708",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
-        "fleet runner klt version differs from the client's (compatibility mismatch)",
         "measurement-configuration freshness unknown: this record predates measurement fingerprinting; the bench/analysis settings it measured cannot be compared with today's"
       ],
       "measurement_config": {
@@ -5378,9 +5449,9 @@
       "not_measured": {
         "gain": "the study measures PM and GBW only (no DC-gain column): no gain observation"
       },
-      "path": "sim/gain-gbw-pm/records/20261011-042113-c635487.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-042113-c635487",
+      "path": "sim/gain-gbw-pm/records/20261018-220338-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-220338-119ceb4",
       "rows": [
         "gain",
         "gbw",
@@ -5448,7 +5519,7 @@
         ],
         "text": "FULL passive-by-PVT cross product: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points) x 3 RZ levels x 3 CC levels (typical, best, worst) = 405 cells"
       },
-      "sha256": "8c049e8a42d8dd754f5d111b8e86ece11e6afe3d0bf48af735c46f3dd7cddf60"
+      "sha256": "65745cb97266905e72b3572b88f56dcdb7c1e5f4b97a9a88579854b36acc0e0c"
     },
     "psrr-passive-corners-full": {
       "backend": null,
@@ -5644,15 +5715,16 @@
       "fleet_runner_mismatch": true,
       "graded": false,
       "grading": "none: measured information attached to the psrr row; its bound is proposed, not ratified, so no PASS/FAIL verdict is formed and no figure is compared with a bound",
-      "klt_client": "0.7.0+g612109ec5754",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
         "matched devices: systematic figures of a perfectly matched schematic, not mismatch-limited (mismatch-inclusive PSRR is not covered)",
         "the ideal 10 uA bias source carries no small-signal current, so bias-generator supply sensitivity is excluded",
         "passive corners are the PDK's global `res_*` / `mimcap_*` sections (RZ and CC varied independently): no RZ/CC mismatch and no layout parasitics",
-        "client-versus-fleet provenance: fleet runner klt 0.5.0 vs client klt 0.7.0+g612109ec5754; the fleet runner does not report its PDK revision and klt's provenance.pdk is resolved on the submitting client (the fleet library is tied to the pinned revision only indirectly, via the record's cross-checks)",
-        "bound-free: the PSRR bound is proposed by DR-6, not ratified, so these figures carry no PASS/FAIL verdict and are not compared with the proposed bound"
+        "client-versus-fleet provenance: fleet runner klt 0.7.0 vs client klt 0.7.1.dev2209+g176045737916; the fleet runner does not report its PDK revision and klt's provenance.pdk is resolved on the submitting client (the fleet library is tied to the pinned revision only indirectly, via the record's cross-checks)",
+        "bound-free: the PSRR bound is proposed by DR-6, not ratified, so these figures carry no PASS/FAIL verdict and are not compared with the proposed bound",
+        "the fleet partition plan (partitions.json under sim/psrr/corners/20261018-220353-119ceb4) is in the artifact store, pinned by manifests/artifacts/psrr-20261018-220353-119ceb4.manifest.json (sha256 e294782624b2bd14); its membership is re-read only where the stored bytes are present, otherwise only the record's own coverage lines are checked"
       ],
       "measurement_config": {
         "fingerprint": "8c54575b23d5e46871f3560fd077dabf14314c3185314e08b5babd431100f5ff",
@@ -5662,8 +5734,8 @@
       "ngspice_engine": null,
       "ngspice_local": "42",
       "not_measured": {},
-      "path": "sim/psrr/records/20261011-102729-6612014.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
+      "path": "sim/psrr/records/20261018-220353-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "population": {
         "cells": 405,
         "excitations": [
@@ -5674,7 +5746,7 @@
         "non_typical_cells": 360,
         "typical_passive_cells": 45
       },
-      "record_id": "20261011-102729-6612014",
+      "record_id": "20261018-220353-119ceb4",
       "retained_evidence": {
         "partitions": {
           "excitations": {
@@ -5682,11 +5754,15 @@
             "vdd": 405,
             "vss": 405
           },
-          "path": "sim/psrr/corners/20261011-102729-6612014/partitions.json",
-          "sha256": "e3b58753e0302cbb63bcef7365d884107e043a14390ce671bbe8b335dd14786a"
+          "manifest": "manifests/artifacts/psrr-20261018-220353-119ceb4.manifest.json",
+          "path": "sim/psrr/corners/20261018-220353-119ceb4/partitions.json",
+          "pinned_by": "artifact manifest",
+          "sha256": "e294782624b2bd147c2b53dcda0f76f91c54c08e10dcf3e68064711288aba03a"
         },
-        "path": "sim/psrr/corners/20261011-102729-6612014",
+        "path": "sim/psrr/corners/20261018-220353-119ceb4",
+        "pinned_by": "tracked byte-identical copy",
         "psrr_dat_files": 405,
+        "read_from": "sim/psrr/corners/20261018-152838-0579f26",
         "sha256": "a55fc4104d983a7c024483d33e40357bed02be44845ea02ecb5e9be045907cbf",
         "sha256_method": "sha256 of the sha256sum-format listing (hex digest, two spaces, file name; one line per cell, in study order) of every per-cell .psrr.dat curve"
       },
@@ -5755,7 +5831,7 @@
         ],
         "text": "FULL passive-by-PVT cross product: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points) x 3 RZ levels x 3 CC levels (typical, best, worst) = 405 cells"
       },
-      "sha256": "2ec6169c300e2e471b355a277383435675d62800aabcbc78b5fd2e4309ce6b8d",
+      "sha256": "57bba4e3ef420fce348476545fd7632b71e84b0dd33d5b1772c97882661978ac",
       "verdict": null
     },
     "slew-swing-power-passive-corners": {
@@ -5836,7 +5912,7 @@
       },
       "fleet_runner_mismatch": true,
       "graded": false,
-      "klt_client": "0.7.0+g21e45ce7233b",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
@@ -5847,11 +5923,11 @@
         "status": "unknown"
       },
       "ngspice_engine": null,
-      "ngspice_local": "46",
+      "ngspice_local": "42",
       "not_measured": {},
-      "path": "sim/slew-swing-power/records/20261010-162823-0127eb7.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261010-162823-0127eb7",
+      "path": "sim/slew-swing-power/records/20261018-220343-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261018-220343-119ceb4",
       "rows": [
         "power",
         "slew",
@@ -5877,7 +5953,7 @@
         ],
         "text": "3 selected MOS/T/VDD points (fs / 125 C / 2.97 V; ss / 125 C / 2.97 V; typical / 27 C / 3.30 V) x 3 RZ levels x 3 CC levels (typical, best, worst) = 27 cells; not a full passive-by-PVT cross product"
       },
-      "sha256": "a78e325795de32850ddc89d15ab9dbcc130dfa442c8ba8da73b3e9a49768432c"
+      "sha256": "58b190ce221956969eb538f03e69554142f37c461fab776efacaa21dcd4a2396"
     },
     "slew-swing-power-passive-corners-full": {
       "backend": "aws-batch-fleet",
@@ -5894,19 +5970,19 @@
           "fail": 0,
           "failing_cells": [],
           "label": "Quiescent power",
-          "pass": 405,
+          "pass": 45,
           "range": [
             "239.2",
             "311.0"
           ],
           "sense": "<=",
-          "total": 405,
+          "total": 45,
           "unit": "uW",
           "verdict_in_record": "PASS",
           "worst": {
             "cc": "typical",
             "point": "ff / -40 C / 3.63 V",
-            "rz": "best",
+            "rz": "typical",
             "value": "311.0"
           }
         },
@@ -5938,13 +6014,13 @@
           "fail": 0,
           "failing_cells": [],
           "label": "Output swing",
-          "pass": 405,
+          "pass": 135,
           "range": [
             "2.465",
             "3.291"
           ],
           "sense": ">=",
-          "total": 405,
+          "total": 135,
           "unit": "Vpp",
           "verdict_in_record": "PASS",
           "worst": {
@@ -5957,7 +6033,7 @@
       },
       "fleet_runner_mismatch": true,
       "graded": false,
-      "klt_client": "0.7.0+g0d0312b30708",
+      "klt_client": "0.9.3.dev4260+gad8f069464a3",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
@@ -5968,11 +6044,11 @@
         "status": "unknown"
       },
       "ngspice_engine": null,
-      "ngspice_local": "42",
+      "ngspice_local": "47",
       "not_measured": {},
-      "path": "sim/slew-swing-power/records/20261011-052206-c635487.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
-      "record_id": "20261011-052206-c635487",
+      "path": "sim/slew-swing-power/records/20261123-213924-a25bbbc.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "record_id": "20261123-213924-a25bbbc",
       "rows": [
         "power",
         "slew",
@@ -5984,8 +6060,13 @@
           "best",
           "worst"
         ],
-        "cells": 405,
-        "full_pvt_cross_product": true,
+        "cells": 585,
+        "figure_cells": {
+          "power": 45,
+          "slew": 405,
+          "swing": 135
+        },
+        "full_pvt_cross_product": false,
         "points": [
           "typical / -40 C / 2.97 V",
           "typical / -40 C / 3.30 V",
@@ -6038,9 +6119,9 @@
           "best",
           "worst"
         ],
-        "text": "FULL passive-by-PVT cross product: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points) x 3 RZ levels x 3 CC levels (typical, best, worst) = 405 cells"
+        "text": "FULL passive-by-PVT envelope: 5 MOS corners x 3 temperatures x 3 supplies (45 MOS/T/VDD points), each figure over the RZ x CC axes it responds to (DR-0009), the rest held at typical: cells per figure power 45, slew 405, swing 135; not the uniform 405-cell RZ x CC cross product at every point"
       },
-      "sha256": "240834c796aa2ebac968e4042fd18e1e874d2b5d46faeeb36ba039272f36cfda"
+      "sha256": "65f51685ba555f7b562ae772ea255378e36cf1c41c5584b1578a9ed2fcfc4136"
     },
     "step-response-follower": {
       "backend": "aws-batch-fleet",
@@ -6116,7 +6197,7 @@
       "fleet_runner_mismatch": true,
       "graded": false,
       "grading": "none: evidence-only observations with no spec row to inform (settling and overshoot are deliberately unratified); no PASS/FAIL verdict is formed and no figure is compared with any bound",
-      "klt_client": "0.7.0+gc4c7dfe79365",
+      "klt_client": "0.7.1.dev2209+g176045737916",
       "limitations": [
         "side study: not a selected verdict record; its cells are not counted in any row's points or verdict nor in the ratified-row summary",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
@@ -6132,8 +6213,8 @@
       "ngspice_engine": "46",
       "ngspice_local": "42",
       "not_measured": {},
-      "path": "sim/step-response/records/20261011-140956-cb03235.md",
-      "pdk_open_pdks": "c6d73a35f524070e85faff4a6a9eef49553ebc2b",
+      "path": "sim/step-response/records/20261018-220328-119ceb4.md",
+      "pdk_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "population": {
         "edges_per_point": [
           "rise",
@@ -6148,10 +6229,12 @@
         "points": 45,
         "valid": 45
       },
-      "record_id": "20261011-140956-cb03235",
+      "record_id": "20261018-220328-119ceb4",
       "retained_evidence": {
         "dat_files": 45,
-        "path": "sim/step-response/corners/20261011-140956-cb03235",
+        "path": "sim/step-response/corners/20261018-220328-119ceb4",
+        "pinned_by": "tracked byte-identical copy",
+        "read_from": "sim/step-response/corners/20261018-030154-517c6bb",
         "sha256": "7da7a3e6e955d0c7e6d8e775e6c8784f2e83f1dc526e74e8f816189250c4b033",
         "sha256_method": "sha256 of the sha256sum-format listing (hex digest, two spaces, file name; one line per point, in study order) of every per-point .dat transient"
       },
@@ -6208,7 +6291,7 @@
         ],
         "text": "FULL ratified PVT grid: 5 MOS corners x 3 temperatures x 3 supplies = 45 points, one follower step measurement (both edges) per point; no RZ/CC passive cross product (the passives sit at typical)"
       },
-      "sha256": "31ef7cd885b1ae8b32ac7183fcc11419f793dfc2070b5ae2f2e8234ea430488d",
+      "sha256": "dbe5997be1f41b3e2bf3c15277456456f4fbb90ed6a5a4018ff6c373ac5cef9f",
       "verdict": null
     }
   },

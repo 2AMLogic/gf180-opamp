@@ -3,28 +3,27 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T00:13:48Z (snapshot; compare against live labels)_
+_Generated: 2026-12-23T16:18:57Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#526**: sim(report): verify store-only evidence by manifest sha256 and select the f6eeac7 re-pin set *(held: champion ratification hold)*
 - **#548**: docs(spec): add offset working proposal and DR-0007 readiness table *(held: champion ratification hold)*
+- **#568**: Bump Repo Skills 0.29.20 -> 0.29.29 *(held: champion merge-risk hold)*
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence
+_None._
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
-- **#241**: T1 items 2, 3, 4, 11: compose the full op-amp core layout from the pilot cells and mint klt DRC, LVS and ERC evidence *(held)*
-- **#242**: T1 item 5: cite the retained klt sim reports per spec row, with declared gaps for rows not yet covered *(held)*
-- **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows *(held)*
+- **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows
+- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 
 ## Ready
 
@@ -36,34 +35,36 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence — open PR #526 (held)
+_None._
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
+- **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows
+- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#595**: feat: add klt pex post-layout verification on the ratified rows
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#526**: sim(report): verify store-only evidence by manifest sha256 and select the f6eeac7 re-pin set — closes #240 *(held: champion ratification hold)*
 - **#548**: docs(spec): add offset working proposal and DR-0007 readiness table *(held: champion ratification hold)*
+- **#568**: Bump Repo Skills 0.29.20 -> 0.29.29 *(held: champion merge-risk hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
 - **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(curated)*
-- **#240**: Re-pin open_pdks to f6eeac7 via ciel, with a revision-checked PDK search, before minting layout evidence *(curated)*
-- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)* *(held)*
+- **#279**: T1 item 7 (post-layout verification): klt pex delta report for the op-amp core on the ratified rows *(curated)*
+- **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -78,12 +79,12 @@ _None._
 | Bucket | Count |
 |------|-------|
 | Operator merge-risk holds | 2 |
-| Very important | 1 |
-| Important | 4 |
+| Very important | 0 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 3 |
-| PRs awaiting review | 0 |
+| In Progress (`loom:building`) | 3 |
+| Held, no other bucket | 1 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 2 |
 | Curated | 3 |
 | Architect / Hermit proposals | 0 |

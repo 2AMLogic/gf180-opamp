@@ -1,0 +1,54 @@
+{
+  "checks": [
+    "the committed GDS is the one results.json records, with no unrouted net",
+    "the layout's instances are exactly the netlist's device cards and its pin labels exactly the netlist's ports",
+    "the regeneration command is documented, runs the core's stage tool, and the shared runner pins klt, KLayout and the PDK revision",
+    "manifests/integrator.json names this GDS and its measured area"
+  ],
+  "generator": {
+    "command": "layout/opamp_two_stage/regen.sh",
+    "documented_in": "layout/opamp_two_stage/README.md",
+    "pinned": {
+      "klayout": "0.30.12",
+      "klt": "klt 0.9.3.dev3808+g1ad4a837f657",
+      "open_pdks": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "pdk": "gf180mcuD"
+    },
+    "runner": "layout/_regen.sh",
+    "tool": "layout/opamp_two_stage/tools/opamp_two_stage.py"
+  },
+  "layout": {
+    "area_mm2": 0.002267,
+    "content_hash": "sha256:723c0fdd22de040eba0096c76c94b0638675413f5b696f5eccf967b4395ed46c",
+    "path": "layout/opamp_two_stage/gds/opamp_two_stage.gds",
+    "pins": [
+      "vdd",
+      "vss",
+      "vinp",
+      "vinn",
+      "vout",
+      "ibias"
+    ],
+    "top_cell": "opamp_two_stage"
+  },
+  "schema_version": 1,
+  "schematic_netlist": {
+    "content_hash": "sha256:aebce42c7a4e3e7242ae2b8f9c08d797d77c8d9b4fe3fcefbf237d71d7207c01",
+    "hash_note": "sha256 of the file with the checkout-specific '** sch_path:' comment removed",
+    "instances": [
+      "XMB1",
+      "XM5",
+      "XM1",
+      "XM2",
+      "XM3",
+      "XM4",
+      "XM6",
+      "XM7",
+      "XCC",
+      "XRZ"
+    ],
+    "path": "design/netlist/opamp_two_stage.spice"
+  },
+  "subject": "layout inventory",
+  "t1_item": 2
+}

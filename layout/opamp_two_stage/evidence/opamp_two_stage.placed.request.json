@@ -1,0 +1,362 @@
+{
+  "schema": "klt.gen_compose.request/1",
+  "pdk": {
+    "variant": "gf180mcuD"
+  },
+  "blocks": [
+    {
+      "id": "in",
+      "generator_report": "in.gen.json"
+    },
+    {
+      "id": "m5",
+      "generator_report": "m5.gen.json"
+    },
+    {
+      "id": "mb1",
+      "generator_report": "mb1.gen.json"
+    },
+    {
+      "id": "m7",
+      "generator_report": "m7.gen.json"
+    },
+    {
+      "id": "load",
+      "generator_report": "load.gen.json",
+      "orientation": "mirror_y"
+    },
+    {
+      "id": "m6",
+      "generator_report": "m6.gen.json",
+      "orientation": "mirror_y"
+    },
+    {
+      "id": "cc",
+      "generator_report": "cc.gen.json",
+      "orientation": "rotate_180"
+    },
+    {
+      "id": "rz",
+      "generator_report": "rz.gen.json"
+    }
+  ],
+  "placement": {
+    "strategy": "explicit",
+    "order": [
+      "in",
+      "m5",
+      "mb1",
+      "m7",
+      "load",
+      "m6",
+      "cc",
+      "rz"
+    ],
+    "target_bbox_um": {
+      "in": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "m5": {
+        "x": 9.0,
+        "y": 0.0
+      },
+      "mb1": {
+        "x": 18.6,
+        "y": 0.0
+      },
+      "m7": {
+        "x": 28.2,
+        "y": 0.0
+      },
+      "load": {
+        "x": 0.0,
+        "y": 11.0
+      },
+      "m6": {
+        "x": 21.24,
+        "y": 14.48
+      },
+      "cc": {
+        "x": 68.52,
+        "y": 4.4
+      },
+      "rz": {
+        "x": 64.4,
+        "y": 0.0
+      }
+    }
+  },
+  "connectivity": [
+    {
+      "net": "ibias",
+      "pins": [
+        {
+          "block": "m5",
+          "port": "U0_G"
+        },
+        {
+          "block": "mb1",
+          "port": "U0_G"
+        },
+        {
+          "block": "mb1",
+          "port": "U0_D"
+        },
+        {
+          "block": "m7",
+          "port": "U0_G"
+        }
+      ]
+    },
+    {
+      "net": "n1",
+      "pins": [
+        {
+          "block": "in",
+          "port": "Q1_1_D"
+        },
+        {
+          "block": "in",
+          "port": "Q1_2_D"
+        },
+        {
+          "block": "load",
+          "port": "M1_1_D"
+        },
+        {
+          "block": "load",
+          "port": "M1_2_D"
+        },
+        {
+          "block": "load",
+          "port": "M1_1_G"
+        },
+        {
+          "block": "load",
+          "port": "M1_2_G"
+        },
+        {
+          "block": "load",
+          "port": "M2_1_G"
+        },
+        {
+          "block": "load",
+          "port": "M2_2_G"
+        }
+      ]
+    },
+    {
+      "net": "n2",
+      "pins": [
+        {
+          "block": "in",
+          "port": "Q2_1_D"
+        },
+        {
+          "block": "in",
+          "port": "Q2_2_D"
+        },
+        {
+          "block": "load",
+          "port": "M2_1_D"
+        },
+        {
+          "block": "load",
+          "port": "M2_2_D"
+        },
+        {
+          "block": "m6",
+          "port": "U0_G"
+        },
+        {
+          "block": "cc",
+          "port": "C0_TOP"
+        }
+      ]
+    },
+    {
+      "net": "nz",
+      "pins": [
+        {
+          "block": "rz",
+          "port": "R0_B"
+        },
+        {
+          "block": "cc",
+          "port": "C0_BOT"
+        }
+      ]
+    },
+    {
+      "net": "tail",
+      "pins": [
+        {
+          "block": "in",
+          "port": "Q1_1_S"
+        },
+        {
+          "block": "in",
+          "port": "Q2_1_S"
+        },
+        {
+          "block": "in",
+          "port": "Q2_2_S"
+        },
+        {
+          "block": "in",
+          "port": "Q1_2_S"
+        },
+        {
+          "block": "m5",
+          "port": "U0_D"
+        }
+      ]
+    },
+    {
+      "net": "vdd",
+      "pins": [
+        {
+          "block": "load",
+          "port": "M1_1_S"
+        },
+        {
+          "block": "load",
+          "port": "M1_2_S"
+        },
+        {
+          "block": "load",
+          "port": "M2_1_S"
+        },
+        {
+          "block": "load",
+          "port": "M2_2_S"
+        },
+        {
+          "block": "load",
+          "port": "TAP_S"
+        },
+        {
+          "block": "m6",
+          "port": "U0_S"
+        },
+        {
+          "block": "m6",
+          "port": "TAP_S"
+        }
+      ]
+    },
+    {
+      "net": "vinn",
+      "pins": [
+        {
+          "block": "in",
+          "port": "Q1_1_G"
+        },
+        {
+          "block": "in",
+          "port": "Q1_2_G"
+        }
+      ]
+    },
+    {
+      "net": "vinp",
+      "pins": [
+        {
+          "block": "in",
+          "port": "Q2_1_G"
+        },
+        {
+          "block": "in",
+          "port": "Q2_2_G"
+        }
+      ]
+    },
+    {
+      "net": "vout",
+      "pins": [
+        {
+          "block": "m6",
+          "port": "U0_D"
+        },
+        {
+          "block": "m7",
+          "port": "U0_D"
+        },
+        {
+          "block": "rz",
+          "port": "R0_A"
+        }
+      ]
+    },
+    {
+      "net": "vss",
+      "pins": [
+        {
+          "block": "in",
+          "port": "TAP_S"
+        },
+        {
+          "block": "m5",
+          "port": "U0_S"
+        },
+        {
+          "block": "m5",
+          "port": "TAP_S"
+        },
+        {
+          "block": "mb1",
+          "port": "U0_S"
+        },
+        {
+          "block": "mb1",
+          "port": "TAP_S"
+        },
+        {
+          "block": "m7",
+          "port": "U0_S"
+        },
+        {
+          "block": "m7",
+          "port": "TAP_S"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "net": "vdd",
+      "block": "load",
+      "port": "TAP_S"
+    },
+    {
+      "net": "vss",
+      "block": "in",
+      "port": "TAP_S"
+    },
+    {
+      "net": "vinp",
+      "block": "in",
+      "port": "Q2_1_G"
+    },
+    {
+      "net": "vinn",
+      "block": "in",
+      "port": "Q1_1_G"
+    },
+    {
+      "net": "vout",
+      "block": "m6",
+      "port": "U0_D"
+    },
+    {
+      "net": "ibias",
+      "block": "mb1",
+      "port": "U0_G"
+    }
+  ],
+  "options": {
+    "cell_name": "opamp_two_stage",
+    "output": "gds/opamp_two_stage.gds"
+  }
+}

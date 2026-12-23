@@ -44,7 +44,10 @@ TOP = `nz`, exactly as in `pilot_mim_cc`. `layout/pilot/README.md` flags that
 this puts the high-impedance node `n2` on the bottom plate — the plate with
 unmodelled substrate parasitics — and calls orientation a placement-time
 decision. **That decision belongs to #241; this slice inherits the card's
-assignment unchanged.**
+assignment unchanged.** #241 has since put the bottom plate on `nz` in the full
+core
+([DR-0011](../../spec/decision-records/0011-metal-stack-and-mim-orientation.md));
+this sub-block is not redrawn.
 
 **Routing.** The six nets are declared as explicit composition connectivity
 (the issue's connection table) and drawn by `klt gen-compose`'s explicit-leg
@@ -117,8 +120,17 @@ names each core subcell `<cell>__core`, so every layout hash changed (old
 composed GDS `3af96ba5…` → new `9555a13c…`) while the routed bbox and every
 extracted quantity stayed put. "DRC, klt curated" is klt's curated `gf180mcu` deck only (a subset of
 the foundry rules; antenna and density are not covered), so `clean` is not
-foundry DRC signoff (#282 keeps the PDK runset unavailable on these
-workers).
+foundry DRC signoff.
+
+**This layout fails the PDK's own DRC deck on `MT.1`.** That deck is installed
+with the PDK and runs through `klt drc --engine klayout`; this stage's
+`regen.sh` does not run it. Run by hand on the committed GDS for #241, it
+reported 6 `MT.1` violations besides the density rules. `nz` is drawn on Metal5
+at 0.28 µm, and Metal5 is this stack's top metal, where the minimum width is
+0.44 µm. The curated deck passes it because it checks Metal5 as an inner metal
+([klayout-tools#10758](https://github.com/2AMLogic/klayout-tools/issues/10758)).
+The full core in [`layout/opamp_two_stage/`](../opamp_two_stage/README.md) does
+not reuse this route. This evidence is left as it was recorded.
 
 The six `mismatch_count` entries in the LVS envelope are all
 **warning-severity**, zero errors: two `device.geometry_not_compared` (the
@@ -174,4 +186,7 @@ tap rings.
 - `evidence/`: every klt envelope (gen ×5, placed + routed compose
   requests/responses, deck rules, DRC, extract, LVS, negative control) —
   the raw output the table above quotes
-- `results.json`: the summary the driver asserts and the README quotes
+- `results.json`: the summary the driver asserts and the README quotes;
+  `layout/check_stage_evidence.py` re-checks offline, in CI, that this
+  summary and every DRC / extract / LVS / negative-control envelope record
+  the committed `gds/output_stage.gds`'s digest (issue #553)

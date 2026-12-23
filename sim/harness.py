@@ -4,7 +4,8 @@ One master copy of the helpers every runner needs: gf180mcu PDK discovery
 (`find_pdk`), ngspice version provenance (`ngspice_version`), append-only
 record-id allocation (`allocate_record_id` / `git_short_sha`), and the
 per-corner ngspice deck executor (`run_corner`), plus the bench-agnostic ASCII
-real rawfile parser (`parse_ascii_real_raw`, via `read_raw`). Imported by
+rawfile parsers (real: `parse_ascii_real_raw`, via `read_raw`; complex:
+`parse_ascii_complex_raw`). Imported by
 `design/check_dc_op.py`, `sim/gm-id-characterization/run_gmid.py` and
 every `sim/<experiment>/run_*.py`; deck composition, extraction and
 plotting stay per-experiment.
@@ -93,6 +94,14 @@ whose byte-identical copies it replaces; each keeps a module-level
 so sibling drivers calling `G.process_axis` / `g.process_axis` keep their
 API. The offset-mc driver's hand copies of `Key` and `fmt_key` became
 imports of the #420 helpers above.
+
+Complex rawfile parser (issue #573): `parse_ascii_complex_raw` -- the
+ngspice ASCII `.ac` rawfile parser, next to its real counterpart and with
+the same deferred NumPy import. Hoisted out of
+`sim/gain-gbw-pm/run_gain_gbw_pm.py`, which the buck-load Stage A reader
+previously loaded whole to reach it; the gain driver re-imports it under
+its original name, so the CMRR and input-common-mode drivers calling
+`G.parse_ascii_complex_raw` keep their API.
 """
 
 from __future__ import annotations
@@ -861,13 +870,17 @@ def batch_block(args) -> dict:
 
 
 def sanitise_report(report: dict) -> dict:
-    """Drop absolute host paths from a klt report before committing it."""
+    """Drop absolute host paths from a klt report before committing it.
+
+    Only path-valued `artifacts` entries are reduced to their file name; the
+    batch runner's non-path metadata beside them (its integer `raw_bytes`)
+    passes through untouched."""
     rep = json.loads(json.dumps({k: v for k, v in report.items() if not k.startswith("_")}))
     for c in rep.get("corners", []):
         arts = c.get("artifacts") or {}
-        for name, path in list(arts.items()):
-            if path:
-                arts[name] = Path(path).name
+        for name, value in list(arts.items()):
+            if isinstance(value, str):
+                arts[name] = Path(value).name
     return rep
 
 
@@ -1185,6 +1198,36 @@ def parse_ascii_real_raw(text: str) -> dict:
         arr = np.array([float(t) for t in toks]).reshape(npts, nvar + 1)[:, 1:]
     except ValueError as exc:
         raise ValueError(f"rawfile value not a number: {exc}") from exc
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("rawfile contains non-finite values")
+    return {n.lower(): arr[:, i] for i, n in enumerate(names)}
+
+
+def parse_ascii_complex_raw(text: str) -> dict:
+    """Parse an ngspice ASCII `.ac` rawfile into {vector name: complex array}.
+
+    Raises ValueError on anything malformed (no header, wrong value count,
+    non-finite numbers): bad data must fail loudly, never extrapolate.
+    """
+    import numpy as np
+
+    if "Flags: complex" not in text:
+        raise ValueError("rawfile is not a complex (ac) rawfile")
+    m = re.search(r"No\. Variables:\s*(\d+)", text)
+    p = re.search(r"No\. Points:\s*(\d+)", text)
+    if not m or not p or "Variables:" not in text or "Values:" not in text:
+        raise ValueError("rawfile header incomplete")
+    nvar, npts = int(m.group(1)), int(p.group(1))
+    head, _, body = text.partition("Values:")
+    names = re.findall(r"^\t\d+\t(\S+)\t", head.split("Variables:", 1)[1], re.M)
+    if len(names) != nvar:
+        raise ValueError(f"rawfile declares {nvar} variables, found {len(names)}")
+    pairs = re.findall(r"([-+0-9.eE]+|nan|inf|-inf),([-+0-9.eE]+|nan|inf|-inf)", body)
+    if len(pairs) != nvar * npts:
+        raise ValueError(
+            f"rawfile has {len(pairs)} values, expected {nvar} x {npts} = {nvar * npts}"
+        )
+    arr = np.array([complex(float(a), float(b)) for a, b in pairs]).reshape(npts, nvar)
     if not np.all(np.isfinite(arr)):
         raise ValueError("rawfile contains non-finite values")
     return {n.lower(): arr[:, i] for i, n in enumerate(names)}

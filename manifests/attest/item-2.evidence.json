@@ -1,0 +1,21 @@
+{
+  "kind": "generic",
+  "provenance": {
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:96f250ac94aca08716f3811221ebbd05da11b3ce8679508f33e62a7952397305",
+      "path": {
+        "path": "manifests/attest/layout-inventory.json",
+        "scope": "repo"
+      }
+    },
+    "klayout_version": null,
+    "klt_version": null,
+    "pdk": null
+  },
+  "schema_version": 1,
+  "source": "manifests/attest/layout-inventory.json",
+  "status": "pass",
+  "summary": "the core GDS is committed with its one-command generator, pinned tools and PDK; its instances and pins are the schematic netlist's",
+  "t1_item": 2
+}
