@@ -397,7 +397,7 @@ class SanitiseReportTests(unittest.TestCase):
     `raw_bytes` among them, and those pass through unchanged."""
 
     def test_string_paths_become_basenames_beside_kept_raw_bytes(self):
-        rep = {"_exit_code": 0, "corners": [{"artifacts": {
+        rep = {"_exit_code": 3, "corners": [{"artifacts": {
             "deck": "/abs/host/p/deck/corner.cir", "log": "/abs/host/p/ngspice.log",
             "raw": "/abs/host/p/rawfile", "raw_bytes": 4096, "waveform": None}}]}
         clean = harness.sanitise_report(rep)
