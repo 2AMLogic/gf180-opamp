@@ -960,7 +960,6 @@ class Analysis:
     intersection: list[Interval]
     intersection_strict: list[Interval]
     component: Interval | None
-    component_strict: Interval | None
     verdict: dict
     verdict_strict: dict
     worst_target: dict
@@ -978,7 +977,6 @@ def analyse(table: dict[Key, Sample], combos: list[Combo] | None = None) -> Anal
     per_s = {c: pass_intervals(by_combo[c], sat_tol=0.0) for c in combos}
     inter, inter_s = intersect_intervals(per), intersect_intervals(per_s)
     comp = component_containing(inter, TARGET_VCM_MV)
-    comp_s = component_containing(inter_s, TARGET_VCM_MV)
     verdict = target_verdict(table, combos)
     verdict_s = target_verdict(table, combos, sat_tol=0.0)
     tgt = worst_over([s for c in combos if (s := table.get((*c, TARGET_VCM_MV))) is not None])
@@ -990,7 +988,7 @@ def analyse(table: dict[Key, Sample], combos: list[Combo] | None = None) -> Anal
     n_status = {"pass": 0, "fail": 0, "invalid": 0}
     for s in table.values():
         n_status[s.status()] += 1
-    return Analysis(per, per_s, inter, inter_s, comp, comp_s, verdict, verdict_s, tgt, wc, len(table), n_status)
+    return Analysis(per, per_s, inter, inter_s, comp, verdict, verdict_s, tgt, wc, len(table), n_status)
 
 
 def expected_table_keys(table: dict[Key, Sample]) -> list[str]:
