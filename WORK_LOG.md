@@ -9,6 +9,10 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #603**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-23
 
 - **PR #598**: docs: note that schematic nf-card figures differ from drawn fingers
