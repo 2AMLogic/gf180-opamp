@@ -60,7 +60,7 @@ from extract_mc import (  # noqa: F401
 from report_common import (  # noqa: F401
     DEFAULT_MANIFEST, DEFAULT_ROOT, DEFERRED_RECORDS, DUT_REL, EXPERIMENTS, HERE, MULTI_RECORD, OUT_DIR_REL, OUT_NAME,
     PIN_MANIFEST, ReportError, SCHEMA, STUDY_TITLES, _harness, clean_md, common_limitations, coverage_of, coverage_text,
-    fmt_point, grid_points, parse_fingerprint, parse_provenance, posix_rel, record_pdk_pin, retained_figure, section,
+    fmt_point, grid_points, parse_fingerprint, parse_provenance, posix_rel, retained_figure, section,
     sha256_file, split_cells, stored_twins)
 from extract_icmr import (  # noqa: F401
     ICMR_EXP, ICMR_ROW_KEY, _icmr_addendum, extract_icmr, icmr_crosscheck, icmr_evidence, icmr_figures)

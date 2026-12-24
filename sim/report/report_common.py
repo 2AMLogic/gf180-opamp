@@ -290,8 +290,7 @@ def _declared_twin(root: Path, rel: str, twins: dict, label: str, what: str) -> 
 
 
 def retained_rows(root: Path, rel: str, need, label: str, kind: str = "sample",
-                  derives: str = "statistics", twins: dict | None = None,
-                  require: bool = False) -> tuple:
+                  twins: dict | None = None, require: bool = False) -> tuple:
     """Load a record's retained per-sample CSV for a report crosscheck: (pin, fieldnames, rows).
 
     `rows` is None when the bytes are not in this checkout but an artifact manifest entry
@@ -299,7 +298,7 @@ def retained_rows(root: Path, rel: str, need, label: str, kind: str = "sample",
     says so in the report. `require` refuses that case (a host that holds the bytes asks for
     the full check). Raises ReportError when the file is absent with no pin, or lacks a
     column in `need`; the caller parses the rows and keeps its own semantic checks.
-    `kind` / `derives` only word the missing-file message."""
+    `kind` only words the missing-file message."""
     pin = resolve_retained(root, rel, label, twins, f"per-{kind} evidence")
     if not pin.present:
         if require:
@@ -343,13 +342,6 @@ def section(text: str, heading_prefix: str) -> str:
 def header_of(text: str) -> str:
     m = re.search(r"^## ", text, re.M)
     return text[: m.start()] if m else text
-
-
-def record_pdk_pin(text: str):
-    """The open_pdks sha a record states on its PDK header line, or None."""
-    line = re.search(r"^- \*\*PDK[^*]*\*\*:.*$", header_of(text), re.M)
-    m = re.search(r"open_pdks `([0-9a-f]{40})`", line.group(0)) if line else None
-    return m.group(1) if m else None
 
 
 def corner_sort_key(c: str):

@@ -784,7 +784,7 @@ class RecordTests(unittest.TestCase):
         return r.build_record(
             record="rid", stamp=datetime(2026, 1, 1, tzinfo=timezone.utc), pdk=r.Pdk(Path("/x"), "gf180mcuD", "test"),
             ngspice="ng", klt_ver="k", backend_descs={"x": "local"}, case_results=case_results, long_results=long_results,
-            refs=refs, ctrls=ctrls or [], ctrl_bad=[], plots=[], dut_sha="0" * 64, rederived=(270, 270, []), ref_remote={})
+            refs=refs, ctrls=ctrls or [], ctrl_bad=[], plots=[], dut_sha="0" * 64, rederived=(270, 270, []))
 
     def test_record_distinguishes_observations_from_guarantees_and_judges_nothing(self):
         md = self._record(False)

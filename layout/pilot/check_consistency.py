@@ -318,7 +318,6 @@ class Checker:
             if l.get("parameters_compared") != env_opts.get("compare_parameters"):
                 self.err(f"{name}: lvs_klt.parameters_compared {l.get('parameters_compared')} != "
                          f"envelope options.compare_parameters {env_opts.get('compare_parameters')}")
-            gp = (rj.get("gen_params") or {})
             want_cmp = derived["compare"]
             if l.get("parameters_compared") != want_cmp:
                 self.err(f"{name}: lvs_klt.parameters_compared {l.get('parameters_compared')} != "

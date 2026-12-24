@@ -78,7 +78,6 @@ from harness import load_sibling  # noqa: E402
 M = load_sibling("post_layout_measure", "sim/post-layout/measure.py")
 
 EVIDENCE = HERE / "evidence"
-RECORDS = HERE / "records"
 #: the klt that drives `klt pex` / `klt extract` (resolved once, in `preflight`)
 PEX_KLT = "klt"
 KLT_PIN = "klt 0.8.0"
@@ -266,10 +265,6 @@ def run_pex(scratch: Path, env: dict[str, str]) -> tuple[int, dict | None, dict[
 # --------------------------------------------------------------------------
 # What the extracted netlist adds
 # --------------------------------------------------------------------------
-
-_RC_RE = re.compile(r"^R(\S+?)_t(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s*$")
-_CG_RE = re.compile(r"^C(\S+)\s+(\S+)\s+vsubs\s+(\S+)\s*$")
-_CC_RE = re.compile(r"^Ccc_(\S+?)_(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*$")
 
 
 def cards(text: str) -> list[str]:
