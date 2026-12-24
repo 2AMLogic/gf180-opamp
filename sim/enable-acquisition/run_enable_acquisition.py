@@ -243,11 +243,9 @@ class Event:
     why: str = ""  # censoring reason
     v_final: float = float("nan")  # output at the end of the window
     drift: float = float("nan")  # drift across the final reference window, in bands
-    dwell_s: float = float("nan")  # in-band tail duration
     over_mv: float = float("nan")  # peak output excess over v_ref after the ramps complete
     under_mv: float = float("nan")  # peak output shortfall below v_ref after the ramps complete
     rail_excess_mv: float = float("nan")  # peak (vout - instantaneous vdd) over the event, clamped at 0, mV
-    vout_peak: float = float("nan")
 
     @property
     def censored(self) -> bool:
@@ -302,8 +300,7 @@ def extract_event(t, vo, vd, ev: Event, v_ref: float, tstep: float) -> tuple[Eve
     over = max(0.0, float(err[post].max())) * 1e3
     under = max(0.0, -float(err[post].min())) * 1e3
     rail = max(0.0, float(np.max(vw - np.interp(tw, t, vd)))) * 1e3  # 0 when vout never exceeds the rail
-    base = dict(v_final=v_final, drift=drift, over_mv=over, under_mv=under, rail_excess_mv=rail,
-                vout_peak=float(vw.max()))
+    base = dict(v_final=v_final, drift=drift, over_mv=over, under_mv=under, rail_excess_mv=rail)
     out_ev = Event(ev.name, t0, tc, t1, **base)
     if out.size == 0:
         t_acq = t0  # never left the band inside the window
@@ -322,7 +319,7 @@ def extract_event(t, vo, vd, ev: Event, v_ref: float, tstep: float) -> tuple[Eve
     if dwell < MIN_DWELL_FRAC * (t1 - tc):
         out_ev.acq_s, out_ev.why = math.inf, f"in band for only {dwell * 1e9:.0f} ns before the window ends (single crossing)"
         return out_ev, ""
-    out_ev.acq_s, out_ev.t_acq, out_ev.dwell_s = t_acq - tc, t_acq, dwell
+    out_ev.acq_s, out_ev.t_acq = t_acq - tc, t_acq
     return out_ev, ""
 
 

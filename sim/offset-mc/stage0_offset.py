@@ -168,7 +168,6 @@ class Row:
 class Samples:
     path: Path
     sha256: str
-    nbytes: int
     raw: bytes
     rows: list[Row]
     by_point: dict[r.Key, list[Row]]
@@ -196,7 +195,7 @@ def load_samples(path: Path, keys: list[r.Key], header: list[str]) -> Samples:
     Structural defects are recorded on the result (`malformed`, `nonfinite`,
     `unexpected`) for `check_samples` to report; nothing is dropped silently."""
     raw = path.read_bytes()
-    sm = Samples(path, hashlib.sha256(raw).hexdigest(), len(raw), raw, [], {k: [] for k in keys}, len(header))
+    sm = Samples(path, hashlib.sha256(raw).hexdigest(), raw, [], {k: [] for k in keys}, len(header))
     reader = csv.reader(io.StringIO(raw.decode("utf-8"), newline=""))
     if next(reader, None) != header:
         sm.malformed.append(f"header is not {header}")
