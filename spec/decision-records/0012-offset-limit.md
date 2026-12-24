@@ -141,12 +141,21 @@ quadrature with the consumer's other lines, never linearly.
   report's derived drift view).
 - **Conditions.** The consumer's: 2.97–3.63 V and −40…125 °C, the grid's
   five MOS corners with typical passives.
-- **Input common mode.** The committed evidence holds VCM = VDD/2
-  (1.485–1.815 V). **Compliance at the consumers' input common-mode
-  voltages is unknown**: offset at the LDO's 1.20 V with mismatch on is
-  unmeasured, and the bandgap's ≈ 0.705 V (nominal point only, historical
-  DUT) is **unsupported as drawn** — this block has no valid operating
-  point there (§5.3).
+- **Input common mode.** The limit covers 1.20 V ≤ VCM ≤ 2.70 V, the
+  range of this block's input-common-mode row
+  ([0005](0005-input-common-mode-range-row.md), itself proposed). The range
+  is stated here as numbers: a later change to that row does not move this
+  limit's scope without a record.
+- **Evidence coverage (a gap against item 5, not a narrowing of the
+  limit).** The committed evidence holds VCM = VDD/2 (1.485–1.815 V).
+  Input-referred mismatch depends on the operating point, so **compliance
+  elsewhere in the range is unknown**. Offset with mismatch on at the LDO's
+  1.20 V is unmeasured and is an obligation of the row.
+- **Below the range.** The bandgap's ≈ 0.705 V (nominal point only,
+  historical DUT) is outside this limit's scope and **unsupported as
+  drawn** — this block has no valid operating point there (§5.3). The
+  limit adopts that slot's allocation, but meeting it here would not show
+  that the block fits the slot.
 - **Not a yield claim.** 3σ at N = 300 is a statistic; tails beyond 3σ are
   not demonstrated.
 
@@ -192,7 +201,7 @@ committed design reaches it.
 
 ### 5.3 At the consumers' operating points: unknown
 
-- **LDO, VCM = 1.20 V.** Valid with mismatch off: the explicit 1.20 V sample
+- **LDO, VCM = 1.20 V** (inside the limit's scope, §4). Valid with mismatch off: the explicit 1.20 V sample
   passes at all 45 PVT points, 15 mV above the common lower edge of 1.185 V,
   with a smallest device margin of +11.1 mV (XM5, ss / −40 °C / 2.97 V;
   [ICMR record](../../sim/input-common-mode/records/20261102-223808-79ec73a.md)).

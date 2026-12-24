@@ -68,7 +68,7 @@
       "file": "sim/post-layout/evidence/opamp_two_stage.pex.klt.json"
     },
     "8": {
-      "content_hash": "sha256:eb12050f11ada8633ffee2f3f1381f1256a57c393ba24b513abd3e8b00aa4012",
+      "content_hash": "sha256:b81879125074fbe88de1837306c0b9491a520d5dfa5008331e6d1a0f628d59fc",
       "file": "sim/reports/characterization-report.evidence.json"
     },
     "9": {
