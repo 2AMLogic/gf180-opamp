@@ -99,12 +99,6 @@ def ring_vec():
     return overdrive(extra=ring)
 
 
-def high_phase_of(vec):
-    """(t, vo, vi) restricted helper: run the high-polarity extraction alone."""
-    m = r.extract_recovery(vec)
-    return m
-
-
 def brute_recovery(h, band_v, travel, horizon=2e-6, dt=1e-12):
     """Independent reference: last time |h - 1| > band (normalised) on a 1 ps grid."""
     s = np.arange(dt, horizon, dt)
