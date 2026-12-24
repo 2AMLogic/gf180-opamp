@@ -1021,7 +1021,6 @@ def _psrr_mc_grid_tv(text: str, label: str, stats: dict, order: list, temps, sup
     if sorted(tables) != sorted(heads.values()):
         raise ReportError(f"{label}: T x VDD tables {sorted(tables)} are not the expected {sorted(heads.values())}")
     for (sname, key), head in heads.items():
-        rail = next(r for s, r, _ in PSRR_MC_SIDES if s == sname)
         lines = [ln for ln in tables[head].splitlines() if ln.startswith("|")][2:]
         if len(lines) != len(temps):
             raise ReportError(f"{label}: T x VDD table '{head}' has {len(lines)} rows, the grid has {len(temps)} "

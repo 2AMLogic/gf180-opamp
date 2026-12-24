@@ -99,7 +99,6 @@ from harness import (  # noqa: E402
     load_dut_text,
     load_sibling,
     ngspice_version,
-    remote_of,
     run_klt,
     run_klt_retrying,
     sanitise_report,
@@ -724,7 +723,7 @@ def _acq_ns(v: float) -> str:
 
 
 def build_record(*, record, stamp, pdk, ngspice, klt_ver, backend_descs, case_results, long_results, refs, ctrls,
-                 ctrl_bad, plots, dut_sha, rederived, ref_remote) -> str:
+                 ctrl_bad, plots, dut_sha, rederived) -> str:
     L: list[str] = []
     add = L.append
     tau_max = 1 / (2 * math.pi * GBW_MIN_HZ)
@@ -1137,8 +1136,7 @@ def main(argv: list[str] | None = None) -> int:
         md = build_record(
             record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, klt_ver=kver, backend_descs=backend_descs,
             case_results=case_results, long_results=long_results, refs=refs, ctrls=ctrls, ctrl_bad=ctrl_bad,
-            plots=plots, dut_sha=dut_sha, rederived=(n_ok, n_all, rbad), ref_remote=remote_of(ref_report),
-        )
+            plots=plots, dut_sha=dut_sha, rederived=(n_ok, n_all, rbad))
         paths["record"].parent.mkdir(parents=True, exist_ok=True)
         paths["record"].write_text(md)
         finalize_run_evidence(paths)

@@ -340,8 +340,7 @@ def icmr_crosscheck(root: Path, rid: str, ex: dict, label: str, twins: dict | No
     rel = f"sim/{ICMR_EXP}/corners/{rid}/samples.csv"
     need = ("process", "temp_c", "vdd_v", "vcm_v", "status", "status_strict", "gain_db", "min_margin_mv",
             "limiting_device")
-    pin, _, rows = retained_rows(root, rel, need, label, kind="point", derives="intervals", twins=twins,
-                                 require=require)
+    pin, _, rows = retained_rows(root, rel, need, label, kind="point", twins=twins, require=require)
     if rows is None:
         return pin.identity(ex["samples"]["total"], len(ex["points"]))
     by_pt: dict = {}

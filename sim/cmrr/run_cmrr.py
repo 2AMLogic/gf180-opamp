@@ -71,10 +71,8 @@ import json
 import math
 import os
 import re
-import shutil
 import sys
 import tempfile
-import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -92,7 +90,6 @@ from harness import (  # noqa: E402
     ExtractionError,
     add_common_args,
     allocate_record_id,
-    batch_block,
     check_axis,
     claim_run_paths,
     db,
@@ -104,11 +101,9 @@ from harness import (  # noqa: E402
     load_dut_text,
     logical_lines,
     ngspice_version,
-    remote_of,
     require_plotting,
     run_grid_modes,
     run_klt,
-    run_klt_retrying,
     load_sibling,
     same_axis,
     sanitise_report,
