@@ -367,9 +367,11 @@ def parse_spec(spec_path: Path) -> list:
             continue
         name = clean_md(c[0]).split(" (")[0]
         key = next((k for pfx, k in SPEC_KEYS if name.startswith(pfx)), None)
+        target = clean_md(c[1]).split(" — ")[0]
         rows.append({"name": name, "key": key or re.sub(r"\W+", "-", name.lower()),
-                     "target_raw": c[1], "target": clean_md(c[1]).split(" — ")[0],
-                     "bound_open": "[TBD]" in c[1], "status": clean_md(c[5]),
+                     "target_raw": c[1], "target": target,
+                     # open only if the target expression itself is [TBD], not when the cell's prose mentions it
+                     "bound_open": target.strip() == "[TBD]", "status": clean_md(c[5]),
                      "proposed": bool(PROPOSED_RX.search(clean_md(c[1])))})
     if not rows:
         raise ReportError(f"{spec_path}: no Sec. 2 performance-target table found")

@@ -1527,6 +1527,14 @@ class OffsetGridRecord(ScratchRootTest):
         self.edit(OFF_NOM_MD, "81fbd914f8254a49", "33b58dac62c747de")
         self.rejects(rx, manifest(offset_mc=OFF_NOM_MD))
 
+    def test_tbd_in_prose_does_not_open_a_numeric_bound(self):
+        self.edit("spec/target-spec.md", "[DR-12] — proposed, not ratified** (the",
+                  "[DR-12]** — replaces the former [TBD] target (the")
+        rx = r"Input-referred offset: the spec row states a numeric bound .* no grader for the input-referred offset"
+        self.rejects(rx)
+        self.edit(OFF_NOM_MD, "81fbd914f8254a49", "33b58dac62c747de")
+        self.rejects(rx, manifest(offset_mc=OFF_NOM_MD))
+
     def test_proposed_tag_is_never_ignored_for_a_row_with_a_record(self):
         self.edit("spec/target-spec.md", "| Input-referred noise | **[TBD]**",
                   "| Input-referred noise | **[TBD] — proposed, not ratified**")

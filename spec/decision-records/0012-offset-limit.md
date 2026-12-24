@@ -130,6 +130,11 @@ quadrature with the consumer's other lines, never linearly.
   ceiling, and its 2.33 mV random 3σ and 0.61 mV systematic worst-corner
   figures describe its in-tree amplifier.
 - **The trimmed budget stays unset** (rule 4): the consumer does not budget it.
+- **The systematic term stays unset.** The consumer's Q4 table also carries
+  a +2.00 mV systematic reserve at VREF (0.124 mV input-referred through the
+  same 16.13 V/V), which it labels an unverified placeholder. This record
+  deliberately does not adopt it as a limit. The block's mismatch-off
+  readings are reported beside it in §5.2.
 - **No measured value of this block enters this section.** A measured maximum
   plus a margin is not a derivation ([0007 §1](0007-noise-offset-requirement-basis.md)).
 
@@ -235,19 +240,23 @@ draws a 1800 µm² input pair and an 871.2 µm² mirror load (error budget
 §5), 500× and 145× less. That is scaling, not a measurement, and it does not
 say what such area would cost the other rows of the spec.
 
-**Route, proposed with this record** (working proposal §3.4; the
-operator's call, §7):
+**Route** (working proposal §3.4). On 2026-12-24 the operator ruled
+([comment](https://github.com/2AMLogic/gf180-opamp/pull/602#issuecomment-8035296898)):
+keep the bandgap's offset allocation as the target and plan a separate
+closure study, with the measured 27.9× gap stated plainly. That ruling sets
+direction only. It ratifies nothing and authorizes no simulation.
 
 1. **A closure study toward a superseding sizing record in this
-   repository**, recommended. At the scale above it cannot open as a plain
+   repository**, chosen by that ruling. At the scale above it cannot open as a plain
    resize proposal: it would first establish whether enlarging the matched
    groups can close the gap with the ratified rows held, and become a
    technique record (trim, chopping, auto-zeroing or a consumer-side
    correction) if sizing cannot.
-2. **Consumer renegotiation on the `gf180-bandgap` tracker**, kept open:
-   whether the consumer would authorize a revised slot allocation.
+2. **Consumer renegotiation on the `gf180-bandgap` tracker**, not chosen:
+   the allocation is kept as the target. A later operator decision could
+   reopen it.
 
-Both need the transfer on the consumer's current core and a common mode at
+Either route needs the transfer on the consumer's current core and a common mode at
 which this block can operate. **The study and any simulation are outside
 this record**: nothing here authorizes a `klt sim` run, a fleet submission
 or spend.
@@ -274,11 +283,12 @@ the limit, measure the lever, route — not a number for this block.
   **not** ratify the row as met — the gap of §5.1 stands — and it would not
   make the block compatible with either consumer: compliance at the
   consumers' operating points stays unknown until measured.
-- **Reserved for the operator, none decided here:** whether to adopt the
-  stated bandgap allocation or pursue a revised one; whether measured
-  compliance at the consumer VCMs must precede ratification or is recorded
-  as unknown; the rule-5 route of §6; and the A6 disposition that gates the
-  noise row.
+- **Decided by the 2026-12-24 ruling (§6), as direction only:** the stated
+  bandgap allocation is kept as the target, and the rule-5 route is a
+  separate closure study.
+- **Reserved for the operator, not decided here:** the ratification itself;
+  whether measured compliance at the consumer VCMs must precede it or is
+  recorded as unknown; and the A6 disposition that gates the noise row.
 
 ## 8. The noise row is not opened
 
