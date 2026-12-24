@@ -224,6 +224,16 @@ class ScratchRootTest(unittest.TestCase):
         self.assertEqual(t.count(declared), 1, f"{rec_rel}: the declared sha256 must occur exactly 1x")
         p.write_text(t.replace(declared, now, 1))
 
+    def open_offset_row(self):
+        """Issue #62 / DR-0012: the committed offset row carries a bound tagged "proposed, not
+        ratified". Put its Target cell back to `[TBD]` in the scratch spec -- the state before a
+        bound was proposed -- so a test can exercise the untagged `measured-no-bound` path."""
+        p = self.root / "spec" / "target-spec.md"
+        t, n = re.subn(r"(?m)^(\| Input-referred offset \| ).*?( \| — \| )", r"\1**[TBD]**\2",
+                       p.read_text())
+        self.assertEqual(n, 1, "the offset row's Target cell must be replaced exactly once")
+        p.write_text(t)
+
     def stage_plan(self, mutate=None):
         """Use the tracked plan as fixture data and update both pins in the scratch tree."""
         data = (REPO / PSRR_STUDY_TWIN / "partitions.json").read_bytes()
@@ -428,11 +438,11 @@ class CommittedReport(unittest.TestCase):
     def test_unratified_rows_have_no_verdict(self):
         rep = self.default_report()
         r = rows_by_key(rep)
-        for k in ("noise", "offset"):
-            self.assertEqual(r[k]["status"], "measured-no-bound", k)
-            self.assertIsNone(r[k]["verdict"], k)
-            self.assertTrue(r[k]["bound_open"], k)
-            self.assertTrue(r[k]["worst"], k)
+        k = "noise"
+        self.assertEqual(r[k]["status"], "measured-no-bound", k)
+        self.assertIsNone(r[k]["verdict"], k)
+        self.assertTrue(r[k]["bound_open"], k)
+        self.assertTrue(r[k]["worst"], k)
         # CMRR/PSRR carry DR-6 bounds tagged "proposed, not ratified": never graded either
         for k in ("cmrr", "psrr"):
             self.assertEqual(r[k]["status"], "proposed-not-graded", k)
@@ -440,10 +450,17 @@ class CommittedReport(unittest.TestCase):
             self.assertFalse(r[k]["bound_open"], k)
             self.assertTrue(r[k]["spec_bound"].startswith("proposed, not ratified: "), k)
             self.assertIn("[DR-6]", r[k]["spec_bound"], k)
+        k = "offset"
+        self.assertEqual(r[k]["status"], "proposed-not-graded", k)
+        self.assertIsNone(r[k]["verdict"], k)
+        self.assertFalse(r[k]["bound_open"], k)
+        self.assertTrue(r[k]["spec_bound"].startswith("proposed, not ratified: "), k)
+        self.assertIn("[DR-12]", r[k]["spec_bound"], k)
+        self.assertIsNone(r[k]["worst"], k)
+        self.assertTrue(any("14.839" in f["value"] for f in r[k]["figures"]), r[k]["figures"])
         md = cr.render_md(rep)
         self.assertNotRegex(md, r"(noise|offset|CMRR|PSRR)[^|\n]*\|[^|\n]*\|[^|\n]*\| \*\*(PASS|FAIL)")
         self.assertIn("open (no ratified bound)", md)
-        self.assertIn("15.458", r["offset"]["worst"])
         # the systematic CMRR record stays visible, but only as information, never as the row's statistic
         sys_dc = r["cmrr"]["figures"][0]  # first row of the record's worst-case table: the DC plateau
         self.assertEqual(sys_dc["value"].split(" dB")[0], "95.42")
@@ -475,7 +492,7 @@ class CommittedReport(unittest.TestCase):
         self.assertEqual(r["source"]["record_id"], ICMR_REC)  # issue #90: measured, source-pinned, still ungraded
         self.assertIn(ICMR_REC, r["spec_status"])  # the spec status column cites the selected (re-pin) record
         s = rep["summary"]
-        self.assertEqual(s["proposed_not_graded"], 3)  # ICMR [DR-5], CMRR and PSRR [DR-6]
+        self.assertEqual(s["proposed_not_graded"], 4)  # ICMR [DR-5], CMRR and PSRR [DR-6], offset [DR-12]
         self.assertEqual(s["ratified_rows_judged"], sum(1 for x in rep["rows"] if x["verdict"]))
         self.assertEqual(s["not_measured"], sum(1 for x in rep["rows"] if x["status"] == "not-measured"))
         md = cr.render_md(rep)
@@ -483,7 +500,7 @@ class CommittedReport(unittest.TestCase):
         self.assertIn("proposed, not ratified", line)
         self.assertNotIn("no record", line)
         self.assertNotIn("not-measured", line)
-        self.assertIn("3 proposed, not ratified (not graded)", md)
+        self.assertIn("4 proposed, not ratified (not graded)", md)
 
     def test_proposed_rows_backed_by_a_selected_record_are_not_graded(self):
         # DR-6: CMRR and PSRR have selected records, yet a proposed bound is never graded and the
@@ -678,7 +695,7 @@ class Mutations(ScratchRootTest):
 
     def test_empty_selection_still_lists_every_row(self):
         rep = self.build({"experiments": {}})
-        proposed = ("input-common-mode-range", "cmrr", "psrr")
+        proposed = ("input-common-mode-range", "cmrr", "psrr", "offset")
         self.assertTrue(all(r["status"] == "not-measured" for r in rep["rows"] if r["key"] not in proposed))
         for k in proposed:
             self.assertEqual(rows_by_key(rep)[k]["status"], "proposed-not-graded", k)
@@ -884,7 +901,7 @@ class Mutations(ScratchRootTest):
         m = manifest(input_common_mode=None)
         r = rows_by_key(self.build(m))["input-common-mode-range"]
         self.assertEqual(r["status"], "not-measured")
-        self.assertEqual(self.build(m)["summary"]["proposed_not_graded"], 2)  # CMRR, PSRR still proposed
+        self.assertEqual(self.build(m)["summary"]["proposed_not_graded"], 3)  # CMRR, PSRR and offset still proposed
         # with the ICMR record selected, a ratified ICMR bound is never silently left ungraded (issue #90)
         with self.assertRaisesRegex(cr.ReportError, "no grader for the input common-mode range"):
             self.build()
@@ -1406,32 +1423,63 @@ class OffsetGridRecord(ScratchRootTest):
 
     # ---- the committed row ----
 
-    def test_committed_grid_row(self):
+    def test_committed_proposed_row_is_not_graded(self):
         rep = cr.build(REPO, cr.load_manifest(MANIFEST))
         r = rows_by_key(rep)["offset"]
         self.assertEqual(json.loads(MANIFEST.read_text())["experiments"]["offset-mc"], OFF_GRID_MD)
         self.assertEqual((r["status"], r["verdict"], r["points_pass"], r["bound_open"]),
-                         ("measured-no-bound", None, None, True))
-        self.assertEqual(r["points_total"], 45)
-        self.assertEqual(r["worst_corner"], "typical / 27 C / 3.30 V")
-        self.assertTrue(r["worst"].startswith("|mean| + 3 sigma 15.458 mV"), r["worst"])
+                         ("proposed-not-graded", None, None, False))
+        self.assertIsNone(r["worst"])
+        self.assertIsNone(r["worst_corner"])
+        self.assertIsNone(r["points_total"])
+        self.assertTrue(r["spec_bound"].startswith("proposed, not ratified: "), r["spec_bound"])
+        self.assertIn("[DR-12]", r["spec_bound"])
+        self.assertIn("0.5319 mV", r["spec_bound"])
+        self.assertIn("[DR-12]", r["spec_status"])
         cov = r["coverage"]
         self.assertEqual((cov["points"], cov["mc_samples_per_point"], cov["temps_c"], cov["vdd_v"], cov["corners"]),
                          (45, 300, [-40, 27, 125], ["2.97", "3.30", "3.63"], ["typical", "ff", "ss", "fs", "sf"]))
         self.assertIn("N=300 mismatch samples per point", cr.coverage_text(cov))
+        self.assertTrue(r["figures"])
+        self.assertTrue(all("information only" in f["label"] for f in r["figures"]))
         fig = {f["label"]: f for f in r["figures"]}
-        ws = fig["worst sigma over the grid"]
+        ws = fig["worst sigma over the grid (information only, not graded)"]
         self.assertEqual((ws["value"], ws["corner"]), ("4.946 mV (3 sigma 14.839 mV)", "typical / 27 C / 3.30 V"))
-        self.assertEqual(fig["sigma range over the 45 points, N=300 each"]["value"], "4.286 .. 4.946 mV")
-        self.assertEqual(sum(1 for l in fig if l.startswith("worst |mean| + 3 sigma at ")), 9)
-        self.assertIn("13500 samples at 45 points agree", fig["per-point statistics re-derived from the retained samples"]["value"])
-        self.assertTrue(any("#62" in l for l in r["limitations"]))
+        self.assertTrue(any("15.458 mV" in f["value"] for f in r["figures"]), r["figures"])
+        self.assertTrue(any(l.startswith("bound proposed by a decision record and not ratified")
+                            for l in r["limitations"]))
+        self.assertTrue(any("DR-0012 is proposed, not ratified" in l for l in r["limitations"]))
         src = rep["sources"]["offset-mc"]
         self.assertEqual((src["record_id"], src["measurement_config"]["status"]), (OFF_GRID_REC, "current"))
         self.assertEqual(r["source"]["sha256"], hashlib.sha256((REPO / OFF_GRID_MD).read_bytes()).hexdigest())
+        self.assertIn("offset_drift", rep)
         md = cr.render_md(rep)
         line = next(l for l in md.splitlines() if l.startswith("| Input-referred offset |"))
-        self.assertEqual(len(cr.split_cells(line.replace("\\|", "/"))), 8, line)  # escaped |mean| keeps 8 columns
+        self.assertEqual(len(cr.split_cells(line.replace("\\|", "/"))), 8, line)
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        self.assertTrue(cells[1].startswith("proposed, not ratified: "), line)
+        self.assertEqual(cells[2:7], ["proposed-not-graded", "none", "-", "-", "-"], line)
+        self.assertNotIn("14.839", line)
+        self.assertNotRegex(line, r"\*\*(PASS|FAIL)\*\*")
+        self.assertIn("4 proposed, not ratified (not graded)", md)
+
+    def test_untagged_row_is_measured_no_bound(self):
+        self.open_offset_row()
+        rep = self.build()
+        r = rows_by_key(rep)["offset"]
+        self.assertEqual((r["status"], r["verdict"], r["points_pass"], r["bound_open"]),
+                         ("measured-no-bound", None, None, True))
+        self.assertEqual(r["spec_bound"], "open")
+        self.assertEqual(r["points_total"], 45)
+        self.assertEqual(r["worst_corner"], "typical / 27 C / 3.30 V")
+        self.assertTrue(r["worst"].startswith("|mean| + 3 sigma 15.458 mV"), r["worst"])
+        fig = {f["label"]: f for f in r["figures"]}
+        self.assertEqual(fig["worst sigma over the grid"]["value"], "4.946 mV (3 sigma 14.839 mV)")
+        self.assertEqual(fig["sigma range over the 45 points, N=300 each"]["value"], "4.286 .. 4.946 mV")
+        self.assertEqual(sum(1 for l in fig if l.startswith("worst |mean| + 3 sigma at ")), 9)
+        self.assertIn("13500 samples at 45 points agree", fig["per-point statistics re-derived from the retained samples"]["value"])
+        md = cr.render_md(rep)
+        line = next(l for l in md.splitlines() if l.startswith("| Input-referred offset |"))
         self.assertIn("\\|mean\\| + 3 sigma 15.458 mV", line)
         self.assertNotRegex(line, r"\*\*(PASS|FAIL)\*\*")
 
@@ -1457,6 +1505,11 @@ class OffsetGridRecord(ScratchRootTest):
         # (the committed nominal record measures the pre-retune DUT, whose offset RZ/CC do not change:
         # retarget its DUT prefix in the scratch copy so it can be selected beside the current records)
         self.edit(OFF_NOM_MD, "81fbd914f8254a49", "33b58dac62c747de")
+        r = rows_by_key(self.build(manifest(offset_mc=OFF_NOM_MD)))["offset"]
+        self.assertEqual((r["status"], r["verdict"], r["worst"], r["points_total"]),
+                         ("proposed-not-graded", None, None, None))
+        self.assertTrue(all("information only" in f["label"] for f in r["figures"]))
+        self.open_offset_row()
         rep = self.build(manifest(offset_mc=OFF_NOM_MD))
         r = rows_by_key(rep)["offset"]
         self.assertEqual((r["status"], r["verdict"], r["points_total"]), ("measured-no-bound", None, 5))
@@ -1465,6 +1518,12 @@ class OffsetGridRecord(ScratchRootTest):
         self.assertIn({"label": "worst |mean| + 3 sigma", "value": "15.635 mV", "corner": "sf"}, r["figures"])
         self.assertEqual(r["coverage"]["mc_samples_per_corner"], 300)
         self.assertEqual(rep["sources"]["offset-mc"]["measurement_config"]["status"], "unknown")
+
+    def test_proposed_tag_is_never_ignored_for_a_row_with_a_record(self):
+        self.edit("spec/target-spec.md", "| Input-referred noise | **[TBD]**",
+                  "| Input-referred noise | **[TBD] — proposed, not ratified**")
+        self.rejects(r"Input-referred noise: the spec row is tagged 'proposed, not ratified', but this report "
+                     r"would place a measured value beside it")
 
     def test_unknown_offset_format_rejected(self):
         self.edit(OFF_GRID_MD, "# Offset Monte Carlo PVT grid record", "# Offset Monte Carlo sweep")
@@ -2362,10 +2421,10 @@ class GainGbwPmMismatchRecord(ScratchRootTest):
                              ("measured-verdict", "PASS", 45, 45), k)
             self.assertEqual((row["worst"], row["worst_corner"]), (worst, corner), k)
             self.assertEqual(row["source"]["experiment"], "gain-gbw-pm", k)
-        # summary counts unchanged: the mismatch evidence is not a verdict, point or row
+        # summary counts: the mismatch evidence is not a verdict, point or row
         self.assertEqual(rep["summary"], {"ratified_rows_judged": 6, "pass": 6, "fail": 0,
-                                          "not_measured": 2, "measured_no_bound": 2,
-                                          "proposed_not_graded": 3})
+                                          "not_measured": 2, "measured_no_bound": 1,
+                                          "proposed_not_graded": 4})
         gmc = r["gain"]["gain_gbw_pm_mc"]
         self.assertEqual(gmc["population"], {"processes": ["typical", "ff", "ss", "fs", "sf"],
                                              "temperature_c": "27", "vdd_v": "3.30", "n_per_point": 300,
@@ -2684,7 +2743,7 @@ class ICMREvidence(ScratchRootTest):
         self.assertIsNone(ic["addendum"])
         # excluded from ratified compliance counts
         s = rep["summary"]
-        self.assertEqual((s["ratified_rows_judged"], s["proposed_not_graded"]), (6, 3))
+        self.assertEqual((s["ratified_rows_judged"], s["proposed_not_graded"]), (6, 4))
         md = cr.render_md(rep)
         line = next(l for l in md.splitlines() if l.startswith("| Input common-mode range |"))
         cells = [c.strip() for c in line.strip("|").split("|")]
@@ -2770,7 +2829,7 @@ class ICMREvidence(ScratchRootTest):
         # the spec prose cites a record and numbers; none of it becomes a measurement
         self.assertIn("1.185", r["spec_status"])
         self.assertNotIn("1.185", json.dumps(r["figures"]))
-        self.assertEqual(rep["summary"]["proposed_not_graded"], 3)
+        self.assertEqual(rep["summary"]["proposed_not_graded"], 4)
 
     def test_missing_retained_evidence_rejected(self):
         (self.root / ICMR_TWIN).unlink()  # the tracked copy the cited samples.csv is declared identical to
