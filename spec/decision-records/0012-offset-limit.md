@@ -13,8 +13,11 @@
   non-author spec reviews. Until that act the limit binds nothing and the
   spec cells that carry it read *proposed*. The line will still read
   `proposed` after the merge, because no automation rewrites a merged
-  record; a later reader should treat the merge commit of the carrying PR
-  as the ratification act, and nothing earlier.
+  record. A later reader should treat this record as ratified only on
+  finding the operator's explicit approval on
+  [PR #602](https://github.com/2AMLogic/gf180-opamp/pull/602), the carrying
+  PR. The merge is not that approval: a merged copy of this record without
+  it is still a proposal.
 - **Date**: 2026-12-24. **Build base**: `3b613316` (`origin/main`).
 - **Decided by**: Builder agent, issue #62. The operator's ruling of
   2026-12-23 ([comment](https://github.com/2AMLogic/gf180-opamp/issues/62#issuecomment-8016445982),

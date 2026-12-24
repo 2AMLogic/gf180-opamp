@@ -1024,6 +1024,13 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
             "measurement_config": srec["measurement_config"],
         }
 
+    def require_open_offset_bound(sr):
+        # an ungraded measured value may sit beside an open [TBD] target only, never beside a numeric one
+        if not sr["bound_open"]:
+            raise ReportError(f"{sr['name']}: the spec row states a numeric bound that is not tagged 'proposed, not "
+                              "ratified', but this report has no grader for the input-referred offset; extend the "
+                              "report to grade the ratified bound before regenerating it")
+
     gain_mc_shown = False
     for sr in spec_rows:
         k = sr["key"]
@@ -1090,6 +1097,7 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
                 info = " (information only, not graded)"
                 proposed_row(row, sr, coverage=ex["coverage"], source=src("offset-mc"), extra=ex["limitations"])
             else:
+                require_open_offset_bound(sr)
                 info = ""
                 row.update(status="measured-no-bound",
                            worst=f"|mean| + 3 sigma {a3['abs3']:.3f} mV (mean {a3['mean']:+.3f} mV, sigma {a3['sigma']:.3f} mV)",
@@ -1115,6 +1123,7 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
                 info = " (information only, not graded)"
                 proposed_row(row, sr, coverage=ex["coverage"], source=src("offset-mc"), extra=ex["limitations"])
             else:
+                require_open_offset_bound(sr)
                 info = ""
                 row.update(status="measured-no-bound", worst=f"sigma {sg} mV (3 sigma {tsg} mV)",
                            worst_corner=f"{c} (corner only; {ex['coverage']['temps_c'][0]} C / {ex['coverage']['vdd_v'][0]} V)",

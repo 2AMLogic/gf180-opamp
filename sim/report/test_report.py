@@ -1519,6 +1519,14 @@ class OffsetGridRecord(ScratchRootTest):
         self.assertEqual(r["coverage"]["mc_samples_per_corner"], 300)
         self.assertEqual(rep["sources"]["offset-mc"]["measurement_config"]["status"], "unknown")
 
+    def test_untagged_numeric_bound_is_never_left_ungraded(self):
+        # dropping only the tag leaves a numeric bound: neither record format may report it as open
+        self.edit("spec/target-spec.md", "[DR-12] — proposed, not ratified** (the", "[DR-12]** (the")
+        rx = r"Input-referred offset: the spec row states a numeric bound .* no grader for the input-referred offset"
+        self.rejects(rx)
+        self.edit(OFF_NOM_MD, "81fbd914f8254a49", "33b58dac62c747de")
+        self.rejects(rx, manifest(offset_mc=OFF_NOM_MD))
+
     def test_proposed_tag_is_never_ignored_for_a_row_with_a_record(self):
         self.edit("spec/target-spec.md", "| Input-referred noise | **[TBD]**",
                   "| Input-referred noise | **[TBD] — proposed, not ratified**")
