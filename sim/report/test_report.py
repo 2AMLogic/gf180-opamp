@@ -566,7 +566,6 @@ GAIN = "sim/gain-gbw-pm/records/"
 GAIN_REC = "20261018-215225-119ceb4"  # selected 45-point grid record (issue #168 fixtures; issue #240 re-pin)
 TB = "sim/gain-gbw-pm/testbench/tb_gain_gbw_pm.spice"
 MCFG = "sim/gain-gbw-pm/measurement_config.py"
-OLD_GAIN_REC = "20261009-055759-2524b3e"
 
 
 def fingerprint_record(root: Path, rec: str) -> None:
