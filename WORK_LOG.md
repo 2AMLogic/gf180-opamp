@@ -9,8 +9,20 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #602**: docs(spec): propose consumer-derived input offset 3-sigma limit
+
 ### 2026-12-24
 
+- **PR #612**: refactor(sim): remove the write-only dwell_s, vout_peak, component_strict and nbytes
+- **PR #610**: test(sim): remove the unreferenced high_phase_of and OLD_GAIN_REC
+- **PR #608**: test(sim): merge the duplicate SanitiseReportTests classes
+- **PR #606**: chore: remove leftover unused constants, helper, parameters and imports (#605)
+- **Issue #611** (closed): Remove four write-only dataclass fields in sim/: dwell_s, vout_peak, component_strict, nbytes
+- **Issue #609** (closed): Remove two unreferenced test definitions: high_phase_of and OLD_GAIN_REC
+- **Issue #607** (closed): Merge the two SanitiseReportTests classes in sim/test_harness.py (the first is shadowed and never runs)
+- **Issue #605** (closed): Remove leftover unused constants, a helper, parameters and imports in sim/ and layout/
 - **PR #603**: chore(loom): resync installed Loom to v0.20.176
 
 ### 2026-12-23
