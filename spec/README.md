@@ -69,3 +69,16 @@ Target specification and decision records. Spec changes require a decision recor
   number and changes no row. The numbered record it prepared has since
   opened as [`0012-offset-limit.md`](decision-records/0012-offset-limit.md),
   status *proposed*; the noise row stays `[TBD]`.
+- [`offset-closure-plan.md`](offset-closure-plan.md) — **plan — written,
+  not executed** (issue #614): the closure study that
+  [`0012`](decision-records/0012-offset-limit.md) §6 and the operator's
+  ruling of 2026-12-24 call for, toward a superseding sizing record for the
+  offset row. It states the limit, the measured 14.839 mV and the 27.9× gap
+  with their conditions; how the study will attribute σ among the matched
+  groups; the sizing levers and the rows each must hold, with their status;
+  a rule fixed before any result for concluding *sizing closes the gap* or
+  *a technique record is needed*, the limit unchanged in both; the
+  consumers' common modes (1.20 V unmeasured; ≈ 0.705 V unsupported as
+  drawn); and every step's estimated cost, each **not yet authorized**. It
+  is not a decision record or a sizing record, ratifies nothing, and
+  authorizes no simulation, spend or sizing change.
