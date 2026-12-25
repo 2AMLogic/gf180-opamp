@@ -3,7 +3,7 @@
   "kind": "generic",
   "provenance": {
     "input": {
-      "content_hash": "sha256:de8cc6cb977d2aa5d0fafe0f1310607aa6b2880e394f1d970ef280eac383274f",
+      "content_hash": "sha256:b81879125074fbe88de1837306c0b9491a520d5dfa5008331e6d1a0f628d59fc",
       "path": "sim/reports/characterization-report.json"
     }
   },
@@ -23,10 +23,10 @@
   },
   "report_summary": {
     "fail": 0,
-    "measured_no_bound": 2,
+    "measured_no_bound": 1,
     "not_measured": 2,
     "pass": 6,
-    "proposed_not_graded": 3,
+    "proposed_not_graded": 4,
     "ratified_rows_judged": 6
   },
   "report_supplementary": {

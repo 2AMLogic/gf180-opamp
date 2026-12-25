@@ -23,7 +23,11 @@ Status vocabulary (per spec row):
                       (the input common-mode range row, issue #90, carries the
                       selected ICMR record's structured, cross-checked figures
                       this way; without a selected record it stays explicitly
-                      missing and nothing is read from the spec status text)
+                      missing and nothing is read from the spec status text).
+                      The tag binds every row (issue #62, DR-0012: the offset
+                      row): a record-backed handler that would place a measured
+                      value beside a proposed bound is refused, never reported
+                      as measured with the bound open
 
 Supplementary side studies (issue #121): passive-corner RZ x CC studies the
 manifest selects explicitly under "supplementary" are hashed, parsed and
@@ -363,9 +367,11 @@ def parse_spec(spec_path: Path) -> list:
             continue
         name = clean_md(c[0]).split(" (")[0]
         key = next((k for pfx, k in SPEC_KEYS if name.startswith(pfx)), None)
+        target = clean_md(c[1]).split(" — ")[0]
         rows.append({"name": name, "key": key or re.sub(r"\W+", "-", name.lower()),
-                     "target_raw": c[1], "target": clean_md(c[1]).split(" — ")[0],
-                     "bound_open": "[TBD]" in c[1], "status": clean_md(c[5]),
+                     "target_raw": c[1], "target": target,
+                     # open only if the target expression itself is [TBD], not when the cell's prose mentions it
+                     "bound_open": target.strip() == "[TBD]", "status": clean_md(c[5]),
                      "proposed": bool(PROPOSED_RX.search(clean_md(c[1])))})
     if not rows:
         raise ReportError(f"{spec_path}: no Sec. 2 performance-target table found")
@@ -1020,6 +1026,13 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
             "measurement_config": srec["measurement_config"],
         }
 
+    def require_open_offset_bound(sr):
+        # an ungraded measured value may sit beside an open [TBD] target only, never beside a numeric one
+        if not sr["bound_open"]:
+            raise ReportError(f"{sr['name']}: the spec row states a numeric bound that is not tagged 'proposed, not "
+                              "ratified', but this report has no grader for the input-referred offset; extend the "
+                              "report to grade the ratified bound before regenerating it")
+
     gain_mc_shown = False
     for sr in spec_rows:
         k = sr["key"]
@@ -1082,33 +1095,46 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
             ex = extracted["offset-mc"]
             st, wa, wsg = ex["stats"], ex["worst"]["abs3"], ex["worst"]["sigma"]
             a3 = st[wa]
-            row.update(status="measured-no-bound",
-                       worst=f"|mean| + 3 sigma {a3['abs3']:.3f} mV (mean {a3['mean']:+.3f} mV, sigma {a3['sigma']:.3f} mV)",
-                       worst_corner=fmt_point(*wa), coverage=ex["coverage"], limitations=list(ex["limitations"]),
-                       source=src("offset-mc"), points_total=ex["coverage"]["points"])
-            row["figures"].append({"label": "worst sigma over the grid",
+            if sr["proposed"]:
+                info = " (information only, not graded)"
+                proposed_row(row, sr, coverage=ex["coverage"], source=src("offset-mc"), extra=ex["limitations"])
+            else:
+                require_open_offset_bound(sr)
+                info = ""
+                row.update(status="measured-no-bound",
+                           worst=f"|mean| + 3 sigma {a3['abs3']:.3f} mV (mean {a3['mean']:+.3f} mV, sigma {a3['sigma']:.3f} mV)",
+                           worst_corner=fmt_point(*wa), coverage=ex["coverage"], limitations=list(ex["limitations"]),
+                           source=src("offset-mc"), points_total=ex["coverage"]["points"])
+            row["figures"].append({"label": "worst sigma over the grid" + info,
                                    "value": f"{st[wsg]['sigma']:.3f} mV (3 sigma {st[wsg]['three_sigma']:.3f} mV)",
                                    "corner": fmt_point(*wsg)})
             sig = [st[q]["sigma"] for q in ex["order"]]
-            row["figures"].append({"label": f"sigma range over the {len(sig)} points, N={ex['n_per_point']} each",
+            row["figures"].append({"label": f"sigma range over the {len(sig)} points, N={ex['n_per_point']} each" + info,
                                    "value": f"{min(sig):.3f} .. {max(sig):.3f} mV", "corner": None})
-            row["figures"].append({"label": "largest |mean| (systematic plus sampling) over the grid",
+            row["figures"].append({"label": "largest |mean| (systematic plus sampling) over the grid" + info,
                                    "value": f"{max(abs(st[q]['mean']) for q in ex['order']):.3f} mV", "corner": None})
             for q in ex["worst_tv"]:
-                row["figures"].append({"label": f"worst |mean| + 3 sigma at {q[1]} C / {q[2]} V (over the MOS corners)",
+                row["figures"].append({"label": f"worst |mean| + 3 sigma at {q[1]} C / {q[2]} V (over the MOS corners)" + info,
                                        "value": f"{st[q]['abs3']:.3f} mV", "corner": fmt_point(*q)})
-            row["figures"].append(retained_figure("per-point statistics", ex["retained"]))
+            row["figures"].append(retained_figure("per-point statistics", ex["retained"],
+                                                  " (information only)" if sr["proposed"] else ""))
         elif k == "offset" and "offset-mc" in extracted:
             ex = extracted["offset-mc"]
             c, sg, tsg = ex["worst_sigma"]
-            row.update(status="measured-no-bound", worst=f"sigma {sg} mV (3 sigma {tsg} mV)",
-                       worst_corner=f"{c} (corner only; {ex['coverage']['temps_c'][0]} C / {ex['coverage']['vdd_v'][0]} V)",
-                       coverage=ex["coverage"], limitations=list(ex["limitations"]), source=src("offset-mc"),
-                       points_total=ex["coverage"]["points"])
-            row["figures"].append({"label": "worst |mean| + 3 sigma", "value": f"{ex['worst_abs'][1]} mV",
+            if sr["proposed"]:
+                info = " (information only, not graded)"
+                proposed_row(row, sr, coverage=ex["coverage"], source=src("offset-mc"), extra=ex["limitations"])
+            else:
+                require_open_offset_bound(sr)
+                info = ""
+                row.update(status="measured-no-bound", worst=f"sigma {sg} mV (3 sigma {tsg} mV)",
+                           worst_corner=f"{c} (corner only; {ex['coverage']['temps_c'][0]} C / {ex['coverage']['vdd_v'][0]} V)",
+                           coverage=ex["coverage"], limitations=list(ex["limitations"]), source=src("offset-mc"),
+                           points_total=ex["coverage"]["points"])
+            row["figures"].append({"label": "worst |mean| + 3 sigma" + info, "value": f"{ex['worst_abs'][1]} mV",
                                    "corner": ex["worst_abs"][0]})
             for s_ in ex["stats"]:
-                row["figures"].append({"label": f"sigma, N={s_['n']}", "value": f"{s_['sigma_mv']} mV",
+                row["figures"].append({"label": f"sigma, N={s_['n']}" + info, "value": f"{s_['sigma_mv']} mV",
                                        "corner": s_["corner"]})
         elif k == "cmrr" and "cmrr" in extracted:
             ex = extracted["cmrr"]
@@ -1195,6 +1221,10 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
         else:
             row["limitations"] = ["no committed record in sim/ for this row"]
             row["spec_status"] = sr["status"]
+        if sr["proposed"] and row["status"] != "proposed-not-graded":
+            raise ReportError(f"{sr['name']}: the spec row is tagged 'proposed, not ratified', but this report "
+                              "would place a measured value beside it (extend the row's handler to call "
+                              "proposed_row, as the CMRR, PSRR, input common-mode and offset rows do)")
         for skey, st in supplementary.items():
             if k in SUPPLEMENTARY[skey]["rows"]:
                 row["limitations"].append(study_row_note(st, k))

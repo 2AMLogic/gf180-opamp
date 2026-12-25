@@ -53,12 +53,19 @@ Target specification and decision records. Spec changes require a decision recor
   no bound), and
   [`0011-metal-stack-and-mim-orientation.md`](decision-records/0011-metal-stack-and-mim-orientation.md)
   (**proposed**, issue #241: the layout's metal stack, `gf180mcuD`, and the
-  Miller capacitor's bottom plate on `nz`; changes no spec row).
+  Miller capacitor's bottom plate on `nz`; changes no spec row), and
+  [`0012-offset-limit.md`](decision-records/0012-offset-limit.md)
+  (**proposed — not ratified**, issue #62: the consumer-derived
+  input-referred random 3σ limit for the offset row DR-3 left `[TBD]`,
+  derived under DR-0007 §4 from the `gf180-bandgap` slot allocation, with
+  the measured gap reported as not met and not loosened; ratified only by
+  the operator's approval of its carrying PR).
 - [`dr0007-offset-proposal.md`](dr0007-offset-proposal.md) — **working
   proposal, pending review and numeric ratification** (issue #62): the
   consumer-derived input-offset candidate for the row DR-3 residual (e2)
   left `[TBD]`, the measured gap at the retained grid's conditions, and the
   dated DR-0007 §7 readiness checklist. It sits outside the numbered
   decision-record index above: it is not a decision record, ratifies no
-  number and changes no row (the noise and offset rows stay `[TBD]`); the
-  numbered record opens only under DR-0007 §7.
+  number and changes no row. The numbered record it prepared has since
+  opened as [`0012-offset-limit.md`](decision-records/0012-offset-limit.md),
+  status *proposed*; the noise row stays `[TBD]`.
