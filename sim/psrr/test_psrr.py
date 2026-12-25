@@ -13,7 +13,6 @@ unavailable; it never runs the grid.
 from __future__ import annotations
 
 import math
-import shutil
 import sys
 import tempfile
 import unittest
@@ -27,6 +26,7 @@ sys.path.insert(0, str(HERE))
 
 import run_psrr as r  # noqa: E402
 from harness import PdkNotFound, find_pdk, interp_db, skip_or_fail, state_phrase  # noqa: E402
+from test_harness import SimPrereqsMixin  # noqa: E402
 
 C = r.C
 FREQ = np.logspace(math.log10(C.AC_FSTART), math.log10(C.AC_FSTOP), C.N_FREQ)
@@ -162,16 +162,7 @@ class GuardTests(unittest.TestCase):
                               guard=r.guard_testbench, fixture=("M1 vout vdd 0 0 nfet_03v3 W=1u L=1u",))
 
 
-class SimTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        if shutil.which("klt") is None or shutil.which("ngspice") is None:
-            skip_or_fail("klt/ngspice not available")
-        try:
-            cls.pdk = find_pdk()
-        except PdkNotFound:
-            skip_or_fail("gf180mcu PDK not available")
-
+class SimTests(SimPrereqsMixin, unittest.TestCase):
     def test_nominal_triple_is_valid(self):
         with tempfile.TemporaryDirectory() as d:
             pt, runs = r.psrr_triple(self.pdk, Path(d), "t", "nominal", C.FLOOR_MIN)

@@ -18,7 +18,6 @@ import datetime as dt
 import io
 import json
 import math
-import shutil
 import statistics
 import sys
 import tempfile
@@ -31,9 +30,10 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "report"))
 
 import run_psrr_mc as m  # noqa: E402
-from harness import PdkNotFound, find_pdk, measurement_fingerprint, skip_or_fail  # noqa: E402
+from harness import measurement_fingerprint  # noqa: E402
 from harness import KltError, claim_record_paths  # noqa: E402
 import extract_mc as em  # noqa: E402
+from test_harness import SimPrereqsMixin  # noqa: E402
 
 NOM = m.NOMINAL
 
@@ -1028,17 +1028,8 @@ class RunnerTests(unittest.TestCase):
                 self.setUp()
 
 
-class SimTests(unittest.TestCase):
+class SimTests(SimPrereqsMixin, unittest.TestCase):
     """Local single units at the nominal point (never a grid, never MC)."""
-
-    @classmethod
-    def setUpClass(cls):
-        if shutil.which("klt") is None or shutil.which("ngspice") is None:
-            skip_or_fail("klt/ngspice not available")
-        try:
-            cls.pdk = find_pdk()
-        except PdkNotFound:
-            skip_or_fail("gf180mcu PDK not available")
 
     def test_switch_off_unit_reproduces_the_systematic_record(self):
         s, probs = m.local_unit(self.pdk, mismatch=0)

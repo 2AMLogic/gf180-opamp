@@ -13,7 +13,6 @@ klt, ngspice or the PDK is unavailable; it never runs the grid.
 from __future__ import annotations
 
 import math
-import shutil
 import sys
 import tempfile
 import unittest
@@ -25,7 +24,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import run_noise as r  # noqa: E402
-from harness import PdkNotFound, find_pdk, skip_or_fail  # noqa: E402
+from harness import skip_or_fail  # noqa: E402
+from test_harness import SimPrereqsMixin  # noqa: E402
 
 
 def grid(ppd: int = r.PPD) -> np.ndarray:
@@ -201,16 +201,7 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(req["corners"]["supply_v"]["vcm"], [1.485, 1.65, 1.815])
 
 
-class SimControlTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        if shutil.which("klt") is None or shutil.which("ngspice") is None:
-            skip_or_fail("klt/ngspice not available")
-        try:
-            cls.pdk = find_pdk()
-        except PdkNotFound:
-            skip_or_fail("gf180mcu PDK not available")
-
+class SimControlTests(SimPrereqsMixin, unittest.TestCase):
     def test_nominal_point_is_consistent_and_shows_flicker(self):
         with tempfile.TemporaryDirectory() as d:
             run = r.run_local_control("t", "nominal", self.pdk, Path(d))
