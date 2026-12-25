@@ -29,8 +29,9 @@ Miller-compensated op-amp with no digital or mixed-signal partition — not
 assumed from the issue that requested the manifest.
 
 Items 1, 2, 3, 4, 7, 8, 9, 10 and 11 are `met` (9 of 11). Item 5 is
-`unmet`/`partial_coverage`: its six ratified rows are graded and pass, and its
-other six rows are declared gaps. Item 6 is `unmet`/`no_evidence`, so `tier` is
+`unmet`/`partial_coverage`: the six rows with a `klt sim` envelope are graded
+and pass, and the other six rows are declared gaps. One of those, input-referred
+offset, has a ratified limit that the committed evidence does not meet. Item 6 is `unmet`/`no_evidence`, so `tier` is
 `null` and the command exits `3`.
 
 - **Items 1, 2, 9 and 10** cite the attestations described in
@@ -89,7 +90,7 @@ covered rows `derived`, not asserted by this manifest.
 | `phase-margin` | gain | fs / 125 C / 2.97 V | 71.92 deg | PASS 45/45 | |
 | `slew-rate` | slew | ss / 125 C / 2.97 V | 15.5 V/us | PASS 45/45 | |
 | `input-referred-noise` | none | n/a | n/a | gap | no ratified integration band or bound (DR-0003 residual e1, #62) |
-| `input-referred-offset` | none | n/a | n/a | gap | no ratified 3-sigma bound (DR-0003 residual e2, #62) |
+| `input-referred-offset` | none | n/a | n/a | gap | ratified 3-sigma limit (DR-0012) measured not met; no klt sim envelope grades it (#62) |
 | `cmrr` | none | n/a | n/a | gap | bounds proposed in DR-0006, not ratified |
 | `psrr` | none | n/a | n/a | gap | bounds proposed in DR-0006, not ratified |
 | `input-common-mode-range` | none | n/a | n/a | gap | bound proposed in DR-0005, not ratified |
@@ -116,7 +117,13 @@ whole item, so none of them is cited.
 **Closing a gap.** When a decision record ratifies one of these rows, add its
 measurement and limit to the runner, re-run it, cite the new envelopes and drop
 the `gap`. `sim/signoff-item5/test_signoff_item5.py` fails if a ratified row is
-still declared a gap, or if this table disagrees with the cited envelopes.
+still declared a gap, or if this table disagrees with the cited envelopes. The
+one exception is listed by name in that test: the input-referred offset limit
+is ratified ([DR-0012](../spec/decision-records/0012-offset-limit.md), by the
+[operator's approval](https://github.com/2AMLogic/gf180-opamp/pull/602#pullrequestreview-6502864944))
+but no `klt sim` envelope grades it, so item 5 counts it as neither covered nor
+met. The measured 3-sigma, 14.839 mV against 0.5319 mV, is graded **FAIL** in
+the characterization report.
 
 ## The integrator view (`integrator.json`)
 
@@ -342,7 +349,7 @@ the core with the layout's deck settings (`gf180mcu`, `gf180mcuD`,
 committed benches of `sim/gain-gbw-pm` and `sim/slew-swing-power` on each side.
 klt grades the row on `status: "pass"` alone; what that status rests on:
 
-- **What is compared.** The six ratified rows at each row's measured binding
+- **What is compared.** The six item-5 covered rows at each row's measured binding
   corner (`ss` / 125 °C / 2.97 V for gain, GBW, slew and swing, `fs` / 125 °C /
   2.97 V for phase margin, `ff` / −40 °C / 3.63 V for power) and at the nominal
   point: 24 `delta[]` rows, each the extracted-side figure judged against its
@@ -373,8 +380,8 @@ klt grades the row on `status: "pass"` alone; what that status rests on:
   resistance gives a little back). The record separates the two with four more
   legs on the same benches. Read its six-leg table before comparing a
   post-layout number with a schematic record.
-- **What it does not cover.** The unratified rows (noise, offset, CMRR, PSRR)
-  and the input common-mode row, the 45-point post-layout grid, passive corners,
+- **What it does not cover.** The noise, offset, CMRR, PSRR and input
+  common-mode rows, the 45-point post-layout grid, passive corners,
   and any distributed-RC or lateral-coupling effect: the record lists these as
   limits. Item 5 and item 6 are untouched by this citation.
 

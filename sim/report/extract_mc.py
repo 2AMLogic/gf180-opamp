@@ -203,8 +203,8 @@ def extract_offset_grid(text: str, label: str) -> dict:
     cov["mc_samples_per_point"] = n_want
     se = re.search(r"sigma relative standard error ~ ([\d.]+) %", hl)
     lim = common_limitations(text, prov, cov)
-    lim.append("mismatch Monte Carlo of the offset only; no numeric bound proposed or judged here "
-               "(DR-3 residual e2; DR-0012 is proposed, not ratified)")
+    lim.append("mismatch Monte Carlo of the offset only; the record itself proposes and judges no bound "
+               "(the offset limit is DR-0012's)")
     if se:
         lim.append(f"sigma relative standard error ~ {se.group(1)} % at the stated N per point; the worst of "
                    f"{len(order)} points is a maximum over noisy estimates, so it is biased high by a few standard errors")
@@ -370,8 +370,8 @@ def offset_drift_view(ex: dict, record: dict) -> dict:
            "few chance 'resolved' flags are expected even for zero true drift; one flag is not by itself a trend",
            "the systematic part |mean| of a point still contains its own sampling error (standard error "
            "sigma/sqrt(N)); it is not a pure process-systematic offset",
-           "evidence only: no verdict, no bound proposed here; the offset bound is DR-0012's, proposed "
-           "and not ratified (issue #62)"]
+           "evidence only: no verdict, no bound proposed here; the ratified DR-0012 offset limit is on the "
+           "random 3 sigma only, not on drift (issue #62)"]
     lim.append("this view uses the record's per-point table at its 0.001 mV display precision. "
                "The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record.")
     independence = ex.get("seed_independence", "unknown")
@@ -409,8 +409,8 @@ def extract_offset_nominal(text: str, label: str) -> dict:
     se = re.search(r"sigma relative standard error ~ ([\d.]+) %", sec)
     lim = common_limitations(text, prov, cov)
     lim.append(f"nominal T/VDD only ({cond.group(1)} C, {cond.group(2)} V): no temperature or supply axis")
-    lim.append("mismatch Monte Carlo of the offset only; no numeric bound proposed here "
-               "(DR-3 residual e2; DR-0012 is proposed, not ratified)")
+    lim.append("mismatch Monte Carlo of the offset only; the record itself proposes and judges no bound "
+               "(the offset limit is DR-0012's)")
     if se:
         lim.append(f"sigma relative standard error ~ {se.group(1)} % at the stated N")
     return {"prov": prov, "coverage": cov, "stats": rows,

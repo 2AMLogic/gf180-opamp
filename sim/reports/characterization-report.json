@@ -1299,7 +1299,7 @@
       "each mean has standard error sigma/sqrt(N) with N=300; a drift is called resolved only when |drift| > 2 of its own standard errors (points treated as independent), otherwise it is unresolved and its value is a noisy estimate, not a measurement",
       "15 corner/supply groups are examined at the 2-standard-error threshold, so a few chance 'resolved' flags are expected even for zero true drift; one flag is not by itself a trend",
       "the systematic part |mean| of a point still contains its own sampling error (standard error sigma/sqrt(N)); it is not a pure process-systematic offset",
-      "evidence only: no verdict, no bound proposed here; the offset bound is DR-0012's, proposed and not ratified (issue #62)",
+      "evidence only: no verdict, no bound proposed here; the ratified DR-0012 offset limit is on the random 3 sigma only, not on drift (issue #62)",
       "this view uses the record's per-point table at its 0.001 mV display precision. The 3 sigma and |mean| + 3 sigma columns are independently rounded in the record."
     ],
     "n_per_point": 300,
@@ -2601,80 +2601,81 @@
       "figures": [
         {
           "corner": "typical / 27 C / 3.30 V",
-          "label": "worst sigma over the grid (information only, not graded)",
+          "label": "worst sigma over the grid",
           "value": "4.946 mV (3 sigma 14.839 mV)"
         },
         {
           "corner": null,
-          "label": "sigma range over the 45 points, N=300 each (information only, not graded)",
+          "label": "sigma range over the 45 points, N=300 each",
           "value": "4.286 .. 4.946 mV"
         },
         {
           "corner": null,
-          "label": "largest |mean| (systematic plus sampling) over the grid (information only, not graded)",
+          "label": "largest |mean| (systematic plus sampling) over the grid (reported separately, not the graded statistic)",
           "value": "0.693 mV"
         },
         {
           "corner": "typical / -40 C / 2.97 V",
-          "label": "worst |mean| + 3 sigma at -40 C / 2.97 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at -40 C / 2.97 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "14.631 mV"
         },
         {
           "corner": "ff / -40 C / 3.30 V",
-          "label": "worst |mean| + 3 sigma at -40 C / 3.30 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at -40 C / 3.30 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "14.878 mV"
         },
         {
           "corner": "ff / -40 C / 3.63 V",
-          "label": "worst |mean| + 3 sigma at -40 C / 3.63 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at -40 C / 3.63 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "14.570 mV"
         },
         {
           "corner": "fs / 27 C / 2.97 V",
-          "label": "worst |mean| + 3 sigma at 27 C / 2.97 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at 27 C / 2.97 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "14.843 mV"
         },
         {
           "corner": "typical / 27 C / 3.30 V",
-          "label": "worst |mean| + 3 sigma at 27 C / 3.30 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at 27 C / 3.30 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "15.458 mV"
         },
         {
           "corner": "sf / 27 C / 3.63 V",
-          "label": "worst |mean| + 3 sigma at 27 C / 3.63 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at 27 C / 3.63 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "15.025 mV"
         },
         {
           "corner": "fs / 125 C / 2.97 V",
-          "label": "worst |mean| + 3 sigma at 125 C / 2.97 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at 125 C / 2.97 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "14.776 mV"
         },
         {
           "corner": "typical / 125 C / 3.30 V",
-          "label": "worst |mean| + 3 sigma at 125 C / 3.30 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at 125 C / 3.30 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "14.644 mV"
         },
         {
           "corner": "sf / 125 C / 3.63 V",
-          "label": "worst |mean| + 3 sigma at 125 C / 3.63 V (over the MOS corners) (information only, not graded)",
+          "label": "worst |mean| + 3 sigma at 125 C / 3.63 V (over the MOS corners) (reported separately, not the graded statistic)",
           "value": "15.041 mV"
         },
         {
           "corner": null,
-          "label": "per-point statistics re-derived from the retained samples (information only)",
+          "label": "per-point statistics re-derived from the retained samples",
           "value": "13500 samples at 45 points agree with the record (sim/offset-mc/corners/20261102-180605-ce516ce/offset_samples.csv, sha256 67932852d4984cf5; read from sim/offset-mc/corners/20261010-185141-e4be1ac/offset_samples.csv)"
         }
       ],
       "key": "offset",
       "limitations": [
-        "bound proposed by a decision record and not ratified: this report grades ratified rows only, so the row is not graded and is counted neither among the ratified rows judged nor as not measured; see the spec status column for the evidence it cites",
+        "the verdict grades the random part only (3 x the sample sigma per point, worst over the grid); systematic offset and temperature drift are reported separately and are not graded",
+        "the grid samples VCM = VDD/2 only: compliance elsewhere in the limit's 1.20-2.70 V common-mode scope (the gf180-ldo 1.20 V included) and at the gf180-bandgap ~0.705 V is unknown",
         "passives at typical only in this record: it does not sweep RZ/CC passive corners",
         "fleet runner klt version differs from the client's (compatibility mismatch)",
-        "mismatch Monte Carlo of the offset only; no numeric bound proposed or judged here (DR-3 residual e2; DR-0012 is proposed, not ratified)",
+        "mismatch Monte Carlo of the offset only; the record itself proposes and judges no bound (the offset limit is DR-0012's)",
         "sigma relative standard error ~ 4.1 % at the stated N per point; the worst of 45 points is a maximum over noisy estimates, so it is biased high by a few standard errors"
       ],
-      "points_pass": null,
-      "points_total": null,
+      "points_pass": 0,
+      "points_total": 45,
       "row": "Input-referred offset",
       "source": {
         "experiment": "offset-mc",
@@ -2682,12 +2683,11 @@
         "record_id": "20261102-180605-ce516ce",
         "sha256": "afa9af8e82f9ab8212e169fe800d44edf40e6423e0ece568687b5b6f1c246fef"
       },
-      "spec_bound": "proposed, not ratified: ≤ 0.5319 mV input-referred random 3σ (σ ≤ 0.1773 mV) [DR-12]",
-      "spec_status": "Proposed [DR-12] — measured: not met (random 3σ against random 3σ: worst σ 4.946 mV, 3σ 14.839 mV at typical / 27 °C / 3.30 V, VCM = VDD/2 = 1.65 V, N = 300 — 27.9× the proposed 0.5319 mV; the limit is not loosened: the gap is routed under DR-0007 §4 rule 5 as 0012 §6 proposes. Evidence: mismatch MC over the full PVT grid, five process corners × −40/27/125 °C × 2.97/3.30/3.63 V = 45 points × N = 300 each, σ 4.29–4.95 mV (record 20261102-180605-ce516ce; Stage 0 re-derivation). Reported separately, outside the limit: the linear statistic abs(mean) + 3σ is 15.46 mV at the same point (mean −0.619 mV); the mismatch-off control gives −0.003 mV at nominal; drift is in the generated report's derived view; historical 27 °C / 3.30 V-only five-corner record 20261009-072205-96bf3cc (worst 15.64 mV at SF). Not covered: offset at the consumers' common-mode voltages (LDO 1.20 V with mismatch on, unmeasured; bandgap ≈ 0.705 V, where this block has no valid operating point as drawn) and tails beyond 3σ; no numeric bound is ratified)",
-      "status": "proposed-not-graded",
-      "verdict": null,
-      "worst": null,
-      "worst_corner": null
+      "spec_bound": "≤ 0.5319 mV input-referred random 3σ",
+      "status": "measured-verdict",
+      "verdict": "FAIL",
+      "worst": "random 3 sigma 14.839 mV (27.9x the limit)",
+      "worst_corner": "typical / 27 C / 3.30 V"
     },
     {
       "bound_open": false,
@@ -5270,15 +5270,15 @@
   },
   "spec": {
     "path": "spec/target-spec.md",
-    "sha256": "23a2a7cc0f029076f91e28168d0c24dd891c6a872c1d46c171dfe7d1f51866bc"
+    "sha256": "7ca8e79d609180cf8cee1c569b9c41b1cc1ae47fea9f18b1ae5f6c488dd926b3"
   },
   "summary": {
-    "fail": 0,
+    "fail": 1,
     "measured_no_bound": 1,
     "not_measured": 2,
     "pass": 6,
-    "proposed_not_graded": 4,
-    "ratified_rows_judged": 6
+    "proposed_not_graded": 3,
+    "ratified_rows_judged": 7
   },
   "supplementary": {
     "gain-gbw-pm-passive-corners": {
