@@ -188,8 +188,20 @@ same law, with this split:
   drawn area, ≥ 1 870 µm² per input device;
 - both groups scaled by one factor: **648×** — 2 330 µm² per input device
   and 3 890 µm² per mirror device, 12 440 µm² over the four devices;
-- area allocated between the groups to least total area: 10 070 µm² over the
-  four devices (3 070 each input device, 1 960 each mirror device).
+- area allocated between the groups to least four-device area: 10 070 µm²
+  over the four devices (3 070 each input device, 1 960 each mirror device).
+
+Those four-device figures are not what the area stop of §3.3 counts. M6
+shares the mirror's length and is 12 times its width
+([`design/opamp_sizing.md`](../design/opamp_sizing.md) §3, §4), so M6's area
+is 12 × one mirror device's, and the counted total is
+2·A_pair + 14·A_mirror + 96 µm² (M5, M7, MB1 unchanged):
+
+| Allocation | Each input / mirror device | Four matched devices | Counted total (§3.3) | Against the 50 000 µm² stop |
+|---|---|---|---|---|
+| Uniform factor | 2 330 / 3 890 µm² | 12 440 µm² | ≈ 59 200 µm² | **exceeds** |
+| Least four-device area | 3 070 / 1 960 µm² | 10 070 µm² | ≈ 33 700 µm² | inside |
+| Least counted area | 5 030 / 1 210 µm² | 12 490 µm² | ≈ 27 100 µm² | inside (54 %) |
 
 The consumer's amplifier, whose allocation the limit adopts, draws 1 800
 and 871.2 µm² per device ([`dr0007-offset-proposal.md`](dr0007-offset-proposal.md)
@@ -239,7 +251,7 @@ record swept Vsb = 0 — a new gm/ID record is committed first (step S3a,
 
 | Lever | What it changes | Term it moves (prior split) | Rows it stresses | Reach, by arithmetic |
 |---|---|---|---|---|
-| **A. Input-pair gate area** (M1 / M2) | W·L of the input pair | the pair term: 80 % of σ² | GBW and PM (`gm1`, and the pair's Cgd / Cdb at the mirror node and the first-stage output); slew through `CC` when `CC` is re-tuned; noise (improves); the ICMR low edge (improves: lower Vov); area | needs ≥ 520× on its own. Width alone at L = 1 µm lowers Vov and raises `gm1`; the speed rows box `gm1` and `CC` to roughly 0.8–2× today's values — GBW = `gm1`/(2π·`CC`) may fall to 0.84× (11.91 MHz worst against ≥ 10 MHz) and rise by little before PM suffers against the fixed `p2 = gm6`/(2π·`CL`); `CC` may rise to 1.55× (15.50 V/µs worst against ≥ 10 V/µs) — which boxes the pair's width to a small multiple. The rest must come from length, which fT boxes (1.09 GHz at L = 1 µm, 0.23 GHz at 2 µm in the committed record). To be measured, not assumed |
+| **A. Input-pair gate area** (M1 / M2) | W·L of the input pair | the pair term: 80 % of σ² | GBW and PM (`gm1`, and the pair's Cgd / Cdb at the mirror node and the first-stage output); slew through `CC` when `CC` is re-tuned; noise (improves); the ICMR low edge (improves: lower Vov); area | needs ≥ 520× on its own. Width alone at L = 1 µm lowers Vov and raises `gm1`; a change of `RZ` or `CC` is held over the passive study (§3.2), so the reach is taken from its worst figures: GBW = `gm1`/(2π·`CC`) may fall to 0.93× (10.726 MHz worst against ≥ 10 MHz) and rise by little before PM suffers against the fixed `p2 = gm6`/(2π·`CL`); `CC` may rise to 1.425× (14.25 V/µs worst against ≥ 10 V/µs). That boxes `gm1` to roughly 1.5× today's value at most, and so the pair's width to a small multiple. The rest must come from length, which fT boxes (1.09 GHz at L = 1 µm, 0.23 GHz at 2 µm in the committed record). To be measured, not assumed |
 | **B. Mirror-load gate area** (M3 / M4) | W·L of the mirror load | the mirror term: 20 % of σ² | PM: the mirror node's capacitance grows at nearly fixed `gm3` (the current is frozen), so its pole falls with area; **M6 follows** — M3 / M4 share M6's length and the 1 : 12 width ratio sets the output-stage current ([`design/opamp_sizing.md`](../design/opamp_sizing.md) §3, §4), so M6's area and Cgs grow with the mirror; the systematic-offset balance ties M6 / M4 to M7 / M5; area | the term it moves is one fifth of σ²: removing it entirely would cut σ by only 10 % |
 | **C. Referral ratio `gm3/gm1`** | mirror at higher overdrive, pair at lower | multiplies the mirror term | headroom at the mirror nodes; the pair's fT and its Vth / temperature sensitivity near subthreshold; the systematic balance | at the incumbent amplifier's ratio (0.283, [`dr0007-offset-proposal.md`](dr0007-offset-proposal.md) §2.1) σ falls 8 %, i.e. ≤ 16 % of the area — a secondary lever |
 | **D. Channel length of the pair** | L = 1 → 2 µm | none directly (Pelgrom is on W·L); intrinsic gain up, fT down | gain (helps), PM (fT), area | bounded by fT; covered by the committed record's L = 2 µm rows |
@@ -251,7 +263,13 @@ two orders of magnitude in area; its growth is boxed by the speed rows; the
 mirror's is boxed by PM and drags the output device; and the mirror term at
 its drawn area is, by the prior, more than ten times the limit's σ on its
 own. The sibling's study found its ratified phase-margin row failing at the
-first mirror enlargement. The study therefore **expects** the second
+first mirror enlargement, but its split is **the inverse of this prior**:
+DR-011 measured 86 % of σ² in the PMOS mirror and 14 % in the input pair,
+against 20 % and 80 % predicted here. This plan puts the divergence down to
+that block's short-channel PMOS group (L = 0.3 µm, against L = 1 µm here);
+it has not re-derived the sibling's split. The sibling's phase-margin result
+is therefore weak guidance for this block, and S1 measures which split holds
+here. On the arithmetic above the study **expects** the second
 conclusion of §6. That expectation is not evidence, and the rule of §6
 does not use it: it is written so that either conclusion follows from
 measurement alone.
@@ -267,14 +285,16 @@ Random 3σ = 3 × the sample σ (n − 1), N = 300, base seed 45, per point,
 **worst over the 45 points**, at each measured VCM (§7.1). The worst of 45
 estimates at N = 300 is biased high by a few per cent; the study does not
 correct it, which is the conservative side. No design margin is added to
-or subtracted from the limit. Exploratory runs at N = 100 guide the study
-and never decide a conclusion.
+or subtracted from the limit. Runs at N = 100 guide the study and never
+decide a conclusion: they can trigger an N = 300 run, not replace one. Every
+value §6.2 (1) or §6.5 (2) is judged on, at VDD/2, at 1.20 V and at each
+swept VCM, is taken at N = 300.
 
 ### 6.2 A candidate *closes the gap* if and only if
 
 1. its worst random 3σ is ≤ 0.5319 mV over the 45 points at VCM = VDD/2,
-   **and** at VCM = 1.20 V, **and** at every VCM of the nominal-point sweep
-   (§7.1);
+   **and** at VCM = 1.20 V over the 45 points, **and** at every VCM of the
+   nominal-point sweep (§7.1), all at N = 300 (§6.1);
 2. every **ratified** row of §3.2 passes at 45/45 on its own records, with
    the passive-corner studies passing when `RZ` or `CC` changed;
 3. the **proposed** rows of §3.2 are covered as their records define;
@@ -288,7 +308,7 @@ and never decide a conclusion.
 | Role | Definition | Chosen by |
 |---|---|---|
 | **R** | the reference: the committed sizing, unchanged | — |
-| **T** | the target: the least-area sizing that S1's measured split and the Pelgrom law predict to bring the worst-point random 3σ to ≤ 0.5319 mV at VCM = VDD/2 (the prior of §4.2 puts it near 10 000–12 400 µm² over the four matched devices) | S3, before S4 |
+| **T** | the target: the sizing of least **counted** total gate area (§3.3: M1–M7 and MB1, so M6 following the mirror is included) that S1's measured split and the Pelgrom law predict to bring the worst-point random 3σ to ≤ 0.5319 mV at VCM = VDD/2 (the prior of §4.2 puts it near 27 100 µm² counted, 12 500 µm² of it in the four matched devices). S3 states T's counted total against the area stop | S3, before S4 |
 | **L** | the row-limited candidate: the largest matched area on the scaling path from R toward T that S3's arithmetic predicts to pass every **ratified** row at all 45 points | S3, before S4 |
 | **G** | the referral variant: L's matched area or less, with lever C applied, to measure what the referral ratio buys | S3, before S4 |
 | **L′** | one bisection between L and T | S6, only under §6.5 |
@@ -306,7 +326,7 @@ is reported, with its measured σ at each VCM and its area.
    neither L nor G satisfies them, L is R, and S2 with the retained grid is
    its S6.
 2. **L does not close the gap**: L's measured worst random 3σ exceeds
-   0.5319 mV at a measured VCM (S6).
+   0.5319 mV at a measured VCM, on an N = 300 run (S6).
 3. **Every larger candidate fails**: T — and L′ if run — fails at least one
    held row at a measured point, or exceeds the area stop.
 4. **The law holds on the path**: in S4 each candidate's measured σ is
@@ -360,8 +380,10 @@ Neither consumer operates there.
   S2 and is reported. The expected invalid mode is the tail device leaving
   saturation in the mismatch tail at ss / −40 °C / 2.97 V, where the
   margin is thinnest.
-- **In the rule.** §6.2 (1) requires the limit at 1.20 V and at every swept
-  VCM; a candidate whose S6 run at 1.20 V trips the stop rule fails the
+- **In the rule.** S2 is on the committed design and its N = 100 points
+  decide nothing: they characterise σ against VCM and trigger the
+  escalation. §6.2 (1) requires the limit at 1.20 V and at every swept VCM,
+  judged at N = 300 (§6.1, step S6); a candidate whose S6 run at 1.20 V trips the stop rule fails the
   ICMR row. A resized pair at lower overdrive moves the low edge down, so
   a candidate is expected to hold 1.20 V with more margin than the
   committed design — expected, and measured in S5.
@@ -467,14 +489,16 @@ one.
 | **S3** | Offline sizing of T, L, G from S1's split and committed gm/ID data, with the predicted rows of §5. **S3a**, only if a candidate needs gm/ID off the committed axes: a Vsb-axis record (`nfet_03v3`, L ∈ {1, 2} µm, Vsb ∈ {0, 0.2, 0.4, 0.6} V, the record's 15 PVT points) | 0 (S3a: 1) | 0 (S3a: **120 sweeps**) | S3 none needed — it commits candidate geometries as study snapshots under `sim/`, and nothing in `design/` changes; **S3a not yet authorized** |
 | **S4** | **Exploratory MC**, one point (typical / 27 °C / 3.30 V, VCM = VDD/2), N = 100, R + T + L + G; before it, per candidate, one deterministic operating-point unit and one 1.20 V low-edge unit at ss / −40 °C / 2.97 V, and gain / GBW / PM at the three binding points | ≈ 2 | **400 + 20** | **not yet authorized** |
 | **S5** | **Held rows, cheap first**, per candidate advanced: gain / GBW / PM 45 (after `RZ` / `CC` probes at the nominal and binding points, ≈ 6 units); slew / swing / power 45; noise 45; ICMR sweep ≈ 6 165 samples × 2 excitations ≈ 12 330; CMRR 2 × 45; PSRR 3 × 45 | ≈ 8 | **≈ 12 700 per candidate** | **not yet authorized** |
-| **S6** | **The decisive statistic**, on L (or L′), and on any candidate claimed to close the gap: N = 300 at the grid's worst point 300; VCM = VDD/2 grid 45 × 300 = 13 500; VCM = 1.20 V grid 45 × N = 100 = 4 500 with escalation ≤ 9 000; nominal-point VCM sweep 900; mismatch-off systematic control over the 45 points 45 (reported separately, O5) | ≈ 6 | **19 245**, ≤ 28 245 per candidate | **not yet authorized** |
+| **S6** | **The decisive statistic**, on L (or L′), and on any candidate claimed to close the gap: N = 300 at the grid's worst point 300; VCM = VDD/2 grid 45 × 300 = 13 500; mismatch-off systematic control over the 45 points 45 (reported separately, O5). Then, by the VDD/2 result: **within the limit** (a candidate that can close), the VCM = 1.20 V grid 45 × N = 300 = 13 500 and the nominal-point VCM sweep 9 × N = 300 = 2 700; **over the limit** (it cannot close), the same at N = 100 as characterisation only, 4 500 with escalation ≤ 9 000, and 900 | ≈ 6 | **30 045** if within; **19 245**, ≤ 28 245 if over; per candidate | **not yet authorized** |
 | **S7** | Mismatch-inclusive CMRR and PSRR on a candidate claimed to close the gap (proposed rows): 5 corners × N = 300 each | 2 | **3 000** | **not yet authorized** |
 | **S8** | Passive-corner studies on a candidate whose `RZ` or `CC` changed: gain / GBW / PM 405 cells; slew 405; swing 135 | ≈ 3 | **945** | **not yet authorized** |
 
 **Scale.** Either conclusion costs S1, S2, S4, S5 on T, L and G, and S6
-and S8 on one candidate: ≈ 65 000 units, ≤ 83 000 with escalation, to
-which a candidate claimed to close the gap adds S7 (3 000). Each further
-candidate carried through S6 adds ≈ 19 000. The retained offset grid is
+and S8 on one candidate: ≈ 65 000 units, ≤ 84 000 with escalation, when
+that candidate is over the limit at VDD/2. A candidate claimed to close the
+gap runs S6 at 30 045 units and adds S7 (3 000): ≤ 89 000 in all, with S2
+escalation. Each further candidate carried through S6 adds ≈ 19 000, or
+≈ 30 000 if it is within the limit at VDD/2. The retained offset grid is
 13 500 units.
 
 **Stop rules** (DR-0007 §5's, restated, plus the study's): stop and report
