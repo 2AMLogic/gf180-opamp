@@ -11,7 +11,9 @@ Merged pull requests and closed issues recorded by Guide.
 
 ### 2026-12-25
 
+- **PR #617**: refactor(sim): remove the write-only Edge.reversal_pct and Edge.peak_v fields
 - **PR #602**: docs(spec): propose consumer-derived input offset 3-sigma limit
+- **Issue #613** (closed): Remove two write-only Edge fields in sim/step-response: reversal_pct and peak_v
 
 ### 2026-12-24
 
