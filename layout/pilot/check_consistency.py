@@ -212,9 +212,9 @@ class Checker:
             return
 
         self.check_gen_params(name, kind, cj, rj, model, prm, nodes, derived)
-        self.check_gen_evidence(name, kind, rj, derived)
+        self.check_gen_evidence(name, rj, derived)
         self.check_envelopes(name, kind, rj, derived)
-        self.check_hash_bindings(name, insts, kind, rj, model, prm)
+        self.check_hash_bindings(name, insts, kind, model, prm)
 
     def check_gen_params(self, name, kind, cj, rj, model, prm, nodes, derived):
         if rj.get("model") != model:
@@ -260,7 +260,7 @@ class Checker:
             self.err(f"{name}: terminal_mapping {rj.get('terminal_mapping_schematic_net_to_cell_pin')} "
                      f"!= producer-derived {mapping} (card nodes {nodes})")
 
-    def check_gen_evidence(self, name, kind, rj, derived):
+    def check_gen_evidence(self, name, rj, derived):
         gen = self.load_json(PILOT_REL / "evidence" / f"{name}.gen.json", f"{name} gen report")
         if gen is None:
             return
@@ -323,7 +323,7 @@ class Checker:
                 self.err(f"{name}: lvs_klt.parameters_compared {l.get('parameters_compared')} != "
                          f"what the producer derives for a {kind} cell: {want_cmp}")
 
-    def check_hash_bindings(self, name, insts, kind, rj, model, prm):
+    def check_hash_bindings(self, name, insts, kind, model, prm):
         gds = self.pilot_path("gds", f"{name}.gds")
         if not gds.is_file():
             self.err(f"missing gds/{name}.gds")
