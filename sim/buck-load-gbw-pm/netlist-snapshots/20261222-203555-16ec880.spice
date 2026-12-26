@@ -1,0 +1,4927 @@
+* Stage B snapshot 20261222-203555-16ec880 (issue #295): everything needed to reproduce the request
+
+*==== klt sim request (decks and includes relative to this directory; the batch block as submitted) ====
+{
+ "backend": "batch",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "gf180mcuD"
+ },
+ "decks": [
+  {
+   "id": "typical_-40c_2.97v_region_nom",
+   "deck": "typical_-40c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_region_m015",
+   "deck": "typical_-40c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_region_p015",
+   "deck": "typical_-40c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_swing",
+   "deck": "typical_-40c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_ac_nom",
+   "deck": "typical_-40c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_ac_lfb1e8",
+   "deck": "typical_-40c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_ac_lfb1e10",
+   "deck": "typical_-40c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_ac_lfb1e4",
+   "deck": "typical_-40c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_ac_vm015",
+   "deck": "typical_-40c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_2.97v_ac_vp015",
+   "deck": "typical_-40c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_region_nom",
+   "deck": "typical_27c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_region_m015",
+   "deck": "typical_27c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_region_p015",
+   "deck": "typical_27c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_swing",
+   "deck": "typical_27c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_ac_nom",
+   "deck": "typical_27c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_ac_lfb1e8",
+   "deck": "typical_27c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_ac_lfb1e10",
+   "deck": "typical_27c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_ac_lfb1e4",
+   "deck": "typical_27c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_ac_vm015",
+   "deck": "typical_27c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_2.97v_ac_vp015",
+   "deck": "typical_27c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_region_nom",
+   "deck": "typical_125c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_region_m015",
+   "deck": "typical_125c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_region_p015",
+   "deck": "typical_125c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_swing",
+   "deck": "typical_125c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_ac_nom",
+   "deck": "typical_125c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_ac_lfb1e8",
+   "deck": "typical_125c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_ac_lfb1e10",
+   "deck": "typical_125c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_ac_lfb1e4",
+   "deck": "typical_125c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_ac_vm015",
+   "deck": "typical_125c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_2.97v_ac_vp015",
+   "deck": "typical_125c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_region_nom",
+   "deck": "typical_-40c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_region_m015",
+   "deck": "typical_-40c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_region_p015",
+   "deck": "typical_-40c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_swing",
+   "deck": "typical_-40c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_ac_nom",
+   "deck": "typical_-40c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_ac_lfb1e8",
+   "deck": "typical_-40c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_ac_lfb1e10",
+   "deck": "typical_-40c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_ac_lfb1e4",
+   "deck": "typical_-40c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_ac_vm015",
+   "deck": "typical_-40c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.30v_ac_vp015",
+   "deck": "typical_-40c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_region_nom",
+   "deck": "typical_27c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_region_m015",
+   "deck": "typical_27c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_region_p015",
+   "deck": "typical_27c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_swing",
+   "deck": "typical_27c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_ac_nom",
+   "deck": "typical_27c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_ac_lfb1e8",
+   "deck": "typical_27c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_ac_lfb1e10",
+   "deck": "typical_27c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_ac_lfb1e4",
+   "deck": "typical_27c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_ac_vm015",
+   "deck": "typical_27c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.30v_ac_vp015",
+   "deck": "typical_27c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_region_nom",
+   "deck": "typical_125c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_region_m015",
+   "deck": "typical_125c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_region_p015",
+   "deck": "typical_125c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_swing",
+   "deck": "typical_125c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_ac_nom",
+   "deck": "typical_125c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_ac_lfb1e8",
+   "deck": "typical_125c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_ac_lfb1e10",
+   "deck": "typical_125c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_ac_lfb1e4",
+   "deck": "typical_125c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_ac_vm015",
+   "deck": "typical_125c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.30v_ac_vp015",
+   "deck": "typical_125c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_region_nom",
+   "deck": "typical_-40c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_region_m015",
+   "deck": "typical_-40c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_region_p015",
+   "deck": "typical_-40c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_swing",
+   "deck": "typical_-40c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_ac_nom",
+   "deck": "typical_-40c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_ac_lfb1e8",
+   "deck": "typical_-40c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_ac_lfb1e10",
+   "deck": "typical_-40c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_ac_lfb1e4",
+   "deck": "typical_-40c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_ac_vm015",
+   "deck": "typical_-40c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_-40c_3.63v_ac_vp015",
+   "deck": "typical_-40c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_region_nom",
+   "deck": "typical_27c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_region_m015",
+   "deck": "typical_27c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_region_p015",
+   "deck": "typical_27c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_swing",
+   "deck": "typical_27c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_ac_nom",
+   "deck": "typical_27c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_ac_lfb1e8",
+   "deck": "typical_27c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_ac_lfb1e10",
+   "deck": "typical_27c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_ac_lfb1e4",
+   "deck": "typical_27c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_ac_vm015",
+   "deck": "typical_27c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_27c_3.63v_ac_vp015",
+   "deck": "typical_27c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_region_nom",
+   "deck": "typical_125c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_region_m015",
+   "deck": "typical_125c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_region_p015",
+   "deck": "typical_125c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_swing",
+   "deck": "typical_125c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_ac_nom",
+   "deck": "typical_125c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_ac_lfb1e8",
+   "deck": "typical_125c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_ac_lfb1e10",
+   "deck": "typical_125c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_ac_lfb1e4",
+   "deck": "typical_125c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_ac_vm015",
+   "deck": "typical_125c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "typical_125c_3.63v_ac_vp015",
+   "deck": "typical_125c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_region_nom",
+   "deck": "ff_-40c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_region_m015",
+   "deck": "ff_-40c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_region_p015",
+   "deck": "ff_-40c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_swing",
+   "deck": "ff_-40c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_ac_nom",
+   "deck": "ff_-40c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_ac_lfb1e8",
+   "deck": "ff_-40c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_ac_lfb1e10",
+   "deck": "ff_-40c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_ac_lfb1e4",
+   "deck": "ff_-40c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_ac_vm015",
+   "deck": "ff_-40c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_2.97v_ac_vp015",
+   "deck": "ff_-40c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_region_nom",
+   "deck": "ff_27c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_region_m015",
+   "deck": "ff_27c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_region_p015",
+   "deck": "ff_27c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_swing",
+   "deck": "ff_27c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_ac_nom",
+   "deck": "ff_27c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_ac_lfb1e8",
+   "deck": "ff_27c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_ac_lfb1e10",
+   "deck": "ff_27c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_ac_lfb1e4",
+   "deck": "ff_27c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_ac_vm015",
+   "deck": "ff_27c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_2.97v_ac_vp015",
+   "deck": "ff_27c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_region_nom",
+   "deck": "ff_125c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_region_m015",
+   "deck": "ff_125c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_region_p015",
+   "deck": "ff_125c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_swing",
+   "deck": "ff_125c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_ac_nom",
+   "deck": "ff_125c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_ac_lfb1e8",
+   "deck": "ff_125c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_ac_lfb1e10",
+   "deck": "ff_125c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_ac_lfb1e4",
+   "deck": "ff_125c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_ac_vm015",
+   "deck": "ff_125c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_2.97v_ac_vp015",
+   "deck": "ff_125c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_region_nom",
+   "deck": "ff_-40c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_region_m015",
+   "deck": "ff_-40c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_region_p015",
+   "deck": "ff_-40c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_swing",
+   "deck": "ff_-40c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_ac_nom",
+   "deck": "ff_-40c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_ac_lfb1e8",
+   "deck": "ff_-40c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_ac_lfb1e10",
+   "deck": "ff_-40c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_ac_lfb1e4",
+   "deck": "ff_-40c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_ac_vm015",
+   "deck": "ff_-40c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.30v_ac_vp015",
+   "deck": "ff_-40c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_region_nom",
+   "deck": "ff_27c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_region_m015",
+   "deck": "ff_27c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_region_p015",
+   "deck": "ff_27c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_swing",
+   "deck": "ff_27c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_ac_nom",
+   "deck": "ff_27c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_ac_lfb1e8",
+   "deck": "ff_27c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_ac_lfb1e10",
+   "deck": "ff_27c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_ac_lfb1e4",
+   "deck": "ff_27c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_ac_vm015",
+   "deck": "ff_27c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.30v_ac_vp015",
+   "deck": "ff_27c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_region_nom",
+   "deck": "ff_125c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_region_m015",
+   "deck": "ff_125c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_region_p015",
+   "deck": "ff_125c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_swing",
+   "deck": "ff_125c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_ac_nom",
+   "deck": "ff_125c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_ac_lfb1e8",
+   "deck": "ff_125c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_ac_lfb1e10",
+   "deck": "ff_125c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_ac_lfb1e4",
+   "deck": "ff_125c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_ac_vm015",
+   "deck": "ff_125c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.30v_ac_vp015",
+   "deck": "ff_125c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_region_nom",
+   "deck": "ff_-40c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_region_m015",
+   "deck": "ff_-40c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_region_p015",
+   "deck": "ff_-40c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_swing",
+   "deck": "ff_-40c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_ac_nom",
+   "deck": "ff_-40c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_ac_lfb1e8",
+   "deck": "ff_-40c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_ac_lfb1e10",
+   "deck": "ff_-40c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_ac_lfb1e4",
+   "deck": "ff_-40c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_ac_vm015",
+   "deck": "ff_-40c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_-40c_3.63v_ac_vp015",
+   "deck": "ff_-40c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_region_nom",
+   "deck": "ff_27c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_region_m015",
+   "deck": "ff_27c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_region_p015",
+   "deck": "ff_27c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_swing",
+   "deck": "ff_27c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_ac_nom",
+   "deck": "ff_27c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_ac_lfb1e8",
+   "deck": "ff_27c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_ac_lfb1e10",
+   "deck": "ff_27c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_ac_lfb1e4",
+   "deck": "ff_27c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_ac_vm015",
+   "deck": "ff_27c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_27c_3.63v_ac_vp015",
+   "deck": "ff_27c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_region_nom",
+   "deck": "ff_125c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_region_m015",
+   "deck": "ff_125c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_region_p015",
+   "deck": "ff_125c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_swing",
+   "deck": "ff_125c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_ac_nom",
+   "deck": "ff_125c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_ac_lfb1e8",
+   "deck": "ff_125c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_ac_lfb1e10",
+   "deck": "ff_125c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_ac_lfb1e4",
+   "deck": "ff_125c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_ac_vm015",
+   "deck": "ff_125c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125c_3.63v_ac_vp015",
+   "deck": "ff_125c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_region_nom",
+   "deck": "ss_-40c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_region_m015",
+   "deck": "ss_-40c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_region_p015",
+   "deck": "ss_-40c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_swing",
+   "deck": "ss_-40c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_ac_nom",
+   "deck": "ss_-40c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_ac_lfb1e8",
+   "deck": "ss_-40c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_ac_lfb1e10",
+   "deck": "ss_-40c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_ac_lfb1e4",
+   "deck": "ss_-40c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_ac_vm015",
+   "deck": "ss_-40c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_2.97v_ac_vp015",
+   "deck": "ss_-40c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_region_nom",
+   "deck": "ss_27c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_region_m015",
+   "deck": "ss_27c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_region_p015",
+   "deck": "ss_27c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_swing",
+   "deck": "ss_27c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_ac_nom",
+   "deck": "ss_27c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_ac_lfb1e8",
+   "deck": "ss_27c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_ac_lfb1e10",
+   "deck": "ss_27c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_ac_lfb1e4",
+   "deck": "ss_27c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_ac_vm015",
+   "deck": "ss_27c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_2.97v_ac_vp015",
+   "deck": "ss_27c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_region_nom",
+   "deck": "ss_125c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_region_m015",
+   "deck": "ss_125c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_region_p015",
+   "deck": "ss_125c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_swing",
+   "deck": "ss_125c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_ac_nom",
+   "deck": "ss_125c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_ac_lfb1e8",
+   "deck": "ss_125c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_ac_lfb1e10",
+   "deck": "ss_125c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_ac_lfb1e4",
+   "deck": "ss_125c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_ac_vm015",
+   "deck": "ss_125c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_2.97v_ac_vp015",
+   "deck": "ss_125c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_region_nom",
+   "deck": "ss_-40c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_region_m015",
+   "deck": "ss_-40c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_region_p015",
+   "deck": "ss_-40c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_swing",
+   "deck": "ss_-40c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_ac_nom",
+   "deck": "ss_-40c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_ac_lfb1e8",
+   "deck": "ss_-40c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_ac_lfb1e10",
+   "deck": "ss_-40c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_ac_lfb1e4",
+   "deck": "ss_-40c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_ac_vm015",
+   "deck": "ss_-40c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.30v_ac_vp015",
+   "deck": "ss_-40c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_region_nom",
+   "deck": "ss_27c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_region_m015",
+   "deck": "ss_27c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_region_p015",
+   "deck": "ss_27c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_swing",
+   "deck": "ss_27c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_ac_nom",
+   "deck": "ss_27c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_ac_lfb1e8",
+   "deck": "ss_27c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_ac_lfb1e10",
+   "deck": "ss_27c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_ac_lfb1e4",
+   "deck": "ss_27c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_ac_vm015",
+   "deck": "ss_27c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.30v_ac_vp015",
+   "deck": "ss_27c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_region_nom",
+   "deck": "ss_125c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_region_m015",
+   "deck": "ss_125c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_region_p015",
+   "deck": "ss_125c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_swing",
+   "deck": "ss_125c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_ac_nom",
+   "deck": "ss_125c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_ac_lfb1e8",
+   "deck": "ss_125c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_ac_lfb1e10",
+   "deck": "ss_125c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_ac_lfb1e4",
+   "deck": "ss_125c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_ac_vm015",
+   "deck": "ss_125c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.30v_ac_vp015",
+   "deck": "ss_125c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_region_nom",
+   "deck": "ss_-40c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_region_m015",
+   "deck": "ss_-40c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_region_p015",
+   "deck": "ss_-40c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_swing",
+   "deck": "ss_-40c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_ac_nom",
+   "deck": "ss_-40c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_ac_lfb1e8",
+   "deck": "ss_-40c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_ac_lfb1e10",
+   "deck": "ss_-40c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_ac_lfb1e4",
+   "deck": "ss_-40c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_ac_vm015",
+   "deck": "ss_-40c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_-40c_3.63v_ac_vp015",
+   "deck": "ss_-40c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_region_nom",
+   "deck": "ss_27c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_region_m015",
+   "deck": "ss_27c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_region_p015",
+   "deck": "ss_27c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_swing",
+   "deck": "ss_27c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_ac_nom",
+   "deck": "ss_27c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_ac_lfb1e8",
+   "deck": "ss_27c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_ac_lfb1e10",
+   "deck": "ss_27c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_ac_lfb1e4",
+   "deck": "ss_27c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_ac_vm015",
+   "deck": "ss_27c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_27c_3.63v_ac_vp015",
+   "deck": "ss_27c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_region_nom",
+   "deck": "ss_125c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_region_m015",
+   "deck": "ss_125c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_region_p015",
+   "deck": "ss_125c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_swing",
+   "deck": "ss_125c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_ac_nom",
+   "deck": "ss_125c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_ac_lfb1e8",
+   "deck": "ss_125c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_ac_lfb1e10",
+   "deck": "ss_125c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_ac_lfb1e4",
+   "deck": "ss_125c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_ac_vm015",
+   "deck": "ss_125c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125c_3.63v_ac_vp015",
+   "deck": "ss_125c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_region_nom",
+   "deck": "fs_-40c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_region_m015",
+   "deck": "fs_-40c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_region_p015",
+   "deck": "fs_-40c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_swing",
+   "deck": "fs_-40c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_ac_nom",
+   "deck": "fs_-40c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_ac_lfb1e8",
+   "deck": "fs_-40c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_ac_lfb1e10",
+   "deck": "fs_-40c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_ac_lfb1e4",
+   "deck": "fs_-40c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_ac_vm015",
+   "deck": "fs_-40c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_2.97v_ac_vp015",
+   "deck": "fs_-40c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_region_nom",
+   "deck": "fs_27c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_region_m015",
+   "deck": "fs_27c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_region_p015",
+   "deck": "fs_27c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_swing",
+   "deck": "fs_27c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_ac_nom",
+   "deck": "fs_27c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_ac_lfb1e8",
+   "deck": "fs_27c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_ac_lfb1e10",
+   "deck": "fs_27c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_ac_lfb1e4",
+   "deck": "fs_27c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_ac_vm015",
+   "deck": "fs_27c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_2.97v_ac_vp015",
+   "deck": "fs_27c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_region_nom",
+   "deck": "fs_125c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_region_m015",
+   "deck": "fs_125c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_region_p015",
+   "deck": "fs_125c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_swing",
+   "deck": "fs_125c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_ac_nom",
+   "deck": "fs_125c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_ac_lfb1e8",
+   "deck": "fs_125c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_ac_lfb1e10",
+   "deck": "fs_125c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_ac_lfb1e4",
+   "deck": "fs_125c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_ac_vm015",
+   "deck": "fs_125c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_2.97v_ac_vp015",
+   "deck": "fs_125c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_region_nom",
+   "deck": "fs_-40c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_region_m015",
+   "deck": "fs_-40c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_region_p015",
+   "deck": "fs_-40c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_swing",
+   "deck": "fs_-40c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_ac_nom",
+   "deck": "fs_-40c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_ac_lfb1e8",
+   "deck": "fs_-40c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_ac_lfb1e10",
+   "deck": "fs_-40c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_ac_lfb1e4",
+   "deck": "fs_-40c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_ac_vm015",
+   "deck": "fs_-40c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.30v_ac_vp015",
+   "deck": "fs_-40c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_region_nom",
+   "deck": "fs_27c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_region_m015",
+   "deck": "fs_27c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_region_p015",
+   "deck": "fs_27c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_swing",
+   "deck": "fs_27c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_ac_nom",
+   "deck": "fs_27c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_ac_lfb1e8",
+   "deck": "fs_27c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_ac_lfb1e10",
+   "deck": "fs_27c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_ac_lfb1e4",
+   "deck": "fs_27c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_ac_vm015",
+   "deck": "fs_27c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.30v_ac_vp015",
+   "deck": "fs_27c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_region_nom",
+   "deck": "fs_125c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_region_m015",
+   "deck": "fs_125c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_region_p015",
+   "deck": "fs_125c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_swing",
+   "deck": "fs_125c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_ac_nom",
+   "deck": "fs_125c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_ac_lfb1e8",
+   "deck": "fs_125c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_ac_lfb1e10",
+   "deck": "fs_125c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_ac_lfb1e4",
+   "deck": "fs_125c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_ac_vm015",
+   "deck": "fs_125c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.30v_ac_vp015",
+   "deck": "fs_125c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_region_nom",
+   "deck": "fs_-40c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_region_m015",
+   "deck": "fs_-40c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_region_p015",
+   "deck": "fs_-40c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_swing",
+   "deck": "fs_-40c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_ac_nom",
+   "deck": "fs_-40c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_ac_lfb1e8",
+   "deck": "fs_-40c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_ac_lfb1e10",
+   "deck": "fs_-40c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_ac_lfb1e4",
+   "deck": "fs_-40c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_ac_vm015",
+   "deck": "fs_-40c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_-40c_3.63v_ac_vp015",
+   "deck": "fs_-40c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_region_nom",
+   "deck": "fs_27c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_region_m015",
+   "deck": "fs_27c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_region_p015",
+   "deck": "fs_27c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_swing",
+   "deck": "fs_27c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_ac_nom",
+   "deck": "fs_27c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_ac_lfb1e8",
+   "deck": "fs_27c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_ac_lfb1e10",
+   "deck": "fs_27c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_ac_lfb1e4",
+   "deck": "fs_27c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_ac_vm015",
+   "deck": "fs_27c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_27c_3.63v_ac_vp015",
+   "deck": "fs_27c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_region_nom",
+   "deck": "fs_125c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_region_m015",
+   "deck": "fs_125c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_region_p015",
+   "deck": "fs_125c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_swing",
+   "deck": "fs_125c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_ac_nom",
+   "deck": "fs_125c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_ac_lfb1e8",
+   "deck": "fs_125c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_ac_lfb1e10",
+   "deck": "fs_125c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_ac_lfb1e4",
+   "deck": "fs_125c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_ac_vm015",
+   "deck": "fs_125c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125c_3.63v_ac_vp015",
+   "deck": "fs_125c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_region_nom",
+   "deck": "sf_-40c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_region_m015",
+   "deck": "sf_-40c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_region_p015",
+   "deck": "sf_-40c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_swing",
+   "deck": "sf_-40c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_ac_nom",
+   "deck": "sf_-40c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_ac_lfb1e8",
+   "deck": "sf_-40c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_ac_lfb1e10",
+   "deck": "sf_-40c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_ac_lfb1e4",
+   "deck": "sf_-40c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_ac_vm015",
+   "deck": "sf_-40c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_2.97v_ac_vp015",
+   "deck": "sf_-40c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_region_nom",
+   "deck": "sf_27c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_region_m015",
+   "deck": "sf_27c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_region_p015",
+   "deck": "sf_27c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_swing",
+   "deck": "sf_27c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_ac_nom",
+   "deck": "sf_27c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_ac_lfb1e8",
+   "deck": "sf_27c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_ac_lfb1e10",
+   "deck": "sf_27c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_ac_lfb1e4",
+   "deck": "sf_27c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_ac_vm015",
+   "deck": "sf_27c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_2.97v_ac_vp015",
+   "deck": "sf_27c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_region_nom",
+   "deck": "sf_125c_2.97v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_region_m015",
+   "deck": "sf_125c_2.97v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_region_p015",
+   "deck": "sf_125c_2.97v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_swing",
+   "deck": "sf_125c_2.97v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_ac_nom",
+   "deck": "sf_125c_2.97v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_ac_lfb1e8",
+   "deck": "sf_125c_2.97v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_ac_lfb1e10",
+   "deck": "sf_125c_2.97v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_ac_lfb1e4",
+   "deck": "sf_125c_2.97v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_ac_vm015",
+   "deck": "sf_125c_2.97v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_2.97v_ac_vp015",
+   "deck": "sf_125c_2.97v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_region_nom",
+   "deck": "sf_-40c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_region_m015",
+   "deck": "sf_-40c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_region_p015",
+   "deck": "sf_-40c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_swing",
+   "deck": "sf_-40c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_ac_nom",
+   "deck": "sf_-40c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_ac_lfb1e8",
+   "deck": "sf_-40c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_ac_lfb1e10",
+   "deck": "sf_-40c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_ac_lfb1e4",
+   "deck": "sf_-40c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_ac_vm015",
+   "deck": "sf_-40c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.30v_ac_vp015",
+   "deck": "sf_-40c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_region_nom",
+   "deck": "sf_27c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_region_m015",
+   "deck": "sf_27c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_region_p015",
+   "deck": "sf_27c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_swing",
+   "deck": "sf_27c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_ac_nom",
+   "deck": "sf_27c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_ac_lfb1e8",
+   "deck": "sf_27c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_ac_lfb1e10",
+   "deck": "sf_27c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_ac_lfb1e4",
+   "deck": "sf_27c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_ac_vm015",
+   "deck": "sf_27c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.30v_ac_vp015",
+   "deck": "sf_27c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_region_nom",
+   "deck": "sf_125c_3.30v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_region_m015",
+   "deck": "sf_125c_3.30v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_region_p015",
+   "deck": "sf_125c_3.30v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_swing",
+   "deck": "sf_125c_3.30v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_ac_nom",
+   "deck": "sf_125c_3.30v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_ac_lfb1e8",
+   "deck": "sf_125c_3.30v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_ac_lfb1e10",
+   "deck": "sf_125c_3.30v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_ac_lfb1e4",
+   "deck": "sf_125c_3.30v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_ac_vm015",
+   "deck": "sf_125c_3.30v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.30v_ac_vp015",
+   "deck": "sf_125c_3.30v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_region_nom",
+   "deck": "sf_-40c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_region_m015",
+   "deck": "sf_-40c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_region_p015",
+   "deck": "sf_-40c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_swing",
+   "deck": "sf_-40c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_ac_nom",
+   "deck": "sf_-40c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_ac_lfb1e8",
+   "deck": "sf_-40c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_ac_lfb1e10",
+   "deck": "sf_-40c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_ac_lfb1e4",
+   "deck": "sf_-40c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_ac_vm015",
+   "deck": "sf_-40c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_-40c_3.63v_ac_vp015",
+   "deck": "sf_-40c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_region_nom",
+   "deck": "sf_27c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_region_m015",
+   "deck": "sf_27c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_region_p015",
+   "deck": "sf_27c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_swing",
+   "deck": "sf_27c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_ac_nom",
+   "deck": "sf_27c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_ac_lfb1e8",
+   "deck": "sf_27c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_ac_lfb1e10",
+   "deck": "sf_27c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_ac_lfb1e4",
+   "deck": "sf_27c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_ac_vm015",
+   "deck": "sf_27c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_27c_3.63v_ac_vp015",
+   "deck": "sf_27c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_region_nom",
+   "deck": "sf_125c_3.63v_region_nom.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_region_m015",
+   "deck": "sf_125c_3.63v_region_m015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_region_p015",
+   "deck": "sf_125c_3.63v_region_p015.cir",
+   "outputs": [],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_swing",
+   "deck": "sf_125c_3.63v_swing.cir",
+   "outputs": [
+    "swing.dat"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_ac_nom",
+   "deck": "sf_125c_3.63v_ac_nom.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_ac_lfb1e8",
+   "deck": "sf_125c_3.63v_ac_lfb1e8.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_ac_lfb1e10",
+   "deck": "sf_125c_3.63v_ac_lfb1e10.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_ac_lfb1e4",
+   "deck": "sf_125c_3.63v_ac_lfb1e4.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_ac_vm015",
+   "deck": "sf_125c_3.63v_ac_vm015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125c_3.63v_ac_vp015",
+   "deck": "sf_125c_3.63v_ac_vp015.cir",
+   "outputs": [
+    "aol.raw",
+    "gc.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "passive_beta_gamma",
+   "deck": "passive_beta_gamma.cir",
+   "outputs": [
+    "beta.raw",
+    "gamma.raw"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "consumer_plant",
+   "deck": "consumer_plant.cir",
+   "outputs": [
+    "plant.raw"
+   ],
+   "timeout_s": 60
+  }
+ ],
+ "options": {
+  "timeout_s": 60
+ },
+ "batch": {
+  "capacity_wait_s": 600.0
+ }
+}
+*==== consumer_load_cm1p5.inc (staged as consumer_load.inc) ====
+* consumer_load_cm1p5.inc -- the gf180-buck error-amplifier load at the NEW
+* error-amplifier common mode (1.50 V), for the Stage A re-run of issue #295.
+*
+* SOURCE (read-only): 2AMLogic/gf180-buck PR #132 (closes gf180-buck#131), merge
+*   commit 003fe17f85ca35fc63c3f9835404b2aa8135951a, decision record
+*   spec/decision-records/0008-ea-input-common-mode.md section 4: Vref = FBN =
+*   1.50 V at DC; "Rtop/Rbot 10 kOhm / 50 kOhm (was 5 kOhm)" with every
+*   compensator value unchanged (R2 4.55k, R3 204, C1 1.75n, C2 35.7p, C3 780p).
+*   The consumer's design/netlists/compensator.spice at that sha still shows
+*   Rbot 5k (the DR says it edits no netlist), so the DR text is the source of
+*   Rbot = 50k, not the netlist. Consumer numbers are its analysis, not measured.
+*   Buck output node: 1.50 V * (1 + 10k/50k) = 1.80 V, unchanged.
+*   The 0.6 V network stays in consumer_load.inc (its record is untouched).
+*
+* A changed consumer netlist reopens DR-0008 section 2.1; it is not silently
+* followed. Re-read the source before re-running (record states the sha).
+
+.subckt ea_load vbuck fbn vc
+Rtop vbuck fbn 10k
+R3 vbuck x 204
+C3 x fbn 780p
+Rbot fbn 0 50k
+R2 fbn z 4.55k
+C1 z vc 1.75n
+C2 fbn vc 35.7p
+.ends ea_load
+
+* PWM-comparator input on VC (DR-0008 item C3, consumer has not confirmed a
+* value). The consumer's pwm_comp.spice XCPM1 (nfet_03v3 L=1u W=8u, gate = VC)
+* is the only thing VC drives there. Its drain/source/bulk are tied to ground
+* here, so this is the gate-channel + overlap capacitance of the device at the
+* VC bias, an APPROXIMATION of the comparator input (in the real circuit D is a
+* diode-connected PMOS node and S the tail node). Status: assumed.
+.subckt pwm_in vc
+XCPM1 0 vc 0 0 nfet_03v3 L=1u W=8u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)' ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+.ends pwm_in
+
+*==== tb_region.spice ====
+* tb_region.spice -- Stage A step 1: CLOSURE-INDEPENDENT region check
+* (spec/decision-records/0008, section 4 "DC operating-point method" item 1).
+*
+* No loop to close: VC is forced by an ideal source at the bias level, FBN
+* (the amplifier's inverting input) and VREF (non-inverting) both at 0.6 V, the
+* common mode the consumer applies. `.op` then reports the regions and
+* currents of XM1/XM2/XM5 (input pair and tail do not depend on VC). The
+* consumer network is not instantiated: FBN and VC are forced, so it would be
+* inert at DC. The DUT is the committed export via `opamp_two_stage.dut.spice`.
+
+.include 'design.ngspice'
+.include 'opamp_two_stage.dut.spice'
+
+.param vcb=1.40 vref=0.6
+
+Vdd vdd 0 dc 3.3
+Ibias vdd ibias dc 10u
+Vref vinp 0 dc {vref}
+Vfbn fbn 0 dc {vref}
+Vvc vc 0 dc {vcb}
+Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+
+*==== tb_ac.spice ====
+* tb_ac.spice -- Stage A step 2: small-signal bench, DC-closed / AC-open
+* (spec/decision-records/0008, section 4 "DC operating-point method" item 2).
+*
+* The amplifier drives the REAL consumer load (consumer_load.inc) plus the
+* PWM-comparator input. A huge inductor Lfb in series with a DC source Vset =
+* VC_bias - VREF from VC to FBN servos the amplifier to the bias point at DC
+* (FBN = VREF, VC = VC_bias) and is open at every swept frequency (technique
+* of sim/gain-gbw-pm/README.md "Measurement technique"). The buck output node
+* is an ideal 1.8 V source (AC ground). The 1 V AC stimulus sits on vinp.
+* Aol(f) = v(vc) / (v(vinp) - v(fbn)), the ACTUAL differential phasor.
+*
+* The `.param` line is rewritten by the driver ONLY for the isolation study
+* (lfb) and the VC_bias +-0.15 V runs (vcb).
+* The DUT is the committed export; no transistor is declared here.
+
+.include 'design.ngspice'
+.include 'opamp_two_stage.dut.spice'
+.include 'consumer_load.inc'
+
+.param lfb=1e9 vcb=1.40 vref=0.6 vbuck=1.8
+
+Vdd vdd 0 dc 3.3
+Ibias vdd ibias dc 10u
+Vref vinp 0 dc {vref} ac 1
+Vbuck vbuck 0 dc {vbuck}
+Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+Xload vbuck fbn vc ea_load
+Xpwm vc pwm_in
+Lfb vc nset {lfb}
+Vset nset fbn dc {vcb - vref}
+
+*==== tb_beta.spice ====
+* tb_beta.spice -- Stage A step 2b: 1/beta(f) from the passive network ALONE
+* (spec/decision-records/0008, section 4). The amplifier is removed; an ideal
+* AC source drives VC, the buck output node is AC ground, and beta = v(fbn) /
+* v(vc), so 1/beta = v(vc) / v(fbn). The amplifier's own input capacitance on
+* FBN is not in this bench (it is inside Aol's measurement); the difference is
+* femtofarad-class against the 35.7 pF of C2 and is stated in the record.
+
+.include 'design.ngspice'
+.include 'consumer_load.inc'
+
+Vbuck vbuck 0 dc 0
+Vtest vc 0 dc 0 ac 1
+Xload vbuck fbn vc ea_load
+
+*==== tb_swing_load.spice ====
+* tb_swing_load.spice -- Stage B (issue #295), DR-0008 section 4 quantity 3:
+* the EA output operating-point range and swing INTO THE LOAD.
+*
+* The closure-independent region bench (tb_region.spice: VC forced by an ideal
+* source, FBN and VREF at the consumer common mode) with the consumer's type-III
+* network and the PWM-comparator gate ATTACHED. The driver sweeps the forced
+* level, `dc Vvc 0 <vdd> 0.01`. At DC C1, C2 and C3 block and the comparator
+* gate draws no DC current, so the network is inert here; it is attached so
+* that "into the load" is simulated, not assumed. The input pair and tail do
+* not depend on VC (their region verdict is the region check's); this sweep
+* reads the OUTPUT devices, XM6 (PMOS common source) and XM7 (NMOS current
+* sink): the swing is the forced-VC interval in which both are on and
+* saturated with the check_dc_op margin.
+*
+* Device accessors must be `.save`d at file scope to be kept per sweep point:
+* a control-block `write`/`print` of `@m...[...]` after a `dc` reports the
+* first point's value only. The DUT is the committed export via
+* `opamp_two_stage.dut.spice`; no transistor is declared here.
+*
+* The driver substitutes vref, appends `vdd` to the .param line and rewrites
+* the three includes (vcb is unused: Vvc is the sweep source).
+
+.include 'design.ngspice'
+.include 'opamp_two_stage.dut.spice'
+.include 'consumer_load.inc'
+
+.param vcb=1.40 vref=0.6 vbuck=1.8
+
+Vdd vdd 0 dc 3.3
+Ibias vdd ibias dc 10u
+Vref vinp 0 dc {vref}
+Vfbn fbn 0 dc {vref}
+Vvc vc 0 dc {vcb}
+Vbuck vbuck 0 dc {vbuck}
+Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+Xload vbuck fbn vc ea_load
+Xpwm vc pwm_in
+
+.save v(vc) @m.xdut.xm6.m0[vds] @m.xdut.xm6.m0[vdsat] @m.xdut.xm6.m0[vgs] @m.xdut.xm6.m0[vth] @m.xdut.xm6.m0[id] @m.xdut.xm7.m0[vds] @m.xdut.xm7.m0[vdsat] @m.xdut.xm7.m0[vgs] @m.xdut.xm7.m0[vth] @m.xdut.xm7.m0[id]
+
+*==== consumer_buck_avg.spice ====
+* consumer_buck_avg.spice -- the gf180-buck AVERAGED PLANT of record for the
+* Stage B run of issue #295 (DR-0008 section 4, quantity 4: "inserting (1)
+* into the consumer's published averaged plant").
+*
+* SOURCE (read-only, copied verbatim below the marker; "nothing here is
+* measured"): 2AMLogic/gf180-buck design/averaged/buck_avg.spice at main
+* 100ae78656dc7ada9195010a297acdb2d2e77a2b (sha256 of the verbatim bytes
+* 1b953b6413df6078408022472a9ba1b7443e9ed64d7c130465b283d5d4ba1eed -- the
+* consumer's own deck_sha256 in its averaged-loop-gain record
+* design/averaged/records/20261203T065018Z-781e1a29003d.json).
+*
+* The Stage B driver (run_stage_b.py) uses only the plant: every .param line
+* and the block from the averaged switch (Bsw) through the load (Iload). The
+* consumer's own compensator (ideal op-amp Eop, flat 1e6) and its loop break
+* are NOT used: the real amplifier's simulated Gc_real replaces them. No
+* consumer file is modified; a changed consumer netlist is a new source, not
+* silently followed (the runner pins the sha256 above).
+*
+* PDK-free (no .lib): the averaged switch, the package, the inductor with DCR
+* and winding capacitance, the output capacitor with ESR and ESL, and the
+* ideal current-sink load. Modulator: Vsw = clamp(Vc/Vramp, 0, 1) * Vin.
+*
+* ---- verbatim below this line (design/averaged/buck_avg.spice) ----
+* Averaged (CCM, forced-PWM) voltage-mode buck power stage + type-III
+* compensator + Middlebrook voltage-injection loop break. PDK-free.
+* Circuit body for `klt sim` (no .control/.end): see design/README.md.
+*
+* Sweep axes are the .param names the klt corners.params rows replace:
+*   vin lfac ceff esr iload   (the rest are fixed design-to values)
+
+* ---- swept parameters (defaults = P-T nominal) ----
+.param vin=5 lfac=1 ceff=6u esr=5m iload=0.25
+
+* ---- external parts, spec section 0.2 P-T and section 0.3 (typ) ----
+.param l0=3.3u dcr=0.1 cw=3p esl=0.5n
+* SW net: 2 bond wires in parallel, typ 0.10 ohm / 2.0 nH each
+.param rpk=0.05 lpk=1n
+
+* ---- modulator and reference: design-to values (design/compensator.md) ----
+.param vramp=1.0 vref=0.6 rtop=10k rbot=5k
+
+* ---- type-III compensator, ideal parts (design/compensator.md) ----
+.param p_r2=4.55k p_r3=204 p_c1=1.75n p_c2=35.7p p_c3=780p
+
+* ---- supply and averaged switch: Vsw = clamp(Vc/Vramp, 0, 1) * Vin ----
+Vsrc vinp 0 DC {vin}
+Bsw sw 0 V = min(max(v(vc)/{vramp}, 0), 1) * v(vinp)
+
+* ---- power stage: package, inductor (DCR, winding C), output cap (ESR, ESL) ----
+Rpk sw n1 {rpk}
+Lpk n1 n2 {lpk}
+Rdc n2 n3 {dcr}
+L1 n3 vo {l0*lfac}
+Cw n2 vo {cw}
+Cout vo m1 {ceff}
+Resr m1 m2 {esr}
+Lesl m2 0 {esl}
+* spec section 0.2: the load is an ideal current sink (infinite small-signal Z)
+Iload vo 0 DC {iload}
+
+* ---- loop break: series voltage injection between Vout (vo) and the
+* feedback network input (b). b = vo + vinj. With negative feedback
+* vo = -T*b, so T = -v(vo)/v(b); node t carries -v(vo) so the klt
+* `transfer` metrics (T = num/den) see the negative-feedback convention.
+Vinj b vo DC 0 AC 1
+Bt t 0 V = -v(vo)
+
+* ---- type-III compensator, ideal op-amp (flat gain 1e6, no GBW) ----
+Rtop b fbn {rtop}
+R3 b x {p_r3}
+C3 x fbn {p_c3}
+Rbot fbn 0 {rbot}
+Rz fbn z {p_r2}
+C1 z vc {p_c1}
+C2 fbn vc {p_c2}
+Vref vrefn 0 DC {vref}
+Eop vc 0 vrefn fbn 1e6
+
+*==== DUT (committed export through subckt_from_export) ====
+** sch_path: /home/ubuntu/GitHub/gf180-opamp/.loom/worktrees/issue-42/design/opamp_two_stage.sch
+.subckt opamp_two_stage vdd vss vinp vinn vout ibias
+
+*.iopin vdd
+*.iopin vss
+*.iopin vinp
+*.iopin vinn
+*.iopin vout
+*.iopin ibias
+XMB1 ibias ibias vss vss nfet_03v3 L=2u W=6u nf=2 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XM5 tail ibias vss vss nfet_03v3 L=2u W=6u nf=2 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XM1 n1 vinn tail vss nfet_03v3 L=1u W=3.6u nf=2 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XM2 n2 vinp tail vss nfet_03v3 L=1u W=3.6u nf=2 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XM3 n1 n1 vdd vdd pfet_03v3 L=1u W=6u nf=2 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XM4 n2 n1 vdd vdd pfet_03v3 L=1u W=6u nf=2 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XM6 vout n2 vdd vdd pfet_03v3 L=1u W=72u nf=24 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XM7 vout ibias vss vss nfet_03v3 L=2u W=36u nf=12 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1
+XCC n2 nz cap_mim_2f0_m4m5_noshield c_width=16.8u c_length=16.8u m=1
+XRZ vout nz vss ppolyf_u_1k r_width=2u r_length=22u m=1
+.ends
+*==== rendered deck typical_27c_3.30v_region_nom.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_region_nom
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_region.spice -- Stage A step 1: CLOSURE-INDEPENDENT region check
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 1).
+* | *
+* | * No loop to close: VC is forced by an ideal source at the bias level, FBN
+* | * (the amplifier's inverting input) and VREF (non-inverting) both at 0.6 V, the
+* | * common mode the consumer applies. `.op` then reports the regions and
+* | * currents of XM1/XM2/XM5 (input pair and tail do not depend on VC). The
+* | * consumer network is not instantiated: FBN and VC are forced, so it would be
+* | * inert at DC. The DUT is the committed export via `opamp_two_stage.dut.spice`.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | 
+* | .param vcb=1.4 vref=1.5 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref}
+* | Vfbn fbn 0 dc {vref}
+* | Vvc vc 0 dc {vcb}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_region_m015.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_region_m015
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_region.spice -- Stage A step 1: CLOSURE-INDEPENDENT region check
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 1).
+* | *
+* | * No loop to close: VC is forced by an ideal source at the bias level, FBN
+* | * (the amplifier's inverting input) and VREF (non-inverting) both at 0.6 V, the
+* | * common mode the consumer applies. `.op` then reports the regions and
+* | * currents of XM1/XM2/XM5 (input pair and tail do not depend on VC). The
+* | * consumer network is not instantiated: FBN and VC are forced, so it would be
+* | * inert at DC. The DUT is the committed export via `opamp_two_stage.dut.spice`.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | 
+* | .param vcb=1.25 vref=1.5 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref}
+* | Vfbn fbn 0 dc {vref}
+* | Vvc vc 0 dc {vcb}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_region_p015.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_region_p015
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_region.spice -- Stage A step 1: CLOSURE-INDEPENDENT region check
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 1).
+* | *
+* | * No loop to close: VC is forced by an ideal source at the bias level, FBN
+* | * (the amplifier's inverting input) and VREF (non-inverting) both at 0.6 V, the
+* | * common mode the consumer applies. `.op` then reports the regions and
+* | * currents of XM1/XM2/XM5 (input pair and tail do not depend on VC). The
+* | * consumer network is not instantiated: FBN and VC are forced, so it would be
+* | * inert at DC. The DUT is the committed export via `opamp_two_stage.dut.spice`.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | 
+* | .param vcb=1.55 vref=1.5 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref}
+* | Vfbn fbn 0 dc {vref}
+* | Vvc vc 0 dc {vcb}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_swing.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_swing
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_swing_load.spice -- Stage B (issue #295), DR-0008 section 4 quantity 3:
+* | * the EA output operating-point range and swing INTO THE LOAD.
+* | *
+* | * The closure-independent region bench (tb_region.spice: VC forced by an ideal
+* | * source, FBN and VREF at the consumer common mode) with the consumer's type-III
+* | * network and the PWM-comparator gate ATTACHED. The driver sweeps the forced
+* | * level, `dc Vvc 0 <vdd> 0.01`. At DC C1, C2 and C3 block and the comparator
+* | * gate draws no DC current, so the network is inert here; it is attached so
+* | * that "into the load" is simulated, not assumed. The input pair and tail do
+* | * not depend on VC (their region verdict is the region check's); this sweep
+* | * reads the OUTPUT devices, XM6 (PMOS common source) and XM7 (NMOS current
+* | * sink): the swing is the forced-VC interval in which both are on and
+* | * saturated with the check_dc_op margin.
+* | *
+* | * Device accessors must be `.save`d at file scope to be kept per sweep point:
+* | * a control-block `write`/`print` of `@m...[...]` after a `dc` reports the
+* | * first point's value only. The DUT is the committed export via
+* | * `opamp_two_stage.dut.spice`; no transistor is declared here.
+* | *
+* | * The driver substitutes vref, appends `vdd` to the .param line and rewrites
+* | * the three includes (vcb is unused: Vvc is the sweep source).
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | .include 'consumer_load.inc'
+* | 
+* | .param vcb=1.4 vref=1.5 vbuck=1.8 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref}
+* | Vfbn fbn 0 dc {vref}
+* | Vvc vc 0 dc {vcb}
+* | Vbuck vbuck 0 dc {vbuck}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | Xload vbuck fbn vc ea_load
+* | Xpwm vc pwm_in
+* | 
+* | .save v(vc) @m.xdut.xm6.m0[vds] @m.xdut.xm6.m0[vdsat] @m.xdut.xm6.m0[vgs] @m.xdut.xm6.m0[vth] @m.xdut.xm6.m0[id] @m.xdut.xm7.m0[vds] @m.xdut.xm7.m0[vdsat] @m.xdut.xm7.m0[vgs] @m.xdut.xm7.m0[vth] @m.xdut.xm7.m0[id]
+* | 
+* | 
+* | .control
+* | dc Vvc 0 3.3 0.01
+* | option numdgt=7
+* | wrdata swing.dat v(vc) @m.xdut.xm6.m0[vds] @m.xdut.xm6.m0[vdsat] @m.xdut.xm6.m0[vgs] @m.xdut.xm6.m0[vth] @m.xdut.xm6.m0[id] @m.xdut.xm7.m0[vds] @m.xdut.xm7.m0[vdsat] @m.xdut.xm7.m0[vgs] @m.xdut.xm7.m0[vth] @m.xdut.xm7.m0[id]
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_ac_nom.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_ac_nom
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_ac.spice -- Stage A step 2: small-signal bench, DC-closed / AC-open
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 2).
+* | *
+* | * The amplifier drives the REAL consumer load (consumer_load.inc) plus the
+* | * PWM-comparator input. A huge inductor Lfb in series with a DC source Vset =
+* | * VC_bias - VREF from VC to FBN servos the amplifier to the bias point at DC
+* | * (FBN = VREF, VC = VC_bias) and is open at every swept frequency (technique
+* | * of sim/gain-gbw-pm/README.md "Measurement technique"). The buck output node
+* | * is an ideal 1.8 V source (AC ground). The 1 V AC stimulus sits on vinp.
+* | * Aol(f) = v(vc) / (v(vinp) - v(fbn)), the ACTUAL differential phasor.
+* | *
+* | * The `.param` line is rewritten by the driver ONLY for the isolation study
+* | * (lfb) and the VC_bias +-0.15 V runs (vcb).
+* | * The DUT is the committed export; no transistor is declared here.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | .include 'consumer_load.inc'
+* | 
+* | .param lfb=1e+09 vcb=1.4 vref=1.5 vbuck=1.8 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref} ac 1
+* | Vbuck vbuck 0 dc {vbuck}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | Xload vbuck fbn vc ea_load
+* | Xpwm vc pwm_in
+* | Lfb vc nset {lfb}
+* | Vset nset fbn dc {vcb - vref}
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write aol.raw v(vc) v(vinp) v(fbn) v(vbuck)
+* | alter Vref ac 0
+* | alter Vbuck ac 1
+* | ac dec 20 0.1 1e+09
+* | write gc.raw v(vc) v(vbuck) v(fbn) v(vinp)
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_ac_lfb1e8.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_ac_lfb1e8
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_ac.spice -- Stage A step 2: small-signal bench, DC-closed / AC-open
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 2).
+* | *
+* | * The amplifier drives the REAL consumer load (consumer_load.inc) plus the
+* | * PWM-comparator input. A huge inductor Lfb in series with a DC source Vset =
+* | * VC_bias - VREF from VC to FBN servos the amplifier to the bias point at DC
+* | * (FBN = VREF, VC = VC_bias) and is open at every swept frequency (technique
+* | * of sim/gain-gbw-pm/README.md "Measurement technique"). The buck output node
+* | * is an ideal 1.8 V source (AC ground). The 1 V AC stimulus sits on vinp.
+* | * Aol(f) = v(vc) / (v(vinp) - v(fbn)), the ACTUAL differential phasor.
+* | *
+* | * The `.param` line is rewritten by the driver ONLY for the isolation study
+* | * (lfb) and the VC_bias +-0.15 V runs (vcb).
+* | * The DUT is the committed export; no transistor is declared here.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | .include 'consumer_load.inc'
+* | 
+* | .param lfb=1e+08 vcb=1.4 vref=1.5 vbuck=1.8 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref} ac 1
+* | Vbuck vbuck 0 dc {vbuck}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | Xload vbuck fbn vc ea_load
+* | Xpwm vc pwm_in
+* | Lfb vc nset {lfb}
+* | Vset nset fbn dc {vcb - vref}
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write aol.raw v(vc) v(vinp) v(fbn) v(vbuck)
+* | alter Vref ac 0
+* | alter Vbuck ac 1
+* | ac dec 20 0.1 1e+09
+* | write gc.raw v(vc) v(vbuck) v(fbn) v(vinp)
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_ac_lfb1e10.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_ac_lfb1e10
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_ac.spice -- Stage A step 2: small-signal bench, DC-closed / AC-open
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 2).
+* | *
+* | * The amplifier drives the REAL consumer load (consumer_load.inc) plus the
+* | * PWM-comparator input. A huge inductor Lfb in series with a DC source Vset =
+* | * VC_bias - VREF from VC to FBN servos the amplifier to the bias point at DC
+* | * (FBN = VREF, VC = VC_bias) and is open at every swept frequency (technique
+* | * of sim/gain-gbw-pm/README.md "Measurement technique"). The buck output node
+* | * is an ideal 1.8 V source (AC ground). The 1 V AC stimulus sits on vinp.
+* | * Aol(f) = v(vc) / (v(vinp) - v(fbn)), the ACTUAL differential phasor.
+* | *
+* | * The `.param` line is rewritten by the driver ONLY for the isolation study
+* | * (lfb) and the VC_bias +-0.15 V runs (vcb).
+* | * The DUT is the committed export; no transistor is declared here.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | .include 'consumer_load.inc'
+* | 
+* | .param lfb=1e+10 vcb=1.4 vref=1.5 vbuck=1.8 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref} ac 1
+* | Vbuck vbuck 0 dc {vbuck}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | Xload vbuck fbn vc ea_load
+* | Xpwm vc pwm_in
+* | Lfb vc nset {lfb}
+* | Vset nset fbn dc {vcb - vref}
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write aol.raw v(vc) v(vinp) v(fbn) v(vbuck)
+* | alter Vref ac 0
+* | alter Vbuck ac 1
+* | ac dec 20 0.1 1e+09
+* | write gc.raw v(vc) v(vbuck) v(fbn) v(vinp)
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_ac_lfb1e4.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_ac_lfb1e4
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_ac.spice -- Stage A step 2: small-signal bench, DC-closed / AC-open
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 2).
+* | *
+* | * The amplifier drives the REAL consumer load (consumer_load.inc) plus the
+* | * PWM-comparator input. A huge inductor Lfb in series with a DC source Vset =
+* | * VC_bias - VREF from VC to FBN servos the amplifier to the bias point at DC
+* | * (FBN = VREF, VC = VC_bias) and is open at every swept frequency (technique
+* | * of sim/gain-gbw-pm/README.md "Measurement technique"). The buck output node
+* | * is an ideal 1.8 V source (AC ground). The 1 V AC stimulus sits on vinp.
+* | * Aol(f) = v(vc) / (v(vinp) - v(fbn)), the ACTUAL differential phasor.
+* | *
+* | * The `.param` line is rewritten by the driver ONLY for the isolation study
+* | * (lfb) and the VC_bias +-0.15 V runs (vcb).
+* | * The DUT is the committed export; no transistor is declared here.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | .include 'consumer_load.inc'
+* | 
+* | .param lfb=10000 vcb=1.4 vref=1.5 vbuck=1.8 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref} ac 1
+* | Vbuck vbuck 0 dc {vbuck}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | Xload vbuck fbn vc ea_load
+* | Xpwm vc pwm_in
+* | Lfb vc nset {lfb}
+* | Vset nset fbn dc {vcb - vref}
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write aol.raw v(vc) v(vinp) v(fbn) v(vbuck)
+* | alter Vref ac 0
+* | alter Vbuck ac 1
+* | ac dec 20 0.1 1e+09
+* | write gc.raw v(vc) v(vbuck) v(fbn) v(vinp)
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_ac_vm015.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_ac_vm015
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_ac.spice -- Stage A step 2: small-signal bench, DC-closed / AC-open
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 2).
+* | *
+* | * The amplifier drives the REAL consumer load (consumer_load.inc) plus the
+* | * PWM-comparator input. A huge inductor Lfb in series with a DC source Vset =
+* | * VC_bias - VREF from VC to FBN servos the amplifier to the bias point at DC
+* | * (FBN = VREF, VC = VC_bias) and is open at every swept frequency (technique
+* | * of sim/gain-gbw-pm/README.md "Measurement technique"). The buck output node
+* | * is an ideal 1.8 V source (AC ground). The 1 V AC stimulus sits on vinp.
+* | * Aol(f) = v(vc) / (v(vinp) - v(fbn)), the ACTUAL differential phasor.
+* | *
+* | * The `.param` line is rewritten by the driver ONLY for the isolation study
+* | * (lfb) and the VC_bias +-0.15 V runs (vcb).
+* | * The DUT is the committed export; no transistor is declared here.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | .include 'consumer_load.inc'
+* | 
+* | .param lfb=1e+09 vcb=1.25 vref=1.5 vbuck=1.8 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref} ac 1
+* | Vbuck vbuck 0 dc {vbuck}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | Xload vbuck fbn vc ea_load
+* | Xpwm vc pwm_in
+* | Lfb vc nset {lfb}
+* | Vset nset fbn dc {vcb - vref}
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write aol.raw v(vc) v(vinp) v(fbn) v(vbuck)
+* | alter Vref ac 0
+* | alter Vbuck ac 1
+* | ac dec 20 0.1 1e+09
+* | write gc.raw v(vc) v(vbuck) v(fbn) v(vinp)
+* | .endc
+* | .end
+*==== rendered deck typical_27c_3.30v_ac_vp015.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): typical_27c_3.30v_ac_vp015
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_ac.spice -- Stage A step 2: small-signal bench, DC-closed / AC-open
+* | * (spec/decision-records/0008, section 4 "DC operating-point method" item 2).
+* | *
+* | * The amplifier drives the REAL consumer load (consumer_load.inc) plus the
+* | * PWM-comparator input. A huge inductor Lfb in series with a DC source Vset =
+* | * VC_bias - VREF from VC to FBN servos the amplifier to the bias point at DC
+* | * (FBN = VREF, VC = VC_bias) and is open at every swept frequency (technique
+* | * of sim/gain-gbw-pm/README.md "Measurement technique"). The buck output node
+* | * is an ideal 1.8 V source (AC ground). The 1 V AC stimulus sits on vinp.
+* | * Aol(f) = v(vc) / (v(vinp) - v(fbn)), the ACTUAL differential phasor.
+* | *
+* | * The `.param` line is rewritten by the driver ONLY for the isolation study
+* | * (lfb) and the VC_bias +-0.15 V runs (vcb).
+* | * The DUT is the committed export; no transistor is declared here.
+* | 
+* | .include 'design.ngspice'
+* | .include 'opamp_two_stage.dut.spice'
+* | .include 'consumer_load.inc'
+* | 
+* | .param lfb=1e+09 vcb=1.55 vref=1.5 vbuck=1.8 vdd=3.3
+* | 
+* | Vdd vdd 0 dc {vdd}
+* | Ibias vdd ibias dc 10u
+* | Vref vinp 0 dc {vref} ac 1
+* | Vbuck vbuck 0 dc {vbuck}
+* | Xdut vdd 0 vinp fbn vc ibias opamp_two_stage
+* | Xload vbuck fbn vc ea_load
+* | Xpwm vc pwm_in
+* | Lfb vc nset {lfb}
+* | Vset nset fbn dc {vcb - vref}
+* | 
+* | 
+* | .control
+* | op
+* | print v(xdut.tail) v(xdut.n1) v(xdut.n2) v(xdut.nz) v(vc) v(fbn) v(vinp)
+* | print @m.xdut.xm1.m0[id]
+* | print @m.xdut.xm1.m0[vgs]
+* | print @m.xdut.xm1.m0[vds]
+* | print @m.xdut.xm1.m0[vth]
+* | print @m.xdut.xm1.m0[vdsat]
+* | print @m.xdut.xm1.m0[gm]
+* | print @m.xdut.xm1.m0[gds]
+* | print @m.xdut.xm2.m0[id]
+* | print @m.xdut.xm2.m0[vgs]
+* | print @m.xdut.xm2.m0[vds]
+* | print @m.xdut.xm2.m0[vth]
+* | print @m.xdut.xm2.m0[vdsat]
+* | print @m.xdut.xm2.m0[gm]
+* | print @m.xdut.xm2.m0[gds]
+* | print @m.xdut.xm3.m0[id]
+* | print @m.xdut.xm3.m0[vgs]
+* | print @m.xdut.xm3.m0[vds]
+* | print @m.xdut.xm3.m0[vth]
+* | print @m.xdut.xm3.m0[vdsat]
+* | print @m.xdut.xm3.m0[gm]
+* | print @m.xdut.xm3.m0[gds]
+* | print @m.xdut.xm4.m0[id]
+* | print @m.xdut.xm4.m0[vgs]
+* | print @m.xdut.xm4.m0[vds]
+* | print @m.xdut.xm4.m0[vth]
+* | print @m.xdut.xm4.m0[vdsat]
+* | print @m.xdut.xm4.m0[gm]
+* | print @m.xdut.xm4.m0[gds]
+* | print @m.xdut.xm5.m0[id]
+* | print @m.xdut.xm5.m0[vgs]
+* | print @m.xdut.xm5.m0[vds]
+* | print @m.xdut.xm5.m0[vth]
+* | print @m.xdut.xm5.m0[vdsat]
+* | print @m.xdut.xm5.m0[gm]
+* | print @m.xdut.xm5.m0[gds]
+* | print @m.xdut.xm6.m0[id]
+* | print @m.xdut.xm6.m0[vgs]
+* | print @m.xdut.xm6.m0[vds]
+* | print @m.xdut.xm6.m0[vth]
+* | print @m.xdut.xm6.m0[vdsat]
+* | print @m.xdut.xm6.m0[gm]
+* | print @m.xdut.xm6.m0[gds]
+* | print @m.xdut.xm7.m0[id]
+* | print @m.xdut.xm7.m0[vgs]
+* | print @m.xdut.xm7.m0[vds]
+* | print @m.xdut.xm7.m0[vth]
+* | print @m.xdut.xm7.m0[vdsat]
+* | print @m.xdut.xm7.m0[gm]
+* | print @m.xdut.xm7.m0[gds]
+* | print @m.xdut.xmb1.m0[id]
+* | print @m.xdut.xmb1.m0[vgs]
+* | print @m.xdut.xmb1.m0[vds]
+* | print @m.xdut.xmb1.m0[vth]
+* | print @m.xdut.xmb1.m0[vdsat]
+* | print @m.xdut.xmb1.m0[gm]
+* | print @m.xdut.xmb1.m0[gds]
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write aol.raw v(vc) v(vinp) v(fbn) v(vbuck)
+* | alter Vref ac 0
+* | alter Vbuck ac 1
+* | ac dec 20 0.1 1e+09
+* | write gc.raw v(vc) v(vbuck) v(fbn) v(vinp)
+* | .endc
+* | .end
+*==== rendered deck passive_beta_gamma.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): passive_beta_gamma
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" res_typical
+* | .lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+* | .temp 27
+* | 
+* | * tb_beta.spice -- Stage A step 2b: 1/beta(f) from the passive network ALONE
+* | * (spec/decision-records/0008, section 4). The amplifier is removed; an ideal
+* | * AC source drives VC, the buck output node is AC ground, and beta = v(fbn) /
+* | * v(vc), so 1/beta = v(vc) / v(fbn). The amplifier's own input capacitance on
+* | * FBN is not in this bench (it is inside Aol's measurement); the difference is
+* | * femtofarad-class against the 35.7 pF of C2 and is stated in the record.
+* | 
+* | .include 'design.ngspice'
+* | .include 'consumer_load.inc'
+* | 
+* | Vbuck vbuck 0 dc 0
+* | Vtest vc 0 dc 0 ac 1
+* | Xload vbuck fbn vc ea_load
+* | 
+* | 
+* | .control
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write beta.raw v(vc) v(fbn)
+* | alter Vtest ac 0
+* | alter Vbuck ac 1
+* | ac dec 20 0.1 1e+09
+* | write gamma.raw v(vbuck) v(fbn)
+* | .endc
+* | .end
+*==== rendered deck consumer_plant.cir (what the engine ran; `$PDK_ROOT` is the worker's) ====
+* | * gf180-opamp Stage B (issue #295, DR-0008 section 4): consumer_plant (PDK-free)
+* | .param vin=5 lfac=1 ceff=6u esr=5m iload=0.25
+* | .param l0=3.3u dcr=0.1 cw=3p esl=0.5n
+* | .param rpk=0.05 lpk=1n
+* | .param vramp=1.0 vref=0.6 rtop=10k rbot=5k
+* | .param p_r2=4.55k p_r3=204 p_c1=1.75n p_c2=35.7p p_c3=780p
+* | 
+* | * the consumer's averaged switch and power stage, verbatim (no compensator, no loop break)
+* | Vsrc vinp 0 DC {vin}
+* | Bsw sw 0 V = min(max(v(vc)/{vramp}, 0), 1) * v(vinp)
+* | 
+* | * ---- power stage: package, inductor (DCR, winding C), output cap (ESR, ESL) ----
+* | Rpk sw n1 {rpk}
+* | Lpk n1 n2 {lpk}
+* | Rdc n2 n3 {dcr}
+* | L1 n3 vo {l0*lfac}
+* | Cw n2 vo {cw}
+* | Cout vo m1 {ceff}
+* | Resr m1 m2 {esr}
+* | Lesl m2 0 {esl}
+* | * spec section 0.2: the load is an ideal current sink (infinite small-signal Z)
+* | Iload vo 0 DC {iload}
+* | 
+* | * stimulus on the modulator input vc; its DC level is the duty of a 1.8 V output
+* | .param vout=1.8 duty={vout/vin}
+* | Vc vc 0 DC {duty*vramp} AC 1
+* | 
+* | .control
+* | ac dec 20 0.1 1e+09
+* | set filetype=ascii
+* | write plant.raw v(vo) v(vc)
+* | .endc
+* | .end

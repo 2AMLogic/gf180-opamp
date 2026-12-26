@@ -634,26 +634,23 @@ class AcRun:
     note: str = ""
 
 
-def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndarray | None,
-           freq_beta: np.ndarray | None) -> AcRun:
-    body = tb_body(TB_AC, work, lfb=lfb, vcb=vc, vref=CFG["vcm"])
-    raw = work / f"{name}.raw"
-    log, _ = run_ngspice(wrap_deck(body, pdk, ac_control(raw, "v(vc) v(vinp) v(fbn)")), work, name)
+def ac_op_run(log: str, name: str, lfb: float, vc: float) -> AcRun:
+    """The operating-point half of an `AcRun` from a `tb_ac` log: the servo'd
+    bench's regions and nodes, and the run's errors. The trace is attached by
+    `ac_attach_trace`."""
     vals = parse_values(log)
     errs = log_errors(log)
     r = AcRun(name, lfb, vc, False, errs, device_ops(vals),
               {n: vals.get(n, float("nan")) for n in NODE_PRINTS})
-    if errs or not raw.exists():
+    if errs:
         r.note = "no result: " + ("; ".join(errs[:2]) or "no rawfile written")
-        return r
-    try:
-        vec = read_raw(raw, ("v(vc)", "v(vinp)", "v(fbn)"))
-    except OSError as exc:
-        r.note = f"cannot read rawfile: {exc}"
-        return r
-    except ValueError as exc:
-        r.note = f"unparseable rawfile: {exc}"
-        return r
+    return r
+
+
+def ac_attach_trace(r: AcRun, vec: dict, beta: np.ndarray | None,
+                    freq_beta: np.ndarray | None) -> AcRun:
+    """Attach the Aol trace of a parsed `tb_ac` rawfile (`read_raw` output) to
+    the operating-point half `r` and analyse it against 1/beta."""
     freq = vec["frequency"].real
     vdiff = vec["v(vinp)"] - vec["v(fbn)"]
     if np.any(np.abs(vdiff) < 1e-9):
@@ -667,6 +664,26 @@ def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndar
         r.result = small_signal(freq, r.aol, beta)
     r.ok_run = True
     return r
+
+
+def run_ac(work: Path, pdk: Pdk, name: str, lfb: float, vc: float, beta: np.ndarray | None,
+           freq_beta: np.ndarray | None) -> AcRun:
+    body = tb_body(TB_AC, work, lfb=lfb, vcb=vc, vref=CFG["vcm"])
+    raw = work / f"{name}.raw"
+    log, _ = run_ngspice(wrap_deck(body, pdk, ac_control(raw, "v(vc) v(vinp) v(fbn)")), work, name)
+    r = ac_op_run(log, name, lfb, vc)
+    if r.errors or not raw.exists():
+        r.note = r.note or "no result: no rawfile written"
+        return r
+    try:
+        vec = read_raw(raw, ("v(vc)", "v(vinp)", "v(fbn)"))
+    except OSError as exc:
+        r.note = f"cannot read rawfile: {exc}"
+        return r
+    except ValueError as exc:
+        r.note = f"unparseable rawfile: {exc}"
+        return r
+    return ac_attach_trace(r, vec, beta, freq_beta)
 
 
 def run_beta(work: Path, pdk: Pdk) -> tuple[np.ndarray, np.ndarray, list[str]]:
