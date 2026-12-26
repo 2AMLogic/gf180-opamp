@@ -68,7 +68,7 @@
       "file": "sim/post-layout/evidence/opamp_two_stage.pex.klt.json"
     },
     "8": {
-      "content_hash": "sha256:b81879125074fbe88de1837306c0b9491a520d5dfa5008331e6d1a0f628d59fc",
+      "content_hash": "sha256:e7884af403a6abb12cf719f73c63fd176a87da17ba035d05d08d9b707fd6ae43",
       "file": "sim/reports/characterization-report.evidence.json"
     },
     "9": {
@@ -96,7 +96,7 @@
         "id": "input-referred-noise"
       },
       {
-        "gap": "no ratified 3-sigma bound (DR-0003 residual e2, #62)",
+        "gap": "ratified 3-sigma limit (DR-0012) measured not met; no klt sim envelope grades it (#62)",
         "id": "input-referred-offset"
       },
       {
