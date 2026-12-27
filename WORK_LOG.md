@@ -9,8 +9,14 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #628**: chore(loom): resync installed Loom to v0.20.187
+- **PR #627**: chore(loom): resync installed Loom to v0.20.186
+
 ### 2026-12-25
 
+- **PR #626**: chore(loom): resync installed Loom to v0.20.184
 - **PR #623**: test(sim): share the klt/ngspice/PDK setUpClass across six suites
 - **PR #624**: Remove four unused function parameters in gain-GBW-PM drivers and pilot check
 - **Issue #621** (closed): Share the klt/ngspice/PDK setUpClass that six sim test suites each copy
@@ -336,9 +342,4 @@ Merged pull requests and closed issues recorded by Guide.
 ### 2026-10-29
 
 - **Issue #31** (closed): README: embed the fleet burndown chart (one line)
-
-### 2026-10-27
-
-- **PR #281**: chore(klt): bump pinned klayout-tools to 0.8.0 and regenerate signoff record
-- **Issue #280** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
 
