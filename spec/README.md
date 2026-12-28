@@ -55,11 +55,12 @@ Target specification and decision records. Spec changes require a decision recor
   (**proposed**, issue #241: the layout's metal stack, `gf180mcuD`, and the
   Miller capacitor's bottom plate on `nz`; changes no spec row), and
   [`0012-offset-limit.md`](decision-records/0012-offset-limit.md)
-  (**proposed — not ratified**, issue #62: the consumer-derived
+  (limit **ratified** by the
+  [operator's approval](https://github.com/2AMLogic/gf180-opamp/pull/602#pullrequestreview-6502864944)
+  of PR #602; the record's own status line still reads *proposed*; issue #62: the consumer-derived
   input-referred random 3σ limit for the offset row DR-3 left `[TBD]`,
   derived under DR-0007 §4 from the `gf180-bandgap` slot allocation, with
-  the measured gap reported as not met and not loosened; ratified only by
-  the operator's approval of its carrying PR).
+  the measured gap reported as not met and not loosened).
 - [`dr0007-offset-proposal.md`](dr0007-offset-proposal.md) — **working
   proposal, pending review and numeric ratification** (issue #62): the
   consumer-derived input-offset candidate for the row DR-3 residual (e2)
@@ -68,4 +69,6 @@ Target specification and decision records. Spec changes require a decision recor
   decision-record index above: it is not a decision record, ratifies no
   number and changes no row. The numbered record it prepared has since
   opened as [`0012-offset-limit.md`](decision-records/0012-offset-limit.md),
-  status *proposed*; the noise row stays `[TBD]`.
+  whose offset limit is ratified by the
+  [operator's approval](https://github.com/2AMLogic/gf180-opamp/pull/602#pullrequestreview-6502864944);
+  the noise row stays `[TBD]`.

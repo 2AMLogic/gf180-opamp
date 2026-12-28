@@ -71,6 +71,11 @@ def citations() -> list[tuple[str, dict, dict]]:
     return out
 
 
+#: rows the spec has ratified but that no `klt sim` envelope grades: they stay declared gaps of
+#: item 5 (never covered or met). {spec label: what the gap text must say}
+RATIFIED_UNCITED = {"Input-referred offset": ("DR-0012", "not met", "no klt sim envelope")}
+
+
 class LimitsMatchTheSpec(unittest.TestCase):
     """Every limit is recomputed here from the number printed in the spec table."""
 
@@ -133,6 +138,11 @@ class ManifestDeclaration(unittest.TestCase):
         gaps = {d["id"]: d.get("gap") for d in declared()}
         for label, (_target, status) in spec_rows().items():
             ratified = status.startswith("**Ratified")
+            if label in RATIFIED_UNCITED:
+                self.assertTrue(ratified, f"{label}: listed as ratified without an envelope, but is not ratified")
+                for text in RATIFIED_UNCITED[label]:
+                    self.assertIn(text, gaps[ROW_IDS[label]] or "", label)
+                continue
             self.assertEqual(gaps[ROW_IDS[label]] is None, ratified, f"{label}: {status[:60]}")
         self.assertEqual({k for k, v in gaps.items() if v is None}, set(r.ROWS))
 
