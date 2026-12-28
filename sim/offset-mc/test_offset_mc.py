@@ -6,7 +6,8 @@ against synthetic klt reports with known answers, and the source guards by
 mutating the committed testbench / DUT text in memory. `SimControlTests`
 runs two deterministic single-unit LOCAL simulations (the imbalance control)
 and is skipped when klt, ngspice or the PDK is unavailable; it never runs a
-Monte Carlo grid.
+Monte Carlo grid. `SnapshotTests` replays the one shared snapshot writer
+against the retained netlist snapshots of both modes, byte for byte.
 
     python3 sim/offset-mc/test_offset_mc.py          # or: python3 -m unittest
 """
@@ -14,6 +15,7 @@ Monte Carlo grid.
 from __future__ import annotations
 
 import math
+import json
 import re
 import shutil
 import sys
@@ -302,6 +304,53 @@ class MaterialiseTests(unittest.TestCase):
     def test_imbalance_fails_loudly_if_the_target_line_moves(self):
         with self.assertRaises(RuntimeError):
             r.imbalance_dut("XM1 a b c d nfet_03v3 L=1u W=9u\n")
+
+
+class SnapshotTests(unittest.TestCase):
+    """The one shared writer renders both modes' netlist snapshots (issue #633)."""
+
+    COND = "* ---- conditions: klt sim request (grid) ----"
+    DUT_HDR = "* ---- DUT: design/netlist/opamp_two_stage.spice, wrapper-normalised (file opamp_two_stage.dut.spice) ----"
+    TB_HDR = "* ---- testbench: sim/offset-mc/testbench/tb_offset_mc.spice (verbatim) ----"
+    SCRATCH = "/scratch/should/never/land/tb.spice"
+
+    def inputs_of(self, text: str) -> tuple[dict, str]:
+        lines = text.split("\n")
+        i = lines.index(self.COND) + 1
+        buf = []
+        while lines[i] != "":
+            buf.append(lines[i][2:])
+            i += 1
+        req = json.loads("\n".join(buf))
+        dut = text.split("\n" + self.DUT_HDR + "\n", 1)[1].split("\n" + self.TB_HDR + "\n", 1)[0]
+        return req, dut
+
+    def test_shared_writer_reproduces_every_retained_snapshot_byte_for_byte(self):
+        snaps = sorted((HERE / "netlist-snapshots").glob("*.spice"))
+        self.assertTrue(snaps)
+        captions = {p.stem: p.read_text().split("\n", 1)[0] for p in snaps}
+        self.assertTrue(any(c.endswith("(issue #45)") for c in captions.values()), "no nominal snapshot retained")
+        self.assertTrue(any("#106" in c for c in captions.values()), "no full-grid snapshot retained")
+        with tempfile.TemporaryDirectory() as d:
+            for p in snaps:
+                with self.subTest(record=p.stem):
+                    raw = p.read_bytes()
+                    req, dut = self.inputs_of(raw.decode())
+                    self.assertNotIn("netlist", req)
+                    req["netlist"] = self.SCRATCH
+                    out = Path(d) / "fresh" / p.name
+                    r.write_snapshot(out, caption=captions[p.stem], req=req, dut_text=dut)
+                    self.assertEqual(out.read_bytes(), raw)
+                    self.assertNotIn(self.SCRATCH.encode(), out.read_bytes())
+
+    def test_the_template_lives_only_in_the_shared_writer(self):
+        text = (HERE / "run_offset_mc.py").read_text()
+        self.assertEqual(text.count("def write_snapshot("), 1)
+        self.assertEqual(text.count("write_snapshot(paths["), 2)
+        for hdr in (self.COND, self.DUT_HDR, self.TB_HDR,
+                    "* Reproduces the measured design: DUT contents, testbench, conditions.",
+                    "* ---- imbalance control: the ONLY DUT line that differs (snapshot copy; committed netlist untouched) ----"):
+            self.assertEqual(text.count(hdr), 1, hdr)
 
 
 def _sim_available() -> bool:
