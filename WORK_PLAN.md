@@ -3,13 +3,12 @@
 Current Loom label state. Tracking and blocked items do not constitute ready work.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-27T22:37:19Z (snapshot; compare against live labels)_
+_Generated: 2026-12-28T20:35:05Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#615**: docs(spec): plan the input-offset closure study for DR-0012 *(held: champion ratification hold)*
-- **#619**: docs(spec): record the DR-0012 offset limit as ratified and grade it (FAIL) *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -21,7 +20,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
+- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(held)*
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 
 ## Ready
@@ -40,7 +39,6 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2)
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load
 - **#614**: Plan an input-offset closure study for the DR-0012 limit
 
@@ -52,22 +50,22 @@ _None._
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
+PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
 - **#615**: docs(spec): plan the input-offset closure study for DR-0012 — closes #614 *(held: champion ratification hold)*
-- **#619**: docs(spec): record the DR-0012 offset limit as ratified and grade it (FAIL) *(held: champion ratification hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(curated)*
+- **#62**: spec: ratify noise band/bound and offset 3-sigma bound via a decision record (DR-3 residuals e1, e2) *(curated)* *(held)*
 - **#295**: Raise the unity-gain bandwidth target to >= 8 MHz for a type-III compensator load *(curated)*
 - **#614**: Plan an input-offset closure study for the DR-0012 limit *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#631**: Run the characterization report unit suite once per CI event *(hermit)* *(held)*
+- **#636**: Share the full-grid offset sample CSV serializer with Stage 0 *(hermit)*
 
 ## Epics
 
@@ -77,15 +75,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 3 |
-| Architect / Hermit proposals | 1 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
