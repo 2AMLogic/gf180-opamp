@@ -710,7 +710,7 @@ class FixedVcmTests(unittest.TestCase):
                     pdk=types.SimpleNamespace(variant="gf180mcuD", version="v", source="s"),
                     ngspice="ng", klt_version="k", backend_desc="b", report={}, op_report_remote=None,
                     op_error=None, vcm=1.2, want=want, results=res, baseline={}, baseline_id="none",
-                    op=None, nominal_op=None, problems=[], smoke_line="smoke", dut_sha="0" * 64, req={})
+                    op=None, nominal_op=None, problems=[], smoke_line="smoke", dut_sha="0" * 64)
         args.update(kw)
         return r.build_fixed_vcm_record(**args)
 

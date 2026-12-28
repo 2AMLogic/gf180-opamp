@@ -609,7 +609,7 @@ def write_snapshot(path: Path, record: str, req: dict, dut_text: str) -> None:
         fh.write("\n".join(L) + "\n")
 
 
-def build_record(*, record, stamp, pdk, ngspice, kver, rep, wall, stats, samples, dut_sha, det_record) -> str:
+def build_record(*, record, stamp, pdk, ngspice, kver, rep, wall, stats, dut_sha, det_record) -> str:
     L: list[str] = []
     add = L.append
     n_pts = len(stats)
@@ -824,7 +824,7 @@ def run_campaign(args, *, base: Path = HERE, records_dir: Path = GAIN_RECORDS) -
         paths["record"].parent.mkdir(parents=True, exist_ok=True)
         with paths["record"].open("x") as fh:
             fh.write(build_record(record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, kver=kver, rep=rep,
-                                  wall=wall, stats=stats, samples=samples, dut_sha=sha256_text(dut),
+                                  wall=wall, stats=stats, dut_sha=sha256_text(dut),
                                   det_record=args.deterministic_record))
         finalize_run_evidence(paths)
     print(f"record written: {paths['record']}")

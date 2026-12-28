@@ -1557,7 +1557,7 @@ def _delta(a: Metrics | None, b: Metrics | None, attr: str, fmt: str) -> str:
 
 def build_fixed_vcm_record(
     *, record, stamp, pdk, ngspice, klt_version, backend_desc, report, op_report_remote, op_error,
-    vcm, want, results, baseline, baseline_id, op, nominal_op, problems, smoke_line, dut_sha, req,
+    vcm, want, results, baseline, baseline_id, op, nominal_op, problems, smoke_line, dut_sha,
     testbench_text: str | None = None, supersedes: str | None = None, supersede_note: str = "",
     nominal_op_lines: list[str] | None = None,
 ) -> str:
@@ -1834,7 +1834,7 @@ def recompute_fixed_vcm(source: str, *, root: Path = FIXED_VCM_DIR, now=None) ->
         backend_desc=backend_desc, report=report, op_report_remote=op_remote,
         op_error=op_error_m.group(1) if op_error_m else None, vcm=vcm, want=want, results=results,
         baseline=baseline, baseline_id=baseline_id, op=op, nominal_op=None, problems=[],
-        smoke_line=smoke_line, dut_sha=dut_sha, req=None, testbench_text=tb_text,
+        smoke_line=smoke_line, dut_sha=dut_sha, testbench_text=tb_text,
         supersedes=source, supersede_note=note, nominal_op_lines=nm.group(1).split("\n"),
     )
     return record, md
@@ -1939,7 +1939,7 @@ def run_fixed_vcm(pdk: Pdk, args, vcm: float) -> int:
             record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, klt_version=kver, backend_desc=backend_desc,
             report=report, op_report_remote=op_remote, op_error=op_error, vcm=vcm, want=want, results=results,
             baseline=baseline, baseline_id=gdir.name if gdir else "none", op=op, nominal_op=nominal_op,
-            problems=problems, smoke_line=smoke_line, dut_sha=dut_sha, req=req,
+            problems=problems, smoke_line=smoke_line, dut_sha=dut_sha,
         )
         paths["record"].parent.mkdir(parents=True, exist_ok=True)
         paths["record"].write_text(md)

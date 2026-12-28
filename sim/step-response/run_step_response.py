@@ -155,12 +155,10 @@ class Edge:
     step_v: float = float("nan")  # vfinal - v0 (signed)
     overshoot_pct: float = float("nan")
     preshoot_pct: float = float("nan")
-    reversal_pct: float = float("nan")  # largest fall back from the running extremum
     drift_pct: float = float("nan")  # |vout(ref end) - vout(ref start)| across the reference window
     monotonic: bool = False
     ts: dict = field(default_factory=dict)  # {band: seconds or inf}
     t10_90: float = float("nan")
-    peak_v: float = float("nan")  # extreme output level in the step direction
 
 
 @dataclass
@@ -266,13 +264,12 @@ def extract_edge(t: np.ndarray, vo: np.ndarray, vi: np.ndarray, name: str, t_edg
     t10, t90 = _cross(tw, yw, 0.1, 0), _cross(tw, yw, 0.9, 0)
     e = Edge(
         name=name, v0=v0, vfinal=vfinal, step_v=step,
-        overshoot_pct=100 * overshoot, preshoot_pct=100 * preshoot, reversal_pct=100 * reversal,
+        overshoot_pct=100 * overshoot, preshoot_pct=100 * preshoot,
         drift_pct=100 * drift,
         monotonic=reversal <= MONO_TOL and preshoot <= MONO_TOL,
         ts={b: (settling_time(tw, yw - 1.0, b, t_edge, ref_start) if drift <= DRIFT_FRAC * b else math.inf)
             for b in SETTLE_BANDS},
         t10_90=(t90 - t10) if (t10 is not None and t90 is not None and t90 > t10) else float("nan"),
-        peak_v=float(vw.max() if direction > 0 else vw.min()),
     )
     return e, ""
 

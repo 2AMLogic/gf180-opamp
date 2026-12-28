@@ -10,7 +10,9 @@ extraction helpers hoisted from the CMRR driver (issue #337).
 This module also hosts `StaleDutMixin` and `fake_pdk` (issue #347): the ONE
 copy of the stale-DUT negative tests every bench suite mixes in next to its
 runner-specific checks, kept here next to the `guard_dut_core` /
-`stage_workdir` code they exercise instead of being hand-copied per bench.
+`stage_workdir` code they exercise instead of being hand-copied per bench;
+and `SimPrereqsMixin` (issue #621), the shared klt/ngspice/PDK check for
+the suites' simulator-backed classes.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import argparse
 import gzip
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -1154,6 +1157,25 @@ class StaleDutMixin:
 
     def test_committed_dut_passes(self):
         self.assertEqual(self.RUNNER.g.guard_dut(self.RUNNER.load_dut_text()), [])
+
+
+class SimPrereqsMixin:
+    """Class-level prerequisite check for simulator-backed tests (issue #621):
+    needs `klt`, `ngspice` and the PDK, and sets `cls.pdk`. A missing one
+    skips, or fails under CI-strict (`harness.skip_or_fail`).
+
+    List it before `unittest.TestCase` in the bases, whose own no-op
+    `setUpClass` would otherwise win.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        if shutil.which("klt") is None or shutil.which("ngspice") is None:
+            harness.skip_or_fail("klt/ngspice not available")
+        try:
+            cls.pdk = harness.find_pdk()
+        except harness.PdkNotFound:
+            harness.skip_or_fail("gf180mcu PDK not available")
 
 
 RAW_OK = (
