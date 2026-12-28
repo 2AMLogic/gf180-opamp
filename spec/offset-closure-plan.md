@@ -22,8 +22,12 @@
   [0012](decision-records/0012-offset-limit.md) unreverted. The 24 h veto
   window that issue #614 names was still open. If [0012](decision-records/0012-offset-limit.md)
   is reverted, this plan's target (§1) falls with it and the plan is
-  withdrawn. The record and the spec cells still read *proposed*; changing
-  that wording is not part of this plan.
+  withdrawn. At that base the record and the spec cells still read
+  *proposed*.
+- **Since the build base**: `origin/main` now records the offset limit as
+  **ratified** by that approval in [`target-spec.md`](target-spec.md) and
+  still grades it **not met**; the record's own status line still reads
+  *proposed*. The limit, the measured figures and the gap are unchanged.
 - **Related**: #62 (the offset row's issue; open for the noise row);
   #614; [0001](decision-records/0001-topology-and-cl.md) (topology);
   [0002](decision-records/0002-performance-target-bounds.md) (the
@@ -122,7 +126,7 @@ made with the committed benches.
 | Input common-mode range | 1.20 V ≤ VCM ≤ 2.70 V, follower-biased | **proposed** [DR-5] | [1.185, 2.705] V; 1.20 V passes 45/45, smallest device margin +11.1 mV ([record](../sim/input-common-mode/records/20261102-223808-79ec73a.md)) | covered at 45/45, as [0005](decision-records/0005-input-common-mode-range-row.md) defines it |
 | CMRR | ≥ 60 dB at the DC plateau and at 10 kHz, mismatch-inclusive | **proposed** [DR-6] | 82.71 / 82.65 dB linear 3σ ([record](../sim/cmrr-mc/records/20261018-185100-2cee40d.md)) | covered on a candidate claimed to close the gap, as [0006](decision-records/0006-cmrr-psrr-bounds.md) defines it |
 | PSRR | ≥ 60 dB at DC and 1 kHz, ≥ 50 dB at 10 kHz, each rail, mismatch-inclusive | **proposed** [DR-6] | PSRR+ 93.71 / 83.28 / 63.59 dB; PSRR− 82.59 / 82.57 / 82.58 dB ([record](../sim/psrr-mc/records/20261102-164715-66ddda7.md)) | as CMRR |
-| Input-referred offset | ≤ 0.5319 mV random 3σ | **proposed** [DR-12]; operator-approved on PR #602, wording unchanged | 14.839 mV (§1) | **the target**, §6 |
+| Input-referred offset | ≤ 0.5319 mV random 3σ | **ratified** [DR-12], by the operator's approval of PR #602 | 14.839 mV (§1) | **the target**, §6 |
 | Input-referred noise | [TBD] | **open** [DR-3] residual (e1) | 62.90 µV rms, 100 Hz–1 MHz ([record](../sim/noise/records/20261018-215228-119ceb4.md)); 25.179–32.279 µV rms, 0.1–10 Hz ([finding note](../sim/noise/records/20261018-060933-afc17a1-dr0007-0p1-10hz.md) §1.2) | no bound exists to hold: the candidate's worst-point figure in each committed band is **not worse** than these |
 | Area | [TBD] | **open** [DR-3] residual (e5) | core 88.98 × 25.48 µm, 0.002267 mm² ([`layout/opamp_two_stage/`](../layout/opamp_two_stage/README.md)) | no bound exists to hold: the candidate's drawn area is **reported** against the area stop of §3.3 |
 

@@ -19,7 +19,6 @@ import csv
 import io
 import json
 import math
-import shutil
 import sys
 import tempfile
 import unittest
@@ -31,7 +30,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import run_input_common_mode as m  # noqa: E402
-from harness import PdkNotFound, find_pdk, skip_or_fail  # noqa: E402
+from harness import skip_or_fail  # noqa: E402
+from test_harness import SimPrereqsMixin  # noqa: E402
 
 FREQ = np.logspace(math.log10(m.AC_FSTART), math.log10(m.AC_FSTOP), m.N_FREQ)
 NOM_COMBO = ("typical", 27.0, 3300)
@@ -609,17 +609,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(m.compare_csv(table, rows[:1]))
 
 
-class SimTests(unittest.TestCase):
+class SimTests(SimPrereqsMixin, unittest.TestCase):
     """Local nominal single units (never the grid)."""
-
-    @classmethod
-    def setUpClass(cls):
-        if shutil.which("klt") is None or shutil.which("ngspice") is None:
-            skip_or_fail("klt/ngspice not available")
-        try:
-            cls.pdk = find_pdk()
-        except PdkNotFound:
-            skip_or_fail("gf180mcu PDK not available")
 
     def test_nominal_midrail_reproduces_committed_cmrr_plateau(self):
         cdir = m.latest_cmrr_dir()

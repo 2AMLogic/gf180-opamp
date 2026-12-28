@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import hashlib
 import math
-import shutil
 import sys
 import tempfile
 import unittest
@@ -28,6 +27,7 @@ sys.path.insert(0, str(HERE))
 import run_cmrr as r  # noqa: E402
 from harness import ExtractionError, PdkNotFound, find_pdk, interp_db, skip_or_fail  # noqa: E402
 from rejection_bench import worst_case  # noqa: E402
+from test_harness import SimPrereqsMixin  # noqa: E402
 
 FREQ = np.logspace(math.log10(r.AC_FSTART), math.log10(r.AC_FSTOP), r.N_FREQ)
 S = 1j * FREQ
@@ -376,17 +376,8 @@ class RequestAndMaterialiseTests(unittest.TestCase):
             r.mutate_instance(base, "XM3", "W", "7u", "8u")
 
 
-class SimTests(unittest.TestCase):
+class SimTests(SimPrereqsMixin, unittest.TestCase):
     """Local nominal single units (never the grid)."""
-
-    @classmethod
-    def setUpClass(cls):
-        if shutil.which("klt") is None or shutil.which("ngspice") is None:
-            skip_or_fail("klt/ngspice not available")
-        try:
-            cls.pdk = find_pdk()
-        except PdkNotFound:
-            skip_or_fail("gf180mcu PDK not available")
 
     def test_nominal_pair_is_valid_with_equal_drive(self):
         with tempfile.TemporaryDirectory() as d:

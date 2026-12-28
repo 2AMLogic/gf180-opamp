@@ -9,8 +9,32 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #628**: chore(loom): resync installed Loom to v0.20.187
+- **PR #627**: chore(loom): resync installed Loom to v0.20.186
+
+### 2026-12-25
+
+- **PR #626**: chore(loom): resync installed Loom to v0.20.184
+- **PR #623**: test(sim): share the klt/ngspice/PDK setUpClass across six suites
+- **PR #624**: Remove four unused function parameters in gain-GBW-PM drivers and pilot check
+- **Issue #621** (closed): Share the klt/ngspice/PDK setUpClass that six sim test suites each copy
+- **Issue #620** (closed): Remove four unused function parameters in the gain-GBW-PM drivers and the pilot consistency check
+- **PR #617**: refactor(sim): remove the write-only Edge.reversal_pct and Edge.peak_v fields
+- **PR #602**: docs(spec): propose consumer-derived input offset 3-sigma limit
+- **Issue #613** (closed): Remove two write-only Edge fields in sim/step-response: reversal_pct and peak_v
+
 ### 2026-12-24
 
+- **PR #612**: refactor(sim): remove the write-only dwell_s, vout_peak, component_strict and nbytes
+- **PR #610**: test(sim): remove the unreferenced high_phase_of and OLD_GAIN_REC
+- **PR #608**: test(sim): merge the duplicate SanitiseReportTests classes
+- **PR #606**: chore: remove leftover unused constants, helper, parameters and imports (#605)
+- **Issue #611** (closed): Remove four write-only dataclass fields in sim/: dwell_s, vout_peak, component_strict, nbytes
+- **Issue #609** (closed): Remove two unreferenced test definitions: high_phase_of and OLD_GAIN_REC
+- **Issue #607** (closed): Merge the two SanitiseReportTests classes in sim/test_harness.py (the first is shadowed and never runs)
+- **Issue #605** (closed): Remove leftover unused constants, a helper, parameters and imports in sim/ and layout/
 - **PR #603**: chore(loom): resync installed Loom to v0.20.176
 
 ### 2026-12-23
@@ -318,9 +342,4 @@ Merged pull requests and closed issues recorded by Guide.
 ### 2026-10-29
 
 - **Issue #31** (closed): README: embed the fleet burndown chart (one line)
-
-### 2026-10-27
-
-- **PR #281**: chore(klt): bump pinned klayout-tools to 0.8.0 and regenerate signoff record
-- **Issue #280** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
 

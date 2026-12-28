@@ -63,15 +63,17 @@ class Committed(Base):
         self.assertEqual(vp.check(REPO), [])
         self.assertEqual(vp.main([]), 0)
 
-    def test_report_has_pass_rows_and_no_fail(self):
+    def test_report_has_pass_rows_and_only_the_offset_fail(self):
         d = json.loads((REPO / REPORT).read_text())
         self.assertTrue([r for r in d["rows"] if r.get("verdict") == "PASS"])
-        self.assertEqual(d["summary"]["fail"], 0)
+        self.assertEqual([r["key"] for r in d["rows"] if r.get("verdict") == "FAIL"], ["offset"])  # DR-12
+        self.assertEqual(d["summary"]["fail"], 1)
 
 
 class Stale(Base):
     def test_todays_two_stale_sentences_fail(self):
         """Fixture reproducing the pre-#154 spec and README sentences: both are caught."""
+        self.set_fail_count(0)  # the report those sentences contradicted
         self.append(SPEC, STALE_SPEC)
         self.append(README, STALE_README)
         probs = self.problems()
@@ -108,6 +110,7 @@ class Stale(Base):
 
 class Counts(Base):
     def test_matching_count_passes(self):
+        self.set_fail_count(0)
         self.append(README, "The report shows its failed rows (currently 0).")
         self.assertEqual(self.problems(), [])
 

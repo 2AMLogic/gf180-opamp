@@ -25,7 +25,7 @@ Status vocabulary (per spec row):
                       this way; without a selected record it stays explicitly
                       missing and nothing is read from the spec status text).
                       The tag binds every row (issue #62, DR-0012: the offset
-                      row): a record-backed handler that would place a measured
+                      row, before its ratification): a record-backed handler that would place a measured
                       value beside a proposed bound is refused, never reported
                       as measured with the bound open
 
@@ -350,6 +350,8 @@ SPEC_KEYS = [  # (row-name prefix, key)
 
 #: "[DR-5] — proposed, not ratified" input common-mode range row).
 PROPOSED_RX = re.compile(r"\bproposed,? not ratified\b", re.I)
+#: the one numeric offset target form the report can grade (DR-0012): a limit on the random 3 sigma
+OFFSET_BOUND_RX = re.compile(r"≤ ([\d.]+) mV input-referred random 3σ \(σ ≤ [\d.]+ mV\) \[DR-12\]")
 
 
 def parse_spec(spec_path: Path) -> list:
@@ -1033,6 +1035,30 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
                               "ratified', but this report has no grader for the input-referred offset; extend the "
                               "report to grade the ratified bound before regenerating it")
 
+    def grade_offset_row(row, ex, source, limit):
+        """Grade the ratified DR-0012 limit: random 3 sigma (not |mean| + 3 sigma), worst over the grid.
+
+        The grid samples VCM = VDD/2 only, not the limit's whole common-mode scope, so one failing
+        point fails the row but no PASS can be issued from it: that case is refused.
+        """
+        st, wsg = ex["stats"], ex["worst"]["sigma"]
+        worst = st[wsg]["three_sigma"]
+        n_pass = sum(1 for q in ex["order"] if st[q]["three_sigma"] <= limit)
+        if n_pass == len(ex["order"]):
+            raise ReportError(f"{row['row']}: every grid point meets the {limit:g} mV limit, but the grid covers "
+                              "VCM = VDD/2 only, not the limit's common-mode scope; this report cannot issue a "
+                              "PASS from it (extend the grader together with the evidence)")
+        row.update(status="measured-verdict", verdict="FAIL", points_pass=n_pass, points_total=len(ex["order"]),
+                   spec_bound=f"≤ {limit:g} mV input-referred random 3σ",
+                   worst=f"random 3 sigma {worst:.3f} mV ({worst / limit:.1f}x the limit)",
+                   worst_corner=fmt_point(*wsg), coverage=ex["coverage"], source=source)
+        row["limitations"] = [
+            "the verdict grades the random part only (3 x the sample sigma per point, worst over the grid); "
+            "systematic offset and temperature drift are reported separately and are not graded",
+            "the grid samples VCM = VDD/2 only: compliance elsewhere in the limit's 1.20-2.70 V common-mode "
+            "scope (the gf180-ldo 1.20 V included) and at the gf180-bandgap ~0.705 V is unknown",
+        ] + list(ex["limitations"])
+
     gain_mc_shown = False
     for sr in spec_rows:
         k = sr["key"]
@@ -1095,9 +1121,13 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
             ex = extracted["offset-mc"]
             st, wa, wsg = ex["stats"], ex["worst"]["abs3"], ex["worst"]["sigma"]
             a3 = st[wa]
+            limit = OFFSET_BOUND_RX.fullmatch(sr["target"])
             if sr["proposed"]:
                 info = " (information only, not graded)"
                 proposed_row(row, sr, coverage=ex["coverage"], source=src("offset-mc"), extra=ex["limitations"])
+            elif limit:
+                info = ""
+                grade_offset_row(row, ex, src("offset-mc"), float(limit.group(1)))
             else:
                 require_open_offset_bound(sr)
                 info = ""
@@ -1111,6 +1141,8 @@ def build(root: Path, manifest: dict, spec_rel: str = "spec/target-spec.md", arc
             sig = [st[q]["sigma"] for q in ex["order"]]
             row["figures"].append({"label": f"sigma range over the {len(sig)} points, N={ex['n_per_point']} each" + info,
                                    "value": f"{min(sig):.3f} .. {max(sig):.3f} mV", "corner": None})
+            if limit and not sr["proposed"]:
+                info = " (reported separately, not the graded statistic)"
             row["figures"].append({"label": "largest |mean| (systematic plus sampling) over the grid" + info,
                                    "value": f"{max(abs(st[q]['mean']) for q in ex['order']):.3f} mV", "corner": None})
             for q in ex["worst_tv"]:

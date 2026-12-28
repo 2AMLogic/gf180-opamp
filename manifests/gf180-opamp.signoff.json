@@ -256,7 +256,7 @@
           },
           {
             "id": "input-referred-offset",
-            "gap": "no ratified 3-sigma bound (DR-0003 residual e2, #62)"
+            "gap": "ratified 3-sigma limit (DR-0012) measured not met; no klt sim envelope grades it (#62)"
           },
           {
             "id": "cmrr",
@@ -348,7 +348,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:b81879125074fbe88de1837306c0b9491a520d5dfa5008331e6d1a0f628d59fc",
+        "content_hash": "sha256:e7884af403a6abb12cf719f73c63fd176a87da17ba035d05d08d9b707fd6ae43",
         "input_verified": true,
         "exit_status": 0
       }

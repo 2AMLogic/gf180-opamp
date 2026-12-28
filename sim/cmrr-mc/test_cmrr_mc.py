@@ -17,7 +17,6 @@ import contextlib
 import io
 import json
 import math
-import shutil
 import statistics
 import sys
 import tempfile
@@ -31,7 +30,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import run_cmrr_mc as m  # noqa: E402
-from harness import KltError, PdkNotFound, claim_record_paths, find_pdk, skip_or_fail  # noqa: E402
+from harness import KltError, claim_record_paths  # noqa: E402
+from test_harness import SimPrereqsMixin  # noqa: E402
 
 NOM = ("typical", 27.0, 3.30)
 
@@ -554,17 +554,8 @@ class FailClosedTests(unittest.TestCase):
         self.assertEqual(written, [])
 
 
-class SimTests(unittest.TestCase):
+class SimTests(SimPrereqsMixin, unittest.TestCase):
     """Local single units at the nominal point (never a grid, never MC)."""
-
-    @classmethod
-    def setUpClass(cls):
-        if shutil.which("klt") is None or shutil.which("ngspice") is None:
-            skip_or_fail("klt/ngspice not available")
-        try:
-            cls.pdk = find_pdk()
-        except PdkNotFound:
-            skip_or_fail("gf180mcu PDK not available")
 
     def unit(self, mismatch: int) -> m.Sample:
         with tempfile.TemporaryDirectory() as d:
