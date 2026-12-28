@@ -9,6 +9,13 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #619**: docs(spec): record the DR-0012 offset limit as ratified and grade it (FAIL)
+- **PR #635**: chore(loom): resync installed Loom to v0.20.196
+- **PR #634**: refactor(sim): share one snapshot writer for both offset Monte Carlo modes
+- **Issue #633** (closed): Share one snapshot writer for nominal and full-grid offset Monte Carlo
+
 ### 2026-12-26
 
 - **PR #628**: chore(loom): resync installed Loom to v0.20.187
