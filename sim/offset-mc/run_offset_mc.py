@@ -1043,6 +1043,24 @@ def write_grid_csv(path: Path, samples: dict) -> None:
                             repr(s.vout_v), repr(s.offset_v)])
 
 
+def write_snapshot(path: Path, *, caption: str, req: dict, dut_text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join([
+        caption,
+        "* Reproduces the measured design: DUT contents, testbench, conditions.",
+        "* ---- conditions: klt sim request (grid) ----",
+        *("* " + ln for ln in json.dumps({k: v for k, v in req.items() if k != "netlist"}, indent=1).splitlines()),
+        "",
+        "* ---- DUT: design/netlist/opamp_two_stage.spice, wrapper-normalised (file opamp_two_stage.dut.spice) ----",
+        dut_text,
+        "* ---- testbench: sim/offset-mc/testbench/tb_offset_mc.spice (verbatim) ----",
+        TESTBENCH.read_text(),
+        "* ---- imbalance control: the ONLY DUT line that differs (snapshot copy; committed netlist untouched) ----",
+        *("* " + ln for ln in imbalance_dut(dut_text).splitlines() if ln.lower().startswith(IMBALANCE_DEVICE + " ")),
+        "",
+    ]))
+
+
 def run_grid(pdk: Pdk, args) -> int:
     """`--grid full` (issue #106): one 45-point `monte_carlo` request through
     `klt sim`, the shared controls, and a new append-only record. A failed
@@ -1108,21 +1126,8 @@ def run_grid(pdk: Pdk, args) -> int:
 
         dut_text = load_dut_text()
         dut_sha = hashlib.sha256(dut_text.encode()).hexdigest()
-        paths["snapshot"].parent.mkdir(parents=True, exist_ok=True)
-        paths["snapshot"].write_text("\n".join([
-            f"* netlist snapshot for record {record} (issue #106, 45-point PVT grid)",
-            "* Reproduces the measured design: DUT contents, testbench, conditions.",
-            "* ---- conditions: klt sim request (grid) ----",
-            *("* " + ln for ln in json.dumps({k: v for k, v in req.items() if k != "netlist"}, indent=1).splitlines()),
-            "",
-            "* ---- DUT: design/netlist/opamp_two_stage.spice, wrapper-normalised (file opamp_two_stage.dut.spice) ----",
-            dut_text,
-            "* ---- testbench: sim/offset-mc/testbench/tb_offset_mc.spice (verbatim) ----",
-            TESTBENCH.read_text(),
-            "* ---- imbalance control: the ONLY DUT line that differs (snapshot copy; committed netlist untouched) ----",
-            *("* " + ln for ln in imbalance_dut(dut_text).splitlines() if ln.lower().startswith(IMBALANCE_DEVICE + " ")),
-            "",
-        ]))
+        write_snapshot(paths["snapshot"], caption=f"* netlist snapshot for record {record} (issue #106, 45-point PVT grid)",
+                       req=req, dut_text=dut_text)
         md = build_grid_record(
             record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, kver=kver, report=report, stats=stats, worst=worst,
             stats_problems=stats_problems, sw_off=sw_off, imb=imb, proc_stats=proc_stats, proc_note=proc_note,
@@ -1216,21 +1221,7 @@ def main(argv: list[str] | None = None) -> int:
 
         dut_text = load_dut_text()
         dut_sha = hashlib.sha256(dut_text.encode()).hexdigest()
-        paths["snapshot"].parent.mkdir(parents=True, exist_ok=True)
-        paths["snapshot"].write_text("\n".join([
-            f"* netlist snapshot for record {record} (issue #45)",
-            "* Reproduces the measured design: DUT contents, testbench, conditions.",
-            "* ---- conditions: klt sim request (grid) ----",
-            *("* " + ln for ln in json.dumps({k: v for k, v in req.items() if k != "netlist"}, indent=1).splitlines()),
-            "",
-            "* ---- DUT: design/netlist/opamp_two_stage.spice, wrapper-normalised (file opamp_two_stage.dut.spice) ----",
-            dut_text,
-            "* ---- testbench: sim/offset-mc/testbench/tb_offset_mc.spice (verbatim) ----",
-            TESTBENCH.read_text(),
-            "* ---- imbalance control: the ONLY DUT line that differs (snapshot copy; committed netlist untouched) ----",
-            *("* " + ln for ln in imbalance_dut(dut_text).splitlines() if ln.lower().startswith(IMBALANCE_DEVICE + " ")),
-            "",
-        ]))
+        write_snapshot(paths["snapshot"], caption=f"* netlist snapshot for record {record} (issue #45)", req=req, dut_text=dut_text)
 
         seeds = [s.seed for ss in ex.samples.values() for s in ss if s.seed is not None]
         md = build_record(
