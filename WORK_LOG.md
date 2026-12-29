@@ -9,8 +9,16 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #640**: chore(loom): resync installed Loom to v0.20.203
+- **PR #639**: chore(loom): resync installed Loom to v0.20.200
+- **PR #638**: chore(loom): resync installed Loom to v0.20.199
+
 ### 2026-12-28
 
+- **PR #615**: docs(spec): plan the input-offset closure study for DR-0012
+- **Issue #614** (closed): Plan an input-offset closure study for the DR-0012 limit
 - **PR #619**: docs(spec): record the DR-0012 offset limit as ratified and grade it (FAIL)
 - **PR #635**: chore(loom): resync installed Loom to v0.20.196
 - **PR #634**: refactor(sim): share one snapshot writer for both offset Monte Carlo modes
@@ -345,8 +353,4 @@ Merged pull requests and closed issues recorded by Guide.
 
 - **PR #287**: fix(layout): regenerate pilot evidence under klt 0.8.0 on the curated gf180mcu deck
 - **Issue #282** (closed): Regenerate layout/pilot evidence under klt 0.8.0
-
-### 2026-10-29
-
-- **Issue #31** (closed): README: embed the fleet burndown chart (one line)
 
