@@ -80,6 +80,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TextIO
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -1031,16 +1032,22 @@ def write_samples_csv(path: Path, stats_samples: dict[str, list[Sample]]) -> Non
                 w.writerow([p, s.index, s.seed, s.mismatch_seed, s.process_seed, repr(s.vout_v), repr(s.offset_v)])
 
 
+def serialise_grid_csv(fh: TextIO, samples: dict) -> None:
+    """The one definition of the full-grid sample CSV: column order, point and
+    sample order, float formatting. `fh` must not translate newlines."""
+    w = csv.writer(fh)
+    w.writerow(["corner", "temperature_c", "vdd_v", "vcm_v", "sample_index", "rndseed", "mismatch_seed",
+                "process_seed", "vout_v", "offset_v"])
+    vcm_of = dict(zip(*mc.grid_axes("full")[1:]))
+    for k in grid_keys("full"):
+        for s in sorted(samples.get(k, []), key=lambda s: -1 if s.index is None else s.index):
+            w.writerow([k[0], k[1], k[2], vcm_of[k[2]], s.index, s.seed, s.mismatch_seed, s.process_seed,
+                        repr(s.vout_v), repr(s.offset_v)])
+
+
 def write_grid_csv(path: Path, samples: dict) -> None:
     with path.open("w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["corner", "temperature_c", "vdd_v", "vcm_v", "sample_index", "rndseed", "mismatch_seed",
-                    "process_seed", "vout_v", "offset_v"])
-        vcm_of = dict(zip(*mc.grid_axes("full")[1:]))
-        for k in grid_keys("full"):
-            for s in sorted(samples.get(k, []), key=lambda s: -1 if s.index is None else s.index):
-                w.writerow([k[0], k[1], k[2], vcm_of[k[2]], s.index, s.seed, s.mismatch_seed, s.process_seed,
-                            repr(s.vout_v), repr(s.offset_v)])
+        serialise_grid_csv(fh, samples)
 
 
 def write_snapshot(path: Path, *, caption: str, req: dict, dut_text: str) -> None:

@@ -357,19 +357,6 @@ def spread_facts(stats: dict[r.Key, r.Stats], pooled: r.Stats) -> tuple[dict, bo
     }, rel < 1e-9
 
 
-def render_grid_csv(samples: dict, vcm_of: dict[float, float]) -> str:
-    """The text `run_offset_mc.write_grid_csv` writes for `samples` (a parity
-    test pins the two together)."""
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(CSV_HEADER)
-    for k in r.grid_keys("full"):
-        for s in sorted(samples.get(k, []), key=lambda s: -1 if s.index is None else s.index):
-            w.writerow([k[0], k[1], k[2], vcm_of[k[2]], s.index, s.seed, s.mismatch_seed, s.process_seed,
-                        repr(s.vout_v), repr(s.offset_v)])
-    return buf.getvalue()
-
-
 def _vinp_dev(report: dict, vcm_of: dict[float, float]) -> float:
     """Largest |measured vinp - commanded VCM| over the report's corners."""
     worst = 0.0
@@ -424,7 +411,9 @@ def check_report(sm: Samples, report: dict, n: int, vcm_of: dict[float, float], 
     c.add(not mismatched, "CSV vs klt report: every row equals its report unit",
           f"{thousands(len(sm.rows))}/{thousands(want)} rows match on index, the three seeds, `vout_v` and "
           f"`offset_v`; {vinp}", _first(mismatched))
-    c.add(render_grid_csv(samples, vcm_of).encode("utf-8") == sm.raw, "CSV vs klt report: bytes",
+    rendered = io.StringIO()
+    r.serialise_grid_csv(rendered, samples)
+    c.add(rendered.getvalue().encode("utf-8") == sm.raw, "CSV vs klt report: bytes",
           "the CSV is byte-identical to the driver's `write_grid_csv` rendering of that extraction "
           f"({thousands(len(sm.rows))} records)",
           "the CSV differs from the driver's `write_grid_csv` rendering of that extraction")
