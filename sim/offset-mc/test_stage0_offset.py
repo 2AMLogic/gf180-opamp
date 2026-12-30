@@ -70,14 +70,7 @@ def csv_text(report: dict, n: int) -> str:
     samples, problems = r.extract_grid(report, "full", n)
     assert not problems, problems
     buf = io.StringIO()
-    w = s.csv.writer(buf)
-    w.writerow(s.CSV_HEADER)
-    _, supplies, vcms = r.mc.grid_axes("full")
-    vcm_of = dict(zip(supplies, vcms))
-    for k in r.grid_keys("full"):
-        for x in sorted(samples[k], key=lambda x: x.index):
-            w.writerow([k[0], k[1], k[2], vcm_of[k[2]], x.index, x.seed, x.mismatch_seed, x.process_seed,
-                        repr(x.vout_v), repr(x.offset_v)])
+    r.serialise_grid_csv(buf, samples)
     return buf.getvalue()
 
 
@@ -285,21 +278,38 @@ class CommittedOutputTests(unittest.TestCase):
                 self.assertTrue((note_dir / target).resolve().is_file(), target)
 
 
+class RetainedCsvBytesTests(unittest.TestCase):
+    """The driver's writer against the retained grid evidence."""
+
+    @classmethod
+    def setUpClass(cls):
+        corners = s.REPO_ROOT / s.EXP_REL / "corners" / s.SOURCE_RECORD
+        cls.raw = (corners / "offset_samples.csv").read_bytes()
+        cls.report = json.loads((corners / "klt-report.json").read_text(encoding="utf-8"))
+
+    def test_file_writer_reproduces_the_retained_csv(self):
+        samples, problems = r.extract_grid(self.report, "full", r.MC_N)
+        self.assertEqual(problems, [])
+        self.assertEqual(sum(map(len, samples.values())), 13500)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "offset_samples.csv"
+            r.write_grid_csv(p, samples)
+            self.assertEqual(p.read_bytes(), self.raw)
+
+    def test_newline_only_change_fails_the_byte_check_alone(self):
+        mutated = self.raw.replace(b"\r\n", b"\n")
+        self.assertNotEqual(mutated, self.raw)
+        problems = run_checks(mutated.decode("utf-8"), self.report, r.MC_N)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("CSV vs klt report: bytes", problems[0])
+
+
 class SyntheticIntegrityTests(unittest.TestCase):
     n = 6
 
     def test_clean_pair_passes(self):
         report = synthetic(self.n)
         self.assertEqual(run_checks(csv_text(report, self.n), report, self.n), [])
-
-    def test_render_grid_csv_matches_the_driver(self):
-        report = synthetic(self.n)
-        samples, _ = r.extract_grid(report, "full", self.n)
-        _, supplies, vcms = r.mc.grid_axes("full")
-        with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / "x.csv"
-            r.write_grid_csv(p, samples)
-            self.assertEqual(p.read_bytes(), s.render_grid_csv(samples, dict(zip(supplies, vcms))).encode())
 
     def check_defect(self, text: str, report: dict, *needles: str) -> None:
         problems = run_checks(text, report, self.n)
