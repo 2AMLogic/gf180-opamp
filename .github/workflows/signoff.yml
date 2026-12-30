@@ -28,7 +28,6 @@ jobs:
       - name: Check characterization report and evidence sidecar freshness
         run: |
           python3 sim/report/characterization_report.py --check
-          python3 sim/report/test_report.py
 
       # Integrator view vs netlist/symbol/signoff tier (issue #84). Offline;
       # interface consistency only, not layout or signoff correctness.

@@ -399,7 +399,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:891bd86dafb1636c8daaae12ca6d95d0ac648cfdf03c9fb8023ecb5f670ab439",
+        "content_hash": "sha256:2ab5cdcacad8e72305d7894826af37bb004a55e05743abb44311945557fd9a6d",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -408,7 +408,7 @@
             "path": "manifests/attest/repo-hygiene.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:891bd86dafb1636c8daaae12ca6d95d0ac648cfdf03c9fb8023ecb5f670ab439",
+          "content_hash": "sha256:2ab5cdcacad8e72305d7894826af37bb004a55e05743abb44311945557fd9a6d",
           "input_verified": true,
           "summary": "README (block, spec table link, reproduction), license and CI audited",
           "source": "manifests/attest/repo-hygiene.json"
