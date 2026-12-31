@@ -9,6 +9,13 @@ Merged pull requests and closed issues recorded by Guide.
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #643**: Run the characterization report unit suite once per CI event
+- **PR #642**: Share the full-grid offset sample CSV serializer with Stage 0
+- **Issue #631** (closed): Run the characterization report unit suite once per CI event
+- **Issue #636** (closed): Share the full-grid offset sample CSV serializer with Stage 0
+
 ### 2026-12-29
 
 - **PR #640**: chore(loom): resync installed Loom to v0.20.203
@@ -348,9 +355,4 @@ Merged pull requests and closed issues recorded by Guide.
 - **PR #293**: sim: add f6eeac7 staged-model re-mints of the single-experiment fleet records
 - **PR #291**: sim: re-mint offset-mc full grid under open_pdks f6eeac7
 - **PR #290**: sim: psrr-mc manifest names only objects not already tracked in git
-
-### 2026-10-30
-
-- **PR #287**: fix(layout): regenerate pilot evidence under klt 0.8.0 on the curated gf180mcu deck
-- **Issue #282** (closed): Regenerate layout/pilot evidence under klt 0.8.0
 

@@ -2,6 +2,11 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-30
+
+- **PR #287**: fix(layout): regenerate pilot evidence under klt 0.8.0 on the curated gf180mcu deck
+- **Issue #282** (closed): Regenerate layout/pilot evidence under klt 0.8.0
+
 ### 2026-10-29
 
 - **Issue #31** (closed): README: embed the fleet burndown chart (one line)
