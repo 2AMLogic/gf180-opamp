@@ -32,15 +32,16 @@ use the same batch job, snapshot, plots and artifact manifest.
 DR-0008 §4 **Stage B**, approved by the operator ruling of 2026-12-20 on #295: the existing
 45 points (typical/ff/ss/fs/sf × −40/27/125 °C × 2.97/3.30/3.63 V, typical passives) at the
 consumer's 1.50 V common mode. It is ONE `klt sim` **deck-list** request on the batch fleet
-(`batch.capacity_wait_s` = 600 s; a refused capacity launch is re-submitted at most twice,
-the backend is never changed): 452 units, each a Stage A deck from `run_stage_a.py` with only
-the corner's `.lib` sections, `.temp` and supply changed, so the Stage A method and analysis
-apply unchanged at every point (`region_from_log`, `small_signal`, `isolation_verdict`,
-`classify_runs`: valid / finding / bench fault). Per point: the three region checks, the
-small-signal bench at VC_bias with Lfb ∈ {1e8, 1e9, 1e10} H and the inadequate 1e4 H and at
-VC_bias ± 0.15 V, and one sweep of the forced EA output into the load; plus one passive run
-(1/β and γ, so −γ/β = Gc_ideal) and the consumer's averaged plant simulated from its own file.
-Every AC unit takes a second sweep with the stimulus moved to `vbuck`: Gc_real = v(vc)/v(vbuck).
+(`batch.capacity_wait_s` = 600 s; a refused capacity launch is re-submitted at most twice;
+the driver has no option to change the backend, the wait or that maximum): 452 units, each a
+Stage A deck from `run_stage_a.py` with only the corner's `.lib` sections, `.temp` and
+supply changed, so the Stage A method and analysis apply unchanged at every point
+(`region_from_log`, `small_signal`, `isolation_verdict`, `classify_runs`: valid / finding /
+bench fault). Per point: the three region checks, the small-signal bench at VC_bias with Lfb
+∈ {1e8, 1e9, 1e10} H and the inadequate 1e4 H and at VC_bias ± 0.15 V, and one sweep of the
+forced EA output into the load; plus one passive run (1/β and γ, so −γ/β = Gc_ideal) and the
+consumer's averaged plant simulated from its own file. Every AC unit takes a second sweep
+with the stimulus moved to `vbuck`: Gc_real = v(vc)/v(vbuck).
 
 Quantities (numbers only; no row is opened, nothing is relaxed): (1) Gc_real/Gc_ideal in dB
 and phase over 10 kHz–10 MHz; (2) Aol into the load and its |T| = 1 crossing; (3) the EA
@@ -51,17 +52,22 @@ consumer-level fc, PM and GM — Gc_real inserted into the consumer's published 
 `extract.py` definitions, reported against C4 (assumed) and once more with the modulator gain
 its simulated 0.613 V ramp implies.
 
+A unit that did not complete gives no result, even if it left a readable log or output: its
+point is a bench fault. So is a swing sweep that is not the whole 0-to-VDD grid at 10 mV. The
+files stay in the evidence.
+
 The section 4 stop rules are applied after collection and reported in the record: an invalid
-point, a failed integrity check (deck bytes vs `deck_sha256`, unit accounting, the worker's
-PDK stamp against the pin, the fleet's nominal Aol against the retained Stage A trace, the
-passive −γ/β against −Zf/Zi, the simulated plant against its closed form, the ideal-op-amp
-loop against the consumer's own published nominal point), wall time over twice the pre-submit
-estimate, a refused runner gate. A job that returns no unit at all writes no record. The
-per-unit logs and rawfiles go to the artifact store (issue #271); the record, snapshot, plots
-and manifest are committed, append-only. The model library is the worker's own `$PDK_ROOT`
-tree, checked by its SOURCES stamp (klt's `sources-sha256` scheme, the `open_pdks` token
-against the pin, and klt's own comparison); `--smoke` runs the nominal point's units locally and
-must reproduce the Stage A record before anything is submitted.
+point, a failed integrity check (deck bytes vs `deck_sha256`, every unit reported and
+completed, a batch job named in the report, the worker's PDK stamp against the pin, the
+fleet's nominal Aol against the retained Stage A trace, the passive −γ/β against −Zf/Zi, the
+simulated plant against its closed form, the ideal-op-amp loop against the consumer's own
+published nominal point), wall time over twice the pre-submit estimate, a refused runner
+gate. A job that returns no unit at all writes no record. The per-unit logs and rawfiles go
+to the artifact store (issue #271); the record, snapshot, plots and manifest are committed,
+append-only. The model library is the worker's own `$PDK_ROOT` tree, checked by its SOURCES
+stamp (klt's `sources-sha256` scheme, the `open_pdks` token against the pin, and klt's own
+comparison); `--smoke` runs the nominal point's units locally and must reproduce the Stage A
+record before anything is submitted.
 
 `--collected DIR --collected-note TEXT` writes the record from a run this driver already
 collected (the `--keep-work` directory of an earlier invocation) instead of submitting again:

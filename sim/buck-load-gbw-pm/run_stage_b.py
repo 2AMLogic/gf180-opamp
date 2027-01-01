@@ -119,6 +119,9 @@ AC_UNITS = (
 VC_RUNS = ((0.0, "ac_nom"), (A.VC_OFFSETS[1], "ac_vm015"), (A.VC_OFFSETS[2], "ac_vp015"))
 SWING_UNIT, PASSIVE_UNIT, PLANT_UNIT = "swing", "passive_beta_gamma", "consumer_plant"
 UNIT_TIMEOUT_S = 60
+#: The approved execution (DR-0008 section 4 "Execution"): these are limits, not options.
+CAPACITY_WAIT_S = 600.0
+MAX_RESUBMITS = 2
 
 AC_LINE = f"ac {A.AC_ARGS[0]} {A.AC_ARGS[1]:g} {A.AC_ARGS[2]:g} {A.AC_ARGS[3]:g}"
 AOL_RAW, GC_RAW, SWING_DAT = "aol.raw", "gc.raw", "swing.dat"
@@ -473,13 +476,21 @@ class Swing:
         return not self.note
 
 
-def swing_from_text(text: str, bias: float = A.VC_BIAS_ASSUMED) -> Swing:
+def swing_from_text(text: str, vdd: float, bias: float = A.VC_BIAS_ASSUMED) -> Swing:
+    """The swing of one forced-VC sweep. The axis must be the whole requested grid (0 to
+    `vdd` in SWING_STEP_V steps): on a partial or gapped one the interval's ends would be
+    where the data stops, not where a device leaves saturation."""
     x, ys = A.parse_wrdata(text, 1 + len(SWING_VECTORS))
     vc, v = ys[0], ys[1:]
     if len(x) < 3 or not np.all(np.isfinite(x)) or not all(np.all(np.isfinite(c)) for c in v):
         return Swing(float("nan"), float("nan"), len(x), "non-finite sweep data")
     if not np.allclose(vc, x, atol=1e-6):
         return Swing(float("nan"), float("nan"), len(x), "v(vc) does not follow the forced sweep")
+    grid = SWING_STEP_V * np.arange(round(vdd / SWING_STEP_V) + 1)
+    if x.shape != grid.shape or not np.allclose(x, grid, rtol=0, atol=1e-6):
+        return Swing(float("nan"), float("nan"), len(x),
+                     f"incomplete sweep: {len(x)} points over {x[0]:.2f}–{x[-1]:.2f} V, not the {len(grid)} of "
+                     f"0–{vdd:.2f} V in {SWING_STEP_V:g} V steps")
     vds6, vdsat6, vgs6, vth6, vds7, vdsat7, vgs7, vth7 = v[0], v[1], v[2], v[3], v[5], v[6], v[7], v[8]
     good = ((np.abs(vgs6) > np.abs(vth6)) & (np.abs(vds6) >= np.abs(vdsat6) + VDS_MARGIN_V)
             & (np.abs(vgs7) > np.abs(vth7)) & (np.abs(vds7) >= np.abs(vdsat7) + VDS_MARGIN_V))
@@ -590,10 +601,12 @@ def analyse_point(k: Key, ev: Path, ran: dict[str, bool], freq_b, beta) -> Point
     regions = []
     for off, sfx in REGION_UNITS:
         vc = A.VC_BIAS_ASSUMED + off
-        if (d(sfx) / "unit.log").exists():
+        if sfx not in failed:
             regions.append(A.region_from_log(unit_log(d(sfx)), vc))
-        else:
-            regions.append(A.RegionRun(vc, False, [], {}, {}, False, False, [f"region unit {d(sfx).name} did not run"]))
+        else:  # a log it left behind stays in the evidence but is no verdict, however complete it reads
+            errs = A.log_errors(unit_log(d(sfx)))
+            regions.append(A.RegionRun(vc, False, errs, {}, {}, False, False,
+                                       [f"region unit {d(sfx).name} did not complete", *errs[:2]]))
     ac = {}
     for lfb, off, sfx in AC_UNITS:
         ac[(lfb, off)] = ac_from_unit(d(sfx), ran.get(d(sfx).name, False), d(sfx).name, lfb, A.VC_BIAS_ASSUMED + off, beta, freq_b)
@@ -602,7 +615,7 @@ def analyse_point(k: Key, ev: Path, ran: dict[str, bool], freq_b, beta) -> Point
     sw = Swing(float("nan"), float("nan"), 0, "the swing unit did not produce a sweep")
     if ran.get(d(SWING_UNIT).name, False) and (d(SWING_UNIT) / SWING_DAT).exists():
         try:
-            sw = swing_from_text((d(SWING_UNIT) / SWING_DAT).read_text())
+            sw = swing_from_text((d(SWING_UNIT) / SWING_DAT).read_text(), k[2])
         except ValueError as exc:
             sw = Swing(float("nan"), float("nan"), 0, f"unparseable sweep: {exc}")
     if not sw.valid:
@@ -736,7 +749,7 @@ def dry_run(work: Path, req: dict, args) -> dict:
 
 def submit(req: dict, work: Path, outdir: Path, args, env: dict | None = None) -> dict:
     """`harness.run_klt` on the batch backend, re-submitting (at most
-    `--batch-submit-retries` times, two by default: DR-0008 section 4 "Execution") only
+    `--batch-submit-retries` times, never over MAX_RESUBMITS: DR-0008 section 4 "Execution") only
     when the fleet refused the launch for capacity, so nothing ran. Any other failure, or
     exhausting the retries, is reported; the backend is never changed."""
     for attempt in range(args.batch_submit_retries + 1):
@@ -934,7 +947,9 @@ TOL_PASSIVE_IDEAL = 1e-6  # |(-gamma/beta) / Gc_ideal - 1|
 TOL_PLANT = 1e-4  # |Gvd_simulated / Gvd_analytic - 1|
 
 
-def integrity(run: Run, report: dict, units: list[Unit], pdk: Pdk) -> list[tuple[str, bool, str]]:
+def integrity(run: Run, report: dict, units: list[Unit], pdk: Pdk, *, local: bool = False) -> list[tuple[str, bool, str]]:
+    """Every integrity check as (name, passed, detail). Only `--smoke` passes `local`: a full
+    result must name the batch job it came from, or the worker checks would be skipped."""
     checks: list[tuple[str, bool, str]] = []
     got = {u["id"]: u.get("deck_sha256") for u in report.get("units", [])}
     bad = [u.id for u in units if got.get(u.id) != hashlib.sha256(u.deck.encode()).hexdigest()]
@@ -942,11 +957,17 @@ def integrity(run: Run, report: dict, units: list[Unit], pdk: Pdk) -> list[tuple
                    if not bad else f"{len(bad)} units ran other bytes, e.g. {bad[:3]}"))
     ids = {u["id"] for u in report.get("units", [])}
     want = {u.id for u in units}
-    checks.append(("unit accounting", ids == want, f"{len(want)} units requested, {len(ids)} reported"
-                   if ids == want else f"missing {sorted(want - ids)[:3]}, unexpected {sorted(ids - want)[:3]}"))
+    incomplete = sorted(uid for uid, ok in unit_ran(report).items() if not ok)
+    checks.append(("unit accounting", ids == want and not incomplete,
+                   f"missing {sorted(want - ids)[:3]}, unexpected {sorted(ids - want)[:3]}" if ids != want else
+                   f"{len(incomplete)} of {len(want)} units did not complete, e.g. {incomplete[:3]}" if incomplete else
+                   f"{len(want)} units requested, {len(ids)} reported, every one completed"))
     rem = harness.remote_of(report)
-    if not rem:
-        checks.append(("worker PDK stamp", True, "n/a: no remote block (a local run)"))
+    if local:
+        checks.append(("worker PDK stamp", True, "n/a: the local smoke test"))
+    elif report.get("backend") != "batch" or not rem.get("job_id"):
+        checks.append(("batch provenance", False, f"the report names no batch job (backend {report.get('backend')}, job id "
+                       f"{rem.get('job_id')}), so the worker's PDK and runner are unverified"))
     else:
         wk = rem.get("worker_environment") or {}
         wp = wk.get("pdk") or {}
@@ -959,7 +980,7 @@ def integrity(run: Run, report: dict, units: list[Unit], pdk: Pdk) -> list[tuple
                        f"`{harness.PINNED_PDK_REV[:9]}` (klt's comparison: {compared})"
                        if ok else f"worker SOURCES stamp {stamp} / token {token and token.group(1)} vs the pinned tree's "
                        f"{want_stamp} / {harness.PINNED_PDK_REV} (klt's comparison: {compared})"))
-        checks.append(("runner gate", rem.get("runner_compatibility") in (None, "match"),
+        checks.append(("runner gate", rem.get("runner_compatibility") == "match",
                        f"runner {rem.get('runner_klt_version')} vs client {rem.get('client_klt_version')}: "
                        f"{rem.get('runner_compatibility')}"))
     nom = next((p for p in run.points if p.key == NOMINAL), None)
@@ -1011,6 +1032,19 @@ def n(x, fmt: str = ".2f") -> str:
     return "—" if x is None or not math.isfinite(x) else format(x, fmt)
 
 
+def extreme(e: tuple[float, str] | None, fmt: str, unit: str, *, where: bool = True) -> str:
+    """A `loop_summary` extremum, with the point it occurs at; "unavailable" when no valid
+    point has the figure (a loop that never reaches -180 degrees has no gain margin)."""
+    if e is None:
+        return "unavailable"
+    return f"{e[0]:{fmt}}{unit}" + (f" ({e[1]})" if where else "")
+
+
+def fc_range(s: dict) -> str:
+    """The crossover range of a `loop_summary` scope, or "unavailable"."""
+    return f"{s['fc_min'][0] / 1e3:.3g}–{s['fc_max'][0] / 1e3:.3g} kHz" if s["fc_min"] else "unavailable"
+
+
 def khz(x) -> str:
     """A frequency in Stage A's spelling, or "none"."""
     return "none" if x is None or not math.isfinite(x) else A.fmt_hz(x)
@@ -1059,13 +1093,13 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
       f"{'/'.join(f'{v:g}' for v in SUPPLIES_V)} V, typical passives (`{'`, `'.join(PASSIVE_SECTIONS)}`); ibias 10 µA ideal; "
       f"VREF = FBN = {A.CFG['vcm']:g} V, Rbot = {A.CFG['rbot']}, VC_bias = {A.VC_BIAS_ASSUMED:.2f} V (assumed) and ±0.15 V")
     a(f"- **Execution**: ONE `klt sim` deck-list request ({len(units)} units: 10 per point + the passive 1/β run + the "
-      f"consumer's plant), backend `{backend}`, `batch.capacity_wait_s` = 600 s; collected {n_collected} unit trees; unit statuses "
+      f"consumer's plant), backend `{backend}`, `batch.capacity_wait_s` = {CAPACITY_WAIT_S:g} s; collected {n_collected} unit trees; unit statuses "
       + ", ".join(f"{k} {v}" for k, v in sorted(statuses.items()))
       + (f"; job id `{rem.get('job_id')}`, {'Spot ' if rem.get('spot') else 'on-demand '}{rem.get('instance_type')}, "
          f"runner klt `{rem.get('runner_klt_version')}` vs client `{rem.get('client_klt_version')}` "
          f"(compatibility `{rem.get('runner_compatibility')}`), job elapsed {rem.get('elapsed_seconds')} s on "
          f"{rem.get('physical_cores')} cores with a pool of {(report.get('environment') or {}).get('max_workers', '?')}"
-         if rem else "; local"))
+         if rem else "; no batch job named in the report"))
     banner = ((wk.get("simulator") or {}).get("version_banner") or "").splitlines()
     if replay:
         a(replay.pdk_line)
@@ -1278,16 +1312,18 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
     a("")
     if summ and summ["n_valid"]:
         c = summ["c4"]
-        a(f"Over the {summ['n_valid']} valid points, published plant: fc {n(summ['fc_min'][0] / 1e3, '.3g')}–"
-          f"{n(summ['fc_max'][0] / 1e3, '.3g')} kHz (min {summ['fc_min'][1]}, max {summ['fc_max'][1]}); PM min "
-          f"{summ['pm_min'][0]:.2f}° ({summ['pm_min'][1]}); GM min {summ['gm_min'][0]:.2f} dB ({summ['gm_min'][1]}). "
+        fc = fc_range(summ)
+        if summ["fc_min"]:
+            fc += f" (min {summ['fc_min'][1]}, max {summ['fc_max'][1]})"
+        a(f"Over the {summ['n_valid']} valid points, published plant: fc {fc}; PM min "
+          f"{extreme(summ['pm_min'], '.2f', '°')}; GM min {extreme(summ['gm_min'], '.2f', ' dB')}. "
           f"Figures meeting C4: fc {c['fc']}/{summ['n_valid']}, PM {c['pm']}/{summ['n_valid']}, GM {c['gm']}/{summ['n_valid']}; "
           f"all three together {c['all']}/{summ['n_valid']}.")
         r = summ["ramp"]
         cr = summ["c4_ramp"]
         a("")
-        a(f"Same points, ramp {RAMP_SIMULATED_VPP:g} V p-p: fc {n(r['fc_min'][0] / 1e3, '.3g')}–{n(r['fc_max'][0] / 1e3, '.3g')} kHz; "
-          f"PM min {r['pm_min'][0]:.2f}° ({r['pm_min'][1]}); GM min {r['gm_min'][0]:.2f} dB ({r['gm_min'][1]}). Figures meeting "
+        a(f"Same points, ramp {RAMP_SIMULATED_VPP:g} V p-p: fc {fc_range(r)}; "
+          f"PM min {extreme(r['pm_min'], '.2f', '°')}; GM min {extreme(r['gm_min'], '.2f', ' dB')}. Figures meeting "
           f"C4: fc {cr['fc']}/{summ['n_valid']}, PM {cr['pm']}/{summ['n_valid']}, GM {cr['gm']}/{summ['n_valid']}; all three "
           f"{cr['all']}/{summ['n_valid']}.")
         a("")
@@ -1478,7 +1514,7 @@ def smoke(pdk: Pdk, args) -> int:
         ev = work / "evidence"
         collect_evidence(work / "out", units, ev)
         run = analyse(ev, report)
-        checks = integrity(run, report, units, pdk)
+        checks = integrity(run, report, units, pdk, local=True)
         pt = next(p for p in run.points if p.key == NOMINAL)
         for line in summary_lines(pt, run):
             print(line)
@@ -1517,17 +1553,13 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--recompute", metavar="RECORD",
                     help="write a superseding record from the original manifest's files restored to "
                          "sim/build/buck-load-gbw-pm-RECORD (offline, no simulation or upload)")
-    ap.add_argument("--backend", default="batch",
-                    help="klt execution backend for the request (default: batch, the fleet; never a local grid)")
     ap.add_argument("--batch-runner-version-check", choices=["enforce", "warn"], default=None,
                     help="forward batch.runner_version_check (default: klt's own `enforce`)")
-    ap.add_argument("--batch-capacity-wait-s", type=float, default=600.0,
-                    help="forward batch.capacity_wait_s: wait this long for fleet capacity instead of failing the "
-                         "submit (default 600)")
-    ap.add_argument("--batch-submit-retries", type=int, default=2,
+    ap.add_argument("--batch-submit-retries", type=int, default=MAX_RESUBMITS, choices=range(MAX_RESUBMITS + 1),
                     help="re-submit up to N times when the batch submit is refused for fleet capacity (DR-0008: at "
                          "most two full re-submits; never changes backend)")
     ap.add_argument("--batch-retry-wait-s", type=float, default=120.0, help="seconds between capacity re-submits")
+    ap.set_defaults(backend="batch", batch_capacity_wait_s=CAPACITY_WAIT_S)  # fixed; `smoke()` alone runs locally
     args = ap.parse_args(argv)
     if args.smoke and args.dry_run:
         ap.error("--smoke and --dry-run are exclusive")
@@ -1622,8 +1654,9 @@ def main(argv: list[str] | None = None) -> int:
         summ = loop_summary(run, {pt.key: point_loop(pt, run) for pt in run.points})
         if summ["n_valid"]:
             print(f"consumer-level loop over {summ['n_valid']} valid points (published plant): fc "
-                  f"{khz(summ['fc_min'][0])}..{khz(summ['fc_max'][0])}, PM min {summ['pm_min'][0]:.2f} deg, "
-                  f"GM min {summ['gm_min'][0]:.2f} dB; C4 all three at {summ['c4']['all']}/{summ['n_valid']}")
+                  f"{fc_range(summ)}, PM min {extreme(summ['pm_min'], '.2f', ' deg', where=False)}, "
+                  f"GM min {extreme(summ['gm_min'], '.2f', ' dB', where=False)}; "
+                  f"C4 all three at {summ['c4']['all']}/{summ['n_valid']}")
     for h in hits:
         print(f"STOP RULE: {h}")
     return 1 if hits else 0

@@ -120,7 +120,7 @@ def kept_run(d: Path, **kw):
 
 
 def fake_report(units, ran=None) -> dict:
-    return {"mode": "decks", "status": "pass", "unit_count": len(units), "units": [
+    return {"mode": "decks", "backend": "batch", "status": "pass", "unit_count": len(units), "units": [
         {"id": u.id, "status": "pass" if (ran is None or ran.get(u.id, True)) else "error", "exit_code": 0,
          "deck_sha256": hashlib.sha256(u.deck.encode()).hexdigest(), "outputs": list(u.outputs), "missing_outputs": []}
         for u in units]}
@@ -378,23 +378,37 @@ class ConsumerPlant(unittest.TestCase):
 
 class Swing(unittest.TestCase):
     def test_interval_and_window(self):
-        sw = B.swing_from_text(swing_text(3.3))
+        sw = B.swing_from_text(swing_text(3.3), 3.3)
         self.assertTrue(sw.valid)
         self.assertEqual((sw.lo, sw.hi, sw.n), (0.25, 3.05, 331))
         self.assertTrue(B.window_fits(sw))
-        narrow = B.swing_from_text(swing_text(3.3, lo=1.3))
+        narrow = B.swing_from_text(swing_text(3.3, lo=1.3), 3.3)
         self.assertFalse(B.window_fits(narrow))
 
     def test_invalid_sweeps(self):
-        self.assertFalse(B.swing_from_text(swing_text(3.3, lo=1.5)).valid)  # not saturated at VC_bias
+        self.assertFalse(B.swing_from_text(swing_text(3.3, lo=1.5), 3.3).valid)  # not saturated at VC_bias
         text = swing_text(3.3).replace("1.4000000e+00 1.4000000e+00", "1.4000000e+00 1.3000000e+00")
         self.assertNotEqual(text, swing_text(3.3))
-        self.assertIn("follow", B.swing_from_text(text).note)
+        self.assertIn("follow", B.swing_from_text(text, 3.3).note)
         with self.assertRaises(ValueError):  # the driver turns this into "unparseable sweep"
-            B.swing_from_text("0 0 1 2\n")
+            B.swing_from_text("0 0 1 2\n", 3.3)
         nan = swing_text(3.3).splitlines()
         nan[140] = nan[140].replace("1.4000000e+00", "nan", 1)
-        self.assertIn("non-finite", B.swing_from_text("\n".join(nan) + "\n").note)
+        self.assertIn("non-finite", B.swing_from_text("\n".join(nan) + "\n", 3.3).note)
+
+    def test_only_the_whole_requested_sweep_gives_a_swing(self):
+        for vdd in B.SUPPLIES_V:
+            rows = swing_text(vdd).splitlines()
+            self.assertTrue(B.swing_from_text("\n".join(rows), vdd).valid, vdd)
+            for what, part in (("stops early", rows[:201]), ("starts late", rows[5:]), ("one point short", rows[:-1]),
+                               ("gapped above VC_bias", rows[:200] + rows[210:]), ("coarser step", rows[::2]),
+                               ("repeated point", rows[:150] + rows[149:])):
+                with self.subTest(what, vdd=vdd):
+                    sw = B.swing_from_text("\n".join(part), vdd)
+                    self.assertFalse(sw.valid)
+                    self.assertIn("incomplete sweep", sw.note)
+                    self.assertFalse(B.window_fits(sw))
+        self.assertIn("incomplete", B.swing_from_text(swing_text(3.3), 3.63).note)  # another supply's sweep
 
 
 LV = B.load_values(A.CFG["load"].read_text())
@@ -579,6 +593,36 @@ class Analysis(unittest.TestCase):
             hits = B.stop_rules(run, report, B.estimate(452), None, B.integrity(run, report, units, fake_pdk(Path(tmp))))
             self.assertIn("Bench fault, not a finding", "\n".join(B.route(hits, run)))
 
+    def test_a_failed_unit_invalidates_its_point_even_with_its_files_intact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            units, ev, report = self.build(Path(tmp))
+            k = B.expected_keys()[0]
+            ran = B.unit_ran(report)
+            self.assertTrue(B.analyse_point(k, ev, ran, FREQ, BETA).valid)
+            for sfx in SUFFIXES:
+                with self.subTest(sfx):
+                    p = B.analyse_point(k, ev, {**ran, f"{S.point_stem(k)}_{sfx}": False}, FREQ, BETA)
+                    self.assertEqual((p.cls["kind"], p.failed_units), ("bench-fault", [sfx]))
+
+    def test_a_failed_region_unit_is_never_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            units, ev, report = self.build(Path(tmp), tail_triode=(0,))
+            k = B.expected_keys()[0]
+            ran = B.unit_ran(report)
+            self.assertEqual(B.analyse_point(k, ev, ran, FREQ, BETA).cls["kind"], "finding")
+            p = B.analyse_point(k, ev, {**ran, f"{S.point_stem(k)}_region_nom": False}, FREQ, BETA)
+            self.assertEqual(p.cls["kind"], "bench-fault")
+            self.assertFalse(p.regions[0].measured)
+
+    def test_a_partial_swing_sweep_is_a_bench_fault(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            units, ev, report = self.build(Path(tmp))
+            path = ev / "units" / f"{S.point_stem(B.NOMINAL)}_swing" / "swing.dat"
+            path.write_text("".join(path.read_text().splitlines(keepends=True)[:201]))  # 0-2.00 V, still saturated
+            p = B.analyse_point(B.NOMINAL, ev, B.unit_ran(report), FREQ, BETA)
+            self.assertEqual(p.cls["kind"], "bench-fault")
+            self.assertIn("swing into the load: incomplete sweep: 201 points over 0.00–2.00 V, not the 331", p.cls["faults"][0])
+
     def test_the_inadequate_lfb_control_must_be_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             units, ev, report = self.build(Path(tmp))
@@ -644,6 +688,39 @@ class StopRules(unittest.TestCase):
                 got = dict((name, good) for name, good, _ in B.integrity(analysis.run_of(ev, report), report, units, pdk))["worker PDK stamp"]
                 self.assertEqual(got, ok, rem["worker_environment"])
 
+    def test_a_full_result_must_name_its_batch_job(self):
+        analysis = Analysis()
+        with tempfile.TemporaryDirectory() as tmp:
+            pdk, units, ev, report = fake_pdk(Path(tmp)), *analysis.fixtures(Path(tmp))
+            run = analysis.run_of(ev, report)
+
+            def failed(rep, **kw):
+                return [name for name, ok, _ in B.integrity(run, rep, units, pdk, **kw) if not ok]
+
+            remote = {"environment": {"remote": fake_remote(pdk)}}
+            self.assertEqual(failed({**report, **remote}), [])
+            for rep in (report, {**report, "environment": {}}, {**report, "environment": {"remote": {}}},
+                        {**report, "environment": {"remote": {**fake_remote(pdk), "job_id": None}}},
+                        {**report, **remote, "backend": "local"}):
+                self.assertEqual(failed(rep), ["batch provenance"])
+            self.assertEqual(failed({**report, "environment": {"remote": fake_remote(pdk, compat=None)}}), ["runner gate"])
+            self.assertEqual(failed(report, local=True), [])  # the smoke test only
+
+    def test_unit_accounting_counts_completed_units(self):
+        analysis = Analysis()
+        with tempfile.TemporaryDirectory() as tmp:
+            pdk, units, ev, report = fake_pdk(Path(tmp)), *analysis.fixtures(Path(tmp))
+            run = analysis.run_of(ev, report)
+            report["units"][3].update(status="error", exit_code=1)
+            got = {name: (ok, why) for name, ok, why in B.integrity(run, report, units, pdk, local=True)}
+            self.assertEqual(got["unit accounting"], (False, f"1 of 452 units did not complete, e.g. ['{units[3].id}']"))
+
+    def test_absent_extrema_are_unavailable(self):
+        self.assertEqual(B.extreme((9.654, "p"), ".2f", " dB"), "9.65 dB (p)")
+        self.assertEqual(B.extreme(None, ".2f", " dB"), "unavailable")
+        self.assertEqual(B.fc_range({"fc_min": (154300.0, "a"), "fc_max": (158900.0, "b")}), "154–159 kHz")
+        self.assertEqual(B.fc_range({"fc_min": None, "fc_max": None}), "unavailable")
+
     def test_unit_ran(self):
         self.assertEqual(B.unit_ran({"units": [{"id": "a", "status": "pass", "missing_outputs": []},
                                                {"id": "b", "status": "pass", "missing_outputs": ["x.raw"]},
@@ -685,6 +762,14 @@ class StopRules(unittest.TestCase):
             B.parse_args(["--smoke", "--dry-run"])
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
             B.parse_args(["--recompute", "r", "--smoke"])
+
+    def test_cli_keeps_the_approved_execution_limits(self):
+        for n in (0, 1, 2):
+            self.assertEqual(B.parse_args(["--batch-submit-retries", str(n)]).batch_submit_retries, n)
+        for argv in (["--batch-submit-retries", "3"], ["--batch-submit-retries", "-1"], ["--backend", "local"],
+                     ["--backend", "local", "--dry-run"], ["--batch-capacity-wait-s", "5"]):
+            with self.subTest(argv), mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+                B.parse_args(argv)
 
 
 class EndToEnd(unittest.TestCase):
@@ -786,6 +871,69 @@ class EndToEnd(unittest.TestCase):
             self.assertNotIn(d.name, (ev / "klt-report.json").read_text())
             self.assertIn("points: 45 of 45 valid", out.getvalue())
             self.assertIn("klt-test", out.getvalue())
+
+    def recorded(self, d: Path, edit=lambda report: None) -> tuple[int, str, str, Path]:
+        """`main([])` on a synthetic collection whose report `edit` may alter:
+        (exit code, record, console output, evidence tree)."""
+        root = d / "buck-load-gbw-pm"
+        for sub in ("records", "netlist-snapshots"):
+            (root / sub).mkdir(parents=True)
+        retained = root / "corners" / B.STAGE_A_RECORD
+        retained.mkdir(parents=True)
+        shutil.copyfile(RETAINED / "ac_nominal.dat", retained / "ac_nominal.dat")
+        pdk = fake_pdk(d)
+
+        def fake_submit(req, work, outdir, args, env=None):
+            report = write_collection(outdir, B.plan_units("gf180mcuD"))
+            report["environment"] = {"remote": fake_remote(pdk)}
+            edit(report)
+            return report
+
+        with contextlib.redirect_stdout(io.StringIO()) as out, \
+                mock.patch.object(B, "HERE", root), mock.patch.object(B, "find_pdk", return_value=pdk), \
+                mock.patch.object(B, "klt_version", return_value="klt-test"), \
+                mock.patch.object(B, "ngspice_version", return_value="ngspice-test"), \
+                mock.patch.object(B, "submit", fake_submit), mock.patch.object(B, "plots"), \
+                mock.patch.object(B, "claim_run_paths", lambda base, record: S.claim_record_paths(base, record)), \
+                mock.patch.object(B, "finalize_run_evidence", mock.Mock(return_value=None)) as finalize:
+            code = B.main([])
+        md = next((root / "records").glob("*.md")).read_text()
+        return code, md, out.getvalue(), Path(finalize.call_args[0][0]["corners"])
+
+    def test_a_failed_region_unit_with_an_intact_log_stops_the_run(self):
+        uid = "typical_-40c_2.97v_region_nom"
+
+        def fail(report):
+            next(u for u in report["units"] if u["id"] == uid).update(status="error", exit_code=1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            code, md, out, ev = self.recorded(Path(tmp), fail)
+            self.assertEqual(code, 1)
+            self.assertEqual((ev / "units" / uid / "unit.log").read_text().strip(), REGION_LOG[0].strip())  # kept
+        self.assertIn("unit statuses error 1, pass 451", md)
+        self.assertIn("**44 of 45 points valid** (bench-fault 1, valid 44); STOP RULE (DR-0008 §4): 1 of 45 points invalid", md)
+        self.assertIn(f"region unit {uid} did not complete", md)
+        self.assertIn("| unit accounting | FAILED |", md)
+        self.assertIn("Bench fault, not a finding", md)
+        self.assertIn("STOP RULE: 1 of 45 points invalid (1 bench-fault)", out)
+
+    def test_a_result_without_batch_provenance_stops_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, md, out, _ = self.recorded(Path(tmp), lambda report: report.pop("environment"))
+        self.assertEqual(code, 1)
+        self.assertIn("| batch provenance | FAILED |", md)
+        self.assertIn("STOP RULE: integrity check failed: batch provenance", out)
+        self.assertNotIn("; local", md)
+
+    def test_a_loop_without_a_gain_margin_is_recorded_as_unavailable(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(B, "loop_gain", lambda freq, *_: 1e5 / (1j * freq)):  # PM 90, never -180 degrees
+            code, md, out, _ = self.recorded(Path(tmp))
+        self.assertEqual(code, 0)
+        self.assertEqual(md.count("GM min unavailable"), 2)  # the published plant and the 0.613 V ramp
+        self.assertEqual(md.count("| meets / meets / misses |"), 45)
+        self.assertIn("Figures meeting C4: fc 45/45, PM 45/45, GM 0/45; all three together 0/45.", md)
+        self.assertIn("GM min unavailable; C4 all three at 0/45", out)
 
     def test_collected_run_is_recorded_without_a_new_submission(self):
         with tempfile.TemporaryDirectory() as tmp:
