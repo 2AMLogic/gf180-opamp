@@ -5,6 +5,7 @@ deck-list request on the batch fleet.
 
     python3 sim/buck-load-gbw-pm/run_stage_b.py --dry-run   # render and validate; nothing is submitted
     python3 sim/buck-load-gbw-pm/run_stage_b.py --smoke     # the nominal point and the passive units, local
+    python3 sim/buck-load-gbw-pm/run_stage_b.py --recompute RECORD  # analyse restored evidence, no submission
     python3 sim/buck-load-gbw-pm/run_stage_b.py             # submit, collect, write the record
 
 Scope (DR-0008 section 4 "Stage B", approved by the operator ruling of 2026-12-20
@@ -53,6 +54,7 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "sim"))
 sys.path.insert(0, str(REPO_ROOT / "design"))
 
+import evidence_store  # noqa: E402
 import harness  # noqa: E402
 from harness import (  # noqa: E402
     DUT_INCLUDE_NAME,
@@ -712,18 +714,7 @@ def loop_summary(run: Run, loops: dict[Key, dict]) -> dict:
 def write_plan(work: Path, units: list[Unit], pdk: Pdk, args) -> dict:
     """Stage every deck beside the request (klt resolves a deck's relative includes
     against the request's directory); returns the request."""
-    work.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(pdk.design_include, work / "design.ngspice")
-    dut = load_dut_text()
-    errs = harness.guard_dut_core(dut)
-    if errs:
-        raise RuntimeError("DUT guard failed:\n  " + "\n  ".join(errs))
-    (work / DUT_INCLUDE_NAME).write_text(dut)
-    inc = A.CFG["load"].read_text()
-    errs = A.guard_load_inc(inc, A.CFG["rbot"])
-    if errs:
-        raise RuntimeError("; ".join(errs))
-    (work / "consumer_load.inc").write_text(inc)
+    A.stage(work, pdk)
     for u in units:
         (work / f"{u.id}.cir").write_text(u.deck)
     return build_request(units, pdk.variant, args)
@@ -764,8 +755,8 @@ def submit(req: dict, work: Path, outdir: Path, args, env: dict | None = None) -
 def reuse_collected(collected: Path, work: Path, req: dict, units: list[Unit]) -> tuple[dict, dict]:
     """`--collected`: the report of a run this driver already collected, after checking it
     against the plan re-rendered into `work`: the request it was submitted with is this
-    one, and every collected deck is the rendered deck byte for byte. Returns the report
-    and what the directory's own file times say about the run."""
+    one, and every collected deck and its staged includes match byte for byte.
+    Returns the report and what the directory's own file times say about the run."""
     out = collected / "out"
     req_path, report_path = collected / "out.request.json", out / "report.json"
     if not req_path.exists() or not report_path.exists() or not out.is_dir():
@@ -775,10 +766,24 @@ def reuse_collected(collected: Path, work: Path, req: dict, units: list[Unit]) -
     report = json.loads(report_path.read_text())
     if report.get("mode") != "decks" or report.get("unit_count") != len(units):
         raise KltError("the collected report is not the deck-list report of this plan")
-    bad = [u.id for u in units
-           if not (out / u.id / f"{u.id}.cir").exists() or (out / u.id / f"{u.id}.cir").read_text() != u.deck]
-    if bad:
-        raise KltError(f"{len(bad)} collected decks differ from the rendered ones, e.g. {bad[:3]}")
+
+    def check_input(path: Path, expected: bytes) -> None:
+        if not path.is_file() or path.read_bytes() != expected:
+            raise KltError(f"collected input {path.relative_to(collected)} is missing or differs from the rendered plan")
+
+    # deck_sha256 covers the .include directives, not the files beside the
+    # request or the copies klt placed beside each deck on the worker.
+    includes = {name: (work / name).read_bytes()
+                for name in (DUT_INCLUDE_NAME, "consumer_load.inc", "design.ngspice")}
+    for name, data in includes.items():
+        check_input(collected / name, data)
+    for u in units:
+        directory = out / u.id
+        check_input(directory / f"{u.id}.cir", u.deck.encode())
+        for name in re.findall(r"^\s*\.include\s+['\"]?([^'\"\s]+)", u.deck, re.I | re.M):
+            if name not in includes:
+                raise KltError(f"unexpected include {name} in {u.id}")
+            check_input(directory / name, includes[name])
     report.setdefault("_exit_code", 0)
     t_req = datetime.fromtimestamp(req_path.stat().st_mtime, tz=timezone.utc)
     t_rep = datetime.fromtimestamp(report_path.stat().st_mtime, tz=timezone.utc)
@@ -1011,13 +1016,17 @@ def khz(x) -> str:
     return "none" if x is None or not math.isfinite(x) else A.fmt_hz(x)
 
 
-def at(f, arr, fq: float) -> float:
-    return float(arr[int(np.argmin(np.abs(f - fq)))])
+@dataclass(frozen=True)
+class Replay:
+    source: str
+    pdk_line: str
+    manifest: str
+    objects: int
 
 
 def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: list[Unit], report: dict, backend: str,
                  run: Run, est: dict, wall: float | None, checks: list[tuple[str, bool, str]], hits: list[str],
-                 argv: list[str], n_collected: int, provenance: dict | None = None) -> str:
+                 argv: list[str], n_collected: int, provenance: dict | None = None, replay: Replay | None = None) -> str:
     L: list[str] = []
     a = L.append
     rem = harness.remote_of(report)
@@ -1034,8 +1043,14 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
     a("")
     a(f"- **Date**: {stamp:%Y-%m-%d %H:%M:%S} UTC")
     a("- **Issue / decision record**: #295; `spec/decision-records/0008-buck-compensation-load-gbw-pm-row.md` §4 Stage B")
-    a(f"- **Repo commit**: `{sha}` (working tree at run time; `netlist-snapshots/{record}.spice` holds the request, "
-      "the benches and the rendered decks)")
+    if replay:
+        a(f"- **Supersedes** [`{replay.source}`]({replay.source}.md). Analysis commit `{sha}` regenerated all tables "
+          "from the original job. No new simulation ran. The original record documents the submission and collection.")
+        a(f"- **Original inputs** in [the verified snapshot](../netlist-snapshots/{replay.source}.spice) "
+          "include the request, benches, DUT and nominal decks.")
+    else:
+        a(f"- **Repo commit**: `{sha}` (working tree at run time; `netlist-snapshots/{record}.spice` holds the request, "
+          "the benches and the rendered decks)")
     a("- **Approval** (DR-0008 §4 \"Approval gate\"): operator ruling of 2026-12-20 on #295 (attended `/fleet:decide` "
       "round `20261220-r46`, `r46-m16`): *Stage B, the 45-point PVT batch under DR-0008 §4, is approved at its "
       "pre-submit estimate.* Its three citations: DR-0008's PR #307; the C1–C4 status (all `assumed`, below); the "
@@ -1052,10 +1067,13 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
          f"{rem.get('physical_cores')} cores with a pool of {(report.get('environment') or {}).get('max_workers', '?')}"
          if rem else "; local"))
     banner = ((wk.get("simulator") or {}).get("version_banner") or "").splitlines()
-    a(f"- **PDK**: {pdk.variant} (open_pdks {pdk.version} via {pdk.source} on the client; the worker's own tree through "
-      f"`$PDK_ROOT`, its SOURCES stamp checked below); **ngspice**: client {ngspice_version()}; worker engine version "
-      f"`{(report.get('environment') or {}).get('engine_version', '?')}`"
-      + (f", banner \"{banner[1].lstrip('* ').strip()}\"" if len(banner) > 1 else ""))
+    if replay:
+        a(replay.pdk_line)
+    else:
+        a(f"- **PDK**: {pdk.variant} (open_pdks {pdk.version} via {pdk.source} on the client; the worker's own tree through "
+          f"`$PDK_ROOT`, its SOURCES stamp checked below); **ngspice**: client {ngspice_version()}; worker engine version "
+          f"`{(report.get('environment') or {}).get('engine_version', '?')}`"
+          + (f", banner \"{banner[1].lstrip('* ').strip()}\"" if len(banner) > 1 else ""))
     a(f"- **Consumer load of record**: {A.CFG['load_note']}")
     a(f"- **Consumer plant of record**: `{CONSUMER_REPO}` `{CONSUMER_PLANT_REL}` at `{CONSUMER_SHA}` (sha256 "
       f"`{CONSUMER_PLANT_SHA256[:16]}…`, the consumer's own `deck_sha256` in `{CONSUMER_RECORD_REL}`), verbatim in "
@@ -1066,8 +1084,8 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
         a(f"- **Written from a collected run** (`--collected`): the job above was requested at "
           f"{provenance['requested_at']:%Y-%m-%d %H:%M:%S} UTC and its report collected at "
           f"{provenance['collected_at']:%Y-%m-%d %H:%M:%S} UTC (the two file times of the kept directory). This record "
-          "re-reads that report and those unit trees after re-rendering the plan and checking every collected deck "
-          f"against it; nothing was re-simulated. Why: {provenance['note']}")
+          "re-reads the report and unit trees after checking the request, decks and staged includes against the "
+          f"rendered plan. No new simulation ran. Why: {provenance['note']}")
     a("")
     a("> Every number below is a **simulated output, pre-layout, ideal consumer passives**. It sets **no GBW/PM row**, "
       "relaxes nothing, and the ratified 10 MHz / 2 pF row is untouched. Nothing here is measured hardware.")
@@ -1104,17 +1122,18 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
     a("")
     a("## Pre-submit estimate and the wall time observed (DR-0008 §4 \"Cost\")")
     a("")
+    timing = (f"reported by `{replay.source}`" if replay else
+              "file times of the kept directory" if provenance else "measured by the driver")
     a(f"Made at execution from the existing 45-point `.ac` bench's committed klt report `{est['precedent']}`: "
       f"{est['precedent_units']} units, mean {est['precedent_unit_mean_s']:.2f} s per unit, job elapsed "
       f"{est['precedent_elapsed_s']} s on {est['precedent_cores']} physical cores. Estimate = launch overhead {est['launch_s']:.0f} s + "
       f"{est['units']} units × {est['unit_s']:.2f} s (the precedent's mean × 1.5: a Stage B unit runs an operating point "
       f"and two AC sweeps) ÷ {est['workers']} workers (a deck list runs on the worker's own pool, assumed a quarter of the "
       f"cores) + collection {est['collect_s']:.0f} s = **{est['estimate_s']:.0f} s**. "
-      f"Observed: " + (f"{wall:.0f} s from request to collection" + (" (file times of the kept directory)"
-                                                                   if provenance else ", measured by the driver")
-                       if wall is not None else "n/a")
-      + (f", job elapsed {rem.get('elapsed_seconds')} s" if rem else "") + ". The Spot price is not recorded in this "
-      f"repo; the {'Spot ' if est['spot'] else ''}{est['instance_type']} time above is the cost in instance-seconds.")
+      f"Observed: " + (f"{wall:.0f} s from request to collection ({timing})" if wall is not None else "n/a")
+      + (f", job elapsed {rem.get('elapsed_seconds')} s on {rem.get('instance_type')}" if rem else "")
+      + ". The estimate uses the precedent's instance type "
+      f"({est['instance_type']}). The Spot price is not recorded in this repo.")
     a("")
     a("## Method (Stage A, unchanged, at every point)")
     a("")
@@ -1195,16 +1214,16 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
         a(f"Over the {len(valid)} valid points at the consumer's 150 kHz crossover target: |Δ|Gc|| ≤ {worst_mag[0]:.2f} dB "
           f"(worst {worst_mag[1]}), |∠| ≤ {worst_ph[0]:.1f}° (worst {worst_ph[1]}).")
         a("")
-    if NOMINAL in {pt.key for pt in run.points} and next(pt for pt in run.points if pt.key == NOMINAL).gc[0.0] is not None \
-            and ideal is not None:
+    if NOMINAL in gms:
         gcn = next(pt for pt in run.points if pt.key == NOMINAL).gc[0.0]
-        a(f"Nominal point ({fmt_key(NOMINAL)}):")
+        real_db = 20 * np.log10(np.abs(gcn))
+        ideal_db = 20 * np.log10(np.abs(ideal))
+        a(f"Nominal point ({fmt_key(NOMINAL)}). Both tables interpolate dB and unwrapped phase against log frequency.")
         a("")
         a("| f | Gc_real (dB) | Gc_ideal (dB) | ratio (dB) | ratio phase (°) |")
         a("|---|---|---|---|---|")
-        for f in GC_SPOTS_HZ:
-            a(f"| {khz(f)} | {20 * math.log10(at(f, np.abs(gcn), f)):.2f} | {20 * math.log10(at(f, np.abs(ideal), f)):.2f} | "
-              f"{20 * math.log10(at(f, np.abs(gcn / ideal), f)):+.2f} | {at(f, np.degrees(np.unwrap(np.angle(gcn / ideal))), f):+.1f} |")
+        for f, (db, phase) in gms[NOMINAL]["spots"].items():
+            a(f"| {khz(f)} | {_at(freq, real_db, f):.2f} | {_at(freq, ideal_db, f):.2f} | {db:+.2f} | {phase:+.1f} |")
         a("")
     a("## 4. Quantity 3: EA output operating-point range and swing into the load")
     a("")
@@ -1277,6 +1296,7 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
     a("| check | result | detail |")
     a("|---|---|---|")
     for name, ok, why in checks:
+        why = why.replace("|", r"\|")
         a(f"| {name} | {'pass' if ok else 'FAILED'} | {why} |")
     a("")
     a("## Limits of this record")
@@ -1291,6 +1311,12 @@ def build_record(*, record: str, stamp: datetime, sha: str, pdk: Pdk, units: lis
     a("- The per-unit logs and rawfiles are stored in the artifact store (manifest below); the numbers above are "
       "re-derived from them by `run_stage_b.py`.")
     a("")
+    if replay:
+        a("## Stored evidence")
+        a("")
+        a(f"All {replay.objects} restored files matched the names, sizes and SHA-256 digests in "
+          f"[`{replay.manifest}`](../../../{replay.manifest}). The [object list]({replay.source}.md#stored-evidence) "
+          "and plots remain under the original run ID.")
     return "\n".join(L) + "\n"
 
 
@@ -1352,6 +1378,57 @@ def plots(out: Path, run: Run) -> list[str]:
 # --------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------
+
+
+def recompute(source: str, pdk: Pdk, units: list[Unit], req: dict, est: dict) -> Path:
+    """Re-analyse a restored batch run. Only the new Markdown record is written.
+
+    The stored report has deck hashes but no client wall time or client ngspice
+    banner. Carry those fields over from the record for the same job.
+    """
+    manifest = evidence_store.manifest_path(REPO_ROOT, HERE.name, source)
+    ev = REPO_ROOT / "sim" / "build" / f"{HERE.name}-{source}"
+    prefix = f"sim/{HERE.name}/corners/{source}"
+    doc = json.loads(manifest.read_text())
+    entries = doc.get("entries") if isinstance(doc, dict) else None
+    if (not isinstance(entries, list) or not entries or doc.get("schema_version") != 1
+            or any(evidence_store.entry_problem(e) for e in entries)):
+        raise ValueError(f"invalid evidence manifest {manifest.name}")
+    expected = {e["name"]: (e["sha256"], e["size"]) for e in entries}
+    actual = {name: evidence_store.sha256_file(path) for path, name in evidence_store.stage_files(ev, prefix)}
+    if len(expected) != len(entries) or actual != expected:
+        raise ValueError(f"restored evidence in {ev} differs from {manifest.name}")
+
+    snapshot = HERE / "netlist-snapshots" / f"{source}.spice"
+    if snapshot.read_bytes() != build_snapshot(source, req, units).encode():
+        raise ValueError("the request, DUT or benches differ from the original snapshot")
+    report = json.loads((ev / "klt-report.json").read_text())
+    if (report.get("mode") != "decks" or report.get("backend") != req["backend"]
+            or report.get("unit_count") != len(units) or len(report.get("units", [])) != len(units)):
+        raise ValueError("the stored report does not match the deck-list request")
+    job = harness.remote_of(report).get("job_id")
+    old = (HERE / "records" / f"{source}.md").read_text()
+    pdk_line = next((ln for ln in old.splitlines() if ln.startswith("- **PDK**: ")), "")
+    elapsed = re.search(r"Observed: (\d+) s from request to collection", old)
+    if not job or f"job id `{job}`" not in old or pdk.version not in pdk_line or not elapsed:
+        raise ValueError("cannot establish the original job, PDK and wall time")
+    wall = float(elapsed.group(1))
+    run = analyse(ev, report)
+    checks = integrity(run, report, units, pdk)
+    hits = stop_rules(run, report, est, wall, checks)
+    if hits:
+        raise ValueError("STOP RULE: " + "; ".join(hits))
+
+    record, stamp = allocate_record_id(REPO_ROOT)
+    md = build_record(
+        record=record, stamp=stamp, sha=git_short_sha(REPO_ROOT), pdk=pdk, units=units, report=report,
+        backend=report["backend"], run=run, est=est, wall=wall, checks=checks, hits=hits,
+        argv=["--recompute", source], n_collected=sum((ev / "units" / u.id).is_dir() for u in units),
+        replay=Replay(source, pdk_line, manifest.relative_to(REPO_ROOT).as_posix(), len(entries)))
+    out = HERE / "records" / f"{record}.md"
+    with out.open("x") as f:
+        f.write(md)
+    return out
 
 
 def summary_lines(pt: Point, run: Run) -> list[str]:
@@ -1434,10 +1511,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--collected", type=Path, metavar="DIR", default=None,
                     help="write the record from a run this driver already collected, the `--keep-work` directory of an "
                          "earlier invocation (its request, the klt report and the unit trees), instead of submitting. "
-                         "The plan is re-rendered and every collected deck is checked against it first; nothing is "
-                         "re-simulated")
+                         "The driver checks every deck and its staged includes against the rendered plan first")
     ap.add_argument("--collected-note", metavar="TEXT", default="",
                     help="with --collected: why no new job was submitted (recorded verbatim in the record)")
+    ap.add_argument("--recompute", metavar="RECORD",
+                    help="write a superseding record from the original manifest's files restored to "
+                         "sim/build/buck-load-gbw-pm-RECORD (offline, no simulation or upload)")
     ap.add_argument("--backend", default="batch",
                     help="klt execution backend for the request (default: batch, the fleet; never a local grid)")
     ap.add_argument("--batch-runner-version-check", choices=["enforce", "warn"], default=None,
@@ -1456,6 +1535,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         ap.error("--collected and --collected-note go together")
     if args.collected and (args.smoke or args.dry_run):
         ap.error("--collected cannot be combined with --smoke or --dry-run")
+    if args.recompute is not None and (args.smoke or args.dry_run or args.collected or args.keep_work):
+        ap.error("--recompute cannot be combined with --smoke, --dry-run, --collected or --keep-work")
     return args
 
 
@@ -1467,6 +1548,14 @@ def main(argv: list[str] | None = None) -> int:
         return smoke(pdk, args)
     units = plan_units(pdk.variant)
     est = estimate(len(units))
+    if args.recompute is not None:
+        try:
+            out = recompute(args.recompute, pdk, units, build_request(units, pdk.variant, args), est)
+        except (OSError, ValueError, evidence_store.StoreError) as exc:
+            print(f"ERROR: cannot recompute from {args.recompute}; NO RECORD WRITTEN.\n{exc}", file=sys.stderr)
+            return 2
+        print(f"record: {out}")
+        return 0
     if args.dry_run:
         with harness.work_dir(args, "buck-stage-b-dry-") as scratch:
             rep = dry_run(Path(scratch), write_plan(Path(scratch), units, pdk, args), args)

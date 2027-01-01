@@ -60,9 +60,20 @@ must reproduce the Stage A record before anything is submitted.
 `--collected DIR --collected-note TEXT` writes the record from a run this driver already
 collected (the `--keep-work` directory of an earlier invocation) instead of submitting again:
 for when further submits are refused and DR-0008's two-re-submit limit is spent. Nothing is
-re-simulated. The plan is re-rendered and the directory is checked against it first (the
-request it was submitted with, every collected deck byte for byte, the report's unit count);
-the record then states the job, the two file times of the kept directory, and the note.
+re-simulated. The driver checks the original request and unit count and compares every
+collected deck byte for byte. It also checks the staged DUT, `consumer_load.inc` and
+`design.ngspice` beside the request and beside each deck that includes them. The record
+states the job, the two file times of the kept directory and the note.
+
+`--recompute RECORD` regenerates a report from an existing Stage B manifest. Restore
+the manifest's files under `sim/build/buck-load-gbw-pm-RECORD/`, stripping the
+`sim/buck-load-gbw-pm/corners/RECORD/` prefix so that `klt-report.json` and `units/`
+sit directly under that directory. The original run's scratch directory already has
+this layout. The driver checks every file's name, size and SHA-256, compares the request
+and netlist snapshot, and repeats the analysis, integrity checks and stop rules. It
+takes the client tool versions and request-to-collection time from the original record.
+It writes only a new Markdown record and references the original evidence. This step
+uses the pinned PDK and runs offline without submitting a job or uploading files.
 
 ## Files
 
@@ -95,7 +106,8 @@ python3 sim/buck-load-gbw-pm/run_stage_a.py       # needs ngspice + the pinned g
 python3 sim/buck-load-gbw-pm/run_stage_b.py --smoke     # nominal point, local: needs klt, ngspice, the PDK
 python3 sim/buck-load-gbw-pm/run_stage_b.py --dry-run   # renders + validates the 452-unit request; submits nothing
 python3 sim/buck-load-gbw-pm/run_stage_b.py       # the batch: klt with the fleet, the artifact broker; mints a record
-python3 sim/buck-load-gbw-pm/run_stage_b.py --collected DIR --collected-note "why"   # record a run already collected (see below)
+python3 sim/buck-load-gbw-pm/run_stage_b.py --collected DIR --collected-note "why"   # record a run already collected
+python3 sim/buck-load-gbw-pm/run_stage_b.py --recompute RECORD   # reanalyse restored evidence
 ```
 
 Exit 0 for a valid result or a finding; 1 for a bench fault (fix and re-run under

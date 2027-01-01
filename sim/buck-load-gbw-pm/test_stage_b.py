@@ -95,6 +95,15 @@ def fake_pdk(tmp: Path) -> B.Pdk:
     return B.Pdk(tmp, "gf180mcuD", "test")
 
 
+def copy_unit_inputs(work, outdir, units):
+    """The deck and its relative includes as staged by klt in each unit."""
+    for u in units:
+        dst = outdir / u.id
+        dst.mkdir(parents=True, exist_ok=True)
+        for name in [f"{u.id}.cir", *re.findall(r"^\.include '([^']+)'", u.deck, re.M)]:
+            shutil.copyfile(work / name, dst / name)
+
+
 def kept_run(d: Path, **kw):
     """A `--keep-work` directory as `main()` leaves it: the staged plan, the request, and
     klt's collected `out/` with its `report.json`."""
@@ -105,9 +114,7 @@ def kept_run(d: Path, **kw):
     (work / "out.request.json").write_text(json.dumps(req, indent=2))  # what `run_klt` stages
     report = write_collection(work / "out", units, **kw)
     report["environment"] = {"remote": fake_remote(pdk)}
-    for u in units:
-        (work / "out" / u.id).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(work / f"{u.id}.cir", work / "out" / u.id / f"{u.id}.cir")
+    copy_unit_inputs(work, work / "out", units)
     (work / "out" / "report.json").write_text(json.dumps(report))  # what klt writes on completion
     return work, units, req
 
@@ -487,6 +494,18 @@ class Analysis(unittest.TestCase):
             self.assertIn("Section 5 item 5: no row is opened by this record", md)
             self.assertNotIn("GBW >=", md)
             self.assertIn("| C4 |", md)
+            # The synthetic Gc is ideal*T/(1+T). 150 kHz lies between sweep
+            # samples, so both tables must interpolate on the log-frequency axis.
+            self.assertIn("| typical / 27 C / 3.30 V | valid | +0.38 | -2.4 | -3.02 | -63.1 |", md)
+            rows = md.split("| f | Gc_real (dB)", 1)[1].splitlines()[2:8]
+            self.assertEqual(rows, [
+                "| 10 kHz | 0.93 | 0.94 | -0.01 | -0.1 |",
+                "| 20 kHz | -1.01 | -1.00 | -0.01 | -0.2 |",
+                "| 150 kHz | 10.83 | 10.45 | +0.38 | -2.4 |",
+                "| 1 MHz | 17.93 | 20.95 | -3.02 | -63.1 |",
+                "| 2 MHz | 10.33 | 19.01 | -8.68 | -65.4 |",
+                "| 10 MHz | -12.72 | 6.88 | -19.60 | -72.1 |",
+            ])
             nom = next(p for p in run.points if p.key == B.NOMINAL)
             m = B.point_loop(nom, run)
             self.assertAlmostEqual(m["pub"][0.0]["fc_hz"] / 156e3, 1.0, delta=0.01)  # the synthetic Gc is ideal*T/(1+T)
@@ -664,10 +683,68 @@ class StopRules(unittest.TestCase):
         self.assertEqual(S.batch_block(a), {"capacity_wait_s": 600.0})
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
             B.parse_args(["--smoke", "--dry-run"])
+        with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+            B.parse_args(["--recompute", "r", "--smoke"])
 
 
 class EndToEnd(unittest.TestCase):
     """`main()` against a fake klt (no simulator, no fleet, no broker): the record path."""
+
+    def test_recompute_checks_the_snapshot_and_restored_bytes_and_only_appends_markdown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            root = repo / "sim" / HERE.name
+            records = root / "records"
+            records.mkdir(parents=True)
+            retained = root / "corners" / B.STAGE_A_RECORD
+            retained.mkdir(parents=True)
+            shutil.copyfile(RETAINED / "ac_nominal.dat", retained / "ac_nominal.dat")
+            pdk = fake_pdk(repo)
+            units, ev, report = Analysis().build(repo)
+            report.update(backend="batch", environment={"remote": fake_remote(pdk)})
+            (ev / "klt-report.json").write_text(json.dumps(report))
+            tree = repo / "sim" / "build" / f"{root.name}-old"
+            tree.parent.mkdir()
+            ev.rename(tree)
+            entries = []
+            for path, name in B.evidence_store.stage_files(tree, f"sim/{root.name}/corners/old"):
+                sha, size = B.evidence_store.sha256_file(path)
+                entries.append({"name": name, "size": size, "sha256": sha, "kind": "evidence",
+                                "producer": {"tool": "klt"}, "uri": f"artifact:evidence/test/{sha}"})
+            manifest = B.evidence_store.manifest_path(repo, root.name, "old")
+            B.evidence_store.install_manifest({"schema_version": 1, "entries": entries}, manifest)
+            original = (f"- **PDK**: {pdk.variant} (open_pdks {PIN})\n- **Execution**: job id `klt-sim-test`\n"
+                        "Observed: 124 s from request to collection\n")
+            (records / "old.md").write_text(original)
+            snapshot = root / "netlist-snapshots" / "old.spice"
+            snapshot.parent.mkdir()
+            req = B.build_request(units, pdk.variant, fake_args())
+            snapshot.write_text(B.build_snapshot("old", req, units))
+            est = B.estimate(len(units))
+            with mock.patch.object(B, "HERE", root), mock.patch.object(B, "REPO_ROOT", repo), \
+                    mock.patch.object(B, "find_pdk", return_value=pdk), mock.patch.object(B, "estimate", return_value=est), \
+                    mock.patch.object(B, "allocate_record_id", return_value=("new", datetime(2027, 1, 1))), \
+                    mock.patch.object(B, "submit", side_effect=AssertionError("must not submit")), \
+                    mock.patch.object(B, "claim_run_paths", side_effect=AssertionError("must not store")), \
+                    mock.patch.object(B, "ngspice_version", side_effect=AssertionError("must not invoke ngspice")):
+                self.assertEqual(B.main(["--recompute", "old"]), 0)
+                md = (records / "new.md").read_text()
+                self.assertIn("**Supersedes** [`old`](old.md)", md)
+                self.assertIn("45 of 45 points valid", md)
+                self.assertIn("124 s from request to collection", md)
+                self.assertIn(manifest.name, md)
+                self.assertIn("netlist-snapshots/old.spice", md)
+                self.assertFalse((snapshot.parent / "new.spice").exists())
+                self.assertEqual((records / "old.md").read_text(), original)
+                with self.assertRaises(FileExistsError):
+                    B.recompute("old", pdk, units, req, est)
+                with self.assertRaisesRegex(ValueError, "snapshot"):
+                    B.recompute("old", pdk, units, {**req, "backend": "local"}, est)
+                raw = tree / "units" / B.PLANT_UNIT / "plant.raw"
+                raw.write_bytes(b"x" * raw.stat().st_size)
+                with self.assertRaisesRegex(ValueError, "restored evidence"):
+                    B.recompute("old", pdk, units, req, est)
+                self.assertEqual((records / "new.md").read_text(), md)
 
     def test_main_writes_a_record_and_exits_by_the_stop_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -727,8 +804,7 @@ class EndToEnd(unittest.TestCase):
                 (work / "out.request.json").write_text(json.dumps(req, indent=2))  # run_klt's staging
                 report = write_collection(outdir, units)
                 report["environment"] = {"remote": fake_remote(pdk)}
-                for u in units:
-                    shutil.copyfile(work / f"{u.id}.cir", outdir / u.id / f"{u.id}.cir")
+                copy_unit_inputs(work, outdir, units)
                 (outdir / "report.json").write_text(json.dumps(report))
                 return report
 
@@ -826,6 +902,26 @@ class Collected(unittest.TestCase):
                     with self.assertRaises(B.KltError) as ctx:
                         B.reuse_collected(work, fresh, B.write_plan(fresh, units, fake_pdk(d), fake_args()), units)
                     self.assertIn(why, str(ctx.exception))
+
+    def test_refuses_changed_or_missing_includes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            work, units, req = kept_run(d)
+            fresh = d / "fresh"
+            B.write_plan(fresh, units, fake_pdk(d), fake_args())
+            unit = work / "out" / f"{S.point_stem(B.NOMINAL)}_ac_nom"
+            for directory in (work, unit):
+                for name in (S.DUT_INCLUDE_NAME, "consumer_load.inc", "design.ngspice"):
+                    with self.subTest(directory=directory, name=name):
+                        path = directory / name
+                        original = path.read_bytes()
+                        path.write_bytes(original.replace(b"\n", b"\r\n"))
+                        with self.assertRaisesRegex(B.KltError, name):
+                            B.reuse_collected(work, fresh, req, units)
+                        path.unlink()
+                        with self.assertRaisesRegex(B.KltError, name):
+                            B.reuse_collected(work, fresh, req, units)
+                        path.write_bytes(original)
 
 
 class StageASplit(unittest.TestCase):
