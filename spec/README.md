@@ -60,7 +60,17 @@ Target specification and decision records. Spec changes require a decision recor
   of PR #602; the record's own status line still reads *proposed*; issue #62: the consumer-derived
   input-referred random 3σ limit for the offset row DR-3 left `[TBD]`,
   derived under DR-0007 §4 from the `gf180-bandgap` slot allocation, with
-  the measured gap reported as not met and not loosened).
+  the measured gap reported as not met and not loosened), and
+  [`0013-buck-load-amplifier-requirement.md`](decision-records/0013-buck-load-amplifier-requirement.md)
+  (**proposed — not ratified**, issue #295: the later record DR-0008 §§5–7
+  call for. From the committed Stage B evidence it derives the
+  amplifier-side requirement `gf180-buck`'s type-III loop places on this
+  block in that load, with the consumer's criteria C1–C4 taken as
+  assumptions; reports 42 of 45 PVT points meeting them with the published
+  1.0 V ramp, three missing gain margin by at most 0.35 dB; and names a
+  candidate `CC` re-size with the ratified rows it would re-open. It
+  changes no row, runs and authorizes no simulation, and the 10 MHz / 2 pF
+  row is untouched).
 - [`dr0007-offset-proposal.md`](dr0007-offset-proposal.md) — **working
   proposal, pending review and numeric ratification** (issue #62): the
   consumer-derived input-offset candidate for the row DR-3 residual (e2)
