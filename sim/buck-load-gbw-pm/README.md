@@ -23,6 +23,12 @@ new id. Still one corner, local, no fleet, no row.
 
 ## Stage B (`run_stage_b.py`): the 45-point PVT batch
 
+**Use [record `20270101-193055-113250f`](records/20270101-193055-113250f.md).**
+It supersedes [`20261222-203555-16ec880`](records/20261222-203555-16ec880.md),
+whose nominal table in §3 repeated the 0.1 Hz sample at every frequency. The
+corrected table uses the same interpolation as the 45-point table. Both records
+use the same batch job, snapshot, plots and artifact manifest.
+
 DR-0008 §4 **Stage B**, approved by the operator ruling of 2026-12-20 on #295: the existing
 45 points (typical/ff/ss/fs/sf × −40/27/125 °C × 2.97/3.30/3.63 V, typical passives) at the
 consumer's 1.50 V common mode. It is ONE `klt sim` **deck-list** request on the batch fleet
