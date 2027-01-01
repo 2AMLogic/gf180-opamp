@@ -9,12 +9,13 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import sys
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -494,7 +495,23 @@ class Analysis(unittest.TestCase):
             summ = B.loop_summary(run, {p.key: B.point_loop(p, run) for p in run.points})
             self.assertEqual((summ["n_valid"], summ["c4"]["all"]), (45, 45))
             self.assertIn("all three together 45/45", md)
-            self.assertIn(B.plots(Path(tmp) / "plots", run), [["loop_gain.png", "gc_ratio.png"]])
+
+    def test_plots_of_a_45_point_run(self):
+        if msg := S.require_plotting():  # the selftest environment installs NumPy only
+            self.skipTest(msg)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, ev, report = self.build(Path(tmp))
+            out = Path(tmp) / "plots"
+            names = B.plots(out, B.analyse(ev, report))
+            self.assertEqual(names, ["loop_gain.png", "gc_ratio.png"])
+            for name in names:
+                self.assertEqual((out / name).read_bytes()[:8], b"\x89PNG\r\n\x1a\n", name)
+
+    def test_plots_without_matplotlib_are_none_and_write_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(sys.modules, {"matplotlib": None}):
+            out = Path(tmp) / "plots"
+            self.assertEqual(B.plots(out, SimpleNamespace(freq=FREQ, points=[])), [])
+            self.assertFalse(out.exists())
 
     def test_gain_spread_moves_the_loop_figures(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -778,10 +795,13 @@ class Collected(unittest.TestCase):
             d = Path(tmp)
             work, units, req = kept_run(d)
             fresh = d / "fresh"
+            requested = 1_800_000_000  # the run's times are the kept files' own, not this test's speed
+            os.utime(work / "out.request.json", (requested, requested))
+            os.utime(work / "out" / "report.json", (requested + 124, requested + 124))
             report, prov = B.reuse_collected(work, fresh, B.write_plan(fresh, units, fake_pdk(d), fake_args()), units)
             self.assertEqual((report["unit_count"], report["_exit_code"]), (452, 0))
-            self.assertLess(abs(prov["wall_s"]), 1.0)
-            self.assertIsNotNone(prov["requested_at"].tzinfo)
+            self.assertEqual(prov["wall_s"], 124.0)
+            self.assertEqual(prov["requested_at"], datetime.fromtimestamp(requested, tz=timezone.utc))
 
     def test_refused_when_anything_differs(self):
         for what in ("deck", "request", "report", "directory"):
