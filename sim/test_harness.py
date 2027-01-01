@@ -18,7 +18,9 @@ the suites' simulator-backed classes.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import gzip
+import io
 import os
 import re
 import shutil
@@ -392,6 +394,93 @@ class SubmitRequestTests(unittest.TestCase):
         self.assertEqual((seen["backend"], seen["retries"], seen["wait_s"]), ("batch", 3, 7.0))
         self.assertEqual(rep["environment"]["remote"]["job_id"], "j1")
         self.assertGreaterEqual(wall, 0.0)
+
+
+class RunKltResubmittingTests(unittest.TestCase):
+    """`harness.run_klt_resubmitting` (issue #648): the whole-request resubmit
+    after a refused shard launch, shared by the offset-mc and psrr-mc full
+    grids. Each attempt is the same request through `run_klt_retrying` on the
+    same backend, into its own `out<i>`; the caller gets the last report, the
+    resubmit count and the units still refused, and decides the rest."""
+
+    @staticmethod
+    def args(retries: int = 2) -> SimpleNamespace:
+        return SimpleNamespace(backend="batch", batch_submit_retries=retries, batch_retry_wait_s=7.0)
+
+    @staticmethod
+    def report(refused: int = 0, other: int = 0) -> dict:
+        """A report with `refused` units lost to a capacity refusal and `other` lost for another reason."""
+        def lost(why: str) -> dict:
+            return {"status": "error", "diagnostics": [{"code": "lost_shard", "message": f"shard lost: {why}"}]}
+        return {"corners": [{"status": "pass"}] + [lost("BATCH_MAX_CONCURRENT_INSTANCES") for _ in range(refused)]
+                + [lost("expired") for _ in range(other)]}
+
+    def resubmit(self, replies: list, args: SimpleNamespace):
+        """Run the loop over `replies` (a report, or an exception the submit
+        raises, per attempt). Returns (result, stdout); the submits and the
+        `time.sleep` mock are left on `self.calls` / `self.sleep`."""
+        self.calls, self.req = [], {"netlist": "tb.spice"}
+
+        def fake(request, outdir, backend, workdir, *, retries, wait_s):
+            self.calls.append((request, outdir, backend, workdir, retries, wait_s))
+            reply = replies[len(self.calls) - 1]
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+        out = io.StringIO()
+        with mock.patch.object(harness, "run_klt_retrying", fake), mock.patch.object(harness.time, "sleep") as self.sleep, \
+                contextlib.redirect_stdout(out):
+            got = harness.run_klt_resubmitting(self.req, Path("/w/grid"), args)
+        return got, out.getvalue()
+
+    def submit(self, attempt: int, retries: int = 2) -> tuple:
+        return (self.req, Path(f"/w/grid/out{attempt}"), "batch", Path("/w/grid"), retries, 7.0)
+
+    def test_a_report_without_a_capacity_refusal_is_returned_as_is(self):
+        rep = self.report(other=2)  # a shard lost for another reason is not a refusal to wait out
+        got, out = self.resubmit([rep], self.args())
+        self.assertIs(got[0], rep)
+        self.assertEqual(got[1:], (0, 0))
+        self.assertEqual(self.calls, [self.submit(0)])
+        self.sleep.assert_not_called()
+        self.assertEqual(out, "")
+
+    def test_a_refused_shard_resubmits_the_same_request_into_the_next_outdir(self):
+        clean = self.report()
+        got, out = self.resubmit([self.report(refused=3), clean], self.args())
+        self.assertIs(got[0], clean)
+        self.assertEqual(got[1:], (1, 0))
+        self.assertEqual(self.calls, [self.submit(0), self.submit(1)])
+        self.assertTrue(all(c[0] is self.req for c in self.calls), "the prepared request itself, never a rebuilt one")
+        self.sleep.assert_called_once_with(7.0)
+        self.assertEqual(out, "  3 units lost to a refused shard launch (attempt 1/3); re-submitting the request in 7s\n")
+
+    def test_an_exhausted_budget_returns_the_last_report_and_its_refused_units(self):
+        last = self.report(refused=2)
+        got, out = self.resubmit([self.report(refused=5), self.report(refused=4), last], self.args())
+        self.assertIs(got[0], last)
+        self.assertEqual(got[1:], (2, 2))
+        self.assertEqual(self.calls, [self.submit(0), self.submit(1), self.submit(2)])
+        self.assertEqual(self.sleep.call_args_list, [mock.call(7.0)] * 2, "between attempts only, none after the last")
+        self.assertEqual(out.splitlines(), [
+            "  5 units lost to a refused shard launch (attempt 1/3); re-submitting the request in 7s",
+            "  4 units lost to a refused shard launch (attempt 2/3); re-submitting the request in 7s"])
+
+    def test_the_default_budget_of_zero_is_one_attempt(self):
+        rep = self.report(refused=1)
+        got, out = self.resubmit([rep], self.args(retries=0))
+        self.assertIs(got[0], rep)
+        self.assertEqual(got[1:], (0, 1))
+        self.assertEqual(self.calls, [self.submit(0, retries=0)])
+        self.sleep.assert_not_called()
+        self.assertEqual(out, "")
+
+    def test_a_submit_error_propagates_and_ends_the_attempts(self):
+        with self.assertRaisesRegex(harness.KltError, "boom"):
+            self.resubmit([self.report(refused=1), harness.KltError("klt sim error: boom"), self.report()], self.args())
+        self.assertEqual(self.calls, [self.submit(0), self.submit(1)])
+        self.sleep.assert_called_once_with(7.0)
 
 
 class SanitiseReportTests(unittest.TestCase):

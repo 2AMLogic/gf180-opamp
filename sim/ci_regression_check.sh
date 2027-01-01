@@ -95,6 +95,16 @@ expect_fail offset-mc stage0_offset.py offset-mc/corners/20261010-185141-e4be1ac
   "stage0: one retained sample dropped from the committed CSV" \
   $'typical,-40.0,2.97,1.485,0,1240223581,1073930998,250201949,1.48606,0.00106033\r\n' '' --check
 
+# Whole-request resubmit after a refused shard launch (issue #648): the loop is
+# the shared harness.run_klt_resubmitting. Stopping it after the first report
+# must fail the offset driver's stubbed full-grid runs; before #648 the offset
+# suite passed with that fault in the driver's own copy of the loop. Only the
+# GridResubmitTests class runs, unmutated and mutated (issue #513).
+control offset-mc test_offset_mc.py GridResubmitTests
+expect_fail offset-mc test_offset_mc.py harness.py \
+  "resubmit: a refused shard launch no longer re-submits the request" \
+  'if not lost or attempt == retries:' 'if True:' GridResubmitTests
+
 control cmrr test_cmrr.py
 expect_fail cmrr test_cmrr.py cmrr/run_cmrr.py \
   "guard: gain-bench Lfb/Cfb arrangement no longer rejected" \

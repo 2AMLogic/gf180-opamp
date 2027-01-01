@@ -102,10 +102,9 @@ from harness import (  # noqa: E402
     ngspice_version,
     percentile,
     run_klt,
-    run_klt_retrying,
+    run_klt_resubmitting,
     sanitise_report,
     skew,
-    lost_shard_refusals,
     remote_jobs,
     exec_line,
     state_phrase,
@@ -1290,21 +1289,11 @@ def submit_grid(tb: Path, pdk: Pdk, args, work: Path, *, grid: str, hosts: int |
     req["batch"] = batch_block(args)
     print(f"  submitting `grid` ({n_units} units over {hosts} shard(s))...", flush=True)
     t0 = time.time()
-    lost = 0
-    for attempt in range(args.batch_submit_retries + 1):
-        rep = run_klt_retrying(req, work / "grid" / f"out{attempt}", args.backend, work / "grid",
-                               retries=args.batch_submit_retries, wait_s=args.batch_retry_wait_s)
-        lost = lost_shard_refusals(rep)
-        if not lost or attempt == args.batch_submit_retries:
-            break
-        print(f"  {lost} units lost to a refused shard launch (attempt {attempt + 1}/"
-              f"{args.batch_submit_retries + 1}); re-submitting the request in "
-              f"{args.batch_retry_wait_s:g}s", flush=True)
-        time.sleep(args.batch_retry_wait_s)
+    rep, resubmits, lost = run_klt_resubmitting(req, work / "grid", args)
     if lost:
         raise KltError(f"the grid request still lost {lost} units to refused shard launches after "
                        f"{args.batch_submit_retries + 1} attempt(s); result NOT RUN, no local fallback")
-    return rep, req, time.time() - t0, attempt
+    return rep, req, time.time() - t0, resubmits
 
 
 def control_requests(work: Path, pdk: Pdk, ctl_dut: str) -> dict[str, tuple]:

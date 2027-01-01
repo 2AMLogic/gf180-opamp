@@ -91,7 +91,6 @@ import harness  # noqa: E402
 from harness import (  # noqa: E402
     DUT_EXPORT,  # noqa: F401  (re-exported: tests read these)
     DUT_INCLUDE_NAME,  # noqa: F401
-    lost_shard_refusals,
     remote_jobs,
     Key,
     KltError,
@@ -112,6 +111,7 @@ from harness import (  # noqa: E402
     ngspice_version,
     remote_of,
     run_klt,
+    run_klt_resubmitting,
     run_klt_retrying,
     sanitise_report,
     load_sibling,
@@ -1086,20 +1086,13 @@ def run_grid(pdk: Pdk, args) -> int:
                            hosts=GRID_HOSTS if args.hosts is None else args.hosts)
         req["batch"] = batch_block(args)
         t0 = time.monotonic()
-        for attempt in range(args.batch_submit_retries + 1):
-            try:
-                report = run_klt_retrying(req, work / "grid" / f"out{attempt}", args.backend, work / "grid",
-                                          retries=args.batch_submit_retries, wait_s=args.batch_retry_wait_s)
-            except KltError as exc:
-                print(f"ERROR: the grid Monte Carlo request could not be run; NO RECORD WRITTEN (result NOT RUN).\n{exc}",
-                      file=sys.stderr)
-                return 2
-            lost = lost_shard_refusals(report)
-            if not lost or attempt == args.batch_submit_retries:
-                break
-            print(f"  {lost} units lost to a refused shard launch (attempt {attempt + 1}/{args.batch_submit_retries + 1}); "
-                  f"re-submitting the request in {args.batch_retry_wait_s:g}s", flush=True)
-            time.sleep(args.batch_retry_wait_s)
+        try:
+            # units still refused after the last re-submit are left to `extract_grid` below, once the report is kept
+            report, resubmits, _ = run_klt_resubmitting(req, work / "grid", args)
+        except KltError as exc:
+            print(f"ERROR: the grid Monte Carlo request could not be run; NO RECORD WRITTEN (result NOT RUN).\n{exc}",
+                  file=sys.stderr)
+            return 2
         wall_s = time.monotonic() - t0
         keep = Path(tempfile.gettempdir()) / f"offset-mc-{record}-pvt-grid-report.json"
         keep.write_text(json.dumps(sanitise_report(report), separators=(",", ":")))
@@ -1139,7 +1132,7 @@ def run_grid(pdk: Pdk, args) -> int:
             record=record, stamp=stamp, pdk=pdk, ngspice=ngspice, kver=kver, report=report, stats=stats, worst=worst,
             stats_problems=stats_problems, sw_off=sw_off, imb=imb, proc_stats=proc_stats, proc_note=proc_note,
             off_stats=off_stats, off_note=off_note, wall_s=wall_s, dut_sha=dut_sha, n_units=n_units,
-            nominal_ref=nominal_reference(), resubmits=attempt,
+            nominal_ref=nominal_reference(), resubmits=resubmits,
         )
         paths["record"].parent.mkdir(parents=True, exist_ok=True)
         paths["record"].write_text(md)

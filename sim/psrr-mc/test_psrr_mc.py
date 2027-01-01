@@ -30,6 +30,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "report"))
 
 import run_psrr_mc as m  # noqa: E402
+import harness  # noqa: E402  (on sys.path via the driver)
 from harness import measurement_fingerprint  # noqa: E402
 from harness import KltError, claim_record_paths  # noqa: E402
 import extract_mc as em  # noqa: E402
@@ -649,8 +650,8 @@ class GridTests(unittest.TestCase):
                    {"corner_id": "b", "diagnostics": [{"code": "lost_shard", "message": "shard lost: expired"}]},
                ]}
         self.assertEqual(m.remote_jobs(rep), [{"job_id": "j1"}, {}, {"job_id": "j3"}])
-        self.assertEqual(m.lost_shard_refusals(rep), 1)
-        self.assertEqual(m.lost_shard_refusals({"corners": []}), 0)
+        self.assertEqual(harness.lost_shard_refusals(rep), 1)
+        self.assertEqual(harness.lost_shard_refusals({"corners": []}), 0)
         self.assertEqual(m.remote_jobs({"environment": {"remote": {"job_id": "j"}}}), [{"job_id": "j"}])
         self.assertEqual(m.remote_jobs({}), [])
 
@@ -927,7 +928,7 @@ class RunnerTests(unittest.TestCase):
             mock.patch.object(m, "materialise", lambda work, pdk, **kw: Path(work) / "tb.spice"),
             mock.patch.object(m, "allocate_record_id", lambda root: (self.RID, dt.datetime(2099, 1, 1, tzinfo=dt.timezone.utc))),
             mock.patch.object(m, "submit_request", submit),
-            mock.patch.object(m, "run_klt_retrying", retrying),
+            mock.patch.object(harness, "run_klt_retrying", retrying),  # under the shared whole-request resubmit
             mock.patch.object(m, "extract", lambda rep, want, n: real_extract(rep, want, n, read_log=self.logs.__getitem__)),
             mock.patch.object(m, "claim_run_paths", claim_record_paths),
             mock.patch.object(m, "finalize_run_evidence", lambda paths: None),

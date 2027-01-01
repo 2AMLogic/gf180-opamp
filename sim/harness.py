@@ -102,6 +102,16 @@ the same deferred NumPy import. Hoisted out of
 previously loaded whole to reach it; the gain driver re-imports it under
 its original name, so the CMRR and input-common-mode drivers calling
 `G.parse_ascii_complex_raw` keep their API.
+
+Whole-request resubmit (issue #648): `run_klt_resubmitting` -- the loop that
+re-submits a sharded request whole while its report says a shard's fleet
+launch was refused, next to the `lost_shard_refusals` detector it reads
+(shared since issue #229). Hoisted out of the offset-mc and psrr-mc
+`--grid full` paths, whose two copies it replaces. It returns the last
+report with the resubmit count and the units still refused and decides
+nothing further: what an exhausted budget means stays with each driver
+(offset-mc keeps the report and lets extraction reject the missing samples;
+psrr-mc raises `KltError`).
 """
 
 from __future__ import annotations
@@ -1669,6 +1679,35 @@ def lost_shard_refusals(report: dict) -> int:
                 n += 1
                 break
     return n
+
+
+def run_klt_resubmitting(req: dict, grid_dir: Path, args) -> tuple[dict, int, int]:
+    """Run an already-prepared sharded request, re-submitting it WHOLE while
+    its report says a shard's fleet launch was refused (`lost_shard_refusals`):
+    up to `args.batch_submit_retries` re-submits, `args.batch_retry_wait_s`
+    apart, attempt `i` reporting into `grid_dir / f"out{i}"`.
+
+    Every attempt is the same request through `run_klt_retrying` on
+    `args.backend`; the backend never changes between attempts. A refused
+    SUBMIT keeps its own retries inside each attempt, and klt derives every
+    seed in the client, so a re-submit changes no sample's value. A
+    `KltError` from an attempt propagates.
+
+    Returns `(last report, re-submits made, units still refused in it)`. A
+    nonzero last value means the budget ran out; what that means for the run
+    is the calling driver's decision (issue #648).
+    """
+    retries, wait_s = args.batch_submit_retries, args.batch_retry_wait_s
+    for attempt in range(retries + 1):
+        report = run_klt_retrying(req, grid_dir / f"out{attempt}", args.backend, grid_dir,
+                                  retries=retries, wait_s=wait_s)
+        lost = lost_shard_refusals(report)
+        if not lost or attempt == retries:
+            break
+        print(f"  {lost} units lost to a refused shard launch (attempt {attempt + 1}/{retries + 1}); "
+              f"re-submitting the request in {wait_s:g}s", flush=True)
+        time.sleep(wait_s)
+    return report, attempt, lost
 
 
 def remote_jobs(report: dict) -> list[dict]:
