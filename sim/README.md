@@ -172,7 +172,13 @@ driver; `run_slew_swing_power.py` re-imports the name unchanged. Its complex
 (`.ac`) counterpart `parse_ascii_complex_raw` sits next to it since issue #573
 (same deferred import): `run_gain_gbw_pm.py` re-imports the name unchanged for
 the CMRR and input-common-mode drivers, and the buck-load Stage A reader calls
-it directly instead of loading the gain driver to reach it.
+it directly instead of loading the gain driver to reach it. Since issue #648
+it also holds `run_klt_resubmitting`, the loop that re-submits a sharded
+request whole while its report says a shard's fleet launch was refused
+(`lost_shard_refusals`): the offset-mc and psrr-mc `--grid full` paths call it
+instead of each carrying a copy, and each still decides for itself what an
+exhausted `--batch-submit-retries` budget means (offset-mc keeps the report
+and lets extraction reject the missing samples; psrr-mc raises `KltError`).
 
 This **reverses the earlier copy-not-import convention** (each runner
 carrying its own copy of these helpers) per issue #30 and its operator

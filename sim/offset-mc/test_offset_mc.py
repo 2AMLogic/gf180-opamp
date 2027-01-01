@@ -8,12 +8,16 @@ runs two deterministic single-unit LOCAL simulations (the imbalance control)
 and is skipped when klt, ngspice or the PDK is unavailable; it never runs a
 Monte Carlo grid. `SnapshotTests` replays the one shared snapshot writer
 against the retained netlist snapshots of both modes, byte for byte.
+`GridResubmitTests` drives `--grid full` end to end over stubbed klt reports
+(no simulator, no fleet): the re-submit after a refused shard launch.
 
     python3 sim/offset-mc/test_offset_mc.py          # or: python3 -m unittest
 """
 
 from __future__ import annotations
 
+import contextlib
+import io
 import math
 import json
 import re
@@ -21,14 +25,16 @@ import shutil
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import run_offset_mc as r  # noqa: E402
 import harness  # noqa: E402  (on sys.path via the driver)
-from harness import Pdk, PdkNotFound, find_pdk, require_prereqs  # noqa: E402
+from harness import KltError, Pdk, PdkNotFound, find_pdk, require_prereqs  # noqa: E402
 
 
 def corner(proc: str, idx: int | None, vos: float, *, vinp: float = r.VCM_V, vout: float | None = None,
@@ -475,7 +481,7 @@ class GridTests(unittest.TestCase):
         timed_out = grid_corner("ss", -40.0, 3.63, 1, 0.0)
         timed_out["status"] = "error"
         timed_out["diagnostics"] = [{"severity": "error", "code": "batch_job_timeout", "message": "job exceeded 3600s"}]
-        self.assertEqual(r.lost_shard_refusals({"corners": [refused, timed_out, grid_corner("ff", 27.0, 3.3, 0, 0.0)]}), 1)
+        self.assertEqual(harness.lost_shard_refusals({"corners": [refused, timed_out, grid_corner("ff", 27.0, 3.3, 0, 0.0)]}), 1)
 
     def test_remote_jobs_reads_single_and_sharded_reports(self):
         one = {"environment": {"remote": {"job_id": "a"}}}
@@ -639,6 +645,118 @@ class GridTests(unittest.TestCase):
         import json as _json
         from harness import measurement_fingerprint
         self.assertEqual(measurement_fingerprint(_json.loads(body)), fp)
+
+
+def refuse_units(rep: dict, n_lost: int) -> dict:
+    """`rep` with its last `n_lost` units as the fleet returns a refused shard:
+    no measurement, klt's `lost_shard` diagnostic of a capacity refusal."""
+    for c in rep["corners"][-n_lost:]:
+        c["status"] = "error"
+        c["measurements"] = []
+        c["diagnostics"] = [{"severity": "error", "code": "lost_shard", "message":
+                             "shard lost: launch failed (exit 1): error: 8 instance(s) already running + 1 requested"}]
+    return rep
+
+
+class GridResubmitTests(unittest.TestCase):
+    """Issue #648: `--grid full` end to end over stubbed klt reports. The
+    whole-request resubmit after a refused shard launch is the shared
+    `harness.run_klt_resubmitting`; what a refusal that outlasts the budget
+    means is still this driver's decision: the last report is kept for
+    diagnosis, extraction rejects the missing samples, no record is written."""
+
+    RID = "20990101-000000-abcdef0"
+    N = 4
+    ARGV = ["--grid", "full", "--batch-submit-retries", "1", "--batch-retry-wait-s", "7"]
+    KEPT = f"tmp/offset-mc-{RID}-pvt-grid-report.json"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "tmp").mkdir()
+        self.outdirs: list[str] = []
+
+    def run_main(self, replies: list):
+        """`main(ARGV)` with klt, the PDK, the controls and the evidence store
+        stubbed. `replies` are the grid request's outcomes, one per submit: a
+        report, or an exception the submit raises."""
+        queue = list(replies)
+
+        def retrying(req, outdir, backend, workdir, *, retries, wait_s):
+            self.outdirs.append(f"{Path(workdir).name}/{Path(outdir).name}")
+            reply = queue.pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+        controls = (r.DetRun("switch-off", "", -1.4e-5), r.DetRun("imbalance", "", -8.5e-3), None, "n/a", None,
+                    r.stats_of([-1.4e-5] * 4), "", None)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.ExitStack() as st:
+            for target, name, new in (
+                (r, "HERE", self.root / "offset-mc"),
+                (r, "MC_N", self.N),
+                (r, "find_pdk", lambda: Pdk(Path("/nonexistent"), "gf180mcuD", "test")),
+                (r, "klt_version", lambda: "klt x"),
+                (r, "ngspice_version", lambda: "ngspice-x"),
+                (r, "allocate_record_id", lambda root: (self.RID, datetime(2099, 1, 1, tzinfo=timezone.utc))),
+                (r, "claim_run_paths", harness.claim_record_paths),
+                (r, "finalize_run_evidence", lambda paths: None),
+                (r, "materialise", lambda work, pdk, **kw: Path(work) / "tb.spice"),
+                (r, "run_controls", lambda pdk, work, args, stats_problems: controls),
+                (harness, "run_klt_retrying", retrying),
+                (tempfile, "tempdir", str(self.root / "tmp")),  # the kept report and the run's scratch go here
+            ):
+                st.enter_context(mock.patch.object(target, name, new))
+            sleep = st.enter_context(mock.patch.object(harness.time, "sleep"))
+            st.enter_context(contextlib.redirect_stdout(out))
+            st.enter_context(contextlib.redirect_stderr(err))
+            rc = r.main(self.ARGV)
+        written = sorted(str(p.relative_to(self.root)) for p in self.root.rglob("*") if p.is_file())
+        return rc, out.getvalue(), err.getvalue(), written, sleep
+
+    def test_a_refused_shard_followed_by_a_clean_report_records_one_resubmit(self):
+        clean = grid_report(self.N)
+        rc, out, err, written, sleep = self.run_main([refuse_units(grid_report(self.N), 3), clean])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.outdirs, ["grid/out0", "grid/out1"], "the whole request again, into its own output directory")
+        sleep.assert_called_once_with(7.0)
+        self.assertIn("  3 units lost to a refused shard launch (attempt 1/2); re-submitting the request in 7s\n", out)
+        base = f"offset-mc/corners/{self.RID}"
+        self.assertEqual(written, sorted([self.KEPT, f"{base}/klt-report.json", f"{base}/offset_samples.csv",
+                                          f"offset-mc/netlist-snapshots/{self.RID}.spice",
+                                          f"offset-mc/records/{self.RID}.md"]))
+        record = (self.root / "offset-mc" / "records" / f"{self.RID}.md").read_text()
+        self.assertIn("including 1 whole-request re-submit(s) after refused shard launches)", record)
+        self.assertIn(f"Result: all {45 * self.N} samples valid", record)
+        # the evidence is the clean report's, not the refused one's
+        want = json.dumps(harness.sanitise_report(clean), separators=(",", ":"))
+        self.assertEqual((self.root / self.KEPT).read_text(), want)
+        self.assertEqual((self.root / base / "klt-report.json").read_text(), want)
+        self.assertEqual(len((self.root / base / "offset_samples.csv").read_text().splitlines()), 1 + 45 * self.N)
+
+    def test_a_refusal_that_outlasts_the_budget_leaves_only_the_diagnostic_report(self):
+        last = refuse_units(grid_report(self.N), 3)
+        rc, out, err, written, sleep = self.run_main([refuse_units(grid_report(self.N), 8), last])
+        self.assertEqual(rc, 2)
+        self.assertEqual(self.outdirs, ["grid/out0", "grid/out1"], "one re-submit is the whole budget; nothing runs locally")
+        sleep.assert_called_once_with(7.0)  # between the attempts only, none after the last
+        self.assertIn("  8 units lost to a refused shard launch (attempt 1/2); re-submitting the request in 7s\n", out)
+        self.assertEqual(written, [self.KEPT], "no record, samples, snapshot or committed report")
+        self.assertFalse((self.root / "offset-mc").exists())
+        self.assertEqual(json.loads((self.root / self.KEPT).read_text()), harness.sanitise_report(last),
+                         "the LAST report, sanitised")
+        self.assertIn(f"grid report kept at {self.root / self.KEPT}", out)
+        self.assertIn("the grid Monte Carlo did not complete cleanly; NO RECORD WRITTEN", err)
+        self.assertIn("no valid measurement (shard lost: launch failed", err)
+
+    def test_a_submit_error_on_the_resubmit_writes_nothing(self):
+        rc, _, err, written, _ = self.run_main([refuse_units(grid_report(self.N), 3), KltError("klt sim error: boom")])
+        self.assertEqual((rc, written), (2, []), "not even the refused first report is kept")
+        self.assertEqual(self.outdirs, ["grid/out0", "grid/out1"])
+        self.assertIn("the grid Monte Carlo request could not be run; NO RECORD WRITTEN (result NOT RUN).\n"
+                      "klt sim error: boom", err)
 
 
 class GridFingerprint(unittest.TestCase):
