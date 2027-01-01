@@ -1,9 +1,12 @@
-# 0013: Amplifier-side requirement for the gf180-buck type-III compensation load, derived from Stage B (issue #295)
+# 0013: Amplifier-side requirement for the gf180-buck type-III compensation load at the consumer's nominal plant, derived from Stage B (issue #295)
 
 - **Status**: **proposed — not ratified.** This is the later record
   [0008](0008-buck-compensation-load-gbw-pm-row.md) §§5–7 call for. It
   derives what the consumer's loop needs from this amplifier in the
-  consumer's load (§3), reports the committed Stage B evidence against it
+  consumer's load, **at the consumer's nominal plant only** (§3). The
+  consumer's row R13 also asks for the margins at external-part tolerance
+  corners; nothing here is sufficient for that, and it is an open item
+  (§3.7, §6). The record reports the committed Stage B evidence against it
   (§4) and, because that comparison is not met at every PVT point, applies
   [0008](0008-buck-compensation-load-gbw-pm-row.md) §5 item 3: it names a
   candidate re-size and the ratified rows it would re-open (§5). It changes
@@ -44,9 +47,9 @@ require.
 
 | Step | What it is | State in this record |
 |---|---|---|
-| **Design-to requirement** | An amplifier-side limit derived from the consumer's criterion through its loop, by an explicit, unit-carrying argument | **Derived and proposed** (§3): the inner-loop crossing `f_x ≥ f_req(φ_x)`, 659 kHz at the limiting corner. |
+| **Design-to requirement** | An amplifier-side limit derived from the consumer's criterion through its loop, by an explicit, unit-carrying argument | **Derived and proposed for the consumer's nominal plant only** (§3): the inner-loop crossing `f_x ≥ f_req(φ_x)`, which reads 659 kHz at the limiting corner's φ_x. It is not sufficient for R13 over its tolerance corners (§3.7). |
 | **Ratification** | The operator's approval of the carrying PR | **Not given** (§6). |
-| **Measured compliance** | PASS/FAIL of committed evidence against a ratified limit | **No verdict is issued.** Against the consumer criteria taken as assumptions, the committed design meets them at 42 of 45 PVT points and misses gain margin at 3, by at most 0.35 dB (§4). An assumed criterion certifies neither compliance nor a successful redesign. |
+| **Measured compliance** | PASS/FAIL of committed evidence against a ratified limit | **No verdict is issued.** Against the consumer criteria taken as assumptions, the committed design, in the consumer's nominal plant, meets them at 42 of 45 PVT points and misses gain margin at 3, by at most 0.35 dB (§4). An assumed criterion certifies neither compliance nor a successful redesign. |
 
 ## 2. Why this record may open, and its conditions
 
@@ -67,7 +70,7 @@ require.
 | Bias | VREF = FBN = 1.50 V; VC_bias = 1.40 V, repeated at ±0.15 V; buck output node 1.80 V; `ibias` 10 µA ideal | corrected record, "Grid" |
 | PVT | 45 points: `typical, ff, ss, fs, sf` × −40 / 27 / 125 °C × 2.97 / 3.30 / 3.63 V | same |
 | Passives | This block's RZ and CC at `res_typical` / `mimcap_typical`; the consumer's at their ideal, typical values. No passive corner of either side is in the evidence | same |
-| Plant | The consumer's averaged model at one operating point: Vin 5 V, L 3.3 µH, DCR 0.1 Ω, winding 3 pF, Ceff 6 µF, ESR 5 mΩ, ESL 0.5 nH, package 0.05 Ω and 1 nH, ideal 0.25 A current-sink load, **Vramp 1.0 V p-p** (design-to) | [`consumer_buck_avg.spice`](../../sim/buck-load-gbw-pm/testbench/consumer_buck_avg.spice) (`gf180-buck` main `100ae786`, sha256-pinned) |
+| Plant | The consumer's averaged model at one point, its P-T nominal; none of R13's tolerance corners is in the evidence: Vin 5 V, L 3.3 µH, DCR 0.1 Ω, winding 3 pF, Ceff 6 µF, ESR 5 mΩ, ESL 0.5 nH, package 0.05 Ω and 1 nH, ideal 0.25 A current-sink load, **Vramp 1.0 V p-p** (design-to) | [`consumer_buck_avg.spice`](../../sim/buck-load-gbw-pm/testbench/consumer_buck_avg.spice) (`gf180-buck` main `100ae786`, sha256-pinned) |
 | Level | Schematic, pre-layout, no mismatch; gf180mcuD at open_pdks `f6eeac7`; ngspice-47 | corrected record |
 
 ### 2.3 C1–C4 are assumptions
@@ -81,13 +84,25 @@ states it, and everything below is conditional on all four.
 | C1 | The amplifier runs from the 3.3 V control rail, 2.97–3.63 V | The supply axis of the 45 points |
 | C2 | VREF = FBN = 1.50 V in every mode | The common mode of every point; start-up is outside §3 |
 | C3 | VC_bias = 1.40 V; the comparator input as the gate above; VC window 1.18–1.80 V; modulator gain as published (1.0 V ramp) | The load on VC and the plant gain. The consumer's own simulated ramp is 0.613 V p-p (§4.3) |
-| C4 | The amplifier is graded against loop crossover 100–250 kHz, PM ≥ 45°, GM ≥ 10 dB | The criterion the whole of §3 inverts |
+| C4 | The amplifier is graded against loop crossover 100–250 kHz, PM ≥ 45°, GM ≥ 10 dB, **at the consumer's nominal plant** | The criterion the whole of §3 inverts. A subset of R13, as follows |
+
+**C4 as assumed here is a subset of the consumer's row.** The three limits
+are those of `gf180-buck`
+[R13](https://github.com/2AMLogic/gf180-buck/blob/100ae78656dc7ada9195010a297acdb2d2e77a2b/spec/target-spec.md#L145)
+(target tier), which goes on: "Margins hold at the P-T tolerance corners
+(L ±20 %, Ceff 4.7 – 12 µF, ESR 5 – 10 mΩ)". Its corner set, `C-full ×
+tolerance corners`, also spans Vin 4.5–5.5 V. Stage B put the amplifier into
+the nominal plant alone, so this record carries the limits at that plant and
+leaves the tolerance clause out. §3.7 shows that the clause asks for much
+more.
 
 ## 3. Derivation
 
-No Stage B loop margin and no worst-corner value is an input to the bound
-of §3.4. Its inputs are C4, the committed load and plant, and the committed
-nominal response of the amplifier in the load. The recorded margins are
+No Stage B loop margin and no worst-corner value is an input to the contour
+of §3.4, which is the requirement. Its inputs are C4, the committed load and
+nominal plant, and the committed nominal response of the amplifier in the
+load. Reading the contour at one corner takes that corner's φ_x from
+Stage B, so the 659 kHz figure is an evaluation. The recorded margins are
 consulted once, afterwards, to check the arithmetic (§4.2); that check sets
 the allowance of §3.5 and nothing else. The appendix reproduces every
 number.
@@ -223,19 +238,32 @@ tabulates at every point: the inner-loop crossing `f_x` (first downward
 | 1.200 | 0.594 | 60.2 | **630.6** | 4.238 | 470 | +2.23 dB, −40.9° | +3.98 |
 | 1.300 | 0.542 | 60.7 | **626.8** | 4.336 | 468 | +2.18 dB, −41.0° | +3.95 |
 
-**Requirement (proposed).** In the load and at the conditions of §2.2, at
-every PVT point:
+**Requirement (proposed, nominal plant only).** In the load and at the
+conditions of §2.2, at every PVT point:
 
 ```
 f_x ≥ f_req(φ_x)        f_x in kHz, φ_x in degrees
 ```
 
-with `f_req` read from the table by linear interpolation in φ_x. Above
-60.7° the last value is held, which overstates the requirement.
+with `f_req` read from the table by linear interpolation in φ_x. Outside the
+table:
+
+- **Below 55.3° `f_req` is not defined** and the loop itself decides (§3.5
+  item 3). The contour keeps rising there, to 670.9 kHz at 54.4° and
+  677.5 kHz at 53.3°, so holding the end value would understate the need.
+- **Above 60.7° the last value is held.** The contour keeps falling there,
+  to 610.8 kHz at 62.8°, so holding overstates the need.
+
+What it amounts to:
 
 - **Evaluated at the worst of the 45 points**, as
   [0008](0008-buck-compensation-load-gbw-pm-row.md) §5 item 1 prescribes
-  (ss / 125 °C / 2.97 V, φ_x = 56.2°): **f_x ≥ 659 kHz**.
+  (ss / 125 °C / 2.97 V, φ_x = 56.2°): **f_x ≥ 659 kHz**. This is the
+  contour read at the present design's φ_x, not a fixed target. It falls
+  between `s` = 0.750 and 0.781, below the 0.83–1.20 over which the 45
+  points check the arithmetic, so it is a mild extrapolation. More gain at
+  that corner also raises φ_x: at the corner's own `s` of 0.83 the boundary
+  is 652.5 kHz at 57.2°, inside the checked range.
 - **The same boundary in the terms of
   [0008](0008-buck-compensation-load-gbw-pm-row.md) §2.2 item 2:** at the
   loop's phase crossover, 0.47–0.49 MHz, the amplifier's gain in the load
@@ -247,21 +275,26 @@ contour the bound is read. Its own crossing, 631.3 kHz, is not an input.
 
 ### 3.5 Margin policy
 
-1. **C4 is taken as the consumer states it.** Its 10 dB and 45° are already
-   the consumer's margin against instability. This block adds nothing to
-   them and mints no criterion the consumer does not publish.
+1. **C4's limits are the consumer's; their scope here is narrower.** The
+   10 dB and 45° are already the consumer's margin against instability, and
+   this block adds nothing to them. R13 also requires them at its tolerance
+   corners. This requirement does not carry that clause (§2.3, §3.7).
 2. **Every point counts.** The requirement holds at each of the 45 points
    and binds at the one with the smallest `f_x / f_req`. Nothing is
    averaged and no point is dropped.
-3. **A translation allowance of 0.10 dB.** The amplifier-side form
-   reproduces the record's gain margin within 0.10 dB at all 45 points
-   (§4.2), which is 1.1 % in `f_x`. A point within ±1.1 % of the contour is
-   decided by the loop comparison itself, not by `f_x`. A re-size is
-   designed to clear the contour by at least that allowance.
+3. **A translation allowance of 0.10 dB of gain margin.** The amplifier-side
+   form reproduces the record's gain margin within 0.10 dB at all 45 points
+   (§4.2). In `f_x` that is the distance from the contour to the 9.90 dB and
+   10.10 dB contours at the same φ_x: −1.46 % and +1.52 % at most over the
+   table, taken as **±1.6 %**. `f_x` decides a point only when it is at least
+   1.6 % above `f_req` (meets), or at least 1.6 % below it with φ_x inside
+   the table (misses). Every other point, including any below 55.3°, is
+   decided by the loop comparison itself. A re-size is designed for at least
+   10.10 dB in the loop arithmetic, not for a ratio of `f_x`.
 4. **No margin stands in for an axis the grid does not cover.** Passive
-   corners, plant spread, modulator gain, mismatch and layout are conditions
-   of the requirement (§7). Each needs evidence or a stated consumer
-   assumption, not a number added here.
+   corners, plant spread (which R13 asks for), modulator gain, mismatch and
+   layout are conditions of the requirement (§7). Each needs evidence or a
+   stated consumer assumption, not a number added here.
 5. **The requirement does not follow the measurement.** A measured maximum
    plus a margin is not a derivation
    ([0008](0008-buck-compensation-load-gbw-pm-row.md) §5 item 1), and the
@@ -291,15 +324,54 @@ contour the bound is read. Its own crossing, 631.3 kHz, is not an input.
   stand-in on its own bench and is not reproduced here.
 - **The contour belongs to this amplifier's response shape.** It is
   validated over the range the 45 points span, `g` 0.87–1.13 and `s`
-  0.83–1.20. A different topology or a re-sized output stage needs its own
-  contour from the exact form of §3.2.
+  0.83–1.20; the rows of §3.4 outside that `s` range are extrapolation. A
+  different topology or a re-sized output stage needs its own contour from
+  the exact form of §3.2.
 - **It moves with the modulator gain.** §4.3 shows the same derivation under
   the consumer's simulated ramp.
 
+### 3.7 Open: what R13's tolerance corners would ask
+
+The plant is closed form, so the same arithmetic can move it. Below, the 45
+points as rebuilt in §4.2 are put into the plant at R13's tolerance values.
+**These are model sensitivities, not evidence**: no simulation has put this
+amplifier into these plants. The last column is the limiting corner,
+ss / 125 °C / 2.97 V: the factor on its loaded gain that gives GM = 10 dB,
+and the crossing that results.
+
+| Vin, L, Ceff, ESR | GM ≥ 10 dB | Worst GM (dB) | Lowest PM (°) | Gain needed, `f_x` |
+|---|---:|---:|---:|---|
+| 5 V, nominal, 6 µF, 5 mΩ (§3.4) | 42 / 45 | 9.69 | 57.96 | × 1.05, 653 kHz |
+| 5 V, −20 %, 6 µF, 5 mΩ | 27 / 45 | 7.77 | 54.65 | × 1.40, 801 kHz |
+| 5 V, nominal, 4.7 µF, 5 mΩ | 18 / 45 | 7.37 | 52.99 | × 1.51, 847 kHz |
+| 5 V, −20 %, 4.7 µF, 10 mΩ | 12 / 45 | 5.90 | 47.52 | × 1.81, 981 kHz |
+| **5 V, −20 %, 4.7 µF, 5 mΩ** | **0 / 45** | **5.45** | 45.32 | **× 2.04, 1.09 MHz** |
+| 5.5 V, −20 %, 4.7 µF, 5 mΩ | 0 / 45 | 4.62 | 40.29 | × 2.33, 1.23 MHz |
+
+- **By this arithmetic, meeting §3.4 does not meet R13.** The nominal amplifier point crosses at
+  799 kHz, well clear of the contour, and still gives only 7.74 dB at
+  L −20 %, 4.7 µF, 5 mΩ. At Vin 5.5 V phase margin is missed too, at 15
+  points.
+- **The shortfall there is the amplifier's.** In the consumer's own sweep of
+  this box with an ideal amplifier
+  ([`20261203T065018Z-781e1a29003d`](https://github.com/2AMLogic/gf180-buck/blob/100ae78656dc7ada9195010a297acdb2d2e77a2b/design/averaged/records/20261203T065018Z-781e1a29003d.json),
+  simulated) all 162 points meet PM and GM.
+- **The crossover window is not.** 48 of those 162 points, all at 12 µF,
+  cross below 100 kHz with an ideal amplifier. No amplifier requirement can
+  correct that.
+- **The size is indicative only.** A factor of two in gain is far outside the
+  range in which §4.2 checks the arithmetic.
+
+**Open item: the tolerance-corner requirement.** Owner: `gf180-buck`, which
+must say under C4 whether this amplifier is graded at R13's tolerance corners
+and over which Vin; then the operator, for disposition (§6). No bound is
+proposed for it here.
+
 ## 4. Measured comparison (evidence; not a verdict)
 
-Simulated, pre-layout, at the conditions of §2.2. Every figure in §4.1 and
-§4.3 is recounted from §5 of the
+Simulated, pre-layout, at the conditions of §2.2, so at the consumer's
+nominal plant only; no count here speaks to R13's tolerance corners. Every
+figure in §4.1 and §4.3 is recounted from §5 of the
 [corrected record](../../sim/buck-load-gbw-pm/records/20270101-193055-113250f.md#5-quantity-4-the-consumer-level-loop-gain-gc_real-inserted-into-the-published-plant).
 
 ### 4.1 The consumer loop with the published 1.0 V ramp: all 45 points
@@ -332,7 +404,7 @@ Every 125 °C point lies within 0.53 dB of the limit.
 | Recorded `f_x` over the 45 points | 631.3 kHz – 1.024 MHz |
 | Recorded φ_x | 56.2° – 77.7° |
 | Points below the contour | 3: ss / 125 °C at 2.97, 3.30 and 3.63 V, with `f_x` of 631.3, 632.6 and 633.5 kHz against 659.4, 659.4 and 658.8 kHz (ratios 0.957, 0.959, 0.962) |
-| Points on or above it | 42, ratios 1.007–1.634. The closest is sf / 125 °C / 2.97 V: 652.3 kHz against 647.8 kHz, inside the 1.1 % allowance and decided by its recorded 10.04 dB |
+| Points on or above it | 42, ratios 1.007–1.634. 38 are decided by `f_x`. Four lie inside the ±1.6 % band of §3.5 and are decided by their recorded gain margin: sf / 125 °C at 2.97, 3.30 and 3.63 V (10.04, 10.05, 10.06 dB) and typical / 125 °C / 2.97 V (10.09 dB). The closest is sf / 125 °C / 2.97 V, 652.3 kHz against 647.8 kHz |
 | **Limiting corner** | **ss / 125 °C / 2.97 V**: 631.3 kHz against 659.4 kHz required, 4.3 % short |
 
 The contour picks out the same three points as the recorded gain margins,
@@ -381,11 +453,18 @@ That ruling's "not re-sized" answered the 0.6 V common-mode question.
 Whether this block is re-sized for the gain-margin gap is the operator's
 decision (§6).
 
-### 5.2 The proposed change
+### 5.2 The candidate change, for the nominal plant only
 
 **Reduce `CC` from 0.578 pF to about 0.52 pF (−10 %).** `RZ` stays at
 11.23 kΩ unless the 2 pF phase-margin row needs it co-tuned. No transistor
 changes. The drawn size is for a sizing study to fix.
+
+**This addresses §3.4 and not R13's tolerance corners.** At L −20 %, 4.7 µF,
+5 mΩ the estimate below gives 5.93 dB at the limiting corner, where about
+twice the loaded gain is needed (§3.7). If the consumer confirms that clause,
+`CC` −10 % is the wrong size of change and the choice moves to the larger
+levers under "Alternatives considered" or to the consumer's network. The open
+item of §3.7 should be answered before a sizing study starts.
 
 Why this lever:
 
@@ -399,6 +478,10 @@ Why this lever:
   10.10 dB with the allowance. An ideal `1/CC` scaling (11.1 %) gives
   10.36 dB. −10 % is the smallest round step whose first-order effect clears
   the bound with the allowance.
+- **It clears the bound at typical MIM only.** At the slow MIM corner (1.1 ×)
+  the redrawn capacitor is 0.99 × today's typical value, and the same
+  estimate gives 9.73 dB: the gap returns. Covering that corner needs a
+  deeper cut, which the 2 pF phase-margin row below does not leave room for.
 - **It leaves the DC operating point alone.** `CC` and `RZ` carry no DC
   current, as in the #42 retune. Power and swing did not respond to `CC` in
   the committed studies ([0009](0009-per-figure-passive-scope.md)).
@@ -434,9 +517,9 @@ Stage B itself must be re-run on the re-sized netlist.
 ### 5.4 What this section does not establish
 
 Nothing in §5 is simulated. It does not show that a −10 % `CC` meets C4,
-that the 2 pF rows still pass, or that any re-size succeeds. The comparison
-of §4 is against assumed limits and certifies neither compliance nor a
-redesign.
+that the 2 pF rows still pass, or that any re-size succeeds. §3.7 indicates
+that it would not meet R13 at its tolerance corners. The comparison of §4 is
+against assumed limits and certifies neither compliance nor a redesign.
 
 ## 6. Ratification (pending)
 
@@ -445,17 +528,20 @@ redesign.
   [EE key](../../ratification/ee-key/SKILL.md) and the
   [market key](../../ratification/market-key/SKILL.md), and Judge review.
   The Builder ratifies nothing.
-- **What ratification would do:** make §3.4, at the conditions of §2.2 and
-  with the margin policy of §3.5, this block's design-to requirement for a
-  new load-specific row. It would not ratify the row as met (§4 stands), and
-  it would not relax or replace the 2 pF rows.
+- **What ratification would do:** make §3.4, at the conditions of §2.2
+  (the consumer's nominal plant) and with the margin policy of §3.5, this
+  block's design-to requirement for a new load-specific row. It would not
+  record that an amplifier meeting §3.4 is sufficient for R13. It would not
+  ratify the row as met (§4 stands), and it would not relax or replace the
+  2 pF rows.
 - **What it would not do:** approve the re-size of §5, re-open any row, or
   authorize any simulation. Each is a separate operator decision.
 - **Reserved for the operator and the consumer:** confirmation of C1–C4,
   above all C4 itself and the modulator gain under C3; whether the
-  requirement may be ratified before they are confirmed; and whether the gap
-  is closed in this block (§5), in the consumer's network, or left as
-  recorded.
+  requirement may be ratified before they are confirmed; the
+  tolerance-corner requirement of §3.7, which is open and may supersede the
+  nominal-plant bound; and whether the gap is closed in this block (§5), in
+  the consumer's network, or left as recorded.
 
 ## 7. What remains unverified
 
@@ -465,8 +551,10 @@ redesign.
   2 pF rows at the redrawn part's own passive corners.
 - **Passive corners in this load.** This block's `RZ` and `CC` and the
   consumer's seven parts were all typical or ideal.
-- **The plant.** One operating point of an averaged model. Input voltage,
-  inductance, output capacitance, ESR and load were not spread. Switching,
+- **The plant, and with it R13 as published.** One operating point of an
+  averaged model. R13 requires its margins over spreads of inductance, output
+  capacitance, ESR and input voltage that Stage B did not run; §3.7 is model
+  arithmetic and no substitute. Load was not spread either. Switching,
   comparator delay and ramp dynamics are not modelled.
 - **The comparator input on `VC`.** An approximation by one gate.
 - **Mismatch, layout parasitics, start-up and 5 V operation.** All are
@@ -495,7 +583,8 @@ redesign.
   310.98 µW against the ratified 350 µW, which leaves 10.7 µA at 3.63 V,
   about one more unit of the 10 µA mirror. It would re-open power at its
   bound, and gain, swing, phase margin and the mirror balance with it. It is
-  the lever a larger gap would need.
+  the lever a larger gap, such as that of §3.7, would need. Whether it could
+  supply a factor of two inside the power row is not examined here.
 - **More `gm1`, by tail current or a wider input pair.** Set aside as the
   first step: it meets the same 2 pF phase-margin cap as `CC` and also
   touches the proposed input-common-mode low edge (11.1 mV of margin at
@@ -509,6 +598,10 @@ redesign.
 - **A change in the consumer's network or criterion.** A valid outcome under
   [0008](0008-buck-compensation-load-gbw-pm-row.md) §5 item 4, and the
   consumer's decision. This block takes no position on it.
+- **Deriving the bound over R13's tolerance corners now.** Not done: the
+  evidence covers one plant, the answer lies outside the range in which the
+  arithmetic is checked, and whether the clause grades this amplifier is the
+  consumer's to state. §3.7 sizes it and leaves it open.
 - **A requirement for the 0.613 V ramp.** Not proposed: §4.3 is a
   sensitivity, and the plant of record uses 1.0 V.
 
@@ -518,14 +611,17 @@ redesign.
   other file changes.
 - `spec/target-spec.md` is unchanged and no row is added. If the operator
   ratifies §3.4, a follow-up adds the load-specific row as a new row with
-  its own load and conditions, and decides then whether `gf180-buck` joins
-  the Consumers section. [0008](0008-buck-compensation-load-gbw-pm-row.md)
+  its own load and conditions (nominal plant, 1.0 V ramp, the loop margins
+  that result and the three misses), and decides then whether `gf180-buck`
+  joins the Consumers section. [0008](0008-buck-compensation-load-gbw-pm-row.md)
   §6 left that decision to this record. It is deferred because the section
   follows `2AMLogic/2am` `repos.yml`, which was not read or changed here.
 - The consumer's standing moves from `unknown`
   ([0008](0008-buck-compensation-load-gbw-pm-row.md) §5 item 5) to: under
-  assumed C4 and the published plant, met at 42 of 45 PVT points and not met
-  at 3, by at most 0.35 dB of gain margin; not certified either way.
+  assumed C4 and the published nominal plant, met at 42 of 45 PVT points and
+  not met at 3, by at most 0.35 dB of gain margin; not certified either way.
+  Against R13 over its tolerance corners it stays `unknown`, with §3.7
+  indicating a shortfall of several dB.
 - [0008](0008-buck-compensation-load-gbw-pm-row.md) §6 kept #295 open until
   this record existed. A sizing study, a Stage B re-run on a re-sized
   netlist and the consumer's confirmations are separate work, each with its
@@ -564,7 +660,10 @@ This repository at `9cc17d3f`:
 
 Consumer, read-only, as pinned by the bench files above: `gf180-buck`
 PR #132 (merge `003fe17f`) for the load and main `100ae786` for the plant.
-No consumer file was read afresh or changed for this record.
+Read at `100ae786` for §2.3 and §3.7:
+[`spec/target-spec.md`](https://github.com/2AMLogic/gf180-buck/blob/100ae78656dc7ada9195010a297acdb2d2e77a2b/spec/target-spec.md) §0.1, §0.2
+and R13 (the R13 row is identical at `003fe17f`), and the averaged-loop
+record named in §3.7. No consumer file was changed.
 
 ## Appendix: reproducing §3 and §4
 
@@ -579,12 +678,15 @@ awk '/^```python$/{p=1;next} /^```$/{p=0} p' \
   spec/decision-records/0013-buck-load-amplifier-requirement.md | python3 -
 ```
 
-Its output items 1 to 10 give, in order: the ideal-amplifier loop (§3.1);
-the table of §3.2; the nominal check of §3.3; the contour of §3.4; the
-counts of §4.1 and §4.3, with the monotonicity of §3.6 and the 1.1 % of
-§3.5; the translation check and the contour comparison of §4.2; the
-limiting corner and the first-order figures of §5.2; the 0.613 V figures of
-§4.3; the sensitivity to `K`; and the single-pole figures of §3.6.
+Its output items 1 to 11 give, in order: the ideal-amplifier loop (§3.1);
+the table of §3.2; the nominal check of §3.3; the contour of §3.4, its
+continuation outside the table and the ±1.6 % band of §3.5, whose decision
+rule is asserted over a grid of `g` and `s`; the counts of §4.1 and §4.3,
+with the monotonicity of §3.6; the translation check and the contour
+comparison of §4.2; the limiting corner and the first-order figures of §5.2
+(the last of them at the slow MIM corner); the 0.613 V figures of
+§4.3; the sensitivity to `K`; the single-pole figures of §3.6; and the
+tolerance-corner sensitivities of §3.7.
 
 ```python
 import importlib.util, math, re, sys
@@ -656,7 +758,30 @@ for s in (0.70, 0.75, 0.781, 0.85, 0.90, 1.00, 1.10, 1.20, 1.30):
     rv, tv = at(r["rho"], r["f180"]), at(r["ti"], r["f180"])
     print(f"   {s:.3f} {g:.3f} {r['th']:7.1f} {180 + r['th']:5.1f} {r['fx']/1e3:6.1f} {r['fu']/1e6:.3f} {r['f180']/1e3:6.1f}  {db(rv):+.2f} dB {deg(rv):+.1f}  {db(tv):+.2f} dB {deg(tv):+.1f}  {r['fc']/1e3:.1f} {r['pm']:.2f}")
 contour.sort()
-f_req = lambda phi: float(np.interp(phi, [c[0] for c in contour], [c[1] for c in contour]))
+PHI, FX = zip(*contour)
+def f_req(phi):                      # None below the table: the contour still rises there, so f_x decides nothing
+    return None if phi < PHI[0] else float(np.interp(phi, PHI, FX))
+
+BAND = 0.016                         # section 3.5 item 3: the 0.10 dB allowance as a band in f_x
+def decide(fx, phi):                 # "loop" = decided by the loop comparison, not by f_x
+    if f_req(phi) is None: return "loop"
+    q = fx / f_req(phi)
+    return "meets" if q >= 1 + BAND else "misses" if q <= 1 - BAND and phi <= PHI[-1] else "loop"
+
+def edge(s, gm):                     # the point of the GM = gm contour at this s
+    r = loop(solve(lambda g: loop(g, s)["gm"], 0.2, 5, gm), s)
+    return 180 + r["th"], r["fx"]
+print("   outside the table:", ", ".join(f"s {s:g} phi_x {edge(s, 10.0)[0]:.1f} f_x {edge(s, 10.0)[1]/1e3:.1f} kHz" for s in (0.60, 0.65, 1.50, 2.00)))
+for gm in (9.90, 10.10):
+    q = [fx / f_req(phi) - 1 for phi, fx in (edge(s, gm) for s in np.linspace(0.65, 1.35, 71)) if PHI[0] <= phi <= PHI[-1]]
+    print(f"   GM {gm:.2f} dB contour against f_req: {100 * min(q):+.2f} to {100 * max(q):+.2f} %")
+for s in np.geomspace(0.5, 3, 40):   # the rule never decides a point whose GM is within 0.10 dB of the limit
+    g = solve(lambda g: loop(g, s)["gm"], 0.2, 5, 10.0)
+    for x in (loop(g * m, s) for m in np.linspace(0.9, 1.1, 81)):
+        v = decide(x["fx"], 180 + x["th"])
+        assert v == "loop" or (v == "meets" and x["gm"] > 10.10) or (v == "misses" and x["gm"] < 9.90), (s, x["gm"], v)
+x = loop(0.908, 0.85)
+print(f"   decision rule holds on the (g, s) grid; e.g. g 0.908, s 0.85: f_x {x['fx']/f_req(180 + x['th']):.3f} of f_req, GM {x['gm']:.2f} dB -> {decide(x['fx'], 180 + x['th'])}")
 
 rec = (bench / "records/20270101-193055-113250f.md").read_text()
 num = lambda c: float(re.search(r"[-+]?\d+(?:\.\d+)?", c).group(0))
@@ -684,9 +809,7 @@ amp_side = {k: (num(c[4].split(",")[0]) * (1e6 if "MHz" in c[4].split(",")[0] el
 for name, i in (("f_x", 0), ("loaded Aol 0 dB frequency", 1)):
     o = sorted(q2, key=lambda k: (amp_side[k][i], pub[k][2]))
     print(f"   GM against {name}: {sum(pub[b][2] < pub[a][2] - 0.011 for a, b in zip(o, o[1:]))} inversions over the 45 points")
-slope = np.polyfit([20 * math.log10(amp_side[k][0]) for k in q2], [pub[k][2] for k in q2], 1)[0]
-print(f"   GM against f_x: {slope:.2f} dB per dB, so 0.10 dB of GM is {100 * (10 ** (0.10 / slope / 20) - 1):.1f} % in f_x;"
-      f" f_x {min(v[0] for v in amp_side.values())/1e3:.1f}-{max(v[0] for v in amp_side.values())/1e3:.1f} kHz, phi_x {180 + min(v[2] for v in amp_side.values()):.1f}-{180 + max(v[2] for v in amp_side.values()):.1f} deg")
+print(f"   f_x {min(v[0] for v in amp_side.values())/1e3:.1f}-{max(v[0] for v in amp_side.values())/1e3:.1f} kHz, phi_x {180 + min(v[2] for v in amp_side.values()):.1f}-{180 + max(v[2] for v in amp_side.values()):.1f} deg")
 print("   GM at VC_bias -0.15 / +0.15 V: misses", sum(x[0] < 10 for x in side), "/", sum(x[1] < 10 for x in side), "of 45")
 
 print("6. every point rebuilt from its own f_x and theta_x (record section 2):")
@@ -707,6 +830,8 @@ print("   below the contour:", {k: f"f_x {v[1]/1e3:.1f} < f_req {v[2]/1e3:.1f} k
 above = {k: v for k, v in ratio.items() if v[0] >= 1}
 kmin = min(above, key=lambda k: above[k][0])
 print(f"   on or above: {len(above)} points, ratio {above[kmin][0]:.3f} ({kmin}: f_x {above[kmin][1]/1e3:.1f} vs {above[kmin][2]/1e3:.1f} kHz) to {max(v[0] for v in above.values()):.3f}")
+call = {k: decide(v[1], v[3]) for k, v in ratio.items()}
+print("   decided by f_x:", {c: sum(x == c for x in call.values()) for c in ("meets", "misses", "loop")}, "; by the recorded GM:", {k: pub[k][2] for k in call if call[k] == "loop"})
 g, s, r = lim
 rv, tv = at(r["rho"], r["f180"]), at(r["ti"], r["f180"])
 print(f"7. limiting corner ss / 125 C / 2.97 V: g {g:.3f}, s {s:.3f}: GM {r['gm']:.2f} dB, PM {r['pm']:.2f} deg, fc {r['fc']/1e3:.1f} kHz, f180 {r['f180']/1e3:.0f} kHz;"
@@ -714,7 +839,10 @@ print(f"7. limiting corner ss / 125 C / 2.97 V: g {g:.3f}, s {s:.3f}: GM {r['gm'
 for tgt in (10.0, 10.0 + tol):
     m = solve(lambda m: loop(g * m, s)["gm"], 1, 3, tgt); x = loop(g * m, s)
     print(f"   loaded gain x{m:.3f} ({db(m):+.2f} dB) gives GM {tgt:.2f} dB: f_x {x['fx']/1e3:.1f} kHz, phi_x {180 + x['th']:.1f}")
-for m in (1.079, 1.111):
+x = loop(solve(lambda q: loop(q, s)["gm"], 0.3, 3, 10.0), s)
+print(f"   contour at this corner's own s: f_x {x['fx']/1e3:.1f} kHz, phi_x {180 + x['th']:.1f}")
+slow = 1.079 ** (math.log(0.99) / math.log(0.9))                                # CC x 0.9 at the slow MIM corner (x 1.1)
+for m in (1.079, 1.111, slow):
     x = loop(g * m, s); print(f"   loaded gain x{m:.3f}: GM {x['gm']:.2f} dB, PM {x['pm']:.2f} deg, fc {x['fc']/1e3:.1f} kHz")
 R = B.RAMP_SIMULATED_VPP
 m = solve(lambda m: loop(g * m, s, R)["gm"], 1, 5, 10.0)
@@ -727,4 +855,15 @@ sp = lambda gbw: loop(1, 1, a=gbw / (1j * f), k=1e99)
 gb = solve(lambda q: sp(q)["gm"], 1e5, 1e8, 10.0)
 print(f"10. single-pole stand-in, no output impedance: GM 10 dB at GBW {gb/1e6:.2f} MHz (f_x {sp(gb)['fx']/1e3:.0f} kHz, phi_x {180 + sp(gb)['th']:.1f});"
       f" at 8 MHz: GM {sp(8e6)['gm']:.2f} dB, PM {sp(8e6)['pm']:.2f} deg, fc {sp(8e6)['fc']/1e3:.1f} kHz")
+print("11. plant moved over R13's ranges, the 45 rebuilt points of item 6 (model arithmetic, not evidence):")
+amp, nom = dict(zip(q2, gs)), dict(plant)
+g, s = amp["ss / 125 C / 2.97 V"]
+for vin, lf, ce, es in ((5, 1, 6, 5), (5, 1, 4.7, 5), (5, 0.8, 6, 5), (5, 0.8, 4.7, 10), (5, 0.8, 4.7, 5), (5.5, 0.8, 4.7, 5), (5, 1, 12, 5), (5, 1.2, 12, 5)):
+    plant.update(vin=vin, lfac=lf, ceff=ce * 1e-6, esr=es * 1e-3)
+    i, a = B.loop_metrics(f, B.loop_gain(f, ideal, plant)), {k: loop(*v) for k, v in amp.items()}
+    w = min(a, key=lambda k: a[k]["gm"]); m = solve(lambda m: loop(g * m, s)["gm"], 0.1, 5, 10.0); x = loop(g * m, s)
+    print(f"   Vin {vin} V, L x{lf}, Ceff {ce} uF, ESR {es} mOhm: ideal fc {i['fc_hz']/1e3:.1f} kHz PM {i['pm_deg']:.2f} | GM {sum(v['gm'] >= 10 for v in a.values())}/45, PM {sum(v['pm'] >= 45 for v in a.values())}/45,"
+          f" GM {a[w]['gm']:.2f} ({w}) to {max(v['gm'] for v in a.values()):.2f} dB, PM min {min(v['pm'] for v in a.values()):.2f} | nominal point {loop(1, 1)['gm']:.2f} dB"
+          f" | limiting corner needs x{m:.2f} ({db(m):+.1f} dB): f_x {x['fx']/1e3:.0f} kHz, phi_x {180 + x['th']:.1f}, fc {x['fc']/1e3:.0f} kHz; with x1.079: {loop(g * 1.079, s)['gm']:.2f} dB")
+plant.update(nom)
 ```

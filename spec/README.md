@@ -65,10 +65,13 @@ Target specification and decision records. Spec changes require a decision recor
   (**proposed — not ratified**, issue #295: the later record DR-0008 §§5–7
   call for. From the committed Stage B evidence it derives the
   amplifier-side requirement `gf180-buck`'s type-III loop places on this
-  block in that load, with the consumer's criteria C1–C4 taken as
-  assumptions; reports 42 of 45 PVT points meeting them with the published
-  1.0 V ramp, three missing gain margin by at most 0.35 dB; and names a
-  candidate `CC` re-size with the ratified rows it would re-open. It
+  block in that load **at the consumer's nominal plant only**, with the
+  consumer's criteria C1–C4 taken as assumptions; reports 42 of 45 PVT
+  points meeting them there with the published 1.0 V ramp, three missing
+  gain margin by at most 0.35 dB; and names a candidate `CC` re-size for
+  that plant with the ratified rows it would re-open. It is not sufficient
+  for the consumer's R13, which asks for the margins at L / Ceff / ESR
+  tolerance corners: that requirement is left open. It
   changes no row, runs and authorizes no simulation, and the 10 MHz / 2 pF
   row is untouched).
 - [`dr0007-offset-proposal.md`](dr0007-offset-proposal.md) — **working
