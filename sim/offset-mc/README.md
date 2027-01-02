@@ -198,6 +198,36 @@ Offset at the consumers' input common modes (LDO 1.20 V and bandgap about
 comparisons, offset-to-VREF transfer, and noise integral are tracked in
 [issue #545](https://github.com/2AMLogic/gf180-opamp/issues/545).
 
+## Offset closure study, step S0: per-group selector and S1 preview (issue #652)
+
+The [closure plan](../../spec/offset-closure-plan.md) asks which devices carry the measured σ. Step S0
+prepares that measurement offline. **S1, the run itself, is not authorized.** The rule, control
+thresholds, baseline hashes and estimate are fixed in
+[`closure-study-preregistration.md`](closure-study-preregistration.md).
+
+**Selector** (`closure_s1.select_dut`). `sw_stat_mismatch` is one global switch, but the PDK's MOSFET
+subcircuits read it by name and ngspice uses the innermost calling scope that sets it. In an in-memory
+copy of the DUT, each MOSFET is called through a wrapper that sets its own value, `mm=1` or `mm=0`:
+
+| Selection | Mismatch on | Units |
+|---|---|---|
+| `pair` / `mirror` / `rest` | M1, M2 / M3, M4 / M5, M6, M7, MB1 | 300 each |
+| `all-on` / `all-off` | all eight / none | 300 / 40 |
+| `sensitivity` (no wrapper, mismatch off) | each MOSFET's W ± 10 % | 16 |
+
+**Dry run.** `closure_s1.py --dry-run` writes the six proposed requests (1 256 units) with their
+benches and a `preview.json` to a scratch directory, and prints the unit counts and wall-time range.
+It refuses a directory inside the repository.
+
+**Boundary.** `closure_s1.py` has no submit path: without `--dry-run` it exits with an error, and a test
+fails if the dry run reaches a submit helper, a subprocess or a socket. Do not submit the written
+requests by hand. Running S1 needs its own authorization (plan §8) and a later change that adds the
+submit, the controls' checks and the record.
+
+`test_closure_s1.py` runs no analysis. It has ngspice expand each bench and print the device cards, and
+checks that each selection perturbs exactly its devices and that `all-on` / `all-off` build the same
+cards as the global switch on / off. It measures no σ or offset.
+
 ## Running
 
 ```bash
@@ -208,6 +238,8 @@ python3 sim/offset-mc/run_offset_mc.py --batch-runner-version-check warn \
 python3 sim/offset-mc/run_offset_mc.py --grid full --batch-runner-version-check warn \
         --batch-submit-retries 10             # 45-point PVT grid + record (append-only)
 python3 sim/offset-mc/test_stage0_offset.py   # DR-0007 Stage 0 tests (no simulator, no klt)
+python3 sim/offset-mc/test_closure_s1.py      # closure study S0 tests (no analysis, no klt)
+python3 sim/offset-mc/closure_s1.py --dry-run # closure study: write the proposed S1 requests to scratch; submits nothing
 python3 sim/offset-mc/stage0_offset.py --check # DR-0007 Stage 0: re-derive offline, compare with the committed note
 ```
 

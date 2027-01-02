@@ -84,6 +84,9 @@ echo "== sim/offset-mc: DR-0007 Stage 0 offline offset statistics (issue #62): i
 python3 offset-mc/test_stage0_offset.py
 python3 offset-mc/stage0_offset.py --check
 
+echo "== sim/offset-mc: closure study S0 (issue #652): per-group mismatch selector, S1 request preview and pre-registration (ngspice expands the benches; no analysis, no submission) =="
+python3 offset-mc/test_closure_s1.py
+
 echo "== sim/noise: extraction + source-guard tests (one nominal unit runs locally) =="
 python3 noise/test_noise.py
 
